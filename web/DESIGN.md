@@ -115,7 +115,9 @@ Za postavku koja važi odmah koristi se nativni `input type="checkbox" role="swi
 
 Kratko stanje se prikazuje kroz `.atar-badge`. Podrazumevana oznaka je neutralna, a `data-tone="success"` koristi `--atar-success` i `--atar-success-surface`. Tekst prenosi značenje i bez boje. Nezavisna stanja imaju zasebne oznake.
 
-Jedan `atar-toast` ostaje montiran unutar glavnog sadržaja. Poziv `show(poruka)` objavljuje potvrdu kroz `role="status"` bez preuzimanja fokusa. Nova potvrda zamenjuje prethodnu i pokreće novi rok od četiri sekunde. Rezultat radnje ostaje vidljiv na parceli. Greške i poruke koje traže odgovor ostaju uz odgovarajuću kontrolu.
+Jedan `atar-toast` ostaje montiran unutar glavnog sadržaja. Poziv `show(poruka)` objavljuje potvrdu kroz `role="status"` bez preuzimanja fokusa. Nova potvrda zamenjuje prethodnu i pokreće novi rok od četiri sekunde. Rezultat radnje ostaje vidljiv na parceli. Greške i poruke koje traže odgovor ostaju uz odgovarajuću kontrolu. Poziv `show(poruka, 'error')` objavljuje grešku kroz `role="alert"`. Greška nema rok i zatvara se dugmetom „Zatvori poruku” ili novom porukom.
+
+U aplikaciji postoji jedan `atar-toast` u korenu (`App`), koji prikazuje servis `Notices`. Greške API-ja ne prikazuju komponente nego `problemInterceptor`: svaka greška postaje `ApiError` sa poljem `problem` (RFC 9457) i prikazuje se kao `title. detail`. Izuzeci su `validation-failed`, čije poruke stoje uz polja, i `unauthenticated`, koji rešava osvežavanje sesije. Potvrda uspeha se zadaje uz zahtev: `{ context: notify('…') }`. Zahtev u pozadini nosi `quietly()`.
 
 ## Putanja
 

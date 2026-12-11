@@ -21,10 +21,17 @@
   font: var(--atar-label);
   overflow-wrap: anywhere;
   animation: appear var(--atar-motion-feedback);
+
+  &[data-tone='error'] {
+    padding-inline-end: var(--atar-gap-tight);
+    pointer-events: auto;
+    svg { color: var(--atar-error); }
+  }
 }
 
 svg {
   flex: none;
+  block-size: var(--atar-icon-size);
   inline-size: var(--atar-icon-size);
   color: var(--atar-success);
 }

@@ -18,6 +18,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
+- Greške servera i potvrde radnji prikazuju se na jednom mestu, pri dnu ekrana. Greška ostaje dok je korisnik ne zatvori. Greške unosa stoje uz polje na koje se odnose, a fokus prelazi na prvo takvo polje.
+
 - U detaljima probne parcele moguće je nacrtati ili izmeniti granicu, proveriti približnu površinu i poništiti korake. Potvrđene izmene traju do osvežavanja stranice.
 
 - Mapa sada zauzima ceo radni prostor. Lista parcela i detalji mogu se sklopiti, a na telefonu se otvaraju pri dnu ekrana. Vremenska traka menja prikaz probnih zona i upozorenja do izabranog datuma.
