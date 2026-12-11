@@ -1,0 +1,83 @@
+import { Component, input, model } from '@angular/core';
+
+@Component({
+  selector: 'atar-parcel-timeline',
+  template: `
+    <div class="timeline" role="group" aria-label="Vremenska traka">
+      <div class="atar-inline">
+        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="2" y="3" width="12" height="11" rx="2"/><path d="M5 1v4m6-4v4M2 7h12"/>
+        </svg>
+        <output>{{ days()[index()] }}. oktobar</output>
+        <span class="atar-caption">Promene do ovog datuma</span>
+      </div>
+      <div class="track">
+        <button class="atar-button" type="button" data-icon-only data-variant="ghost"
+          aria-label="Prethodni datum" [attr.aria-disabled]="index() === 0" (click)="step(-1)">
+          <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
+        </button>
+        <div>
+          <input type="range" class="atar-slider" #slider aria-label="Datum pregleda"
+            min="0" [max]="days().length - 1" [value]="index()" [style.--atar-slider-value]="index() / (days().length - 1)"
+            [attr.aria-valuetext]="days()[index()] + '. oktobar'" (input)="index.set(slider.valueAsNumber)">
+          <div class="dates atar-caption">
+            @for (day of days(); track day) {
+              <button type="button" [style.--position]="$index / ($count - 1)" [attr.aria-pressed]="$index === index()" [attr.aria-label]="day + '. oktobar'"
+                (click)="index.set($index)">{{ day }}</button>
+            }
+          </div>
+        </div>
+        <button class="atar-button" type="button" data-icon-only data-variant="ghost"
+          aria-label="Sledeći datum" [attr.aria-disabled]="index() === days().length - 1" (click)="step(1)">
+          <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+        </button>
+      </div>
+    </div>
+  `,
+  styles: `
+    :host { container-type: inline-size; border-block-start: 1px solid var(--atar-divider); }
+    .timeline { padding: var(--atar-gap-control) var(--atar-gap-stack); font: var(--atar-label); }
+    .atar-inline span { margin-inline-start: auto; }
+    .track {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: start;
+      gap: var(--atar-gap-inline);
+      margin-block-start: var(--atar-gap-tight);
+    }
+    output { font-variant-numeric: tabular-nums; }
+    .dates { position: relative; block-size: var(--atar-target-size); }
+    .dates button {
+      position: absolute;
+      inset-inline-start: calc(var(--atar-slider-thumb) / 2 + (100% - var(--atar-slider-thumb)) * var(--position));
+      translate: -50% 0;
+      background: transparent;
+      border: 0;
+      border-radius: var(--atar-control-radius);
+      padding: 0;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      inline-size: var(--atar-target-size);
+      block-size: var(--atar-target-size);
+      color: var(--atar-text-muted);
+      cursor: pointer;
+      @media (hover: hover) and (pointer: fine) { &:hover { background: var(--atar-hover); color: var(--atar-text); } }
+      &[aria-pressed=true] { background: var(--atar-selected); color: var(--atar-action); font-weight: 600; }
+    }
+    button[aria-disabled=true] { opacity: .45; cursor: default; }
+    @container (width < 21rem) { .atar-inline span { display: none; } }
+    @media (max-height: 32rem) {
+      .timeline { display: flex; align-items: center; gap: var(--atar-gap-inline); padding: var(--atar-gap-tight); }
+      .track { flex: 1; margin: 0; }
+      .dates, .atar-inline span, .atar-inline svg { display: none; }
+    }
+  `,
+})
+export class ParcelTimeline {
+  readonly days = input.required<readonly number[]>();
+  readonly index = model.required<number>();
+
+  protected step(direction: number) {
+    this.index.update(current => Math.max(0, Math.min(this.days().length - 1, current + direction)));
+  }
+}

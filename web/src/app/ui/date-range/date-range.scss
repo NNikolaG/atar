@@ -11,7 +11,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-svg { flex: none; inline-size: var(--atar-icon-size); color: var(--atar-text-muted); }
+svg { color: var(--atar-text-muted); }
 form { display: grid; gap: var(--atar-gap-stack); }
 p { margin: 0; }
 .actions { flex-wrap: wrap; justify-content: end; }

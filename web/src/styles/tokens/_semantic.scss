@@ -1,4 +1,14 @@
 :root {
+  --atar-warning: light-dark(var(--atar-ref-amber-700), var(--atar-ref-amber-300));
+  --atar-selected: color-mix(in srgb, var(--atar-action) 9%, var(--atar-surface));
+  --atar-panel-title: 600 var(--atar-ref-type-md)/1.4 var(--atar-ref-font-sans);
+  --atar-caption: 400 var(--atar-ref-type-xs)/1.5 var(--atar-ref-font-sans);
+  --atar-motion-panel: var(--atar-ref-duration-panel) cubic-bezier(.2, .8, .2, 1);
+  --atar-motion-spin: var(--atar-ref-duration-loop) linear;
+  --atar-compact-height: 1.75rem;
+  --atar-target-size: var(--atar-ref-space-6);
+  --atar-icon-stroke: 1.5;
+  --atar-scroll-limit: 12rem;
   color-scheme: light dark;
   --atar-canvas: light-dark(var(--atar-ref-gray-50), var(--atar-ref-gray-950));
   --atar-surface: light-dark(var(--atar-ref-gray-0), var(--atar-ref-gray-900));
@@ -11,7 +21,10 @@
   --atar-popup-shadow: 0 var(--atar-gap-tight) var(--atar-gap-stack) color-mix(in srgb, var(--atar-overlay) 28%, transparent);
   --atar-sidebar-width: 15rem;
   --atar-gallery-width: 54rem;
-  --atar-sidebar-active: color-mix(in srgb, var(--atar-action) 9%, var(--atar-surface));
+  --atar-workspace-width: 72rem;
+  --atar-parcel-panel-width: 17rem;
+  --atar-map-min-height: 23rem;
+  --atar-row-selected: color-mix(in srgb, var(--atar-text) 8%, var(--atar-surface));
   --atar-command-width: 30rem;
   --atar-segment-track: var(--atar-hover);
   --atar-segment-selected: var(--atar-surface);
@@ -20,6 +33,8 @@
   --atar-progress-track: var(--atar-pressed);
   --atar-progress-fill: var(--atar-action);
   --atar-progress-height: var(--atar-ref-space-1);
+  --atar-slider-thumb: var(--atar-ref-space-4);
+  --atar-selection: color-mix(in srgb, var(--atar-action) 30%, transparent);
   --atar-table-heading: var(--atar-text-muted);
   --atar-table-row-hover: var(--atar-canvas);
   --atar-menu-width: 14rem;

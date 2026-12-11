@@ -1,0 +1,68 @@
+<div class="frame">
+  <div #container class="canvas"></div>
+  @if (failed()) {
+    <div class="fallback atar-empty">
+      <span class="atar-caption">Interaktivna mapa nije dostupna. Prikazana je skica.</span>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="selected().outline"/></svg>
+    </div>
+  } @else if (!ready()) {
+    <div class="fallback atar-empty" role="status">Učitavanje mape…</div>
+  } @else {
+    @if (boundaries() && !streets()) {
+      @for (label of labels(); track label.name) {
+        <span class="place atar-caption" aria-hidden="true" [style.left.px]="label.x" [style.top.px]="label.y">{{ label.name }}</span>
+      }
+    }
+    @if (draft()) {
+      <svg class="draft" aria-hidden="true">
+        <polygon [attr.points]="path()" />
+      </svg>
+      <span aria-hidden="true" class="crosshair"></span>
+      @for (point of handles(); track $index) {
+        <button type="button" class="vertex" [style.left.px]="point.x" [style.top.px]="point.y"
+          [attr.aria-pressed]="activeVertex() === $index" [attr.aria-label]="'Tačka ' + ($index + 1)"
+          (click)="vertex.emit($index)"></button>
+      }
+    }
+    <div class="tools atar-surface" role="group" aria-label="Upravljanje mapom">
+      <button type="button" class="atar-button" data-variant="ghost" data-icon-only atarTooltip="Uvećaj mapu" (click)="zoom(1)">
+        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg>
+      </button>
+      <button type="button" class="atar-button" data-variant="ghost" data-icon-only atarTooltip="Umanji mapu" (click)="zoom(-1)">
+        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>
+      </button>
+      <hr class="atar-separator">
+      <button type="button" class="atar-button" data-variant="ghost" data-icon-only atarTooltip="Centriraj parcelu" (click)="fit(false)">
+        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="5"/><path d="M8 1v3m0 8v3M1 8h3m8 0h3"/>
+        </svg>
+      </button>
+      <button type="button" class="atar-button" data-variant="ghost" data-icon-only atarTooltip="Prikaži sve parcele" (click)="fit(true)">
+        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+      </button>
+    </div>
+    <div class="key atar-caption">
+      @if (!streets()) { Skica }
+      <span [style.width.px]="scale().width">{{ scale().text }}</span>
+    </div>
+    @if (streets()) {
+      <a class="credit atar-caption" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+    }
+  }
+</div>
+@if (ready()) {
+  <details class="layers atar-surface" #layers (keydown.escape)="layers.open = false; summary.focus()">
+    <summary #summary>
+      <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="m1 5 7-3 7 3-7 3zM1 8l7 3 7-3M1 11l7 3 7-3"/>
+      </svg>
+      Slojevi
+    </summary>
+    <div role="group" aria-label="Slojevi mape">
+      <label class="atar-check"><input type="checkbox" [checked]="boundaries()" (change)="boundaries.set(!boundaries())">Granice</label>
+      <label class="atar-check"><input type="checkbox" [checked]="changes()" (change)="changes.set(!changes())">Promene</label>
+      <label class="atar-check"><input type="checkbox" role="switch" [checked]="streets()" (change)="toggleStreets()">OpenStreetMap</label>
+    </div>
+  </details>
+}
+@if (offline()) { <div class="atar-alert" data-tone="warning" role="status">Ulična podloga nije dostupna. Vraćena je skica.</div> }

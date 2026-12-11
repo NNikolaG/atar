@@ -1,4 +1,7 @@
 :root {
+  --atar-ref-amber-700: #865007;
+  --atar-ref-amber-300: #f7c577;
+  --atar-ref-duration-panel: 180ms;
   --atar-ref-gray-0: #ffffff;
   --atar-ref-gray-50: #f7f8fa;
   --atar-ref-gray-100: #eceef2;
@@ -31,7 +34,7 @@
   --atar-ref-radius-md: .625rem;
   --atar-ref-type-xs: .75rem;
   --atar-ref-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
-  --atar-ref-font-sans: Inter, system-ui, sans-serif;
+  --atar-ref-font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
   --atar-ref-type-sm: .8125rem;
   --atar-ref-type-md: .9375rem;
   --atar-ref-type-lg: 1.5rem;

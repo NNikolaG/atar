@@ -4,7 +4,6 @@
   gap: var(--atar-gap-inline);
 }
 
-svg { inline-size: var(--atar-icon-size); }
 
 dialog {
   --atar-dialog-width: var(--atar-command-width);
@@ -29,9 +28,12 @@ input {
   padding: var(--atar-gap-tight) var(--atar-gap-inline);
   border-radius: var(--atar-control-radius);
   &::placeholder { color: var(--atar-text-muted); }
+  /* Jedino polje u modalnom dijalogu: fokus pokazuju kursor i aktivna stavka, kao u paleti komandi. */
+  &:focus-visible { outline: none; }
 }
 
-.search button { font: var(--atar-code); }
+.search button { padding-inline: var(--atar-gap-tight); }
+:host > button kbd { margin-inline-start: var(--atar-gap-tight); }
 
 [ngListbox]:not(:empty) {
   padding: var(--atar-gap-tight);
@@ -39,18 +41,26 @@ input {
   overflow: auto;
 }
 
+.group {
+  padding: var(--atar-gap-inline) var(--atar-gap-control) var(--atar-gap-tight);
+  color: var(--atar-text-muted);
+  font: var(--atar-caption);
+  [role='group']:first-child > & { padding-block-start: var(--atar-gap-tight); }
+}
+
 [ngOption] {
-  justify-content: space-between;
   padding: var(--atar-gap-tight) var(--atar-gap-control);
   min-block-size: var(--atar-control-height);
   font: var(--atar-label);
   border-radius: var(--atar-control-radius);
   cursor: pointer;
 
-  span { visibility: hidden; color: var(--atar-text-muted); }
+  svg { color: var(--atar-text-muted); }
+  span { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  kbd { visibility: hidden; }
   &[data-active='true'] {
     background: var(--atar-hover);
-    span { visibility: visible; }
+    kbd { visibility: visible; }
   }
   @media (hover: hover) and (pointer: fine) {
     &:hover { background: var(--atar-hover); }
@@ -62,4 +72,17 @@ p {
   color: var(--atar-text-muted);
   font: var(--atar-label);
   &:not(:empty) { padding: var(--atar-gap-stack); }
+}
+
+@media (max-width: 23rem) {
+  :host > button {
+    inline-size: var(--atar-control-height);
+    padding: 0;
+    justify-content: center;
+
+    span, kbd { display: none; }
+  }
+}
+@media (max-width: 52rem), (pointer: coarse) {
+  :host > button kbd { display: none; }
 }

@@ -1,10 +1,11 @@
 <ng-template #links>
+  <a class="workspace-link" routerLink="/app" (click)="drawer.open && drawer.close()">Otvori aplikaciju ↗</a>
   <nav aria-label="Katalog" class="catalog">
     @for (group of groups; track group.title) {
       <section>
         <h2>{{ group.title }}</h2>
         @for (item of group.pages; track item.path) {
-          <a [routerLink]="'/' + item.path" [attr.aria-current]="page() === item ? 'page' : null"
+          <a class="atar-list-item" [routerLink]="'/' + item.path" [attr.aria-current]="page() === item ? 'page' : null"
             (click)="drawer.open && drawer.close()">
             {{ item.path ? item.title : 'Pregled' }}
           </a>
@@ -38,7 +39,7 @@
       </ol>
     </nav>
     <atar-command-palette #palette [commands]="commands()" (selected)="runCommand($event)" />
-    <atar-select class="compact" label="Tema" [options]="themes" value="system" (valueChange)="changeTheme($event)" />
+    <atar-select class="compact" label="Tema" [options]="theme.options" [value]="theme.value()" (valueChange)="theme.change($event)" />
   </header>
   <main>
     <h1 #heading tabindex="-1">{{ page().title }}</h1>

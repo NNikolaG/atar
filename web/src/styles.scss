@@ -1,14 +1,28 @@
 @use 'styles/tokens/reference';
 @use 'styles/tokens/semantic';
 @use 'styles/controls';
+@use 'styles/primitives';
 
 *, *::before, *::after { box-sizing: border-box; }
+html {
+  scrollbar-color: var(--atar-divider) transparent;
+  scrollbar-width: thin;
+  -webkit-text-size-adjust: 100%;
+}
 body {
   margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
+  font-optical-sizing: auto;
+  /* Inter: l sa repom i I sa serifima, da se nazivi i oznake ne mešaju. */
+  font-feature-settings: 'cv05', 'cv08';
   background: var(--atar-canvas);
   color: var(--atar-text);
   font: var(--atar-body);
 }
+::selection { background: var(--atar-selection); }
 :focus-visible {
   outline: var(--atar-focus-width) solid var(--atar-focus);
   outline-offset: var(--atar-focus-width);

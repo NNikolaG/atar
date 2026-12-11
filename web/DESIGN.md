@@ -2,11 +2,45 @@
 
 Interfejs za praćenje parcela koristi kompaktne redove, neutralne površine i jednu indigo akciju. Naslov grupe određuje hijerarhiju. Primarna akcija završava tekući zadatak. Naziv parcele i tekst promene ostaju čitljivi i kada korisnik uveća tekst.
 
+## Okvir aplikacije
+
+Ruta `/app` otvara `/app/parcels`. Okvir u `core/shell` ostaje prikazan dok Angular Router menja sadržaj između parcela i upozorenja. Na većem ekranu dugme u zaglavlju skriva ili prikazuje navigaciju. Do širine 52 rem navigacija se otvara u nativnom dijalogu. Tema važi i za katalog i za aplikaciju do ponovnog učitavanja stranice.
+
+Na `/app/parcels?id=forest` parametar `id` bira parcelu. Pretraga privremeno sužava prikaz, a promena parametara poništava pretragu. Link iz detalja vodi na `/app/alerts?parcel=forest`. Bez parametra prikazana su sva upozorenja. Paleta komandi nudi stranice i pojedinačne parcele. Dugme „Komande” prikazuje prečicu za platformu (⌘K na Apple uređajima, Ctrl K na ostalim), a na dodirnim ekranima je skriva. Površine se prikazuju kroz `HectaresPipe` iz `ui/hectares.ts`: decimalni zarez, nedeljiv razmak pred „ha” i četiri decimale ispod 0,1 ha. Pretraga parcela ima ikonu, a Escape je prazni pre nego što zatvori dijalog.
+
+## Mapa parcela
+
+Mapa zauzima slobodan prostor između zaglavlja aplikacije i vremenske trake. Glavna navigacija je prvobitno sklopljena. Dugmad „Parcele” i „Detalji” nezavisno otvaraju bočne panele. Kada je raspoloživa širina manja od 62 rem, isti sadržaj otvara se u nativnom dijalogu pri dnu ekrana. Escape zatvara dijalog. Pretraga bez rezultata zadržava poslednji izbor i mapu.
+
+Komanda „Slojevi” otvara nativni `details`. Escape sklapa kontrole i vraća fokus na naslov. Prikaz izabrane parcele i pregled svih parcela prilagođavaju se promeni dimenzija mape. Posle ručnog pomeranja ili zumiranja korisnik može da vrati automatsko kadriranje komandom „Centriraj parcelu”.
+
+Vremenska traka koristi nativni klizač, dugmad za susedne datume i direktan izbor dana. Na krajevima opsega dugmad zadržavaju fokus. Izabrani dan je uključen u pregled. Mapa i detalji prikazuju probne promene do tog datuma. Vremenska traka ne menja uličnu podlogu. Početni izbor je poslednji probni datum.
+
+`atar-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima skup `parcels` i izbor `selected`, a događaj `picked` vraća identifikator parcele. Spisak je dostupan i tastaturom. Izbor u spisku ili preko URL-a centrira mapu. Pretraga sužava spisak, dok pregled svih parcela obuhvata ceo skup.
+
+Geometrija u `core/preview-data.ts` koristi izmišljene poligone sa geografskim koordinatama u blizini Kolašina i Mojkovca. Zaglavlje označava probne podatke. Zone promena su primeri, bez veze sa stvarnim upozorenjima ili vlasništvom.
+
+Lokalna skica koristi mrežu sa približnim korakom od 50 m, odnosno 2 km u širem pregledu. Podebljana linija označava izbor. Granice i promene se uključuju nezavisno. Razmera se menja sa zumom. Bez WebGL-a ostaje statična skica. Uključivanje OpenStreetMap podloge šalje zahteve za prikazano područje na `tile.openstreetmap.org`. Izvor je naveden na mapi. Pri grešci se vraća lokalna skica. Za produkcijsku podlogu i snimke potrebno je povezati predviđene izvore pločica.
+
+## Uređivanje probne granice
+
+Dugme „Uredi granicu” u detaljima otvara nacrt izabrane parcele. Zelena linija prati nacrt, a original ostaje vidljiv do potvrde. Klik na mapu dodaje tačku na kraj niza. Dugme na temenu bira tačku za pomeranje ili uklanjanje. Kada mapa ima fokus, strelice pomeraju prikaz, a Enter postavlja tačku na krstić u centru. „Crtaj iznova” prazni nacrt. „Poništi korak” vraća prethodni niz tačaka.
+
+Potvrda zahteva najmanje tri tačke i jednostavan poligon površine bar jednog kvadratnog metra. Prikaz hektara je približan i koristi lokalnu ravansku projekciju. Otkazivanje, promena parcele ili izlazak iz prikaza odbacuju nepotvrđen nacrt. Potvrđene probne izmene postoje u memoriji do ponovnog učitavanja. Ranija upozorenja ostaju u istoriji, a njihove zone se ne prikazuju preko nove geometrije.
+
+## Katalog
+
+Pregled na `/` povezuje kontrole u primer praćenja parcele. Stranica `/tokens` sadrži pretragu tokena. Svaki primer komponente ima adresu `/components/<id>`. Na manjim ekranima dugme „Katalog” otvara navigaciju u nativnom dijalogu. Paleta komandi pretražuje sve stranice.
+
+Spisak u `src/app/gallery/catalog.ts` određuje nazive, putanje, opise, grupe i stavke palete. Angular Router učitava pregled, galeriju tokena i primere na zahtev. Tema i stanje omiljene parcele ostaju zajednički za vreme posete. Lokalni primeri se pri povratku na stranicu pokreću iz početnog stanja.
+
+Kratki šabloni pripadaju dekoratoru `@Component` u istom fajlu kao klasa. Duži šabloni sa više celina koriste zaseban HTML fajl. Stilovi komponente ostaju enkapsulirani. Za zajednički izgled koriste se semantički tokeni, javne klase kontrola i ulazne vrednosti. Ne koristiti `::ng-deep`, zastarele dubinske selektore ni isključivanje enkapsulacije radi menjanja unutrašnjih stilova druge komponente.
+
 ## Ugovor tokena
 
 | Sloj | Izvor | Kada ga koristiti |
 | --- | --- | --- |
-| Referentne vrednosti | `src/styles/tokens/_reference.scss` | Paleta, ritam razmaka, radijusi, tipografija i trajanje. Broj u nazivu razmaka označava broj jedinica od 0,25 rem. |
+| Referentne vrednosti | `src/styles/tokens/_reference.scss` | Paleta, ritam razmaka, radijusi, tipografija i trajanje. Broj u nazivu razmaka označava broj jedinica od 0,25 rem. Font je Inter Variable sa optičkom veličinom (`@fontsource-variable/inter`, lokalno, bez spoljnih zahteva); browser preuzima samo skupove znakova koje stranica koristi. Varijante `cv05` i `cv08` razlikuju l, I i 1. |
 | Semantičke uloge | `src/styles/tokens/_semantic.scss` | Površina, tekst, granica kontrole, akcija, greška i fokus. Ista uloga prati sistemsku temu. |
 | Ugovor kontrola | `--atar-control-*`, lokalni `--atar-button-*` | Deljena visina, unutrašnji razmak i radijus. Varijanta dugmeta menja mapiranje interaktivnih boja. |
 
@@ -27,7 +61,7 @@ Sistemska tema bira kontrast površina. Fokus ima odvojenu konturu. Prelazi boje
 
 ## Pregled tema
 
-Kartica „Tokeni” prikazuje uzorke po semantičkoj ulozi. Širina indigo trake odgovara razmaku u stvarnoj veličini. Uzorci teksta koriste ceo tipografski token, uključujući debljinu i visinu reda. Radijusi su prikazani na jednako velikim površinama radi poređenja.
+Stranica „Tokeni” prikazuje uzorke po semantičkoj ulozi. Širina indigo trake odgovara razmaku u stvarnoj veličini. Uzorci teksta koriste ceo tipografski token, uključujući debljinu i visinu reda. Radijusi su prikazani na jednako velikim površinama radi poređenja.
 
 Pretraga prihvata naziv, CSS izraz, opis ili grupu. Velika slova i dijakritici ne utiču na rezultate. Prazna pretraga vraća sve grupe. Nazivi promenljivih koriste `--atar-code`, font jednake širine znakova.
 
@@ -53,7 +87,7 @@ Primer naziva parcele proverava nativne uslove `required` i `pattern` po izlasku
 
 ## Kartice
 
-Grupa koristi Angular Aria direktive `ngTabs`, `ngTabList`, `ngTab` i `ngTabPanel`. Isto polje `value` povezuje dugme sa panelom. U pregledu dizajn sistema sadržaj je lokalni, pa strelice odmah prikazuju odgovarajući panel. Izabrana kartica ima podvučenu ivicu, a fokus tastature zasebnu konturu. Neaktivni panel ostaje u dokumentu da sačuva unete vrednosti i izbor filtera.
+Grupa koristi Angular Aria direktive `ngTabs`, `ngTabList`, `ngTab` i `ngTabPanel`. Isto polje `value` povezuje dugme sa panelom. U pregledu dizajn sistema sadržaj je lokalni, pa strelice odmah prikazuju odgovarajući panel. Izabrana kartica ima podvučenu ivicu, a fokus tastature zasebnu konturu. Sadržaj panela koristi `ng-template ngTabContent`. Opcija `preserveContent` čuva unete vrednosti pri promeni kartice.
 
 ## Meni akcija
 
@@ -79,9 +113,9 @@ Kratko stanje se prikazuje kroz `.atar-badge`. Podrazumevana oznaka je neutralna
 
 Jedan `atar-toast` ostaje montiran unutar glavnog sadržaja. Poziv `show(poruka)` objavljuje potvrdu kroz `role="status"` bez preuzimanja fokusa. Nova potvrda zamenjuje prethodnu i pokreće novi rok od četiri sekunde. Rezultat radnje ostaje vidljiv na parceli. Greške i poruke koje traže odgovor ostaju uz odgovarajuću kontrolu.
 
-## Putanja i kartice
+## Putanja
 
-`nav.atar-breadcrumbs` sadrži uređenu listu. Prethodni nivoi su linkovi, a poslednja stavka ima `aria-current="page"`. Razdelnici su dekorativni. U galeriji link „Atar” vodi do glavnog naslova, a poslednja stavka prati izbor Angular Aria kartice.
+`nav.atar-breadcrumbs` sadrži uređenu listu. Prethodni nivoi su linkovi, a poslednja stavka ima `aria-current="page"`. Razdelnici su dekorativni. U galeriji link „Atar” vodi na pregled, a poslednja stavka prati aktivnu rutu.
 
 ## Grupa sklopivih odeljaka
 
@@ -95,7 +129,7 @@ Za kratak izbor jedne vrednosti u okviru radio grupe koristi se `.atar-segments`
 
 Jedna instanca `atar-command-palette` u zaglavlju prima `commands` sa jedinstvenim vrednostima `value` i vidljivim nazivima `label`. Događaj `selected` vraća vrednost izabrane komande. Roditelj izvršava akciju.
 
-Dugme „Komande”, Ctrl + K ili ⌘ + K otvaraju nativni dijalog. Prečica ne otvara dodatni dijalog preko postojećeg. Angular Aria povezuje polje za pretragu sa listom opcija. Pretraga koristi ista pravila kao galerija tokena, pa „pracenje” pronalazi „praćenje”. Strelice menjaju aktivnu stavku, Enter je izvršava, a Escape zatvara dijalog. Svako otvaranje počinje praznom pretragom i bez prethodnog izbora. Pri prelasku na drugu karticu fokus prati odredište.
+Dugme „Komande”, Ctrl + K ili ⌘ + K otvaraju nativni dijalog. Prečica ne otvara dodatni dijalog preko postojećeg. Angular Aria povezuje polje za pretragu sa listom opcija. Pretraga koristi ista pravila kao galerija tokena, pa „pracenje” pronalazi „praćenje”. Strelice menjaju aktivnu stavku, Enter je izvršava, a Escape zatvara dijalog. Svako otvaranje počinje praznom pretragom i bez prethodnog izbora. Pri prelasku na drugu stranicu fokus prelazi na njen naslov.
 
 ## Pomoć uz kontrolu
 
@@ -132,3 +166,30 @@ Za pojedinačan datum koristi se `input.atar-input[type="date"]` sa vidljivom oz
 ## Napredak
 
 Nativni `progress.atar-progress` ima pristupačan naziv. Za položaj u rezultatima `value` je trenutna stranica, a `max` ukupan broj stranica. Za učitavanje nepoznatog trajanja izostavlja se `value`. U režimu smanjenog kretanja traka miruje, a tekst „Učitavanje promena…” ostaje vidljiv. Boje određuju `--atar-progress-track` i `--atar-progress-fill`.
+
+## Raspored i gustina
+
+Zajedničke klase su u `src/styles/_primitives.scss`. Za niz po vertikali koristi se `.atar-stack`, a za grupu koja se prelama u sledeći red `.atar-inline`. Površina `.atar-surface` definiše podlogu i ivicu. Panel `.atar-panel` dodaje unutrašnji razmak. Za zbijenu listu unutar panela postavi `data-density="compact"`. Naslov panela koristi `--atar-panel-title`, a pomoćni tekst `--atar-caption`.
+
+Vodoravni razdelnik je `hr.atar-separator`. Uspravni ima ulogu `separator` i `aria-orientation="vertical"`. Oblast `.atar-scroll` ima pristupačan naziv i fokus za pomeranje tastaturom. Dugme `.atar-list-item` koristi `aria-pressed` za izbor koji se može poništiti. Aktivna veza koristi `aria-current="page"`. Izabrani red ima neutralnu podlogu `--atar-row-selected` i težinu teksta 600. Redovi imaju ravne uglove, bez bočne trake i senke. Fokus tastature zadržava zaseban obris. Pritisak traje dok se drži dugme, a fokus je nezavisan od izbora.
+
+Grupa `.atar-button-group` sa nazivom i ulogom `group` zadržava svako dugme u redosledu tastera Tab. Za jednu stanicu u redosledu koristi se `.atar-toolbar` sa Angular Aria direktivama `ngToolbar` i `ngToolbarWidget`. Strelice menjaju fokus.
+
+## Podeljeni prikaz i detalji
+
+`atar-split-panel` prima `label` i projektovani sadržaj sa atributima `startPane` i `endPane`. Model `position` predstavlja procenat širine prvog dela od 20 do 80. Podrazumevana vrednost je 50. Strelice menjaju širinu za pet procentnih poena. Home i End biraju granice. Uz prevlačenje ponuditi i dugmad za promenu odnosa jednim klikom.
+
+Bočni panel koristi `dialog.atar-dialog.atar-drawer`, naslov povezan pomoću `aria-labelledby`, poziv `showModal()` i vidljivo dugme za zatvaranje. Escape vraća fokus pokretaču. Senka `--atar-popup-shadow` razdvaja izdignutu površinu od sadržaja. Ulazak panela i rotacija indikatora rada uključuju se samo kada korisnik dozvoljava kretanje.
+
+## Unos i povratne informacije
+
+- `textarea.atar-input` dozvoljava promenu visine. Za brojčanu skalu koristi se `input.atar-slider[type="range"]` sa oznakom, granicama i korakom. Kada je bitna jedinica, prikazuje se uz vrednost i u `aria-valuetext`. Popunjeni deo staze prati `--atar-slider-value` (udeo od 0 do 1) koji postavlja potrošač, npr. `[style.--atar-slider-value]="value() / 100"`. Oznake ispod klizača poravnavaju se sa središtem ručice, ne sa krajevima staze.
+- `atar-file-picker` prima `label`, `disabled` i `accept` kao niz ekstenzija sa tačkom razdvojenih zarezima. Model `file` vraća jedan lokalni fajl ili `null`. Nevažeći izbor briše prethodni. Provera ekstenzije služi za povratnu informaciju. Čitanje, provera sadržaja i slanje pripadaju funkcionalnosti uvoza.
+- `.atar-chip` sadrži naziv filtera i dugme sa nazivom koji uključuje filter. Nakon uklanjanja fokus prelazi na sledeće ili prethodno dugme, a na kraju na akciju za vraćanje filtera.
+- `atar-avatar` prima `name` i opcionu adresu slike `src`. Ako slika nedostaje ili ne može da se učita, prikazuje inicijale.
+- `.atar-alert` ostaje uz sadržaj. Vrednosti `data-tone` su `info`, `success`, `warning` i `error`. Naslov prenosi stanje bez oslanjanja na boju. Za prazan rezultat `.atar-empty` navodi razlog i dostupnu akciju.
+- `.atar-spinner` je dekorativan uz tekst radnje. Svaki taster prečice koristi poseban `kbd.atar-kbd`. Linijske ikonice koriste `svg.atar-icon`, koordinatni sistem 16 × 16 i debljinu poteza `--atar-icon-stroke`.
+
+## Provera stanja
+
+Na `/components/states` proveriti sve tri varijante dugmeta, polja za unos, grešku, nedostupnost, režim čitanja i izbor stavke. U svetloj i tamnoj temi proveriti prelazak pokazivačem, pritisak i fokus tastaturom. Složene kontrole proveriti na sopstvenim stranicama, uključujući otvaranje, zatvaranje, granice vrednosti i povratak fokusa.

@@ -1,6 +1,6 @@
 import { Listbox } from '@angular/aria/listbox';
 import { TestBed } from '@angular/core/testing';
-import { CommandPalette } from './command-palette';
+import { CommandPalette, groupCommands } from './command-palette';
 
 describe('CommandPalette', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -52,5 +52,17 @@ describe('CommandPalette', () => {
     dialog.open = false;
     expect(trigger()).toBe(true);
     expect(dialog.open).toBe(true);
+  });
+});
+
+describe('groupCommands', () => {
+  it('keeps first-seen group order and the order inside each group', () => {
+    const groups = groupCommands([
+      { value: 'a', label: 'A', group: 'Parcele' },
+      { value: 'b', label: 'B' },
+      { value: 'c', label: 'C', group: 'Parcele' },
+    ]);
+    expect(groups.map(group => group.name)).toEqual(['Parcele', '']);
+    expect(groups[0].commands.map(command => command.value)).toEqual(['a', 'c']);
   });
 });

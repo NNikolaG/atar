@@ -6,8 +6,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
     <div role="status" aria-atomic="true">
       @if (message()) {
         <div class="notice">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
             <circle cx="8" cy="8" r="7"/>
             <path d="m5 8 2 2 4-4"/>
           </svg>

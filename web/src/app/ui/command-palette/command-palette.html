@@ -1,24 +1,34 @@
-<button type="button" class="atar-button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"
+<button type="button" class="atar-button" aria-haspopup="dialog" aria-label="Komande" aria-keyshortcuts="Control+k Meta+k"
   (click)="open()">
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+  <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
     <circle cx="6.7" cy="6.7" r="4.7"/><path d="m10.2 10.2 4 4"/>
   </svg>
-  Komande
+  <span>Komande</span>
+  <kbd class="atar-kbd" aria-hidden="true">{{ shortcutLabel }}</kbd>
 </button>
 <dialog #dialog class="atar-dialog" aria-label="Komande">
   <div class="search">
     <input (keydown.escape)="dialog.close()" ngCombobox #search="ngCombobox" [alwaysExpanded]="true" [(value)]="query"
       aria-label="Pretraži komande" placeholder="Pretraži komande" autocomplete="off" autofocus>
-    <button type="button" class="atar-button" data-variant="ghost" aria-label="Esc – zatvori komande"
-      (click)="dialog.close()">Esc</button>
+    <button type="button" class="atar-button" data-variant="ghost" aria-label="Zatvori komande" aria-keyshortcuts="Escape"
+      (click)="dialog.close()"><kbd class="atar-kbd" aria-hidden="true">Esc</kbd></button>
   </div>
   <ng-template ngComboboxPopup [combobox]="search">
     <div ngListbox ngComboboxWidget #list="ngListbox" aria-label="Dostupne komande"
       focusMode="activedescendant" selectionMode="explicit" [tabindex]="-1"
       [activeDescendant]="list.activeDescendant()" (valueChange)="choose($event)">
-      @for (command of matches(); track command.value) {
-        <div ngOption [value]="command.value" [label]="command.label">
-          {{ command.label }} <span aria-hidden="true">↵</span>
+      @for (group of groups(); track group.name; let g = $index) {
+        <div role="group" [attr.aria-labelledby]="group.name ? 'command-group-' + g : null">
+          @if (group.name) { <div class="group" [id]="'command-group-' + g">{{ group.name }}</div> }
+          @for (command of group.commands; track command.value) {
+            <div ngOption [value]="command.value" [label]="command.label">
+              @if (command.icon) {
+                <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="command.icon"/></svg>
+              }
+              <span>{{ command.label }}</span>
+              <kbd class="atar-kbd" aria-hidden="true">↵</kbd>
+            </div>
+          }
         </div>
       }
     </div>

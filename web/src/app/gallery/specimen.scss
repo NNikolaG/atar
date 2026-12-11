@@ -42,7 +42,7 @@ output { color: var(--atar-text-muted); }
 output:empty, .atar-field-error:empty { display: none; }
 dialog h2 { margin-block-end: var(--atar-gap-stack); }
 progress { margin-block-start: var(--atar-gap-inline); }
-input[type='range'] { inline-size: 100%; accent-color: var(--atar-action); }
+
 .atar-skeleton { inline-size: 60%; &:last-child { inline-size: 35%; } }
 .target {
   justify-content: space-between;

@@ -1,5 +1,0 @@
-<ng-content />
-<ng-template [cdkConnectedOverlay]="{origin, positions, usePopover: 'inline', push: true}"
-  [cdkConnectedOverlayOpen]="visible()" (detach)="hide()" (overlayOutsideClick)="hide()">
-  <div role="tooltip" (pointerenter)="show()" (pointerleave)="leave()">{{ atarTooltip() }}</div>
-</ng-template>

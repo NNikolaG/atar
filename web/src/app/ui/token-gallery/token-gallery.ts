@@ -32,6 +32,8 @@ export class TokenGallery {
         { label: 'Klizač prekidača', token: '--atar-switch-thumb' },
         { label: 'Pozadina opisa', token: '--atar-tooltip-surface' },
         { label: 'Tekst opisa', token: '--atar-tooltip-text' },
+        { label: 'Upozorenje', token: '--atar-warning' },
+        { label: 'Izabrana stavka', token: '--atar-row-selected' },
         { label: 'Greška', token: '--atar-error' },
         { label: 'Prelazak pokazivačem', token: '--atar-hover' },
         { label: 'Pozadina segmenata', token: '--atar-segment-track' },
@@ -51,6 +53,8 @@ export class TokenGallery {
       title: 'Tipografija',
       kind: 'type',
       samples: [
+        { label: 'Naslov panela', token: '--atar-panel-title' },
+        { label: 'Pomoćni tekst ispod naslova', token: '--atar-caption' },
         { label: 'Pregled parcele', token: '--atar-heading' },
         { label: 'Promena je zabeležena uz prilazni put.', token: '--atar-body' },
         { label: 'Praćenje aktivno', token: '--atar-badge' },
@@ -68,6 +72,34 @@ export class TokenGallery {
         { label: 'Redovi obrasca', token: '--atar-gap-stack' },
         { label: 'Unutar panela', token: '--atar-gap-panel' },
         { label: 'Između celina', token: '--atar-gap-section' },
+      ],
+    },
+    {
+      title: 'Veličine',
+      kind: 'size',
+      samples: [
+        { label: 'Visina kontrole', token: '--atar-control-height' },
+        { label: 'Zbijeni red', token: '--atar-compact-height' },
+        { label: 'Ikonica', token: '--atar-icon-size' },
+        { label: 'Cilj za dodir', token: '--atar-target-size' },
+      ],
+    },
+    {
+      title: 'Senke',
+      kind: 'shadow',
+      samples: [
+        { label: 'Izdignuta površina', token: '--atar-popup-shadow' },
+        { label: 'Segment i prečica', token: '--atar-segment-shadow' },
+      ],
+    },
+    {
+      title: 'Kretanje',
+      kind: 'motion',
+      samples: [
+        { label: 'Pritisak', token: '--atar-motion-feedback' },
+        { label: 'Otvaranje panela', token: '--atar-motion-panel' },
+        { label: 'Obrada', token: '--atar-motion-spin' },
+        { label: 'Napredak', token: '--atar-motion-progress' },
       ],
     },
     {

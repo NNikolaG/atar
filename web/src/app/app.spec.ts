@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { routes } from './app.routes';
 import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [provideRouter(routes)],
     })
       .compileComponents();
   });
@@ -19,8 +20,76 @@ describe('App', () => {
 
   it('should render title', async () => {
     const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/');
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Kontrole');
+  });
+
+  it('loads a component by URL and marks only the current sidebar link', async () => {
+    const fixture = TestBed.createComponent(App);
+    const root: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/components/button');
+    await fixture.whenStable();
+    expect(root.querySelector('h1')?.textContent).toBe('Dugme');
+    expect(root.querySelectorAll('aside [aria-current="page"]')).toHaveLength(1);
+    expect(root.querySelectorAll('atar-specimen button')).toHaveLength(3);
+    root.querySelector<HTMLInputElement>('atar-specimen input[role="switch"]')!.click();
+    await fixture.whenStable();
+    expect(root.querySelectorAll('atar-specimen button:disabled')).toHaveLength(3);
+    await router.navigateByUrl('/tokens');
+    await fixture.whenStable();
+    expect(root.querySelector('atar-token-gallery')).toBeTruthy();
+    expect(root.querySelector('atar-specimen')).toBeNull();
+  });
+
+  it('opens parcels by URL and keeps the shell while switching to alerts', async () => {
+    const fixture = TestBed.createComponent(App);
+    const root: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/app');
+    await fixture.whenStable();
+    expect(router.url).toBe('/app/parcels');
+    const shell = root.querySelector('atar-shell');
+    expect(shell).toBeTruthy();
+    const search = root.querySelector<HTMLInputElement>('input[type=search]')!;
+    search.value = 'livada';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(root.querySelectorAll('atar-parcels nav a')).toHaveLength(1);
+    await router.navigateByUrl('/app/parcels?id=forest');
+    await fixture.whenStable();
+    expect(root.querySelector('section h2')?.textContent).toBe('Crni bor');
+    await router.navigateByUrl('/app/alerts?parcel=forest');
+    await fixture.whenStable();
+    expect(root.querySelector('atar-shell')).toBe(shell);
+    expect(root.querySelectorAll('article')).toHaveLength(1);
+    expect(root.querySelector('article h2')?.textContent).toBe('Moguća seča');
+  });
+
+  it('updates alert visibility by day without replacing the map or losing the selection', async () => {
+    const fixture = TestBed.createComponent(App);
+    const root: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/app/parcels?id=meadow');
+    await fixture.whenStable();
+    const map = root.querySelector('atar-parcel-map');
+    const click = async (label: string) => {
+      root.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click();
+      await fixture.whenStable();
+    };
+    await click('15. oktobar');
+    expect(root.querySelector('.notice')).toBeNull();
+    await click('Sledeći datum');
+    expect(root.querySelector('.notice')?.textContent).toContain('Promena vegetacije');
+    await click('Detalji parcele');
+    expect(root.querySelector('#parcel-details')).toBeNull();
+    await click('Detalji parcele');
+    expect(root.querySelector('h1')?.textContent).toBe('Gornja livada');
+    expect(root.querySelector('atar-parcel-map')).toBe(map);
   });
 });

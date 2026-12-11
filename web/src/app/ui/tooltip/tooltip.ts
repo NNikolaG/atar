@@ -4,7 +4,13 @@ import { Component, DestroyRef, ElementRef, inject, input, signal } from '@angul
 @Component({
   selector: 'button[atarTooltip]',
   imports: [CdkConnectedOverlay],
-  templateUrl: './tooltip.html',
+  template: `
+    <ng-content />
+    <ng-template [cdkConnectedOverlay]="{origin, positions, usePopover: 'inline', push: true}"
+      [cdkConnectedOverlayOpen]="visible()" (detach)="hide()" (overlayOutsideClick)="hide()">
+      <div role="tooltip" (pointerenter)="show()" (pointerleave)="leave()">{{ atarTooltip() }}</div>
+    </ng-template>
+  `,
   styleUrl: './tooltip.scss',
   host: {
     '[attr.aria-label]': 'atarTooltip()',

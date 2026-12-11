@@ -1,0 +1,86 @@
+:host {
+  display: grid;
+  grid-template-columns: var(--atar-sidebar-width) minmax(0, 1fr);
+  min-block-size: 100dvh;
+}
+aside, dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--atar-gap-panel);
+  background: var(--atar-canvas);
+  padding: var(--atar-gap-control);
+  block-size: 100dvh;
+  overflow: auto;
+  border-inline-end: 1px solid var(--atar-divider);
+}
+aside { position: sticky; top: 0; }
+dialog.atar-dialog {
+  margin: 0;
+  border-radius: 0;
+  inline-size: var(--atar-sidebar-width);
+  max-block-size: 100dvh;
+}
+a { text-decoration: none; }
+.brand {
+  display: flex;
+  align-items: center;
+  color: var(--atar-text);
+  gap: var(--atar-gap-inline);
+  font: var(--atar-panel-title);
+  padding: var(--atar-gap-inline);
+  svg { color: var(--atar-action); inline-size: var(--atar-gap-panel); block-size: var(--atar-gap-panel); }
+}
+nav span { margin-inline-start: auto; font: var(--atar-code); }
+.catalog { margin-block-start: auto; color: var(--atar-text-muted); }
+.workspace { background: var(--atar-surface); }
+header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--atar-gap-inline);
+  border-block-end: 1px solid var(--atar-divider);
+  padding: var(--atar-gap-control) var(--atar-gap-stack);
+}
+atar-command-palette { margin-inline-start: auto; }
+.mobile { display: none; }
+main {
+  padding: var(--atar-gap-panel);
+  max-inline-size: var(--atar-workspace-width);
+  margin-inline: auto;
+  &:focus { outline: none; }
+}
+@media (min-width: 52.01rem) {
+  :host(.collapsed) { grid-template-columns: minmax(0, 1fr); }
+  :host(.collapsed) aside { display: none; }
+}
+@media (max-width: 52rem) {
+  :host { grid-template-columns: minmax(0, 1fr); }
+  aside, button.desktop { display: none; }
+  .mobile { display: inline-grid; }
+  main { padding: var(--atar-gap-stack); }
+  header { padding: var(--atar-gap-inline); }
+}
+@media (max-width: 24rem) {
+  header { gap: var(--atar-gap-tight); }
+  header .atar-badge { display: none; }
+}
+
+.wordmark { font: var(--atar-panel-title); }
+@media (min-width: 52.01rem) {
+  :host:not(.collapsed) .wordmark { display: none; }
+}
+@media (max-width: 23rem) {
+  .wordmark { display: none; }
+}
+.workspace:has(atar-parcels) {
+  display: grid;
+  block-size: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  main {
+    margin: 0;
+    padding: 0;
+    max-inline-size: none;
+    min-block-size: 0;
+  }
+}

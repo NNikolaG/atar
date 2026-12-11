@@ -1,7 +1,7 @@
 <section class="preview" aria-label="Interaktivni primer">
   <div class="bar">
     <h2>Primer</h2>
-    @if (['button', 'input', 'checkbox', 'switch', 'radio', 'segments', 'select', 'multi-select', 'date'].includes(id)) {
+    @if (['button', 'input', 'checkbox', 'switch', 'radio', 'segments', 'select', 'multi-select', 'date', 'file-picker', 'textarea', 'slider', 'chip'].includes(id)) {
       <label class="atar-check">
         <input type="checkbox" role="switch" (change)="disabled.set(lock.checked)" #lock>
         Onemogući
@@ -10,6 +10,16 @@
   </div>
   <div class="body">
     @switch (id) {
+      @case ('stack')
+      @case ('inline')
+      @case ('surface')
+      @case ('panel')
+      @case ('toolbar')
+      @case ('button-group')
+      @case ('separator')
+      @case ('scroll')
+      @case ('split')
+      @case ('list-item') { <atar-layout-examples [id]="id" /> }
       @case ('button') {
         <div class="row">
           @for (action of ['Sačuvaj', 'Otkaži', 'Preskoči']; track action) {
@@ -38,10 +48,10 @@
         <label class="atar-check"><input type="checkbox" role="switch" [disabled]="disabled()">Šalji obaveštenja</label>
       }
       @case ('radio') {
-        <fieldset class="atar-radio-group" [disabled]="disabled()">
+        <fieldset class="atar-radio-group">
           <legend>Učestalost izveštaja</legend>
-          <label class="atar-check"><input type="radio" name="frequency" checked>Dnevno</label>
-          <label class="atar-check"><input type="radio" name="frequency">Nedeljno</label>
+          <label class="atar-check"><input type="radio" name="frequency" [disabled]="disabled()" checked>Dnevno</label>
+          <label class="atar-check"><input type="radio" name="frequency" [disabled]="disabled()">Nedeljno</label>
         </fieldset>
       }
       @case ('segments') {
@@ -55,7 +65,7 @@
         </fieldset>
       }
       @case ('select') {
-        <atar-select label="Lokacija" [options]="options" [disabled]="disabled()" (valueChange)="result.set($event)" />
+        <atar-select label="Lokacija" [options]="options" [disabled]="disabled()" />
         <atar-select label="Podrazumevana lokacija" value="east" [options]="options" [disabled]="disabled()" />
       }
       @case ('multi-select') {
@@ -66,7 +76,6 @@
         <label class="atar-field">Izabrani datum<input type="date" class="atar-input" value="2026-12-08" [disabled]="disabled()"></label>
       }
       @case ('date-range') {
-        <atar-date-range />
         <atar-date-range [value]="{start: '2026-11-29', end: '2026-12-08'}" />
       }
       @case ('breadcrumbs') {
@@ -80,11 +89,15 @@
             <button ngTab type="button" value="name">Parcela</button>
             <button ngTab type="button" value="notes">Beleške</button>
           </div>
-          <div ngTabPanel value="name">
-            <label class="atar-field">Naziv parcele<input class="atar-input" value="Gornja livada"></label>
+          <div ngTabPanel value="name" [preserveContent]="true">
+            <ng-template ngTabContent>
+              <label class="atar-field">Naziv parcele<input class="atar-input" value="Gornja livada"></label>
+            </ng-template>
           </div>
-          <div ngTabPanel value="notes">
-            <label class="atar-field">Beleška<input class="atar-input" placeholder="Unesi belešku"></label>
+          <div ngTabPanel value="notes" [preserveContent]="true">
+            <ng-template ngTabContent>
+              <label class="atar-field">Beleška<input class="atar-input" placeholder="Unesi belešku"></label>
+            </ng-template>
           </div>
         </div>
       }
@@ -101,7 +114,7 @@
       @case ('menu') {
         <div class="row">Gornja livada
           <atar-action-menu label="Akcije za Gornju livadu" [actions]="parcel.parcelActions()"
-            (selected)="result.set(parcel.handleAction($event) ?? '')" />
+            (selected)="result.set(parcel.handleAction($event))" />
         </div>
         <output>{{ result() }}</output>
       }
@@ -109,7 +122,7 @@
         <div class="row target" (contextmenu)="menu.openContext($event)">
           Gornja livada
           <atar-action-menu #menu label="Akcije za Gornju livadu" [actions]="parcel.parcelActions()"
-            (selected)="result.set(parcel.handleAction($event) ?? '')" />
+            (selected)="result.set(parcel.handleAction($event))" />
         </div>
         <output>{{ result() }}</output>
       }
@@ -123,7 +136,7 @@
           <div class="row">
             <button type="button" class="atar-button" (click)="confirm.close()">Otkaži</button>
             <button type="button" class="atar-button" data-variant="primary"
-              (click)="result.set(parcel.handleAction('pause') ?? ''); confirm.close()">Potvrdi</button>
+              (click)="result.set(parcel.handleAction('pause')); confirm.close()">Potvrdi</button>
           </div>
         </dialog>
         <output>{{ result() }}</output>
@@ -134,7 +147,7 @@
       }
       @case ('tooltip') {
         <button type="button" class="atar-button" data-icon-only [atarTooltip]="parcel.parcelActions()[0].label"
-          (click)="result.set(parcel.handleAction('pin') ?? '')">
+          (click)="result.set(parcel.handleAction('pin'))">
           <svg viewBox="0 0 16 16" stroke="currentColor" [attr.fill]="parcel.pinned() ? 'currentColor' : 'none'" aria-hidden="true">
             <path d="m8 1 2 4.5 5 .6-3.8 3.5 1 5L8 12l-4.2 2.6 1-5L1 6.1l5-.6z"/>
           </svg>
@@ -164,7 +177,7 @@
         <label>Obrada snimaka · {{ progress() }}%
           <progress class="atar-progress" max="100" [value]="progress()"></progress>
         </label>
-        <input #range type="range" aria-label="Procenat obrade" [value]="progress()" (input)="progress.set(range.valueAsNumber)">
+        <input class="atar-slider" #range type="range" aria-label="Procenat obrade" [value]="progress()" [style.--atar-slider-value]="progress() / 100" (input)="progress.set(range.valueAsNumber)">
         <label>Čekanje na snimak<progress class="atar-progress"></progress></label>
       }
       @case ('skeleton') {
@@ -175,6 +188,7 @@
           @else { <span>{{ option.label }}</span> }
         }
       }
+      @default { <atar-control-examples [id]="id" [disabled]="disabled()" /> }
     }
   </div>
 </section>

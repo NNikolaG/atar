@@ -4,9 +4,27 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ## [Neobjavljeno]
 
+### Izmenjeno
+
+- Interfejs koristi font Inter, učitan iz same aplikacije. Slova l, I i broj 1 se jasno razlikuju.
+
+- Klizač vremenske trake ima tanku stazu i uokvirenu ručicu, a datumi ispod njega stoje tačno ispod položaja ručice. Dugme „Komande” prikazuje prečicu ⌘K ili Ctrl K. Paleta komandi grupiše stavke (Navigacija, Parcele) i prikazuje ikone. Pretraga parcela ima ikonu i prazni se tasterom Escape. Površine se svuda pišu na isti način („4,8 ha”) i ne prelamaju se pred jedinicom.
+
+- Izabrani redovi u listama i navigaciji imaju neutralnu pozadinu, bez leve linije, zaobljenih uglova i podebljanja, pa se tekst ne pomera pri izboru.
+
 ### Dodato
 
-- U pregledu promena moguće je izabrati jedan dan ili period i listati rezultate po tri reda. Traka prikazuje položaj u rezultatima ili učitavanje. Galerija ima 43 uzorka tokena.
+- U detaljima probne parcele moguće je nacrtati ili izmeniti granicu, proveriti približnu površinu i poništiti korake. Potvrđene izmene traju do osvežavanja stranice.
+
+- Mapa sada zauzima ceo radni prostor. Lista parcela i detalji mogu se sklopiti, a na telefonu se otvaraju pri dnu ekrana. Vremenska traka menja prikaz probnih zona i upozorenja do izabranog datuma.
+
+- Mapa parcela pokazuje probne granice i zone promena. Podržava izbor parcele na mapi, zumiranje, centriranje, pregled svih parcela i opcionu OpenStreetMap podlogu. Bez WebGL-a dostupna je statična skica.
+
+- Na `/app` dostupan je radni prostor sa probnim parcelama i upozorenjima. Parcele se mogu pretražiti po nazivu, mestu i tipu. Paleta komandi otvara parcelu, a detalji i upozorenja povezuju se direktnim linkovima. Izbor teme ostaje sačuvan pri prelasku između aplikacije i kataloga tokom posete.
+
+- Katalog dizajn sistema ima bočnu navigaciju, mobilni meni, 45 primera i stranicu za poređenje stanja kontrola. Dodati su podeljeni i bočni panel, traka alata, lokalni izbor fajla, klizač i poruke uz sadržaj. Paleta komandi otvara stranice po nazivu. Pregled, primeri i tokeni učitavaju se na zahtev.
+
+- U pregledu promena moguće je izabrati jedan dan ili period i listati rezultate po tri reda. Traka prikazuje položaj u rezultatima ili učitavanje. Galerija ima 57 uzoraka tokena, uključujući veličine, senke i kretanje.
 
 - Promene na parceli mogu se filtrirati po više lokacija i sortirati po vrsti ili lokaciji. Dugme za pomoć objašnjava filtere. Desni klik na „Gornju livadu” otvara meni akcija. Galerija sada ima 41 uzorak tokena.
 

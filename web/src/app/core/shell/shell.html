@@ -1,0 +1,47 @@
+<ng-template #navigation>
+  <a class="brand" routerLink="/app" (click)="drawer.close()">
+    <svg viewBox="0 0 24 24" class="atar-icon" aria-hidden="true">
+      <path d="M2 6 14 2l8 5-3 12-10 3-7-7zM2 15l11-4 1-9m-1 9 6 8"/>
+    </svg> Atar
+  </a>
+  <nav aria-label="Glavna navigacija">
+    @for (link of links; track link.value) {
+      <a class="atar-list-item" [routerLink]="link.value" routerLinkActive="active"
+        ariaCurrentWhenActive="page" (click)="drawer.close()">
+        <svg viewBox="0 0 16 16" class="atar-icon" aria-hidden="true"><path [attr.d]="link.path"/></svg>
+        {{ link.label }} <span>{{ link.count }}</span>
+      </a>
+    }
+  </nav>
+  <a class="catalog atar-list-item" routerLink="/" (click)="drawer.close()">
+    <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2 2h5v5H2zM10 2h4v5h-4zM2 10h5v4H2zM10 10h4v4h-4z"/>
+    </svg>
+    Dizajn sistem
+  </a>
+</ng-template>
+<aside id="navigation"><ng-container [ngTemplateOutlet]="navigation" /></aside>
+<dialog #drawer aria-label="Navigacija" class="atar-dialog">
+  <button class="atar-button" type="button" (click)="drawer.close()">Zatvori</button>
+  <ng-container [ngTemplateOutlet]="navigation" />
+</dialog>
+<div class="workspace">
+  <header>
+    <button class="atar-button desktop" data-icon-only data-variant="ghost" type="button"
+      [attr.aria-label]="collapsed() ? 'Prikaži navigaciju' : 'Sakrij navigaciju'"
+      aria-controls="navigation" [attr.aria-expanded]="!collapsed()" (click)="collapsed.set(!collapsed())">
+      <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M6 2v12"/>
+      </svg>
+    </button>
+    <button class="atar-button mobile" type="button" aria-label="Otvori navigaciju" aria-haspopup="dialog"
+      data-icon-only data-variant="ghost" (click)="drawer.showModal()">
+      <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+    </button>
+    <strong class="wordmark">Atar</strong>
+    <span class="atar-badge">Probni podaci</span>
+    <atar-command-palette [commands]="commands" (selected)="navigate($event)" />
+    <atar-select class="compact" label="Tema" [options]="theme.options" [value]="theme.value()" (valueChange)="theme.change($event)" />
+  </header>
+  <main #main tabindex="-1"><router-outlet (activate)="focusContent()" /></main>
+</div>

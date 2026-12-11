@@ -12,11 +12,11 @@ export class ParcelExample {
   handleAction(action: string) {
     if (action === 'pin') {
       this.pinned.update(value => !value);
-      return (this.pinned() ? 'Parcela je dodata u omiljene.' : 'Parcela je uklonjena iz omiljenih.');
+      return this.pinned() ? 'Parcela je dodata u omiljene.' : 'Parcela je uklonjena iz omiljenih.';
     } else if (action === 'pause') {
       this.paused.update(value => !value);
-      return (this.paused() ? 'Praćenje je pauzirano.' : 'Praćenje je nastavljeno.');
+      return this.paused() ? 'Praćenje je pauzirano.' : 'Praćenje je nastavljeno.';
     }
-    return undefined;
+    return '';
   }
 }

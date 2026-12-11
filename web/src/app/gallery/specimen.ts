@@ -1,5 +1,5 @@
 import { AccordionContent, AccordionGroup, AccordionPanel, AccordionTrigger } from '@angular/aria/accordion';
-import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
+import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, ROUTER_OUTLET_DATA, RouterLink } from '@angular/router';
 
@@ -13,14 +13,16 @@ import { Select } from '../ui/select/select';
 import { Toast } from '../ui/toast/toast';
 import { Tooltip } from '../ui/tooltip/tooltip';
 import { type CatalogPage, groups } from './catalog';
+import { LayoutExamples } from './layout-examples';
+import { ControlExamples } from './control-examples';
 import { ParcelExample } from './parcel-example';
 
 @Component({
   selector: 'atar-specimen',
   imports: [
     AccordionContent, AccordionGroup, AccordionPanel, AccordionTrigger, ActionMenu,
-    ChangeFilter, DateRange, MultiSelect, Pagination, RouterLink, Select, Tab, TabList,
-    TabPanel, Tabs, Toast, Tooltip,
+    ChangeFilter, DateRange, MultiSelect, Pagination, RouterLink, Select, Tab, TabContent, TabList,
+    TabPanel, Tabs, Toast, Tooltip, LayoutExamples, ControlExamples,
   ],
   templateUrl: './specimen.html',
   styleUrl: './specimen.scss',

@@ -109,3 +109,18 @@ button {
 
   code { user-select: all; }
 }
+
+.size i { inline-size: var(--sample); block-size: var(--sample); background: var(--atar-selected); }
+.shadow i { background: var(--atar-surface); box-shadow: var(--sample); }
+.motion i {
+  inline-size: var(--atar-icon-size);
+  block-size: var(--atar-icon-size);
+  background: var(--atar-action);
+  border: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion li:is(:hover, :focus-within) i {
+    animation: sample-motion var(--sample) both;
+  }
+}
+@keyframes sample-motion { to { transform: translateX(var(--atar-gap-stack)); } }

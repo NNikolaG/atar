@@ -1,0 +1,79 @@
+@switch (id()) {
+  @case ('stack') {
+    <div class="atar-stack">
+      @for (location of locations; track location) { <div class="atar-panel">{{ location }}</div> }
+    </div>
+  }
+  @case ('inline') {
+    <div class="atar-inline">
+      <strong>Gornja livada</strong><span class="atar-badge">Aktivno</span><span class="atar-caption">4,8 ha</span>
+    </div>
+  }
+  @case ('separator') {
+    <div class="atar-inline">
+      Gornja livada <span class="atar-separator" role="separator" aria-orientation="vertical"></span> 4,8 ha
+    </div>
+    <hr class="atar-separator">
+    <span class="atar-caption">Poslednji pregled 21. oktobra</span>
+  }
+  @case ('scroll') {
+    <div class="atar-scroll atar-surface" tabindex="0" role="region" aria-label="Dostupni snimci">
+      @for (day of dates; track day) {
+        <div class="entry">{{ day }}. oktobar <span class="atar-caption">· Sentinel-2</span></div>
+        @if (!$last) { <hr class="atar-separator"> }
+      }
+    </div>
+  }
+  @case ('split') {
+    <atar-split-panel class="atar-surface" label="Širina prvog snimka" [(position)]="position">
+      <div startPane class="atar-stack">Pre <span class="atar-caption">3. oktobar</span></div>
+      <div endPane class="atar-stack">Posle <span class="atar-caption">21. oktobar</span></div>
+    </atar-split-panel>
+    <div class="atar-inline">
+      @for (size of [30, 50, 70]; track size) {
+        <button type="button" class="atar-button" (click)="position.set(size)">{{ size }}%</button>
+      }
+      <output>{{ position() }} / {{ 100 - position() }}</output>
+    </div>
+  }
+  @case ('toolbar') {
+    <div ngToolbar class="atar-toolbar" aria-label="Razmera mape">
+      <button type="button" class="atar-button" ngToolbarWidget [disabled]="zoom() <= 25" (click)="zoom.update(decrease)">Umanji</button>
+      <button type="button" class="atar-button" ngToolbarWidget [disabled]="zoom() >= 200" (click)="zoom.update(increase)">Uvećaj</button>
+      <span class="atar-separator" aria-orientation="vertical" role="separator"></span>
+      <button type="button" ngToolbarWidget class="atar-button" data-variant="ghost" (click)="zoom.set(100)">Vrati na 100%</button>
+    </div>
+    <output>Razmera · {{ zoom() }}%</output>
+  }
+  @case ('button-group') {
+    <div class="atar-inline">
+      <div class="atar-button-group" role="group" aria-label="Razmera mape">
+        <button type="button" class="atar-button" [disabled]="zoom() <= 25" (click)="zoom.update(decrease)">Umanji</button>
+        <button type="button" class="atar-button" [disabled]="zoom() >= 200" (click)="zoom.update(increase)">Uvećaj</button>
+      </div>
+      <output>{{ zoom() }}%</output>
+    </div>
+  }
+  @default {
+    @if (id() === 'panel') {
+      <label class="atar-check"><input type="checkbox" role="switch" #density (change)="compact.set(density.checked)">Zbijeni prikaz</label>
+    }
+    <div [class.atar-panel]="id() === 'panel'" [class.atar-stack]="id() === 'panel'"
+      [class.atar-surface]="id() === 'surface'" [attr.data-density]="compact() ? 'compact' : null">
+      @if (id() === 'panel') { <h3 class="atar-panel-title">Lokacije</h3> }
+      @if (id() === 'surface') {
+        <div class="entry">Gornja livada</div><hr class="atar-separator">
+        <div class="entry atar-caption">Praćenje je aktivno od 3. oktobra.</div>
+      } @else {
+        <div>
+          @for (name of locations; track name) {
+            <button type="button" class="atar-list-item" [attr.aria-pressed]="selected().includes(name)" (click)="toggle(name)">
+              {{ name }}
+              @if (selected().includes(name)) { <span aria-hidden="true">✓</span> }
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+}
