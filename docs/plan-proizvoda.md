@@ -258,7 +258,7 @@ Isprekidane linije su deo koji se uvodi tek kad backend sam obrađuje cele scene
 
 | Deo | Predlog | Zašto |
 | --- | --- | --- |
-| API | Laravel Go (beta), uz plan B: Laravel Rust ili Goravel (vidi ispod) | Nalozi, parcele, paketi, naplata, obaveštenja i pozivi ka Sentinel Hub-u |
+| API | Laravel Go (beta), uz plan B: Goravel ili čist Go sa pgx (vidi ispod) | Nalozi, parcele, paketi, naplata, obaveštenja i pozivi ka Sentinel Hub-u |
 | Baza | PostgreSQL sa proširenjima (vidi ispod) | Parcele, prostorni upiti, vremenske serije, red poslova i raspored na jednom mestu |
 | Obrada, faze 1–2 | Sentinel Hub Statistical i Process API, poziva ih API direktno preko HTTP-a | Do 500 parcela obrada je na strani Copernicusa, pa Python na serveru ne treba |
 | Obrada, od sopstvene obrade i faze 4 | Python radnici: rasterio, xarray, GDAL, pystac-client; za InSAR SNAP, ISCE2, MintPy | Za cele scene i InSAR alati postoje samo u Pythonu. Python ovde nije spor: računanje rade GDAL i NumPy, koji su napisani u C-u |
