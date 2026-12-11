@@ -1,0 +1,39 @@
+// Zajednički izgled ekrana naloga (prijava, registracija, lozinka, potvrda emaila).
+:host { display: grid; gap: var(--atar-gap-panel); }
+
+header { display: grid; gap: var(--atar-gap-tight); }
+h1 {
+  margin: 0;
+  font: var(--atar-heading);
+  &:focus { outline: none; }
+}
+header p, .alt { margin: 0; color: var(--atar-text-muted); font: var(--atar-body); }
+
+form { display: grid; gap: var(--atar-gap-stack); }
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--atar-gap-inline);
+}
+.hint { color: var(--atar-text-muted); font: var(--atar-caption); }
+
+.password {
+  position: relative;
+  .atar-input { padding-inline-end: var(--atar-control-height); }
+  button {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    min-block-size: 0;
+    block-size: 100%;
+    &[aria-pressed='true'] { color: var(--atar-text); }
+  }
+}
+
+[type='submit'] {
+  inline-size: 100%;
+  &[aria-disabled='true'] { cursor: progress; }
+}
+
+a { color: var(--atar-action); }

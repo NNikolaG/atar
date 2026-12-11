@@ -54,7 +54,24 @@ a { text-decoration: none; }
 }
 
 nav span { margin-inline-start: auto; font: var(--atar-code); color: var(--atar-text-muted); }
-footer { margin-block-start: auto; padding-inline: var(--atar-gap-inline); }
+footer {
+  display: grid;
+  justify-items: start;
+  gap: var(--atar-gap-stack);
+  margin-block-start: auto;
+  padding-inline: var(--atar-gap-inline);
+}
+.verify {
+  display: grid;
+  justify-items: start;
+  gap: var(--atar-gap-tight);
+  margin: 0;
+  color: var(--atar-text-muted);
+  font: var(--atar-caption);
+  overflow-wrap: anywhere;
+  button { margin-inline-start: calc(-1 * var(--atar-control-padding)); color: var(--atar-action); }
+}
+.account { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace { background: var(--atar-surface); }
 header {
   display: flex;

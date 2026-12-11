@@ -1,13 +1,29 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { routes } from './app.routes';
 import { App } from './app';
+import { Auth } from './core/auth/auth';
+import type { User } from './core/auth/auth-api';
+
+const user: User = {
+  id: '0193b3a0-7c5e-7a10-9f2a-6c1d2e3f4a5b', name: 'Petar Petrović', email: 'petar@example.com',
+  email_verified: true, created_at: '2026-12-12T09:30:00Z',
+};
+
+/** Prijavljen korisnik bez API-ja; tok prijave proverava api-interceptor.spec.ts. */
+const signedInAuth: Partial<Auth> = {
+  user: signal(user),
+  status: signal('signed-in'),
+  signedIn: signal(true),
+  current: () => Promise.resolve(user),
+};
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), { provide: Auth, useValue: signedInAuth }],
     })
       .compileComponents();
   });

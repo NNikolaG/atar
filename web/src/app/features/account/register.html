@@ -1,0 +1,35 @@
+<header>
+  <h1>Novi nalog</h1>
+  <p>Dodaj parcele i javićemo ti kad se na njima nešto promeni.</p>
+</header>
+<form [formRoot]="form">
+  <div class="atar-field">
+    <label for="name">Ime</label>
+    <input id="name" class="atar-input" autocomplete="name" [formField]="form.name" #name="atarField">
+    <span class="atar-field-error" [id]="name.errorId">{{ name.message() }}</span>
+  </div>
+  <div class="atar-field">
+    <label for="email">Email</label>
+    <input id="email" class="atar-input" type="email" autocomplete="email" inputmode="email" spellcheck="false"
+      [formField]="form.email" #email="atarField">
+    <span class="atar-field-error" [id]="email.errorId">{{ email.message() }}</span>
+  </div>
+  <div class="atar-field">
+    <label for="password">Lozinka</label>
+    <div class="password">
+      <input id="password" class="atar-input" type="password" autocomplete="new-password"
+        [formField]="form.password" #password="atarField" atarFieldHint="password-hint" #passwordInput>
+      <button class="atar-button" data-icon-only data-variant="ghost" [atarPasswordReveal]="passwordInput">
+        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/>
+        </svg>
+      </button>
+    </div>
+    <span class="atar-field-error" [id]="password.errorId">{{ password.message() }}</span>
+    <span class="hint" id="password-hint">Bar 8 znakova. Može i rečenica, sa razmacima.</span>
+  </div>
+  <button class="atar-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
+    {{ form().submitting() ? 'Pravljenje naloga…' : 'Napravi nalog' }}
+  </button>
+</form>
+<p class="alt">Već imaš nalog? <a routerLink="/login">Prijavi se</a></p>

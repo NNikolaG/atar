@@ -85,6 +85,12 @@ Modalni dijalog koristi `dialog.atar-dialog`, naslov povezan preko `aria-labelle
 
 Primer naziva parcele proverava nativne uslove `required` i `pattern` po izlasku iz polja i pri pokušaju primene. Poruka u elementu `.atar-field-error` kaže kako ispraviti unos. Polje dobija `aria-invalid="true"` i vezu sa porukom kroz `aria-describedby`. Pri neuspešnoj primeni fokus se vraća na polje. Ispravan unos odmah uklanja prikazanu grešku. „Poništi” vraća početno stanje.
 
+## Polja obrazaca (Signal Forms)
+
+Polje vezano kroz `[formField]` dobija direktivu `FieldFeedback` (`#x="atarField"`). Greška se prikazuje kad korisnik napusti polje ili pokuša slanje. Direktiva tada postavlja `aria-invalid`, a poruku iz `x.message()` vezuje kroz `aria-describedby` na element sa `x.errorId`. Stalno uputstvo uz polje se povezuje atributom `atarFieldHint`. Poruka stoji van elementa `label`, da ne postane deo imena polja. Pri neuspešnom slanju fokus prelazi na prvo polje sa greškom, i kad grešku vrati API.
+
+Dugme sa direktivom `[atarPasswordReveal]` privremeno prikazuje lozinku. Naziv „Prikaži lozinku” se ne menja, a stanje objavljuje `aria-pressed`.
+
 ## Filtriranje liste
 
 „Vrsta promene” primenjuje izbor odmah. Fokus ostaje na biraču, pa korisnik može strelicama da prođe kroz više opcija. Angular Signal Forms povezuje vrednost komponente `atar-select` sa prikazanom listom. Ista statusna poruka (`role="status"`) čitaču ekrana najavljuje broj rezultata ili da je lista prazna. Izbor „Sve vrste” uklanja ograničenje vrste i zadržava izbor lokacija. Primer koristi lokalne podatke.

@@ -1,0 +1,32 @@
+<header>
+  <h1>Prijava</h1>
+  <p>Prati promene na svojim parcelama.</p>
+</header>
+<form [formRoot]="form">
+  <div class="atar-field">
+    <label for="email">Email</label>
+    <input id="email" class="atar-input" type="email" autocomplete="username" inputmode="email" spellcheck="false"
+      [formField]="form.email" #email="atarField">
+    <span class="atar-field-error" [id]="email.errorId">{{ email.message() }}</span>
+  </div>
+  <div class="atar-field">
+    <div class="label-row">
+      <label for="password">Lozinka</label>
+      <a routerLink="/forgot-password">Zaboravljena lozinka?</a>
+    </div>
+    <div class="password">
+      <input id="password" class="atar-input" type="password" autocomplete="current-password"
+        [formField]="form.password" #password="atarField" #passwordInput>
+      <button class="atar-button" data-icon-only data-variant="ghost" [atarPasswordReveal]="passwordInput">
+        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/>
+        </svg>
+      </button>
+    </div>
+    <span class="atar-field-error" [id]="password.errorId">{{ password.message() }}</span>
+  </div>
+  <button class="atar-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
+    {{ form().submitting() ? 'Prijavljivanje…' : 'Prijavi se' }}
+  </button>
+</form>
+<p class="alt">Nemaš nalog? <a routerLink="/register">Napravi nalog</a></p>

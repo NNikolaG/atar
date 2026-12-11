@@ -2,16 +2,20 @@ import { Menu, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import { type Command, CommandPalette } from '../../ui/command-palette/command-palette';
 import { isModifierShortcut, modifierLabel } from '../../ui/shortcut';
 import { Tooltip } from '../../ui/tooltip/tooltip';
+import { Auth } from '../auth/auth';
+import { AuthApi } from '../auth/auth-api';
 import { alerts, parcels } from '../preview-data';
 import { Theme } from '../theme';
 import { PageToolbar } from './page-toolbar';
 
 const catalogIcon = 'M2 2h5v5H2zM10 2h4v5h-4zM2 10h5v4H2zM10 10h4v4h-4z';
 const themeIcon = 'M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2v12';
+const logoutIcon = 'M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6';
 
 @Component({
   selector: 'atar-shell',
@@ -31,10 +35,13 @@ export class Shell {
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly drawer = viewChild.required<ElementRef<HTMLDialogElement>>('drawer');
+  private readonly authApi = inject(AuthApi);
+  protected readonly auth = inject(Auth);
   protected readonly theme = inject(Theme);
   protected readonly toolbar = inject(PageToolbar);
   protected readonly modifier = modifierLabel();
   protected readonly catalogIcon = catalogIcon;
+  protected readonly logoutIcon = logoutIcon;
   protected readonly collapsed = signal(true);
   /** Broj stoji samo tamo gde nešto čeka korisnika (upozorenja), kao inbox; ukupan broj parcela je šum. */
   protected readonly links = [
@@ -54,16 +61,24 @@ export class Shell {
     ...this.theme.options
       .filter(option => option.value !== this.theme.value())
       .map(option => ({ value: option.value, label: 'Tema: ' + option.label, icon: themeIcon, group: 'Podešavanja' })),
+    { value: 'logout', label: 'Odjavi se', icon: logoutIcon, group: 'Nalog' },
   ]);
 
   protected choose(value: string | undefined) {
     if (!value) return;
-    if (value.startsWith('/')) {
+    if (value === 'logout') {
+      void this.auth.logout().catch(() => undefined);
+    } else if (value.startsWith('/')) {
       this.drawer().nativeElement.close();
       void this.router.navigateByUrl(value);
     } else {
       this.theme.change(value);
     }
+  }
+
+  protected resendVerification() {
+    // Ishod (potvrdu ili grešku) prikazuje problemInterceptor.
+    void firstValueFrom(this.authApi.resendEmailVerification()).catch(() => undefined);
   }
 
   protected shortcut(event: KeyboardEvent) {

@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
+import { signedIn, signedOut } from './core/auth/auth-guards';
 import { pages, overview, tokens } from './gallery/catalog';
 
 export const routes: Routes = [
   {
     path: 'app',
+    canActivate: [signedIn],
     loadComponent: () => import('./core/shell/shell').then(m => m.Shell),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'parcels' },
@@ -31,6 +33,34 @@ export const routes: Routes = [
           ? () => import('./ui/token-gallery/token-gallery').then(m => m.TokenGallery)
           : () => import('./gallery/specimen').then(m => m.Specimen),
     })),
+  },
+  {
+    // Ekrani bez prijave. Posle galerije: prazna putanja okvira bi inače preuzela i `/`.
+    // Putanje reset-password i verify-email su u linkovima iz emaila (API, WEB_URL).
+    path: '',
+    loadComponent: () => import('./features/account/account-frame').then(m => m.AccountFrame),
+    children: [
+      {
+        path: 'login', title: 'Prijava · Atar', canActivate: [signedOut],
+        loadComponent: () => import('./features/account/login').then(m => m.Login),
+      },
+      {
+        path: 'register', title: 'Novi nalog · Atar', canActivate: [signedOut],
+        loadComponent: () => import('./features/account/register').then(m => m.Register),
+      },
+      {
+        path: 'forgot-password', title: 'Zaboravljena lozinka · Atar', canActivate: [signedOut],
+        loadComponent: () => import('./features/account/forgot-password').then(m => m.ForgotPassword),
+      },
+      {
+        path: 'reset-password', title: 'Nova lozinka · Atar',
+        loadComponent: () => import('./features/account/reset-password').then(m => m.ResetPassword),
+      },
+      {
+        path: 'verify-email', title: 'Potvrda emaila · Atar',
+        loadComponent: () => import('./features/account/verify-email').then(m => m.VerifyEmail),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

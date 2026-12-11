@@ -18,6 +18,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
+- Prijava, novi nalog, zaboravljena lozinka, nova lozinka iz emaila i potvrda emaila. Aplikacija je dostupna samo prijavljenima. Posle prijave vraća korisnika na stranicu koju je otvorio. Sesija se produžava sama dok se aplikacija koristi, a kad istekne, korisnik se vraća na prijavu uz poruku. Meni „Atar” prikazuje email naloga i odjavu. Dok email nije potvrđen, navigacija podseća na potvrdu i nudi novi link.
+
 - Greške servera i potvrde radnji prikazuju se na jednom mestu, pri dnu ekrana. Greška ostaje dok je korisnik ne zatvori. Greške unosa stoje uz polje na koje se odnose, a fokus prelazi na prvo takvo polje.
 
 - U detaljima probne parcele moguće je nacrtati ili izmeniti granicu, proveriti približnu površinu i poništiti korake. Potvrđene izmene traju do osvežavanja stranice.
