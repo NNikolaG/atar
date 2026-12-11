@@ -48,7 +48,7 @@ Korisnik nacrta parcelu, dobije upozorenje kad se na njoj nešto promeni, ode na
 | Uvoz parcele | Otprema KML, KMZ, GeoJSON ili zipovan shapefile, npr. od geometra | da | ne | MVP |
 | Obilazak granice | Hoda duž granice sa telefonom, aplikacija od GPS traga pravi poligon | ne | da | Faza 2 |
 | Grupe parcela | Grupiše parcele (npr. "Šuma Gornji kraj") i podešava ih zajedno | da | da | Faza 2 |
-| Mapa i vremenska traka | Klizičem prolazi kroz datume snimaka parcele; prikaz u pravim bojama, zelenila (NDVI) i radara | da | da | MVP |
+| Mapa i vremenska traka | Oštra satelitska podloga (MapTiler ili Mapbox, sa datumom snimka) da korisnik prepozna svoje imanje, a preko nje Sentinel slojevi: prave boje, zelenilo (NDVI), radar i označene promene. Klizičem prolazi kroz datume. Sentinel (10 m) ne prikazujemo kao "fotografiju šume": izbliza je mutan i ne prepoznaje se ni selo | da | da | MVP |
 | Pre/posle | Podeljen ekran: dva datuma jedan pored drugog | da | da | MVP |
 | Obaveštenja | Bira kanal (push, e-pošta), osetljivost po parceli i tihe sate | da | da | MVP e-pošta, Faza 2 push |
 | Dnevnik parcele | Hronologija: upozorenja, kupljeni snimci, beleške i fotografije sa terena | da | da | MVP |
@@ -111,6 +111,23 @@ Ovo treba jasno reći korisniku, na sajtu i u uslovima korišćenja, da ne bi o�
 - **Pojedinačna stabla:** na 10 m po pikselu vide se čistine i veće proredne seče, ne jedno isečeno stablo.
 - **Krađa roda:** obrano voće, ukradena mehanizacija ili sadnice se ne vide; vidi se tek kad nestane veći deo zasada.
 - **Brzina:** optika kasni kad je oblačno; radar ne kasni, ali vidi samo veće promene. Upozorenje stiže danima posle događaja, ne u trenutku.
+- **Oštra slika današnjeg stanja:** besplatni snimci imaju piksel od 10 m. Za prikaz služi oštra podloga koja je stara mesecima ili godinama; oštar snimak posle događaja je doplata.
+
+### Tačnost po veličini promene
+
+Korisnik mora da zna sa kojom sigurnošću nešto tvrdimo. Kartica upozorenja zato uvek nosi površinu promene i nivo pouzdanosti, a uz parcelu koja je premala ili preuska piše da je nadzor ograničen. Brojevi ispod su polazna pretpostavka (piksel Sentinel-2 je 10 × 10 m, dakle 100 m²); faza 0 ih potvrđuje ili menja.
+
+| Promena | Piksela | Šta tvrdimo |
+| --- | --- | --- |
+| 1 ha i više | 100+ | Pouzdano: "Na parceli je nestalo oko X ha šume između datuma A i B" |
+| 0,3–1 ha | 30–100 | Verovatno, posle potvrde na dva uzastopna snimka ili radarom |
+| 0,1–0,3 ha | 10–30 | "Moguća promena, proverite na terenu" |
+| Ispod 0,1 ha, preborna seča, pojedinačna stabla | manje od 10 | Ne vidimo |
+
+Ograničenja parcele:
+- **Parcela ispod oko 0,5 ha ili uža od oko 30 m** (tri piksela) ima premalo "čistih" piksela, jer ivični pikseli mešaju parcelu sa susedima. Takvu parcelu prihvatamo, ali korisniku piše da se vide samo promene na celoj parceli.
+- **Njive i livade** se menjaju same od sebe (košenje, žetva, oranje). Upozorenje o seči važi samo za piksele koji su prethodnih godina bili stabilna šuma; za njive i voćnjake treba drugačija pravila.
+- **Jedan snimak nije dovoljan.** Senka oblaka ili izmaglica koju maska ne uhvati izgleda kao nagli pad zelenila. Upozorenje ide tek kad se pad vidi na dva snimka zaredom ili ga potvrdi radar.
 
 ## Paketi
 
@@ -171,7 +188,9 @@ Cene su predlog za početak, u evrima, preračunate po kursu od oko 117 dinara z
 | SkyWatch | 50–99 cm od 10 $/km²; 30–49 cm od 19 $/km² | 50–99 cm od 12 $/km²; 30–49 cm od 29 $/km² | arhiva 1 km²; novo snimanje 30–49 cm 1 km², 50–99 cm 25 km² | [skywatch.com/data](https://skywatch.com/data), strana menjana 17. 6. 2026. |
 | UP42 | vrlo visoka rezolucija od 6,80 €/km² | od 12,00 €/km² | Pléiades 0,1–1 km², Pléiades Neo 0,1–5 km², Planet 25 km² (zavisi od načina isporuke) | [up42.com/pricing](https://up42.com/pricing) i [docs.up42.com](https://docs.up42.com/data/catalog-min-charges), pročitano 11. 12. 2026. Krediti: 100 = 1 €, najmanja kupovina 100 €, važe 24 meseca |
 | SkyFi | 31–50 cm 8 $/km²; 51 cm–1 m 5 $/km² | 31–50 cm 12 $/km²; 51 cm–1 m 8 $/km² | arhiva 5 km², novo snimanje 25 km² | [cenovnik avgust 2025](https://skyfi.com/files/SkyFi_Pricing_August_2025.pdf) |
-| Planet (PlanetScope, 3 m, skoro dnevno) | po ugovoru, u "monitoring" kreditima |  | od 0,01 km² za samostalnu kupovinu | [Planet, maj 2025](https://www.planet.com/pulse/planet-enables-self-service-purchasing-for-small-customers-on-planet-insights-platform/); cene u novcu nisu javno čitljive |
+| Planet (PlanetScope, 3 m, skoro dnevno) | Samouslužni plan Flex od 99 €/mes, samo snimci stariji od 30 dana; 50–450 kredita po km² (kredit oko 0,01 €) | Novije snimke daje samo ugovor | 1 km² po snimku | [planet.com/pricing](https://www.planet.com/pricing/), [krediti](https://docs.planet.com/platform/monitoring-credits/), pročitano 11. 12. 2026. |
+| Planet Agriculture, Tier 3 (Srbija) | 0,32 €/ha godišnje, dnevni snimci i 2 godine arhive | | paketi od 500 ha | [planet.com/pricing/agriculture](https://www.planet.com/pricing/agriculture/), pročitano 11. 12. 2026. **Samo za poljoprivredu**; za šume cena po ugovoru |
+| Planet SkySat (50 cm) preko UP42 ili SkyWatch | 6–10 $/km² | 12 $/km² (flexible), 40 $/km² (assured) | 25 km² | [docs.up42.com/data/planet](https://docs.up42.com/data/planet), [skywatch.com](https://skywatch.com/geospatial-data-providers/planet/) |
 
 Najjeftiniji ulaz za doplatu je SkyWatch ili UP42, zbog minimalne površine od 1 km² ili manje. SkyFi ima nižu cenu po km², ali minimum od 5 km² diže cenu jednog snimka na oko 40 $.
 
@@ -195,7 +214,7 @@ Najjeftiniji ulaz za doplatu je SkyWatch ili UP42, zbog minimalne površine od 1
 ### Kada se isplati pretplata na komercijalne snimke
 
 - **Snimci visoke rezolucije:** pretplata se ne isplati. SkyWatch nema platformsku naknadu ni godišnji minimum, a UP42 krediti važe 24 meseca, pa se kupuje po porudžbini i odmah naplaćuje korisniku.
-- **Skoro dnevni nadzor (PlanetScope, 3 m):** isplati se tek kad zbir doplata za dnevni nadzor pokrije godišnju ponudu Planeta. Pravilo: broj korisnika × godišnja doplata ≥ cena Planet paketa za njihovu ukupnu površinu. Primer: ako Planet ponudi paket od 3.000 € godišnje, a doplata za dnevni nadzor je 60 € godišnje po korisniku, potrebno je najmanje 50 korisnika koji je plaćaju. Pre toga treba dobiti ponudu i partnerski ugovor koji dozvoljava prikaz snimaka korisnicima.
+- **Skoro dnevni nadzor (PlanetScope, 3 m):** PlanetScope nije oštra slika (3 m, ne vide se stabla), već češći i nešto oštriji nadzor. Za njive Planet Agriculture košta oko 0,32 €/ha godišnje (500 parcela od 5 ha: oko 2.600 € godišnje sa kreditima). Za šume taj plan nije dozvoljen, pa treba ponuda; dok ne stigne, računa se oko 1,5 €/ha godišnje ili više (500 šumskih parcela od 5 ha: oko 8.000 € godišnje). Kupovina snimak po snimak ne ide, jer je najmanja naplata 1 km² po snimku, 20 puta više od parcele od 5 ha. Copernicus (CCM) daje Planet snimke besplatno samo javnim institucijama, ne firmama. Licenca dozvoljava prikaz snimaka i upozorenja vlasniku parcele u aplikaciji, ali ne javno deljenje ni preuzimanje za dalju distribuciju. Isplati se tek kad zbir doplata za dnevni nadzor pokrije godišnju ponudu Planeta. Pravilo: broj korisnika × godišnja doplata ≥ cena Planet paketa za njihovu ukupnu površinu. Primer: ako Planet ponudi paket od 3.000 € godišnje, a doplata za dnevni nadzor je 60 € godišnje po korisniku, potrebno je najmanje 50 korisnika koji je plaćaju. Pre toga treba dobiti ponudu i partnerski ugovor koji dozvoljava prikaz snimaka korisnicima.
 
 ## Naplata iz Srbije
 

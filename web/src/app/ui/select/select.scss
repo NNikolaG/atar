@@ -66,3 +66,14 @@ button.atar-select {
 }
 
 .check { color: var(--atar-action); }
+
+:host(.compact) .field {
+  display: flex;
+  align-items: center;
+  gap: var(--atar-gap-inline);
+
+  @media (max-width: 35rem) {
+    label { position: absolute; clip-path: inset(50%); }
+    button { gap: var(--atar-gap-inline); padding-inline: var(--atar-gap-inline); }
+  }
+}

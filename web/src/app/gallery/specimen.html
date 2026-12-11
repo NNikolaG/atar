@@ -1,0 +1,188 @@
+<section class="preview" aria-label="Interaktivni primer">
+  <div class="bar">
+    <h2>Primer</h2>
+    @if (['button', 'input', 'checkbox', 'switch', 'radio', 'segments', 'select', 'multi-select', 'date'].includes(id)) {
+      <label class="atar-check">
+        <input type="checkbox" role="switch" (change)="disabled.set(lock.checked)" #lock>
+        Onemogući
+      </label>
+    }
+  </div>
+  <div class="body">
+    @switch (id) {
+      @case ('button') {
+        <div class="row">
+          @for (action of ['Sačuvaj', 'Otkaži', 'Preskoči']; track action) {
+            <button type="button" class="atar-button" [attr.data-variant]="['primary', 'default', 'ghost'][$index]"
+              [disabled]="disabled()" (click)="result.set(action)">{{ action }}</button>
+          }
+        </div>
+        <output>{{ result() ? 'Izabrano dugme · ' + result() : 'Izaberi jednu od tri akcije.' }}</output>
+      }
+      @case ('input') {
+        <label class="atar-field">Naziv parcele
+          <input class="atar-input" #name placeholder="Gornja livada" required [disabled]="disabled()"
+            (blur)="result.set(name.value.trim() ? '' : 'Unesite naziv parcele.')"
+            (input)="result.set('')" [attr.aria-invalid]="!!result()" aria-describedby="error">
+        </label>
+        <span class="atar-field-error" id="error" role="status">{{ result() }}</span>
+        <label class="atar-field">Samo za čitanje<input class="atar-input" readonly value="Severni obod"></label>
+      }
+      @case ('checkbox') {
+        @for (option of options; track option.value) {
+          <label class="atar-check"><input type="checkbox" [disabled]="disabled()" [checked]="$first">{{ option.label }}</label>
+        }
+      }
+      @case ('switch') {
+        <label class="atar-check"><input type="checkbox" role="switch" [disabled]="disabled()" checked>Prati parcelu</label>
+        <label class="atar-check"><input type="checkbox" role="switch" [disabled]="disabled()">Šalji obaveštenja</label>
+      }
+      @case ('radio') {
+        <fieldset class="atar-radio-group" [disabled]="disabled()">
+          <legend>Učestalost izveštaja</legend>
+          <label class="atar-check"><input type="radio" name="frequency" checked>Dnevno</label>
+          <label class="atar-check"><input type="radio" name="frequency">Nedeljno</label>
+        </fieldset>
+      }
+      @case ('segments') {
+        <fieldset class="atar-radio-group">
+          <legend>Prikaz podataka</legend>
+          <div class="atar-segments">
+            @for (option of ['Karta', 'Lista', 'Tabela']; track option) {
+              <label><input type="radio" name="view" [checked]="$first" [disabled]="disabled()">{{ option }}</label>
+            }
+          </div>
+        </fieldset>
+      }
+      @case ('select') {
+        <atar-select label="Lokacija" [options]="options" [disabled]="disabled()" (valueChange)="result.set($event)" />
+        <atar-select label="Podrazumevana lokacija" value="east" [options]="options" [disabled]="disabled()" />
+      }
+      @case ('multi-select') {
+        <atar-multi-select label="Lokacije" [options]="options" [disabled]="disabled()" [value]="['north', 'east']" />
+      }
+      @case ('date') {
+        <label class="atar-field">Datum snimka<input type="date" class="atar-input" [disabled]="disabled()"></label>
+        <label class="atar-field">Izabrani datum<input type="date" class="atar-input" value="2026-12-08" [disabled]="disabled()"></label>
+      }
+      @case ('date-range') {
+        <atar-date-range />
+        <atar-date-range [value]="{start: '2026-11-29', end: '2026-12-08'}" />
+      }
+      @case ('breadcrumbs') {
+        <nav class="atar-breadcrumbs" aria-label="Primer putanje">
+          <ol><li><a routerLink="/">Pregled</a></li><li aria-current="page">Putanja</li></ol>
+        </nav>
+      }
+      @case ('tabs') {
+        <div ngTabs>
+          <div ngTabList class="atar-tab-list" selectedTab="name" selectionMode="follow" aria-label="Podaci">
+            <button ngTab type="button" value="name">Parcela</button>
+            <button ngTab type="button" value="notes">Beleške</button>
+          </div>
+          <div ngTabPanel value="name">
+            <label class="atar-field">Naziv parcele<input class="atar-input" value="Gornja livada"></label>
+          </div>
+          <div ngTabPanel value="notes">
+            <label class="atar-field">Beleška<input class="atar-input" placeholder="Unesi belešku"></label>
+          </div>
+        </div>
+      }
+      @case ('accordion') {
+        <div ngAccordionGroup class="atar-accordion" [multiExpandable]="false">
+          @for (item of questions; track item.title) {
+            <h3><button type="button" ngAccordionTrigger [panel]="panel" [expanded]="$first">{{ item.title }}</button></h3>
+            <div ngAccordionPanel #panel="ngAccordionPanel" [hidden]="!panel.visible()">
+              <ng-template ngAccordionContent>{{ item.text }}</ng-template>
+            </div>
+          }
+        </div>
+      }
+      @case ('menu') {
+        <div class="row">Gornja livada
+          <atar-action-menu label="Akcije za Gornju livadu" [actions]="parcel.parcelActions()"
+            (selected)="result.set(parcel.handleAction($event) ?? '')" />
+        </div>
+        <output>{{ result() }}</output>
+      }
+      @case ('context-menu') {
+        <div class="row target" (contextmenu)="menu.openContext($event)">
+          Gornja livada
+          <atar-action-menu #menu label="Akcije za Gornju livadu" [actions]="parcel.parcelActions()"
+            (selected)="result.set(parcel.handleAction($event) ?? '')" />
+        </div>
+        <output>{{ result() }}</output>
+      }
+      @case ('commands') {
+        <button type="button" class="atar-button" (click)="openCommands()">Otvori komande</button>
+      }
+      @case ('dialog') {
+        <button type="button" class="atar-button" (click)="confirm.showModal()">Promeni praćenje</button>
+        <dialog #confirm class="atar-dialog" aria-labelledby="question">
+          <h2 id="question">{{ parcel.paused() ? 'Nastavi praćenje?' : 'Pauziraj praćenje?' }}</h2>
+          <div class="row">
+            <button type="button" class="atar-button" (click)="confirm.close()">Otkaži</button>
+            <button type="button" class="atar-button" data-variant="primary"
+              (click)="result.set(parcel.handleAction('pause') ?? ''); confirm.close()">Potvrdi</button>
+          </div>
+        </dialog>
+        <output>{{ result() }}</output>
+      }
+      @case ('popover') {
+        <button type="button" class="atar-button" popovertarget="note">Kako rade filteri?</button>
+        <div popover="auto" class="atar-popover" id="note">Izaberi više lokacija da vidiš promene na bilo kojoj od njih.</div>
+      }
+      @case ('tooltip') {
+        <button type="button" class="atar-button" data-icon-only [atarTooltip]="parcel.parcelActions()[0].label"
+          (click)="result.set(parcel.handleAction('pin') ?? '')">
+          <svg viewBox="0 0 16 16" stroke="currentColor" [attr.fill]="parcel.pinned() ? 'currentColor' : 'none'" aria-hidden="true">
+            <path d="m8 1 2 4.5 5 .6-3.8 3.5 1 5L8 12l-4.2 2.6 1-5L1 6.1l5-.6z"/>
+          </svg>
+        </button>
+        <output>{{ result() }}</output>
+      }
+      @case ('toast') {
+        <div class="row">
+          <button class="atar-button" type="button" (click)="toast.show('Izmene su sačuvane.')">Sačuvaj</button>
+          <button class="atar-button" type="button" (click)="toast.show('Izmene su poništene.')">Poništi</button>
+        </div>
+        <atar-toast #toast />
+      }
+      @case ('badge') {
+        <div class="row">
+          <span class="atar-badge">Na čekanju</span>
+          <span class="atar-badge" data-tone="success">Potvrđeno</span>
+        </div>
+        <label class="atar-check"><input type="checkbox" role="switch" #active checked (change)="enabled.set(active.checked)">Praćenje</label>
+        <span class="atar-badge" [attr.data-tone]="enabled() ? 'success' : null">{{ enabled() ? 'Aktivno' : 'Pauzirano' }}</span>
+      }
+      @case ('table') {
+        @defer (on immediate) { <atar-change-filter /> } @placeholder { <p>Učitavanje tabele…</p> }
+      }
+      @case ('pagination') { <atar-pagination label="Stranice promena" [pages]="5" /> }
+      @case ('progress') {
+        <label>Obrada snimaka · {{ progress() }}%
+          <progress class="atar-progress" max="100" [value]="progress()"></progress>
+        </label>
+        <input #range type="range" aria-label="Procenat obrade" [value]="progress()" (input)="progress.set(range.valueAsNumber)">
+        <label>Čekanje na snimak<progress class="atar-progress"></progress></label>
+      }
+      @case ('skeleton') {
+        <label class="atar-check"><input type="checkbox" role="switch" #busy checked (change)="enabled.set(busy.checked)">Prikaži učitavanje</label>
+        <output>{{ enabled() ? 'Učitavanje…' : 'Lokacije' }}</output>
+        @for (option of options; track option.value) {
+          @if (enabled()) { <span class="atar-skeleton" aria-hidden="true"></span> }
+          @else { <span>{{ option.label }}</span> }
+        }
+      }
+    }
+  </div>
+</section>
+<nav class="related" aria-label="Iz iste grupe">
+  <h2>Iz iste grupe</h2>
+  <div class="row">
+    @for (item of siblings; track item.path) {
+      @if (item !== page) { <a [routerLink]="'/' + item.path">{{ item.title }}</a> }
+    }
+  </div>
+</nav>

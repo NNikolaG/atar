@@ -23,7 +23,9 @@ describe('TokenGallery', () => {
     filter('POMOCNI');
     expect(root.querySelector('code')?.textContent).toBe('--atar-text-muted');
     filter('Radijusi');
-    expect(root.querySelectorAll('li')).toHaveLength(2);
+    expect(Array.from(root.querySelectorAll('code'), el => el.textContent)).toEqual([
+      '--atar-control-radius', '--atar-pill-radius', '--atar-panel-radius',
+    ]);
     filter('var(--atar-focus)');
     expect(root.querySelector('code')?.textContent).toBe('--atar-focus');
     filter('xyz');

@@ -6,6 +6,14 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
+- U pregledu promena moguće je izabrati jedan dan ili period i listati rezultate po tri reda. Traka prikazuje položaj u rezultatima ili učitavanje. Galerija ima 43 uzorka tokena.
+
+- Promene na parceli mogu se filtrirati po više lokacija i sortirati po vrsti ili lokaciji. Dugme za pomoć objašnjava filtere. Desni klik na „Gornju livadu” otvara meni akcija. Galerija sada ima 41 uzorak tokena.
+
+- Paleta komandi (Ctrl + K ili ⌘ + K) otvara kartice i pokreće akcije za parcelu. Putanja prati aktivnu karticu. Uputstva su u sklopivim odeljcima, a izbor sloja karte prikazuje se u segmentima. Galerija ima 39 uzoraka tokena.
+
+- U pregledu komponenti „Gornja livada” prikazuje oznake stanja i kratku potvrdu posle izbora akcije. Prekidač „Prikaži učitavanje” prikazuje privremene redove bez gubitka izabranog filtera. Galerija sada ima 37 uzoraka tokena.
+
 - Primer „Gornja livada” dobio je meni za dodavanje u omiljene i pauziranje praćenja. Dugmad menija i kopiranja tokena prikazuju naziv radnje pri fokusu tastature i prelasku pokazivačem.
 
 - U kartici „Tokeni” moguće je pretražiti uzorke i kopirati CSS izraz uz svaki od njih.

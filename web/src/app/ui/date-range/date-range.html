@@ -1,0 +1,41 @@
+<label class="atar-field">
+  Datum promene
+  <button type="button" class="atar-button" aria-haspopup="dialog" (click)="open(dialog)">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <rect x="2" y="3" width="12" height="11" rx="2"/>
+      <path d="M2 6h12M5 1v4m6-4v4"/>
+    </svg>
+    {{ summary() }}
+  </button>
+</label>
+
+<dialog #dialog class="atar-dialog" aria-label="Datum promene">
+  <form (submit)="$event.preventDefault(); apply(dialog)">
+    <fieldset class="atar-radio-group">
+      <legend>Datum promene</legend>
+      <div class="atar-segments">
+        <label><input type="radio" [formField]="fields.mode" value="day">Jedan dan</label>
+        <label><input type="radio" [formField]="fields.mode" value="range">Period</label>
+      </div>
+    </fieldset>
+    <label class="atar-field">
+      {{ range() ? 'Od datuma' : 'Datum' }}
+      <input class="atar-input" type="date" [formField]="fields.start">
+    </label>
+    @if (range()) {
+      <label class="atar-field">
+        Do datuma
+        <input class="atar-input" type="date" [formField]="fields.end"
+          [attr.aria-invalid]="reversed()" [attr.aria-describedby]="reversed() ? errorId : null">
+      </label>
+      @if (reversed()) {
+        <p [id]="errorId" class="atar-field-error" role="alert">Krajnji datum mora biti isti ili kasniji od početnog.</p>
+      }
+    }
+    <div class="actions">
+      <button type="button" class="atar-button" data-variant="ghost" (click)="value.set(null); dialog.close()">Svi datumi</button>
+      <button type="button" class="atar-button" (click)="dialog.close()">Otkaži</button>
+      <button type="submit" class="atar-button" data-variant="primary" [disabled]="reversed() || fields().invalid()">Primeni</button>
+    </div>
+  </form>
+</dialog>

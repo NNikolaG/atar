@@ -1,0 +1,70 @@
+.preview {
+  border: 1px solid var(--atar-divider);
+  border-radius: var(--atar-panel-radius);
+  background: var(--atar-surface);
+  font: var(--atar-label);
+}
+
+.bar, .row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--atar-gap-inline);
+}
+
+.bar {
+  justify-content: space-between;
+  border-block-end: 1px solid var(--atar-divider);
+  padding: var(--atar-gap-inline) var(--atar-gap-stack);
+  min-block-size: calc(var(--atar-control-height) + var(--atar-gap-stack));
+}
+
+h2 {
+  margin: 0;
+  font: var(--atar-label);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--atar-gap-stack);
+  padding: var(--atar-gap-panel);
+  align-content: center;
+  min-block-size: calc(4 * var(--atar-control-height));
+}
+
+.body > :is(.atar-field, fieldset, atar-select, atar-multi-select, atar-date-range, [ngTabs], [ngAccordionGroup], .target) {
+  max-inline-size: var(--atar-dialog-width);
+}
+
+.body > :is(button, .atar-badge) { justify-self: start; }
+output { color: var(--atar-text-muted); }
+output:empty, .atar-field-error:empty { display: none; }
+dialog h2 { margin-block-end: var(--atar-gap-stack); }
+progress { margin-block-start: var(--atar-gap-inline); }
+input[type='range'] { inline-size: 100%; accent-color: var(--atar-action); }
+.atar-skeleton { inline-size: 60%; &:last-child { inline-size: 35%; } }
+.target {
+  justify-content: space-between;
+  padding: var(--atar-gap-control);
+  background: var(--atar-canvas);
+  border: 1px solid var(--atar-divider);
+  border-radius: var(--atar-control-radius);
+}
+
+.related {
+  margin-block-start: var(--atar-gap-panel);
+  h2 { margin-block-end: var(--atar-gap-inline); color: var(--atar-text-muted); }
+  a {
+    font: var(--atar-label);
+    color: var(--atar-action);
+    padding-block: var(--atar-gap-tight);
+    margin-inline-end: var(--atar-gap-inline);
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+@media (max-width: 35rem) {
+  .body { padding: var(--atar-gap-control); }
+}

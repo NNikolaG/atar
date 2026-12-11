@@ -1,0 +1,19 @@
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--atar-gap-control);
+  padding-block-start: var(--atar-gap-inline);
+  border-block-start: 1px solid var(--atar-divider);
+  color: var(--atar-text-muted);
+  font: var(--atar-label);
+  font-variant-numeric: tabular-nums;
+}
+
+progress { margin-block-start: var(--atar-gap-tight); }
+svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+button[aria-disabled='true'] {
+  cursor: default;
+  color: var(--atar-outline);
+  border-color: var(--atar-divider);
+}

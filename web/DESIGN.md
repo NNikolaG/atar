@@ -49,7 +49,7 @@ Primer naziva parcele proverava nativne uslove `required` i `pattern` po izlasku
 
 ## Filtriranje liste
 
-„Vrsta promene” primenjuje izbor odmah. Fokus ostaje na biraču, pa korisnik može strelicama da prođe kroz više opcija. Angular Signal Forms povezuje vrednost komponente `atar-select` sa prikazanom listom. Ista statusna poruka (`role="status"`) čitaču ekrana najavljuje broj rezultata ili da je lista prazna. Izbor „Sve vrste” vraća ceo spisak. Primer koristi lokalne podatke.
+„Vrsta promene” primenjuje izbor odmah. Fokus ostaje na biraču, pa korisnik može strelicama da prođe kroz više opcija. Angular Signal Forms povezuje vrednost komponente `atar-select` sa prikazanom listom. Ista statusna poruka (`role="status"`) čitaču ekrana najavljuje broj rezultata ili da je lista prazna. Izbor „Sve vrste” uklanja ograničenje vrste i zadržava izbor lokacija. Primer koristi lokalne podatke.
 
 ## Kartice
 
@@ -66,3 +66,69 @@ Angular Aria povezuje `ngMenuTrigger`, `ngMenu` i `ngMenuItem`. Enter otvara men
 `button[atarTooltip]` koristi isti kratak tekst za pristupačno ime i vizuelni opis. Fokus tastature prikazuje opis odmah. Pokazivač ga prikazuje posle 400 ms, a prelazak na susednu ikonicu u roku od 300 ms preskače čekanje. Pokazivač može preći na sam opis. Escape ga zatvara bez pomeranja fokusa. Na dodir dugme odmah izvršava radnju.
 
 Za kontrast opisa služe `--atar-tooltip-surface` i `--atar-tooltip-text`. Meni i opis koriste zajedničku senku `--atar-popup-shadow`. Širinu menija određuje `--atar-menu-width`.
+
+## Prekidač i prikaz učitavanja
+
+Za postavku koja važi odmah koristi se nativni `input type="checkbox" role="switch"` unutar `label.atar-check`. Oznaka ostaje ista u oba stanja. Razmak ili klik na oznaku menja vrednost. Za izbor koji čeka potvrdu obrasca ostaje običan potvrdni okvir. U režimu nametnutih boja pregledač iscrtava nativnu kontrolu.
+
+„Prikaži učitavanje” je lokalni primer povezan sa Angular Signal Forms. Statičke trake `.atar-skeleton` zauzimaju visinu reda teksta. Omotač ima `aria-hidden="true"`, a zasebna poruka sa `role="status"` najavljuje učitavanje i zatim broj rezultata. Filter ostaje dostupan.
+
+## Oznake i potvrde
+
+Kratko stanje se prikazuje kroz `.atar-badge`. Podrazumevana oznaka je neutralna, a `data-tone="success"` koristi `--atar-success` i `--atar-success-surface`. Tekst prenosi značenje i bez boje. Nezavisna stanja imaju zasebne oznake.
+
+Jedan `atar-toast` ostaje montiran unutar glavnog sadržaja. Poziv `show(poruka)` objavljuje potvrdu kroz `role="status"` bez preuzimanja fokusa. Nova potvrda zamenjuje prethodnu i pokreće novi rok od četiri sekunde. Rezultat radnje ostaje vidljiv na parceli. Greške i poruke koje traže odgovor ostaju uz odgovarajuću kontrolu.
+
+## Putanja i kartice
+
+`nav.atar-breadcrumbs` sadrži uređenu listu. Prethodni nivoi su linkovi, a poslednja stavka ima `aria-current="page"`. Razdelnici su dekorativni. U galeriji link „Atar” vodi do glavnog naslova, a poslednja stavka prati izbor Angular Aria kartice.
+
+## Grupa sklopivih odeljaka
+
+Za povezane odeljke koristi se `.atar-accordion` sa Angular Aria direktivama `ngAccordionGroup`, `ngAccordionTrigger`, `ngAccordionPanel` i `ngAccordionContent`. Naslov sadrži dugme koje upravlja jednim panelom. Strelice pomeraju fokus, a Enter ili razmak otvaraju i zatvaraju sadržaj. U primeru može biti otvoren najviše jedan odeljak. Za pojedinačan odeljak ostaje dostupan `details.atar-disclosure`.
+
+## Segmentirani izbor
+
+Za kratak izbor jedne vrednosti u okviru radio grupe koristi se `.atar-segments`. Svaki segment je oznaka sa nativnim radio poljem. Izabranu vrednost označava površina `--atar-segment-selected` na podlozi `--atar-segment-track`. Fokus tastature ima zasebnu konturu. U dijalogu sloja strelice menjaju privremeni izbor. „Primeni sloj” ga potvrđuje, a „Otkaži” i Escape zadržavaju prethodni sloj.
+
+## Paleta komandi
+
+Jedna instanca `atar-command-palette` u zaglavlju prima `commands` sa jedinstvenim vrednostima `value` i vidljivim nazivima `label`. Događaj `selected` vraća vrednost izabrane komande. Roditelj izvršava akciju.
+
+Dugme „Komande”, Ctrl + K ili ⌘ + K otvaraju nativni dijalog. Prečica ne otvara dodatni dijalog preko postojećeg. Angular Aria povezuje polje za pretragu sa listom opcija. Pretraga koristi ista pravila kao galerija tokena, pa „pracenje” pronalazi „praćenje”. Strelice menjaju aktivnu stavku, Enter je izvršava, a Escape zatvara dijalog. Svako otvaranje počinje praznom pretragom i bez prethodnog izbora. Pri prelasku na drugu karticu fokus prati odredište.
+
+## Pomoć uz kontrolu
+
+Za kratko objašnjenje koristi se nativni element sa atributom `popover="auto"` i klasom `.atar-popover`. Dugme ga povezuje preko `popovertarget` ili svojstva `popoverTargetElement`. Escape i klik van sadržaja zatvaraju pomoć. U pregledačima koji podržavaju CSS pozicioniranje uz sidro sadržaj se otvara uz dugme i menja stranu kada nema prostora. Ostali koriste podrazumevani položaj pregledača.
+
+## Kontekstni meni
+
+Desni klik na karticu parcele poziva `openContext(event)` na istoj instanci `atar-action-menu` koju koristi dugme sa tri tačke. Meni se pomera ka unutrašnjosti ekrana kada je pokazivač blizu ivice. Na fokusiranom dugmetu Shift + F10 otvara isti meni, a Escape vraća fokus na dugme. Na dodir su sve akcije dostupne preko dugmeta.
+
+## Višestruki izbor
+
+`atar-multi-select` za Angular Signal Forms prima `label`, `options`, `placeholder` i niz vrednosti `value`. U nativnom iskačućem panelu Angular Aria lista koristi `multi` i `selectionMode="explicit"`. Strelice pomeraju fokus, a razmak ili klik menjaju izbor bez zatvaranja. Kvačica označava izabranu opciju. „Očisti izbor” prazni niz i vraća fokus u listu.
+
+U primeru lokacija prazan niz uključuje sve lokacije. Izabrane lokacije se međusobno kombinuju uslovom „ili”, a sa vrstom promene uslovom „i”.
+
+## Tabela promena
+
+`atar-data-table` prima pristupačan naziv `label`, redove `rows`, kolone `columns` i stanje `loading`. Svaka kolona ima naslov `label` i funkciju `text` za tekst ćelije. Koristi se nativna tabela sa dugmadima u naslovima kolona. Prvi izbor sortira rastuće po srpskoj latinici, a ponovni izbor menja smer. Samo aktivna kolona nosi `aria-sort`. Sortiranje čuva izvorni niz i ostaje aktivno pri promeni filtera.
+
+Tokom učitavanja ostaju zaglavlja i privremeni redovi skriveni od čitača ekrana. Tabela dobija `aria-busy`. Roditeljski prikaz objavljuje broj promena ili poruku za prazan rezultat.
+
+## Datum i period
+
+Za pojedinačan datum koristi se `input.atar-input[type="date"]` sa vidljivom oznakom. Pregledač određuje izgled kalendara i format unosa. Angular Signal Forms čuva kalendarski datum kao tekst u formatu `YYYY-MM-DD`, bez konverzije vremenske zone.
+
+`atar-date-range` koristi nativni dijalog. Model `value` sadrži `start` i `end`. Oba datuma ulaze u rezultate. Za jedan dan imaju istu vrednost, a `null` uklanja ograničenje. „Primeni” je dostupno kada su obavezna polja popunjena i kraj nije pre početka. „Otkaži” i Escape odbacuju privremeni unos. „Svi datumi” uklanja samo filter datuma.
+
+## Stranice tabele
+
+`atar-data-table` podrazumevano prikazuje sve redove. Pozitivan ceo broj u `pageSize` uključuje podelu na stranice. Tabela prvo sortira sve filtrirane redove, zatim prikazuje izabranu stranicu. Kolona može imati `sortKey` kada se ključ razlikuje od prikazanog teksta. Datumi koriste ISO vrednost za sortiranje i format dan.mesec.godina za prikaz.
+
+`atar-pagination` prima pristupačan naziv `label`, broj stranica `pages` i dvosmerno povezanu stranicu `page`, počevši od 1. Na granici dugme zadržava fokus, objavljuje nedostupnost preko `aria-disabled` i zanemaruje aktiviranje. Promena redova, redosleda ili veličine stranice vraća prikaz na početak. Kada rezultati stanu na jednu stranicu, navigacija se ne prikazuje.
+
+## Napredak
+
+Nativni `progress.atar-progress` ima pristupačan naziv. Za položaj u rezultatima `value` je trenutna stranica, a `max` ukupan broj stranica. Za učitavanje nepoznatog trajanja izostavlja se `value`. U režimu smanjenog kretanja traka miruje, a tekst „Učitavanje promena…” ostaje vidljiv. Boje određuju `--atar-progress-track` i `--atar-progress-fill`.

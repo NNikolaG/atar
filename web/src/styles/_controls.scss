@@ -165,3 +165,251 @@
 }
 
 [ngTabPanel][inert] { display: none; }
+
+.atar-check input[role='switch'] {
+  appearance: none;
+  flex: none;
+  inline-size: var(--atar-switch-width);
+  block-size: var(--atar-switch-height);
+  padding: var(--atar-switch-inset);
+  border: 0;
+  border-radius: var(--atar-pill-radius);
+  background: var(--atar-switch-track);
+  cursor: inherit;
+  transition: background-color var(--atar-motion-feedback);
+
+  &::before {
+    content: '';
+    display: block;
+    block-size: 100%;
+    aspect-ratio: 1;
+    border-radius: inherit;
+    background: var(--atar-switch-thumb);
+    transition: transform var(--atar-motion-feedback);
+  }
+
+  &:checked {
+    background: var(--atar-action);
+
+    &::before {
+      background: var(--atar-on-action);
+      transform: translateX(calc(var(--atar-switch-width) - var(--atar-switch-height)));
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:enabled:hover { box-shadow: 0 0 0 1px var(--atar-text-muted); }
+    &:enabled:checked:hover { background: var(--atar-action-hover); }
+  }
+
+  @media (forced-colors: active) {
+    appearance: auto;
+    &::before { display: none; }
+  }
+}
+
+.atar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--atar-gap-tight);
+  padding-inline: var(--atar-gap-inline);
+  border-radius: var(--atar-pill-radius);
+  font: var(--atar-badge);
+  color: var(--atar-text-muted);
+  background: var(--atar-hover);
+
+  &::before {
+    content: '';
+    inline-size: .5em;
+    block-size: .5em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &[data-tone='success'] {
+    background: var(--atar-success-surface);
+    color: var(--atar-success);
+  }
+}
+
+.atar-skeleton {
+  display: block;
+  block-size: 1lh;
+  background: linear-gradient(var(--atar-skeleton) 0 0) center / 100% 65% no-repeat;
+  border-radius: var(--atar-control-radius);
+}
+
+.atar-breadcrumbs {
+  ol {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--atar-gap-inline);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: var(--atar-label);
+  }
+
+  li + li::before {
+    content: '';
+    display: inline-block;
+    block-size: 1em;
+    border-inline-start: 1px solid var(--atar-outline);
+    transform: rotate(18deg);
+    vertical-align: middle;
+    margin-inline-end: var(--atar-gap-control);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--atar-control-height);
+    color: var(--atar-text-muted);
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.atar-accordion {
+  h3 { margin: 0; border-block-start: 1px solid var(--atar-divider); }
+
+  [ngAccordionTrigger] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    min-block-size: var(--atar-control-height);
+    padding: var(--atar-gap-inline) var(--atar-gap-tight);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: var(--atar-label);
+    cursor: pointer;
+    text-align: start;
+
+    &::after {
+      content: '';
+      inline-size: var(--atar-gap-inline);
+      block-size: var(--atar-gap-inline);
+      border-inline-end: 1px solid currentColor;
+      border-block-end: 1px solid currentColor;
+      transform: rotate(45deg);
+      transition: transform var(--atar-motion-feedback);
+    }
+
+    &[aria-expanded='true']::after { transform: rotate(225deg); }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover { color: var(--atar-action); }
+    }
+  }
+
+  [ngAccordionPanel] { padding: var(--atar-gap-tight) var(--atar-gap-tight) var(--atar-gap-control); }
+}
+
+.atar-segments {
+  display: flex;
+  padding: var(--atar-gap-tight);
+  gap: var(--atar-gap-tight);
+  border-radius: var(--atar-panel-radius);
+  background: var(--atar-segment-track);
+
+  label {
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: var(--atar-control-height);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: var(--atar-gap-tight);
+    border-radius: var(--atar-control-radius);
+    color: var(--atar-text-muted);
+    font: var(--atar-label);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+
+    &:has(:checked) {
+      background: var(--atar-segment-selected);
+      color: var(--atar-text);
+      box-shadow: var(--atar-segment-shadow);
+      @media (forced-colors: active) { border: 1px solid Highlight; }
+    }
+
+    &:has(:focus-visible) { outline: var(--atar-focus-width) solid var(--atar-focus); }
+    &:has(:disabled) { opacity: .55; cursor: default; }
+    @media (hover: hover) and (pointer: fine) {
+      &:has(:enabled):hover { color: var(--atar-text); }
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: inherit;
+  }
+}
+
+.atar-popover {
+  inline-size: min(var(--atar-popover-width), 100dvw - 2 * var(--atar-gap-stack));
+  max-block-size: 50dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--atar-gap-stack);
+  background: var(--atar-surface);
+  color: var(--atar-text);
+  font: var(--atar-label);
+  border: 1px solid var(--atar-divider);
+  border-radius: var(--atar-panel-radius);
+  box-shadow: var(--atar-popup-shadow);
+
+  @supports (position-area: bottom) and (position-try-fallbacks: flip-block) {
+    inset: auto;
+    margin: var(--atar-gap-tight) 0;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, bottom, top;
+  }
+}
+
+.atar-input[type='date'] {
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+  &::-webkit-calendar-picker-indicator { cursor: pointer; }
+}
+
+.atar-progress {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: var(--atar-progress-height);
+  border: 0;
+  border-radius: var(--atar-pill-radius);
+  overflow: hidden;
+  background: var(--atar-progress-track);
+  accent-color: var(--atar-progress-fill);
+
+  &::-webkit-progress-bar { background: transparent; }
+  &::-webkit-progress-value {
+    background: var(--atar-progress-fill);
+    border-radius: var(--atar-pill-radius);
+    transition: inline-size var(--atar-motion-feedback);
+  }
+  &::-moz-progress-bar { background: var(--atar-progress-fill); }
+  &:indeterminate {
+    background: linear-gradient(var(--atar-progress-fill) 0 0) center / 35% 100% no-repeat var(--atar-progress-track);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: atar-progress-slide var(--atar-motion-progress) infinite alternate;
+    }
+    &::-moz-progress-bar { background: transparent; }
+  }
+  @media (forced-colors: active) { appearance: auto; }
+}
+
+@keyframes atar-progress-slide {
+  from { background-position-x: 0%; }
+  to { background-position-x: 100%; }
+}

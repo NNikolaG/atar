@@ -1,11 +1,8 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 
-import { Tooltip } from "../tooltip/tooltip";
-
-function normalizeSearch(value: string) {
-  return value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'dj');
-}
+import { normalizeSearch } from '../normalize-search';
+import { Tooltip } from '../tooltip/tooltip';
 
 @Component({
   imports: [FormField, Tooltip],
@@ -28,8 +25,21 @@ export class TokenGallery {
         { label: 'Pomoćni tekst', token: '--atar-text-muted' },
         { label: 'Primarna akcija', token: '--atar-action' },
         { label: 'Fokus', token: '--atar-focus' },
+        { label: 'Uspeh', token: '--atar-success' },
+        { label: 'Pozadina uspešne oznake', token: '--atar-success-surface' },
+        { label: 'Učitavanje', token: '--atar-skeleton' },
+        { label: 'Pozadina prekidača', token: '--atar-switch-track' },
+        { label: 'Klizač prekidača', token: '--atar-switch-thumb' },
+        { label: 'Pozadina opisa', token: '--atar-tooltip-surface' },
+        { label: 'Tekst opisa', token: '--atar-tooltip-text' },
         { label: 'Greška', token: '--atar-error' },
         { label: 'Prelazak pokazivačem', token: '--atar-hover' },
+        { label: 'Pozadina segmenata', token: '--atar-segment-track' },
+        { label: 'Izabrani segment', token: '--atar-segment-selected' },
+        { label: 'Podloga napretka', token: '--atar-progress-track' },
+        { label: 'Ispuna napretka', token: '--atar-progress-fill' },
+        { label: 'Zaglavlje tabele', token: '--atar-table-heading' },
+        { label: 'Red pod pokazivačem', token: '--atar-table-row-hover' },
         { label: 'Pritisak', token: '--atar-pressed' },
         { label: 'Akcija pri prelasku', token: '--atar-action-hover' },
         { label: 'Pritisnuta akcija', token: '--atar-action-pressed' },
@@ -43,6 +53,7 @@ export class TokenGallery {
       samples: [
         { label: 'Pregled parcele', token: '--atar-heading' },
         { label: 'Promena je zabeležena uz prilazni put.', token: '--atar-body' },
+        { label: 'Praćenje aktivno', token: '--atar-badge' },
         { label: 'Naziv parcele', token: '--atar-label' },
         { label: 'var(--atar-surface)', token: '--atar-code' },
       ],
@@ -64,6 +75,7 @@ export class TokenGallery {
       kind: 'radius',
       samples: [
         { label: 'Kontrola', token: '--atar-control-radius' },
+        { label: 'Oznaka i prekidač', token: '--atar-pill-radius' },
         { label: 'Panel', token: '--atar-panel-radius' },
       ],
     },

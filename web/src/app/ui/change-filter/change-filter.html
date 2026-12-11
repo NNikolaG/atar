@@ -1,20 +1,25 @@
-<atar-select label="Vrsta promene" [formField]="filter" [options]="options" />
+<div class="filters">
+  <atar-select label="Vrsta promene" [formField]="filter" [options]="options" />
+  <atar-multi-select label="Lokacije" placeholder="Sve lokacije" [formField]="locations" [options]="locationOptions" />
+  <atar-date-range [(value)]="dates" />
+</div>
+
+<label class="atar-check">
+  <input type="checkbox" role="switch" [formField]="loading">
+  Prikaži učitavanje
+</label>
 
 <p role="status" aria-atomic="true">
-  @if (results().length) {
+  @if (loading().value()) {
+    Učitavanje promena…
+  } @else if (results().length) {
     Broj promena: {{ results().length }}
   } @else {
-    Nema promena izabrane vrste.
+    Nema promena za izabrane filtere.
   }
 </p>
 
-@if (results().length) {
-  <ul role="list">
-    @for (change of results(); track change.location) {
-      <li>
-        <span>{{ labels[change.type] }}</span>
-        <span class="location">{{ change.location }}</span>
-      </li>
-    }
-  </ul>
+@if (loading().value()) {
+  <progress class="atar-progress" aria-label="Učitavanje promena"></progress>
 }
+<atar-data-table [pageSize]="3" label="Promene na parceli" [columns]="columns" [rows]="results()" [loading]="loading().value()" />

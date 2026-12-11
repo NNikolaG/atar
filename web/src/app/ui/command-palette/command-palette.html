@@ -1,0 +1,27 @@
+<button type="button" class="atar-button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"
+  (click)="open()">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <circle cx="6.7" cy="6.7" r="4.7"/><path d="m10.2 10.2 4 4"/>
+  </svg>
+  Komande
+</button>
+<dialog #dialog class="atar-dialog" aria-label="Komande">
+  <div class="search">
+    <input (keydown.escape)="dialog.close()" ngCombobox #search="ngCombobox" [alwaysExpanded]="true" [(value)]="query"
+      aria-label="Pretraži komande" placeholder="Pretraži komande" autocomplete="off" autofocus>
+    <button type="button" class="atar-button" data-variant="ghost" aria-label="Esc – zatvori komande"
+      (click)="dialog.close()">Esc</button>
+  </div>
+  <ng-template ngComboboxPopup [combobox]="search">
+    <div ngListbox ngComboboxWidget #list="ngListbox" aria-label="Dostupne komande"
+      focusMode="activedescendant" selectionMode="explicit" [tabindex]="-1"
+      [activeDescendant]="list.activeDescendant()" (valueChange)="choose($event)">
+      @for (command of matches(); track command.value) {
+        <div ngOption [value]="command.value" [label]="command.label">
+          {{ command.label }} <span aria-hidden="true">↵</span>
+        </div>
+      }
+    </div>
+  </ng-template>
+  <p role="status">@if (!matches().length) { Nema komandi za uneti pojam. }</p>
+</dialog>

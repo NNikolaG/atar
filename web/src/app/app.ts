@@ -1,28 +1,61 @@
-import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
-import { Component, computed, DOCUMENT, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 
-import { ActionMenu } from './ui/action-menu/action-menu';
-import { ChangeFilter } from './ui/change-filter/change-filter';
+import { groups, overview, pages } from './gallery/catalog';
+import { ParcelExample } from './gallery/parcel-example';
+import { CommandPalette } from './ui/command-palette/command-palette';
 import { Select } from './ui/select/select';
-import { TokenGallery } from './ui/token-gallery/token-gallery';
-
-type MapLayer = 'satellite' | 'boundaries';
+import { Toast } from './ui/toast/toast';
 
 @Component({
-  imports: [ActionMenu, ReactiveFormsModule, ChangeFilter, Select, TokenGallery, Tabs, TabList, Tab, TabPanel],
+  imports: [CommandPalette, NgTemplateOutlet, RouterLink, RouterOutlet, Select, Toast],
+  providers: [ParcelExample],
   selector: 'atar-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {
   private readonly root = inject(DOCUMENT).documentElement;
-
+  private readonly router = inject(Router);
+  private readonly parcel = inject(ParcelExample);
+  private readonly toast = viewChild.required(Toast);
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  protected readonly groups = groups;
+  protected readonly page = signal(overview);
   protected readonly themes = [
     { value: 'system', label: 'Sistemska' },
     { value: 'light', label: 'Svetla' },
     { value: 'dark', label: 'Tamna' },
   ];
+  protected readonly commands = computed(() => [
+    ...pages.map(item => ({
+      value: '/' + item.path,
+      label: item === overview ? 'Prikaži komponente' : item.path === 'tokens' ? 'Prikaži tokene' : item.title,
+    })),
+    ...this.parcel.parcelActions().map(action => ({ ...action, label: action.label + ' · Gornja livada' })),
+  ]);
+
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (!(event instanceof NavigationEnd)) return;
+      this.page.set(this.router.routerState.snapshot.root.firstChild?.data['page'] ?? overview);
+      if (event.id > 1) {
+        this.heading().nativeElement.focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+      }
+    });
+  }
+
+  protected runCommand(command: string) {
+    if (command.startsWith('/')) {
+      void this.router.navigateByUrl(command);
+    } else {
+      const message = this.parcel.handleAction(command);
+      if (message) this.toast().show(message);
+    }
+  }
 
   protected changeTheme(theme: string) {
     if (theme === 'light' || theme === 'dark') {
@@ -30,49 +63,5 @@ export class App {
     } else {
       delete this.root.dataset['theme'];
     }
-  }
-
-  protected readonly pinned = signal(false);
-  protected readonly paused = signal(false);
-  protected readonly parcelActions = computed(() => [
-    { value: 'pin', label: this.pinned() ? 'Ukloni iz omiljenih' : 'Dodaj u omiljene' },
-    { value: 'pause', label: this.paused() ? 'Nastavi praćenje' : 'Pauziraj praćenje' },
-  ]);
-
-  protected handleAction(action: string) {
-    if (action === 'pin') this.pinned.update(value => !value);
-    if (action === 'pause') this.paused.update(value => !value);
-  }
-
-  protected readonly layer = signal<MapLayer>('satellite');
-  protected readonly draftLayer = new FormControl<MapLayer>('satellite', { nonNullable: true });
-  protected readonly applied = signal('');
-
-  protected openLayerDialog(dialog: HTMLDialogElement) {
-    this.draftLayer.reset(this.layer());
-    dialog.showModal();
-    dialog.querySelector<HTMLInputElement>('input:checked')?.focus();
-  }
-
-  protected readonly parcelError = signal('');
-
-  protected validateParcel(input: HTMLInputElement) {
-    this.parcelError.set(input.validity.valid ? '' : 'Unesite naziv parcele koji sadrži bar jedan znak osim razmaka.');
-  }
-
-  protected resetParcel() {
-    this.parcelError.set('');
-    this.applied.set('');
-  }
-
-  protected apply(parcel: HTMLInputElement, notify: boolean) {
-    this.validateParcel(parcel);
-    if (!parcel.validity.valid) {
-      parcel.focus();
-      return;
-    }
-
-    const notifications = notify ? 'uključena' : 'isključena';
-    this.applied.set(`Za parcelu „${parcel.value.trim()}“ obaveštenja su ${notifications}.`);
   }
 }

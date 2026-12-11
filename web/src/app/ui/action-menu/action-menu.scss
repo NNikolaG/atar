@@ -45,3 +45,16 @@ button[aria-expanded='true'] { background: var(--atar-pressed); color: var(--ata
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 }
+
+[ngMenu].context {
+  position: fixed;
+  position-anchor: auto;
+  position-try-fallbacks: none;
+  margin: 0;
+  inset: auto;
+  left: var(--context-x);
+  top: var(--context-y);
+  translate:
+    min(0px, 100dvw - var(--context-x) - 100% - var(--atar-gap-tight))
+    min(0px, 100dvh - var(--context-y) - 100% - var(--atar-gap-tight));
+}

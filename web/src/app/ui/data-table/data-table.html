@@ -1,0 +1,35 @@
+<table [attr.aria-label]="label()" [attr.aria-busy]="loading()">
+  <thead>
+    <tr>
+      @for (column of columns(); track column) {
+        @let direction = sort()?.column === column ? sort()?.direction : null;
+        <th scope="col" [attr.aria-sort]="direction">
+          <button type="button" (click)="sortBy(column)">
+            {{ column.label }}
+            <span aria-hidden="true">{{ direction === 'ascending' ? '↑' : direction ? '↓' : '↕' }}</span>
+          </button>
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @if (loading()) {
+      @for (row of [1, 2, 3]; track row) {
+        <tr aria-hidden="true">
+          @for (column of columns(); track column) {
+            <td><span class="atar-skeleton"></span></td>
+          }
+        </tr>
+      }
+    } @else {
+      @for (row of visibleRows(); track row) {
+        <tr>
+          @for (column of columns(); track column) { <td>{{ column.text(row) }}</td> }
+        </tr>
+      }
+    }
+  </tbody>
+</table>
+@if (!loading() && pages() > 1) {
+  <atar-pagination [label]="label()" [pages]="pages()" [(page)]="page" />
+}
