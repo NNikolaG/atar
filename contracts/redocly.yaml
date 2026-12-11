@@ -1,0 +1,11 @@
+# Podešavanje za: npx @redocly/cli lint openapi.yaml
+extends:
+  - recommended
+rules:
+  # Jedini serveri su lokalni dok ne postoji produkcioni domen.
+  no-server-example.com: off
+  # /health nema 4xx odgovor: bez ulaza je i bez prijave.
+  operation-4xx-response:
+    severity: warn
+  # MultiPolygon čeka rute za parcele.
+  no-unused-components: warn

@@ -1,23 +1,87 @@
 openapi: 3.1.0
 info:
   title: Atar API
-  version: 0.1.0
+  version: 0.2.0
+  license:
+    name: Vlasnički, sva prava zadržana
+    url: https://github.com/NNikolaG/atar/blob/main/LICENSE
   description: |
     Ugovor API-ja za veb, iOS i Android. Pravila su u contracts/CLAUDE.md i docs/arhitektura.md.
+
+    ## Prijava (odluka docs/odluke/0009-prijava.md)
+
+    Svaka prijava pravi **sesiju** za jedan uređaj. Sesija ima:
+
+    - **pristupni token**, važi 15 minuta;
+    - **token za osvežavanje**, važi jednom: svako osvežavanje vraća novi par tokena.
+
+    Sesija ističe posle 60 dana bez korišćenja, a najkasnije godinu dana posle prijave.
+
+    ### Veb (Angular)
+
+    - U `register`, `login` i `refresh` pošalji `"client": {"type": "web"}`.
+    - Tokeni stižu **samo kao kolačići** `__Host-atar_access` i `__Host-atar_refresh` (`HttpOnly`, `Secure`, `SameSite=Strict`). JavaScript ih ne vidi i ne čuva; pregledač ih šalje sam.
+    - **Svaki** zahtev ka API-ju mora da ima zaglavlje `X-Atar-Client: web` (zaštita od CSRF-a). Bez njega API odgovara `403 csrf-header-missing`.
+    - Veb i API moraju biti na istom sajtu: u razvoju preko Angular proxy-ja (`/api` → API), u produkciji preko reverse proxy-ja.
+
+    ### Mobilne aplikacije
+
+    - U `register`, `login` i `refresh` pošalji `"client": {"type": "ios" | "android", "device_name": "..."}`.
+    - Tokeni stižu u telu odgovora (`tokens`). Token za osvežavanje čuvaj u Keychain-u ili Android Keystore-u, a pristupni token u memoriji.
+    - Svaki zahtev šalje `Authorization: Bearer <access_token>`. `refresh` prima `refresh_token` u telu.
+
+    ### Kad stigne 401
+
+    1. Na bilo kojoj ruti osim `/auth/*`: pozovi **jednom** `POST /auth/refresh`, pa ponovi originalni zahtev.
+    2. Ako `refresh` vrati **401**, sesija je gotova: pošalji korisnika na prijavu.
+    3. Ako `refresh` vrati **409** (`refresh-conflict`), drugi zahtev (npr. drugi tab) je upravo osvežio sesiju: samo ponovi originalni zahtev. Na vebu pregledač već ima nove kolačiće.
+    4. Kad više zahteva u istoj aplikaciji istovremeno dobije 401, osveži **samo jednom** i neka ostali sačekaju taj rezultat.
+
+    Token za osvežavanje važi jednom. Ako se isti token pošalje ponovo kasnije od 30 sekundi posle osvežavanja, API to tumači kao krađu i opoziva sesiju.
+
+    ## Greške
+
+    Sve greške su `application/problem+json` (RFC 9457). Polje `type` je stabilan kod koji klijent sme da poredi; `title` i `detail` su tekst na srpskom za prikaz. Kodovi:
+
+    | `type` | Status | Značenje |
+    | --- | --- | --- |
+    | `/problems/bad-request` | 400 | Zahtev se ne može pročitati (npr. neispravan JSON) |
+    | `/problems/validation-failed` | 422 | Neispravan unos; poruke po polju su u `errors` |
+    | `/problems/invalid-credentials` | 401 | Pogrešan email ili lozinka (namerno se ne kaže šta) |
+    | `/problems/unauthenticated` | 401 | Nema važećeg pristupnog tokena; probaj `refresh` |
+    | `/problems/invalid-refresh-token` | 401 | Token za osvežavanje ne važi; nova prijava |
+    | `/problems/csrf-header-missing` | 403 | Veb zahtev bez `X-Atar-Client: web` |
+    | `/problems/forbidden` | 403 | Prijavljen, ali bez prava na ovu radnju |
+    | `/problems/not-found` | 404 | Nema resursa (ili nije tvoj) |
+    | `/problems/refresh-conflict` | 409 | Sesija je upravo osvežena drugim zahtevom; ponovi originalni zahtev |
+    | `/problems/too-many-requests` | 429 | Previše pokušaja; čekaj `Retry-After` sekundi |
+    | `/problems/server-error` | 500 | Greška na serveru |
 servers:
   - url: http://localhost:8000/v1
-    description: Lokalno
+    description: Lokalno, direktno na API
+  - url: http://localhost:4200/api/v1
+    description: Lokalno, kroz Angular proxy (ovako zove veb)
 tags:
   - name: system
+    description: Stanje API-ja
   - name: identity
+    description: Nalog, prijava, sesije, lozinka i potvrda emaila
   - name: billing
+    description: Paketi, pretplate i prava
   - name: parcels
+    description: Parcele i grupe, crtanje, uvoz, deljenje
   - name: observations
+    description: Satelitski podaci po parceli
   - name: alerts
+    description: Otkrivene promene i upozorenja
   - name: notifications
+    description: Kanali i podešavanja obaveštenja
   - name: reports
+    description: PDF izveštaji
 security:
   - bearerAuth: []
+  - cookieAuth: []
+    csrfHeader: []
 
 paths:
   /health:
@@ -28,7 +92,7 @@ paths:
       security: []
       responses:
         '200':
-          description: API radi
+          description: API i baza rade
           content:
             application/json:
               schema:
@@ -38,6 +102,452 @@ paths:
                   status:
                     type: string
                     enum: [ok]
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /auth/register:
+    post:
+      tags: [identity]
+      operationId: register
+      summary: Novi nalog; korisnik je odmah prijavljen
+      description: |
+        Pravi nalog i sesiju. Email ne mora odmah da se potvrdi (nalog radi), ali upozorenja na email
+        kreću tek posle potvrde; link za potvrdu se šalje automatski.
+
+        Pravila za lozinku: 8 do 128 znakova, bilo kakvi znakovi (i ćirilica, i razmaci). Odbija se
+        lozinka sa liste najčešćih, lozinka jednaka imenu ili emailu i lozinka koja sadrži "atar".
+        Klijent ne treba da traži veliko slovo, broj ili znak.
+
+        Ograničenje: 10 registracija na sat po IP adresi.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              web:
+                value:
+                  name: Petar Petrović
+                  email: petar@example.com
+                  password: šuma kod potoka
+                  client: { type: web }
+              ios:
+                value:
+                  name: Petar Petrović
+                  email: petar@example.com
+                  password: šuma kod potoka
+                  client: { type: ios, device_name: iPhone 16 }
+      responses:
+        '201':
+          $ref: '#/components/responses/AuthSession'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /auth/login:
+    post:
+      tags: [identity]
+      operationId: login
+      summary: Prijava emailom i lozinkom
+      description: |
+        Pogrešan email i pogrešna lozinka daju istu grešku (`invalid-credentials`), da se ne bi
+        otkrilo koji nalozi postoje. Posle 5 neuspešnih pokušaja u minuti za isti email i IP adresu
+        API vraća 429 sa `Retry-After`; nalog se ne zaključava.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              web:
+                value:
+                  email: petar@example.com
+                  password: šuma kod potoka
+                  client: { type: web }
+              android:
+                value:
+                  email: petar@example.com
+                  password: šuma kod potoka
+                  client: { type: android, device_name: Pixel 9 }
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthSession'
+        '401':
+          $ref: '#/components/responses/InvalidCredentials'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /auth/refresh:
+    post:
+      tags: [identity]
+      operationId: refreshSession
+      summary: Novi par tokena za postojeću sesiju
+      description: |
+        Veb: telo je `{"client": {"type": "web"}}`, a token za osvežavanje šalje pregledač u kolačiću
+        (uz `X-Atar-Client: web`). Mobilne aplikacije šalju `refresh_token` u telu.
+
+        Stari token za osvežavanje posle ovoga više ne važi. Pozovi ovo samo jednom kad više
+        zahteva istovremeno dobije 401 (vidi opis na vrhu).
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ClientHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+            examples:
+              web:
+                value:
+                  client: { type: web }
+              mobile:
+                value:
+                  client: { type: ios, device_name: iPhone 16 }
+                  refresh_token: atar_rt_Gm1yK0h3c2sZVq3Jt0Yx9fV0pXnQe7cWbL4u2aDzR8s
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthSession'
+        '401':
+          description: Token za osvežavanje ne važi (istekao, opozvan ili već iskorišćen); potrebna je nova prijava
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: /problems/invalid-refresh-token
+                title: Sesija je istekla
+                status: 401
+                detail: Prijavi se ponovo.
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '409':
+          description: Isti token je pre manje od 30 sekundi već iskorišćen (drugi tab); ponovi originalni zahtev
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: /problems/refresh-conflict
+                title: Sesija je upravo osvežena
+                status: 409
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /auth/logout:
+    post:
+      tags: [identity]
+      operationId: logout
+      summary: Odjava sa ovog uređaja
+      description: Opoziva trenutnu sesiju. Veb dobija i brisanje kolačića.
+      responses:
+        '204':
+          description: Odjavljen
+          headers:
+            Set-Cookie:
+              $ref: '#/components/headers/ClearCookies'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /auth/password/forgot:
+    post:
+      tags: [identity]
+      operationId: requestPasswordReset
+      summary: Pošalji link za novu lozinku
+      description: |
+        Uvek odgovara 202, i kad nalog ne postoji, da se ne bi otkrilo koji emailovi imaju nalog.
+        Prikaži poruku tipa "Ako nalog postoji, poslali smo link". Link vodi na
+        `{WEB_URL}/reset-password?token=...` i važi 30 minuta. Novi zahtev za isti email
+        u roku od 60 sekundi se tiho preskače.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 320
+            example:
+              email: petar@example.com
+      responses:
+        '202':
+          description: Zahtev primljen
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /auth/password/reset:
+    post:
+      tags: [identity]
+      operationId: resetPassword
+      summary: Nova lozinka uz token iz emaila
+      description: |
+        Token je iz linka `{WEB_URL}/reset-password?token=...`. Token važi jednom. Posle uspeha
+        **sve sesije su opozvane** (i na drugim uređajima); pošalji korisnika na prijavu.
+        Neispravan ili istekao token je greška validacije na polju `token`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token:
+                  type: string
+                password:
+                  $ref: '#/components/schemas/NewPassword'
+            example:
+              token: atar_pr_q8Zt0nV3yH6bKc1sW4fR9mXe2LpJ7aUd5gTo0iNw3Ek
+              password: nova šuma kod potoka
+      responses:
+        '204':
+          description: Lozinka promenjena, sve sesije opozvane
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /auth/email/verify:
+    post:
+      tags: [identity]
+      operationId: verifyEmail
+      summary: Potvrda emaila tokenom iz linka
+      description: |
+        Token je iz linka `{WEB_URL}/verify-email?token=...` i važi 48 sati. Ne traži prijavu, jer se
+        link često otvara na drugom uređaju. Neispravan ili istekao token je greška validacije na
+        polju `token`; tada ponudi novi link (`POST /me/email/verification`).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token:
+                  type: string
+            example:
+              token: atar_ev_Hn4cX1rT8wQ2zL6pM0vB9sK3dF7gJ5yA1eU2oI8uR4t
+      responses:
+        '204':
+          description: Email potvrđen
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /me:
+    get:
+      tags: [identity]
+      operationId: getMe
+      summary: Prijavljeni korisnik
+      responses:
+        '200':
+          description: Korisnik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      tags: [identity]
+      operationId: updateMe
+      summary: Izmena profila
+      description: Za sada samo ime. Promena emaila dolazi kasnije (traži ponovnu prijavu).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  $ref: '#/components/schemas/UserName'
+            example:
+              name: Petar P.
+      responses:
+        '200':
+          description: Izmenjeni korisnik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /me/password:
+    put:
+      tags: [identity]
+      operationId: changePassword
+      summary: Promena lozinke
+      description: |
+        Traži trenutnu lozinku. Podrazumevano odjavljuje sve **druge** uređaje; trenutna sesija
+        ostaje prijavljena. Pogrešna trenutna lozinka je greška validacije na `current_password`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [current_password, password]
+              properties:
+                current_password:
+                  type: string
+                  maxLength: 128
+                password:
+                  $ref: '#/components/schemas/NewPassword'
+                sign_out_other_sessions:
+                  type: boolean
+                  default: true
+            example:
+              current_password: šuma kod potoka
+              password: nova šuma kod potoka
+              sign_out_other_sessions: true
+      responses:
+        '204':
+          description: Lozinka promenjena
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /me/email/verification:
+    post:
+      tags: [identity]
+      operationId: resendEmailVerification
+      summary: Ponovo pošalji link za potvrdu emaila
+      description: |
+        Ako je email već potvrđen, ne šalje ništa i vraća 202. Novi link poništava prethodni.
+        Najviše jedan link na 60 sekundi.
+      responses:
+        '202':
+          description: Zahtev primljen
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /me/sessions:
+    get:
+      tags: [identity]
+      operationId: listMySessions
+      summary: Uređaji na kojima je korisnik prijavljen
+      description: Aktivne sesije, najnovije prvo. Trenutna sesija ima `current = true`.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Stranica sesija
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Session'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      tags: [identity]
+      operationId: revokeOtherSessions
+      summary: Odjavi sve druge uređaje
+      description: Opoziva sve sesije osim trenutne.
+      responses:
+        '204':
+          description: Ostale sesije opozvane
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /me/sessions/{sessionId}:
+    delete:
+      tags: [identity]
+      operationId: revokeSession
+      summary: Odjavi jedan uređaj
+      description: Ako je to trenutna sesija, isto je što i `POST /auth/logout`.
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/PublicId'
+      responses:
+        '204':
+          description: Sesija opozvana
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
         default:
           $ref: '#/components/responses/Problem'
 
@@ -46,6 +556,33 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
+      description: Mobilne aplikacije. Pristupni token iz `tokens.access_token`.
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: __Host-atar_access
+      description: Veb. Kolačić postavlja API; pregledač ga šalje sam. Ide uz `csrfHeader`.
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-Atar-Client
+      description: "Veb mora da pošalje `X-Atar-Client: web` uz svaki zahtev."
+
+  headers:
+    SetAuthCookies:
+      description: |
+        Samo za `client.type = web`: `__Host-atar_access` (15 minuta) i `__Host-atar_refresh`
+        (do isteka sesije), oba `Path=/; Secure; HttpOnly; SameSite=Strict`.
+      schema:
+        type: string
+    ClearCookies:
+      description: "Samo za veb: brisanje `__Host-atar_access` i `__Host-atar_refresh`."
+      schema:
+        type: string
+    RetryAfter:
+      description: Posle koliko sekundi sme novi pokušaj
+      schema:
+        type: integer
 
   parameters:
     Cursor:
@@ -64,10 +601,142 @@ components:
         minimum: 1
         maximum: 100
         default: 25
+    ClientHeader:
+      name: X-Atar-Client
+      in: header
+      required: false
+      description: Obavezno za veb (`web`), kad se token šalje kolačićem
+      schema:
+        type: string
+        enum: [web]
 
   responses:
     Problem:
       description: Greška po RFC 9457
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AuthSession:
+      description: |
+        Prijavljen. Veb dobija tokene samo u kolačićima (`tokens` izostaje), a mobilne aplikacije
+        u polju `tokens`.
+      headers:
+        Set-Cookie:
+          $ref: '#/components/headers/SetAuthCookies'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthSession'
+          examples:
+            web:
+              value:
+                user:
+                  id: 0193b3a0-7c5e-7a10-9f2a-6c1d2e3f4a5b
+                  name: Petar Petrović
+                  email: petar@example.com
+                  email_verified: false
+                  created_at: '2026-12-12T09:30:00Z'
+                session:
+                  id: 0193b3a0-7c60-7b21-8e3f-1a2b3c4d5e6f
+                  client_type: web
+                  device_name: null
+                  created_at: '2026-12-12T09:30:00Z'
+                  last_used_at: '2026-12-12T09:30:00Z'
+                  expires_at: '2027-12-12T09:30:00Z'
+                  current: true
+            mobile:
+              value:
+                user:
+                  id: 0193b3a0-7c5e-7a10-9f2a-6c1d2e3f4a5b
+                  name: Petar Petrović
+                  email: petar@example.com
+                  email_verified: true
+                  created_at: '2026-12-12T09:30:00Z'
+                session:
+                  id: 0193b3a0-7c60-7b21-8e3f-1a2b3c4d5e6f
+                  client_type: ios
+                  device_name: iPhone 16
+                  created_at: '2026-12-12T09:30:00Z'
+                  last_used_at: '2026-12-12T09:30:00Z'
+                  expires_at: '2027-12-12T09:30:00Z'
+                  current: true
+                tokens:
+                  token_type: Bearer
+                  access_token: atar_at_Vb6nM2xQ9rT4yK1pL8sD3fG7hJ0wE5uZ2cA6iO9eR1t
+                  access_token_expires_at: '2026-12-12T09:45:00Z'
+                  refresh_token: atar_rt_Gm1yK0h3c2sZVq3Jt0Yx9fV0pXnQe7cWbL4u2aDzR8s
+                  refresh_token_expires_at: '2027-12-12T09:30:00Z'
+    ValidationFailed:
+      description: Neispravan unos
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/validation-failed
+            title: Neispravan unos
+            status: 422
+            detail: Proveri označena polja.
+            errors:
+              email: [Ovaj email već ima nalog.]
+              password: [Lozinka je među najčešćim lozinkama. Izaberi drugu.]
+    InvalidCredentials:
+      description: Pogrešan email ili lozinka
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/invalid-credentials
+            title: Pogrešan email ili lozinka
+            status: 401
+    Unauthenticated:
+      description: Nema važećeg pristupnog tokena; probaj `POST /auth/refresh`
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/unauthenticated
+            title: Nisi prijavljen
+            status: 401
+    CsrfHeaderMissing:
+      description: "Veb zahtev sa kolačićem bez `X-Atar-Client: web`"
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/csrf-header-missing
+            title: Nedostaje zaglavlje X-Atar-Client
+            status: 403
+    NotFound:
+      description: Nema resursa
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/not-found
+            title: Nije pronađeno
+            status: 404
+    TooManyRequests:
+      description: Previše pokušaja
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/too-many-requests
+            title: Previše pokušaja
+            status: 429
+            detail: Pokušaj ponovo za 42 sekunde.
+    ServiceUnavailable:
+      description: API radi, ali baza ne odgovara
       content:
         application/problem+json:
           schema:
@@ -86,21 +755,166 @@ components:
         type:
           type: string
           format: uri-reference
+          description: Stabilan kod greške (tabela na vrhu); klijent poredi ovo polje
+          examples: [/problems/validation-failed]
         title:
           type: string
+          description: Kratak opis na srpskom, za prikaz
         status:
           type: integer
         detail:
           type: string
+          description: Duži opis na srpskom, za prikaz
         instance:
           type: string
         errors:
           type: object
-          description: Greške validacije po polju
+          description: Samo za `validation-failed`; poruke na srpskom po polju (ime polja iz zahteva)
           additionalProperties:
             type: array
             items:
               type: string
+
+    Client:
+      type: object
+      required: [type]
+      description: Ko se prijavljuje; određuje kako stižu tokeni
+      properties:
+        type:
+          type: string
+          enum: [web, ios, android]
+        device_name:
+          type: [string, 'null']
+          maxLength: 100
+          description: Ime uređaja za listu sesija (npr. "iPhone 16"). Veb ga ne šalje; API ga izvede iz pregledača.
+
+    UserName:
+      type: string
+      minLength: 1
+      maxLength: 200
+
+    NewPassword:
+      type: string
+      minLength: 8
+      maxLength: 128
+      description: |
+        8 do 128 znakova (broje se znakovi, ne bajtovi), bilo koji znakovi. Odbija se lozinka sa
+        liste najčešćih, jednaka imenu ili emailu, ili sa rečju "atar".
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password, client]
+      properties:
+        name:
+          $ref: '#/components/schemas/UserName'
+        email:
+          type: string
+          format: email
+          maxLength: 320
+          description: Čuva se malim slovima
+        password:
+          $ref: '#/components/schemas/NewPassword'
+        client:
+          $ref: '#/components/schemas/Client'
+
+    LoginRequest:
+      type: object
+      required: [email, password, client]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 320
+        password:
+          type: string
+          maxLength: 128
+        client:
+          $ref: '#/components/schemas/Client'
+
+    RefreshRequest:
+      type: object
+      required: [client]
+      properties:
+        client:
+          $ref: '#/components/schemas/Client'
+        refresh_token:
+          type: string
+          description: Obavezno za ios i android; veb ga ne šalje (ide u kolačiću)
+
+    User:
+      type: object
+      required: [id, name, email, email_verified, created_at]
+      properties:
+        id:
+          $ref: '#/components/schemas/PublicId'
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        email_verified:
+          type: boolean
+          description: Dok je false, upozorenja na email se ne šalju; prikaži podsetnik
+        created_at:
+          type: string
+          format: date-time
+
+    Session:
+      type: object
+      required: [id, client_type, device_name, created_at, last_used_at, expires_at, current]
+      properties:
+        id:
+          $ref: '#/components/schemas/PublicId'
+        client_type:
+          type: string
+          enum: [web, ios, android]
+        device_name:
+          type: [string, 'null']
+        created_at:
+          type: string
+          format: date-time
+        last_used_at:
+          type: string
+          format: date-time
+          description: Tačno na minut
+        expires_at:
+          type: string
+          format: date-time
+          description: Apsolutni kraj sesije (godinu dana od prijave); ranije ističe posle 60 dana nekorišćenja
+        current:
+          type: boolean
+          description: Sesija iz koje je stigao ovaj zahtev
+
+    Tokens:
+      type: object
+      required: [token_type, access_token, access_token_expires_at, refresh_token, refresh_token_expires_at]
+      properties:
+        token_type:
+          type: string
+          enum: [Bearer]
+        access_token:
+          type: string
+        access_token_expires_at:
+          type: string
+          format: date-time
+        refresh_token:
+          type: string
+          description: Važi jednom; posle refresh-a koristi novi
+        refresh_token_expires_at:
+          type: string
+          format: date-time
+
+    AuthSession:
+      type: object
+      required: [user, session]
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        session:
+          $ref: '#/components/schemas/Session'
+        tokens:
+          $ref: '#/components/schemas/Tokens'
+          description: Samo za ios i android; veb ga nikad ne dobija
 
     MultiPolygon:
       type: object
