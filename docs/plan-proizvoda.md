@@ -359,8 +359,7 @@ Sve je u jednom GitHub repou (monorepo), podeljeno po folderima. Svaki folder im
 
 ```
 atar/
-├── api/                # Laravel Go: nalozi, parcele, paketi, naplata, obaveštenja, Sentinel Hub
-├── db/                 # šema baze: SQL migracije (dbmate) i SQL funkcije za PostGIS
+├── api/                # Laravel Go: nalozi, parcele, paketi, naplata, obaveštenja, Sentinel Hub; šema baze u api/database/
 ├── processing/         # Python: sopstvena obrada scena i InSAR; pravi se tek kad zatreba
 ├── analysis/           # Python: faza 0, skripte i notebook-ovi
 ├── web/                # Angular + MapLibre GL JS
