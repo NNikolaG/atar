@@ -11,7 +11,17 @@ Projekat ima tri dela:
 ## Dokumentacija
 
 - [Plan proizvoda](docs/plan-proizvoda.md): servisi i redosled, funkcionalnosti, paketi, naplata, arhitektura, faze, pristup tržištu, licence i izvori.
+- [Podaci i atribucije](NOTICE.md): izvori podataka i šta aplikacija mora da navede.
+- [Promene](CHANGELOG.md)
 
 ## Trenutna faza
 
 Faza 0, provera ideje: skripta koja na 5–10 poznatih seča u Srbiji računa promenu iz Sentinel-1 i Sentinel-2 i pokazuje da li upozorenja pogađaju stvarne slučajeve. Detalji su u planu, u delu "Plan po fazama i prvi korisnici".
+
+## Doprinos i bezbednost
+
+Projekat zasad ne prima spoljne izmene koda; greške i ideje se prijavljuju kroz issue, vidi [CONTRIBUTING.md](CONTRIBUTING.md). Ranjivosti se prijavljuju privatno, vidi [SECURITY.md](SECURITY.md).
+
+## Licenca
+
+Repozitorijum je javno vidljiv, ali nije otvorenog koda: sva prava su zadržana. Vidi [LICENSE](LICENSE).

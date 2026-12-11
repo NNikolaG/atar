@@ -1,0 +1,33 @@
+Copyright (c) 2026 NNikolaG. Sva prava zadržana. All rights reserved.
+
+Ovaj repozitorijum je javno vidljiv, ali njegov sadržaj (kod, dokumentacija,
+dizajn i ostali materijal) nije objavljen pod licencom otvorenog koda.
+
+Bez prethodne pisane saglasnosti nosioca autorskih prava nije dozvoljeno:
+kopiranje, menjanje, objavljivanje, distribucija, podlicenciranje, prodaja
+niti korišćenje ovog sadržaja, u celini ili delimično, u bilo koju svrhu,
+uključujući pokretanje kao uslugu za druge.
+
+Dozvoljeno je samo pregledanje sadržaja na GitHubu i pravljenje forka u
+okviru GitHuba, u meri u kojoj to dozvoljavaju GitHubovi uslovi korišćenja.
+
+Podaci trećih strana koje aplikacija koristi (na primer Copernicus Sentinel
+podaci) imaju svoje licence; vidi NOTICE.md.
+
+---
+
+This repository is publicly visible, but its contents (code, documentation,
+design and other material) are not released under an open-source licence.
+
+Without the prior written permission of the copyright holder you may not
+copy, modify, publish, distribute, sublicense, sell or use these contents,
+in whole or in part, for any purpose, including running them as a service
+for others.
+
+You may only view the contents on GitHub and fork them within GitHub, to the
+extent the GitHub Terms of Service allow.
+
+Third-party data used by the application (for example Copernicus Sentinel
+data) is covered by its own licences; see NOTICE.md.
+
+THE CONTENTS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
