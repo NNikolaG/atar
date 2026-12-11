@@ -6,6 +6,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { alerts } from '../../core/preview-data';
+import { PageToolbarContent } from '../../core/shell/page-toolbar';
 import { HectaresPipe } from '../../ui/hectares';
 import { normalizeSearch } from '../../ui/normalize-search';
 import { ParcelMap } from '../../ui/parcel-map/parcel-map';
@@ -18,7 +19,7 @@ type Panel = 'list' | 'details';
 
 @Component({
   selector: 'atar-parcels',
-  imports: [NgTemplateOutlet, RouterLink, ParcelMap, ParcelTimeline, BoundaryEditor, HectaresPipe],
+  imports: [NgTemplateOutlet, RouterLink, ParcelMap, ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent],
   templateUrl: './parcels.html',
   styleUrl: './parcels.scss',
 })

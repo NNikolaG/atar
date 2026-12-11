@@ -9,3 +9,10 @@
   box-shadow: var(--atar-popup-shadow);
   font: var(--atar-label);
 }
+
+[role='tooltip'] kbd {
+  margin-inline-start: var(--atar-gap-inline);
+  color: color-mix(in srgb, var(--atar-tooltip-text) 64%, transparent);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,5 +1,5 @@
 @let current = selected();
-<div class="bar">
+<ng-template atarPageToolbar><div class="bar">
   <button class="atar-button" type="button" data-variant="ghost" (click)="toggle('list')"
     [attr.aria-haspopup]="compact() ? 'dialog' : null" [attr.aria-expanded]="compact() ? null : showList()"
     [attr.aria-controls]="compact() || !showList() ? null : 'parcel-list'">
@@ -15,7 +15,7 @@
       <rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M10 2v12"/>
     </svg> <span>Detalji</span>
   </button>
-</div>
+</div></ng-template>
 <div class="content">
   @if (!compact() && showList()) {
     <div id="parcel-list" class="side"><ng-container [ngTemplateOutlet]="list" /></div>

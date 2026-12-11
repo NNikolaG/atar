@@ -4,7 +4,9 @@ Interfejs za praćenje parcela koristi kompaktne redove, neutralne površine i j
 
 ## Okvir aplikacije
 
-Ruta `/app` otvara `/app/parcels`. Okvir u `core/shell` ostaje prikazan dok Angular Router menja sadržaj između parcela i upozorenja. Na većem ekranu dugme u zaglavlju skriva ili prikazuje navigaciju. Do širine 52 rem navigacija se otvara u nativnom dijalogu. Tema važi i za katalog i za aplikaciju do ponovnog učitavanja stranice.
+Ruta `/app` otvara `/app/parcels`. Okvir u `core/shell` ostaje prikazan dok Angular Router menja sadržaj između parcela i upozorenja. Na većem ekranu dugme u zaglavlju ili prečica ⌘\ (Ctrl \) skriva i prikazuje navigaciju. Do širine 52 rem ista prečica otvara navigaciju u nativnom dijalogu.
+
+Zaglavlje ima jedan red, kao kod Linear-a i Notion-a. Stranica u njega ubacuje svoje kontrole kroz `ng-template atarPageToolbar` (`core/shell/page-toolbar.ts`), pa nema drugi red sa alatima. Desno su komande. Ono što se retko menja ne stoji u zaglavlju: tema i dizajn sistem su u meniju radnog prostora (dugme „Atar” na vrhu navigacije) i u paleti komandi. Oznaka probnih podataka je u dnu navigacije. Izabrana tema se čuva u `localStorage` pod ključem `atar-theme`. Skript u `index.html` je primenjuje pre prvog crtanja, da stranica ne trepne.
 
 Na `/app/parcels?id=forest` parametar `id` bira parcelu. Pretraga privremeno sužava prikaz, a promena parametara poništava pretragu. Link iz detalja vodi na `/app/alerts?parcel=forest`. Bez parametra prikazana su sva upozorenja. Paleta komandi nudi stranice i pojedinačne parcele. Dugme „Komande” prikazuje prečicu za platformu (⌘K na Apple uređajima, Ctrl K na ostalim), a na dodirnim ekranima je skriva. Površine se prikazuju kroz `HectaresPipe` iz `ui/hectares.ts`: decimalni zarez, nedeljiv razmak pred „ha” i četiri decimale ispod 0,1 ha. Pretraga parcela ima ikonu, a Escape je prazni pre nego što zatvori dijalog.
 
@@ -18,7 +20,7 @@ Vremenska traka koristi nativni klizač, dugmad za susedne datume i direktan izb
 
 `atar-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima skup `parcels` i izbor `selected`, a događaj `picked` vraća identifikator parcele. Spisak je dostupan i tastaturom. Izbor u spisku ili preko URL-a centrira mapu. Pretraga sužava spisak, dok pregled svih parcela obuhvata ceo skup.
 
-Geometrija u `core/preview-data.ts` koristi izmišljene poligone sa geografskim koordinatama u blizini Kolašina i Mojkovca. Zaglavlje označava probne podatke. Zone promena su primeri, bez veze sa stvarnim upozorenjima ili vlasništvom.
+Geometrija u `core/preview-data.ts` koristi izmišljene poligone sa geografskim koordinatama u blizini Kolašina i Mojkovca. Dno navigacije označava probne podatke. Zone promena su primeri, bez veze sa stvarnim upozorenjima ili vlasništvom.
 
 Lokalna skica koristi mrežu sa približnim korakom od 50 m, odnosno 2 km u širem pregledu. Podebljana linija označava izbor. Granice i promene se uključuju nezavisno. Razmera se menja sa zumom. Bez WebGL-a ostaje statična skica. Uključivanje OpenStreetMap podloge šalje zahteve za prikazano područje na `tile.openstreetmap.org`. Izvor je naveden na mapi. Pri grešci se vraća lokalna skica. Za produkcijsku podlogu i snimke potrebno je povezati predviđene izvore pločica.
 
@@ -67,7 +69,7 @@ Pretraga prihvata naziv, CSS izraz, opis ili grupu. Velika slova i dijakritici n
 
 Dugme uz uzorak kopira izraz poput `var(--atar-surface)` koji prati temu. Fokus ostaje na dugmetu. Kvačica traje dve sekunde, a čitač ekrana dobija potvrdu kroz `role="status"`. Kada pregledač ne dozvoli kopiranje, ceo izraz je dostupan za ručno kopiranje do naredne pretrage ili pokušaja.
 
-Izbor „Sistemska” prati promene izgleda operativnog sistema dok je stranica otvorena. „Svetla” i „Tamna” važe za trenutni prikaz i uključuju nativne kontrole. Povratak na „Sistemska” odmah vraća sistemsku postavku. Pregled semantičkih boja koristi iste promenljive kao kontrole. Razdelnik odvaja grupe sadržaja, dok izraženija ivica označava interaktivno polje.
+Izbor „Sistemska” prati promene izgleda operativnog sistema dok je stranica otvorena. „Svetla” i „Tamna” se pamte između poseta i uključuju nativne kontrole. Povratak na „Sistemska” odmah vraća sistemsku postavku. Pregled semantičkih boja koristi iste promenljive kao kontrole. Razdelnik odvaja grupe sadržaja, dok izraženija ivica označava interaktivno polje.
 
 Pritisak pokazivačem blago smanjuje dugme do 97% veličine bez pomeranja okolnih kontrola. Fokus tastature ostaje stabilan. Postavka smanjenog kretanja uklanja skaliranje.
 
@@ -97,9 +99,9 @@ Angular Aria povezuje `ngMenuTrigger`, `ngMenu` i `ngMenuItem`. Enter otvara men
 
 ## Nazivi dugmadi sa ikonicom
 
-`button[atarTooltip]` koristi isti kratak tekst za pristupačno ime i vizuelni opis. Fokus tastature prikazuje opis odmah. Pokazivač ga prikazuje posle 400 ms, a prelazak na susednu ikonicu u roku od 300 ms preskače čekanje. Pokazivač može preći na sam opis. Escape ga zatvara bez pomeranja fokusa. Na dodir dugme odmah izvršava radnju.
+`button[atarTooltip]` koristi isti kratak tekst za pristupačno ime i vizuelni opis. Opcioni `atarTooltipShortcut` prikazuje prečicu prigušeno uz opis; čitači ekrana je dobijaju preko `aria-keyshortcuts` na dugmetu. Fokus tastature prikazuje opis odmah. Pokazivač ga prikazuje posle 400 ms, a prelazak na susednu ikonicu u roku od 300 ms preskače čekanje. Pokazivač može preći na sam opis. Escape ga zatvara bez pomeranja fokusa. Na dodir dugme odmah izvršava radnju.
 
-Za kontrast opisa služe `--atar-tooltip-surface` i `--atar-tooltip-text`. Meni i opis koriste zajedničku senku `--atar-popup-shadow`. Širinu menija određuje `--atar-menu-width`.
+Za kontrast opisa služe `--atar-tooltip-surface` i `--atar-tooltip-text`. Meni i opis koriste zajedničku senku `--atar-popup-shadow`. Širinu menija određuje `--atar-menu-width`. Izgled menija daju globalne klase `.atar-menu`, `.atar-menu-item`, `.atar-menu-label` i `.atar-menu-separator`, a položaj određuje komponenta koja ga otvara. Stavka izbora (`role="menuitemradio"`) nosi `aria-checked`, a kvačica stoji desno da nazivi ostanu poravnati.
 
 ## Prekidač i prikaz učitavanja
 
@@ -171,7 +173,7 @@ Nativni `progress.atar-progress` ima pristupačan naziv. Za položaj u rezultati
 
 Zajedničke klase su u `src/styles/_primitives.scss`. Za niz po vertikali koristi se `.atar-stack`, a za grupu koja se prelama u sledeći red `.atar-inline`. Površina `.atar-surface` definiše podlogu i ivicu. Panel `.atar-panel` dodaje unutrašnji razmak. Za zbijenu listu unutar panela postavi `data-density="compact"`. Naslov panela koristi `--atar-panel-title`, a pomoćni tekst `--atar-caption`.
 
-Vodoravni razdelnik je `hr.atar-separator`. Uspravni ima ulogu `separator` i `aria-orientation="vertical"`. Oblast `.atar-scroll` ima pristupačan naziv i fokus za pomeranje tastaturom. Dugme `.atar-list-item` koristi `aria-pressed` za izbor koji se može poništiti. Aktivna veza koristi `aria-current="page"`. Izabrani red ima neutralnu podlogu `--atar-row-selected` i težinu teksta 600. Redovi imaju ravne uglove, bez bočne trake i senke. Fokus tastature zadržava zaseban obris. Pritisak traje dok se drži dugme, a fokus je nezavisan od izbora.
+Vodoravni razdelnik je `hr.atar-separator`. Uspravni ima ulogu `separator` i `aria-orientation="vertical"`. Oblast `.atar-scroll` ima pristupačan naziv i fokus za pomeranje tastaturom. Dugme `.atar-list-item` koristi `aria-pressed` za izbor koji se može poništiti. Aktivna veza koristi `aria-current="page"`. Izabrani red ima neutralnu podlogu `--atar-row-selected` bez promene težine teksta. Redovi imaju ravne uglove, bez bočne trake i senke. Fokus tastature zadržava zaseban obris. Pritisak traje dok se drži dugme, a fokus je nezavisan od izbora.
 
 Grupa `.atar-button-group` sa nazivom i ulogom `group` zadržava svako dugme u redosledu tastera Tab. Za jednu stanicu u redosledu koristi se `.atar-toolbar` sa Angular Aria direktivama `ngToolbar` i `ngToolbarWidget`. Strelice menjaju fokus.
 

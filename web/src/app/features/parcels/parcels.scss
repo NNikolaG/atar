@@ -1,27 +1,28 @@
 :host {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
   block-size: 100%;
   min-block-size: var(--atar-map-min-height);
 }
-.bar, .content, .bar button, dl div {
+.content, .bar button, dl div {
   display: flex;
   align-items: center;
 }
+/* Kontrole stranice žive u zaglavlju aplikacije (PageToolbar), kao njegovi direktni članovi. */
 .bar {
-  padding: var(--atar-gap-inline) var(--atar-gap-control);
-  border-block-end: 1px solid var(--atar-divider);
-  gap: var(--atar-gap-control);
+  display: contents;
   button {
     gap: var(--atar-gap-inline);
     &[aria-expanded=true] { background: var(--atar-hover); color: var(--atar-text); }
-    &:last-child { margin-inline-start: auto; }
+    /* Detalji otvaraju desni panel, pa stoje uz desnu ivicu, posle komandi. */
+    &:last-child { order: 1; }
   }
 }
 h1 {
   font: var(--atar-panel-title);
   margin: 0;
+  min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -92,14 +93,9 @@ dialog {
   justify-content: space-between;
 }
 @media (max-width: 35rem) {
-  .bar {
-    padding: var(--atar-gap-tight);
-    gap: var(--atar-gap-inline);
-    button span { display: none; }
-  }
+  .bar button span { display: none; }
 }
 
 @media (max-height: 32rem) {
   :host { min-block-size: var(--atar-menu-width); }
-  .bar { padding-block: 0; }
 }

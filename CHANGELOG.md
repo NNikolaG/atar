@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Aplikacija ima jedno zaglavlje umesto dva reda alata: dugmad stranice (Parcele, naziv, Detalji) stoje u njemu, uz komande. Izbor teme i link ka dizajn sistemu premešteni su u meni „Atar” na vrhu navigacije i u paletu komandi, a oznaka probnih podataka u dno navigacije. Navigacija se otvara i zatvara prečicom ⌘\ ili Ctrl \. Izabrana tema se pamti i posle osvežavanja stranice.
+
 - Interfejs koristi font Inter, učitan iz same aplikacije. Slova l, I i broj 1 se jasno razlikuju.
 
 - Klizač vremenske trake ima tanku stazu i uokvirenu ručicu, a datumi ispod njega stoje tačno ispod položaja ručice. Dugme „Komande” prikazuje prečicu ⌘K ili Ctrl K. Paleta komandi grupiše stavke (Navigacija, Parcele) i prikazuje ikone. Pretraga parcela ima ikonu i prazni se tasterom Escape. Površine se svuda pišu na isti način („4,8 ha”) i ne prelamaju se pred jedinicom.

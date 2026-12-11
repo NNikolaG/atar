@@ -20,11 +20,11 @@ export interface MenuAction {
         <circle cx="3" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="13" cy="8" r="1.25"/>
       </svg>
     </button>
-    <div ngMenu #menu="ngMenu" [class.context]="point()"
+    <div ngMenu #menu="ngMenu" class="atar-menu" [class.context]="point()"
       [style.--context-x.px]="point()?.x" [style.--context-y.px]="point()?.y"
       [attr.aria-label]="label()" (itemSelected)="$event && selected.emit($event)">
       @for (action of actions(); track action.value) {
-        <div ngMenuItem [value]="action.value" [searchTerm]="action.label">{{ action.label }}</div>
+        <div ngMenuItem class="atar-menu-item" [value]="action.value" [searchTerm]="action.label">{{ action.label }}</div>
       }
     </div>
   `,

@@ -6,31 +6,6 @@ button[aria-expanded='true'] { background: var(--atar-pressed); color: var(--ata
   z-index: 1;
   inset-inline-end: 0;
   inset-block-start: calc(100% + var(--atar-gap-tight));
-  inline-size: min(var(--atar-menu-width), 100vw - 2 * var(--atar-gap-section));
-  max-block-size: 50dvh;
-  overflow-y: auto;
-  padding: var(--atar-gap-tight);
-  background: var(--atar-surface);
-  color: var(--atar-text);
-  border: 1px solid var(--atar-divider);
-  border-radius: var(--atar-panel-radius);
-  box-shadow: var(--atar-popup-shadow);
-  font: var(--atar-label);
-
-  &[data-visible='false'] { display: none; }
-}
-
-[ngMenuItem] {
-  align-content: center;
-  min-block-size: var(--atar-control-height);
-  padding: var(--atar-gap-tight) var(--atar-gap-inline);
-  border-radius: var(--atar-control-radius);
-  overflow-wrap: anywhere;
-  cursor: pointer;
-
-  &[data-active='true'] { background: var(--atar-hover); }
-  &:focus-visible { outline-offset: calc(-1 * var(--atar-focus-width)); }
-  &:active { background: var(--atar-pressed); }
 }
 
 @supports (anchor-scope: --trigger) and (position-try-fallbacks: flip-block) {

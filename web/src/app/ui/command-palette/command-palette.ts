@@ -1,9 +1,10 @@
 import { Combobox, ComboboxPopup, ComboboxWidget } from '@angular/aria/combobox';
 import { Listbox, Option } from '@angular/aria/listbox';
 import {
-  afterRenderEffect, Component, computed, DOCUMENT, ElementRef, inject, input, output, signal, viewChild,
+  afterRenderEffect, Component, computed, ElementRef, input, output, signal, viewChild,
 } from '@angular/core';
 import { normalizeSearch } from '../normalize-search';
+import { isModifierShortcut, modifierLabel } from '../shortcut';
 
 export interface Command {
   readonly value: string;
@@ -44,8 +45,7 @@ export class CommandPalette {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly list = viewChild(Listbox);
   protected readonly query = signal('');
-  protected readonly shortcutLabel =
-    /Mac|iPhone|iPad/.test(inject(DOCUMENT).defaultView?.navigator.userAgent ?? '') ? '⌘K' : 'Ctrl K';
+  protected readonly shortcutLabel = modifierLabel() + 'K';
   protected readonly matches = computed(() => {
     const term = normalizeSearch(this.query());
     return this.commands().filter(command => normalizeSearch(command.label).includes(term));
@@ -57,8 +57,7 @@ export class CommandPalette {
   }
 
   protected shortcut(event: KeyboardEvent) {
-    if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey ||
-        !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+    if (!isModifierShortcut(event, 'k')) return;
 
     const dialog = this.dialog().nativeElement;
     if (dialog.ownerDocument.querySelector('dialog[open]')) return;

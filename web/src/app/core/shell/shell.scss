@@ -21,25 +21,48 @@ dialog.atar-dialog {
   max-block-size: 100dvh;
 }
 a { text-decoration: none; }
+
+/* Meni radnog prostora: naziv je dugme, a ređe stvari (tema, dizajn sistem) su iza njega. */
+.workspace-menu { position: relative; }
 .brand {
-  display: flex;
-  align-items: center;
-  color: var(--atar-text);
-  gap: var(--atar-gap-inline);
+  inline-size: auto;
+  max-inline-size: 100%;
+  border-radius: var(--atar-control-radius);
   font: var(--atar-panel-title);
-  padding: var(--atar-gap-inline);
-  svg { color: var(--atar-action); inline-size: var(--atar-gap-panel); block-size: var(--atar-gap-panel); }
+  svg:first-child { color: var(--atar-action); }
+  &[aria-expanded='true'] { background: var(--atar-pressed); }
 }
-nav span { margin-inline-start: auto; font: var(--atar-code); }
-.catalog { margin-block-start: auto; color: var(--atar-text-muted); }
+.chevron { color: var(--atar-text-muted); }
+[ngMenu] {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  inset-block-start: calc(100% + var(--atar-gap-tight));
+}
+@supports (anchor-scope: --brand) and (position-try-fallbacks: flip-block) {
+  .workspace-menu { anchor-scope: --brand; }
+  .brand { anchor-name: --brand; }
+  /* Fiksno, da ga ne odseče sidebar koji se skroluje. */
+  [ngMenu] {
+    position: fixed;
+    position-anchor: --brand;
+    inset-block-start: anchor(bottom);
+    inset-inline-start: anchor(start);
+    margin-block: var(--atar-gap-tight);
+    position-try-fallbacks: flip-block;
+  }
+}
+
+nav span { margin-inline-start: auto; font: var(--atar-code); color: var(--atar-text-muted); }
+footer { margin-block-start: auto; padding-inline: var(--atar-gap-inline); }
 .workspace { background: var(--atar-surface); }
 header {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--atar-gap-inline);
+  min-block-size: calc(var(--atar-control-height) + 2 * var(--atar-gap-control));
   border-block-end: 1px solid var(--atar-divider);
-  padding: var(--atar-gap-control) var(--atar-gap-stack);
+  padding: var(--atar-gap-inline) var(--atar-gap-control);
 }
 atar-command-palette { margin-inline-start: auto; }
 .mobile { display: none; }
@@ -58,20 +81,11 @@ main {
   aside, button.desktop { display: none; }
   .mobile { display: inline-grid; }
   main { padding: var(--atar-gap-stack); }
-  header { padding: var(--atar-gap-inline); }
 }
 @media (max-width: 24rem) {
-  header { gap: var(--atar-gap-tight); }
-  header .atar-badge { display: none; }
+  header { gap: var(--atar-gap-tight); padding-inline: var(--atar-gap-inline); }
 }
 
-.wordmark { font: var(--atar-panel-title); }
-@media (min-width: 52.01rem) {
-  :host:not(.collapsed) .wordmark { display: none; }
-}
-@media (max-width: 23rem) {
-  .wordmark { display: none; }
-}
 .workspace:has(atar-parcels) {
   display: grid;
   block-size: 100dvh;

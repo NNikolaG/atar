@@ -241,3 +241,46 @@ textarea.atar-input { resize: vertical; min-block-size: calc(2 * var(--atar-cont
   &:focus-visible::-moz-range-thumb { outline: var(--atar-focus-width) solid var(--atar-focus); outline-offset: var(--atar-focus-width); }
   &:disabled { cursor: default; }
 }
+
+/* Iskačući meni (Angular Aria ngMenu): izgled; položaj određuje komponenta koja ga otvara. */
+.atar-menu {
+  inline-size: min(var(--atar-menu-width), 100vw - 2 * var(--atar-gap-section));
+  max-block-size: 50dvh;
+  overflow-y: auto;
+  padding: var(--atar-gap-tight);
+  background: var(--atar-surface);
+  color: var(--atar-text);
+  border: 1px solid var(--atar-divider);
+  border-radius: var(--atar-panel-radius);
+  box-shadow: var(--atar-popup-shadow);
+  font: var(--atar-label);
+
+  &[data-visible='false'] { display: none; }
+}
+.atar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--atar-gap-inline);
+  min-block-size: var(--atar-control-height);
+  padding: var(--atar-gap-tight) var(--atar-gap-inline);
+  border-radius: var(--atar-control-radius);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  > svg { flex: none; inline-size: var(--atar-icon-size); block-size: var(--atar-icon-size); color: var(--atar-text-muted); }
+  /* Oznaka izbora stoji desno, a ne levo: nazivi ostaju poravnati bez obzira na izbor. */
+  &[aria-checked] > svg:last-child { margin-inline-start: auto; color: var(--atar-action); }
+  &[aria-checked='false'] > svg:last-child { visibility: hidden; }
+  &[data-active='true'] { background: var(--atar-hover); }
+  &:focus-visible { outline-offset: calc(-1 * var(--atar-focus-width)); }
+  &:active { background: var(--atar-pressed); }
+}
+.atar-menu-label {
+  padding: var(--atar-gap-tight) var(--atar-gap-inline);
+  color: var(--atar-text-muted);
+  font: var(--atar-caption);
+}
+.atar-menu-separator {
+  margin: var(--atar-gap-tight) calc(-1 * var(--atar-gap-tight));
+  border-block-start: 1px solid var(--atar-divider);
+}

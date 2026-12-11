@@ -8,7 +8,10 @@ import { Component, DestroyRef, ElementRef, inject, input, signal } from '@angul
     <ng-content />
     <ng-template [cdkConnectedOverlay]="{origin, positions, usePopover: 'inline', push: true}"
       [cdkConnectedOverlayOpen]="visible()" (detach)="hide()" (overlayOutsideClick)="hide()">
-      <div role="tooltip" (pointerenter)="show()" (pointerleave)="leave()">{{ atarTooltip() }}</div>
+      <div role="tooltip" (pointerenter)="show()" (pointerleave)="leave()">
+        {{ atarTooltip() }}
+        @if (atarTooltipShortcut(); as shortcut) { <kbd aria-hidden="true">{{ shortcut }}</kbd> }
+      </div>
     </ng-template>
   `,
   styleUrl: './tooltip.scss',
@@ -28,6 +31,8 @@ export class Tooltip {
   private timer?: ReturnType<typeof setTimeout>;
 
   readonly atarTooltip = input.required<string>();
+  /** Prečica koja se prikazuje uz opis; za čitače ekrana ide kroz aria-keyshortcuts na dugmetu. */
+  readonly atarTooltipShortcut = input<string>();
   protected readonly origin = inject<ElementRef<HTMLButtonElement>>(ElementRef);
   protected readonly visible = signal(false);
   protected readonly positions: ConnectedPosition[] = [

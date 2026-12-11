@@ -1,9 +1,30 @@
 <ng-template #navigation>
-  <a class="brand" routerLink="/app" (click)="drawer.close()">
-    <svg viewBox="0 0 24 24" class="atar-icon" aria-hidden="true">
-      <path d="M2 6 14 2l8 5-3 12-10 3-7-7zM2 15l11-4 1-9m-1 9 6 8"/>
-    </svg> Atar
-  </a>
+  <div class="workspace-menu">
+    <button type="button" class="brand atar-list-item" ngMenuTrigger #trigger="ngMenuTrigger" [menu]="menu">
+      <svg viewBox="0 0 24 24" class="atar-icon" aria-hidden="true">
+        <path d="M2 6 14 2l8 5-3 12-10 3-7-7zM2 15l11-4 1-9m-1 9 6 8"/>
+      </svg>
+      Atar
+      <svg viewBox="0 0 16 16" class="atar-icon chevron" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>
+    </button>
+    <div ngMenu #menu="ngMenu" class="atar-menu" aria-label="Radni prostor" (itemSelected)="choose($event)">
+      <div role="group" aria-label="Tema">
+        <div class="atar-menu-label" aria-hidden="true">Tema</div>
+        @for (option of theme.options; track option.value) {
+          <div ngMenuItem class="atar-menu-item" role="menuitemradio" [value]="option.value"
+            [searchTerm]="option.label" [attr.aria-checked]="theme.value() === option.value">
+            {{ option.label }}
+            <svg viewBox="0 0 16 16" class="atar-icon" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>
+          </div>
+        }
+      </div>
+      <div role="separator" class="atar-menu-separator"></div>
+      <div ngMenuItem class="atar-menu-item" value="/" searchTerm="Dizajn sistem">
+        <svg viewBox="0 0 16 16" class="atar-icon" aria-hidden="true"><path [attr.d]="catalogIcon"/></svg>
+        Dizajn sistem
+      </div>
+    </div>
+  </div>
   <nav aria-label="Glavna navigacija">
     @for (link of links; track link.value) {
       <a class="atar-list-item" [routerLink]="link.value" routerLinkActive="active"
@@ -13,12 +34,7 @@
       </a>
     }
   </nav>
-  <a class="catalog atar-list-item" routerLink="/" (click)="drawer.close()">
-    <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M2 2h5v5H2zM10 2h4v5h-4zM2 10h5v4H2zM10 10h4v4h-4z"/>
-    </svg>
-    Dizajn sistem
-  </a>
+  <footer><span class="atar-badge">Probni podaci</span></footer>
 </ng-template>
 <aside id="navigation"><ng-container [ngTemplateOutlet]="navigation" /></aside>
 <dialog #drawer aria-label="Navigacija" class="atar-dialog">
@@ -28,7 +44,8 @@
 <div class="workspace">
   <header>
     <button class="atar-button desktop" data-icon-only data-variant="ghost" type="button"
-      [attr.aria-label]="collapsed() ? 'Prikaži navigaciju' : 'Sakrij navigaciju'"
+      [atarTooltip]="collapsed() ? 'Prikaži navigaciju' : 'Sakrij navigaciju'" [atarTooltipShortcut]="modifier + '\\'"
+      aria-keyshortcuts="Control+Backslash Meta+Backslash"
       aria-controls="navigation" [attr.aria-expanded]="!collapsed()" (click)="collapsed.set(!collapsed())">
       <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
         <rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M6 2v12"/>
@@ -38,10 +55,8 @@
       data-icon-only data-variant="ghost" (click)="drawer.showModal()">
       <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
     </button>
-    <strong class="wordmark">Atar</strong>
-    <span class="atar-badge">Probni podaci</span>
-    <atar-command-palette [commands]="commands" (selected)="navigate($event)" />
-    <atar-select class="compact" label="Tema" [options]="theme.options" [value]="theme.value()" (valueChange)="theme.change($event)" />
+    @if (toolbar.template(); as content) { <ng-container [ngTemplateOutlet]="content" /> }
+    <atar-command-palette [commands]="commands()" (selected)="choose($event)" />
   </header>
   <main #main tabindex="-1"><router-outlet (activate)="focusContent()" /></main>
 </div>
