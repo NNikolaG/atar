@@ -264,7 +264,7 @@ Isprekidane linije su deo koji se uvodi tek kad backend sam obrađuje cele scene
 | Obrada, od sopstvene obrade i faze 4 | Python radnici: rasterio, xarray, GDAL, pystac-client; za InSAR SNAP, ISCE2, MintPy | Za cele scene i InSAR alati postoje samo u Pythonu. Python ovde nije spor: računanje rade GDAL i NumPy, koji su napisani u C-u |
 | Red poslova | pgmq (red u PostgreSQL-u) | Poruke su JSON, a red se koristi preko SQL funkcija, pa radi iz Go-a i iz Pythona bez Redisa |
 | Raspored | pg_cron ili raspored iz Laravel Go | Provera novih scena, čišćenje starih isečaka |
-| Skladište | S3-kompatibilno skladište (MinIO lokalno), snimci kao Cloud Optimized GeoTIFF (COG) | Isečci po parceli, jeftino čuvanje |
+| Skladište | S3-kompatibilno skladište (RustFS lokalno), snimci kao Cloud Optimized GeoTIFF (COG) | Isečci po parceli, jeftino čuvanje |
 | Prikaz mapa | Vektorske pločice parcela iz PostGIS-a (`ST_AsMVT`), rasterske pločice iz TiTilera, MapLibre GL JS na vebu i MapLibre Native na telefonima | Bez komercijalnih servisa za mape; isti stil na sve tri platforme |
 | Veb | Angular (poslednja verzija, sada 22) | Tvoj alat; pravila su u "Veb aplikacija" |
 | iOS | Swift, SwiftUI, MapLibre Native, push preko APNs | Bolja mapa, rad sa lokacijom na terenu i pozadinska obaveštenja |
@@ -318,7 +318,7 @@ Docker služi da backend i baza rade isto na laptopu i na serveru. Za frontend t
 
 | Deo | Lokalno | Produkcija |
 | --- | --- | --- |
-| PostgreSQL, MinIO, TiTiler | Docker Compose | Docker Compose |
+| PostgreSQL, RustFS (S3), TiTiler | Docker Compose | Docker Compose |
 | API (Laravel Go) | Docker Compose sa automatskim restartom na izmenu, ili `go run` lokalno | Docker image, jedan binarni fajl |
 | Veb (Angular) | `ng serve` direktno na Mac-u, sa proxy-jem ka API-ju u Dockeru | Docker image: build u Node kontejneru, statički fajlovi u Caddy kontejneru |
 | iOS, Android | Xcode, Android Studio | Prodavnice aplikacija, build u GitHub Actions |
@@ -334,12 +334,14 @@ Komande u korenu repoa:
 
 ### Organizacija koda
 
+Tačna struktura, domeni i standard za svaki folder su u [docs/arhitektura.md](arhitektura.md), a odluke u [docs/odluke/](odluke/). Ovde je pregled.
+
 Sve je u jednom GitHub repou (monorepo), podeljeno po folderima. Svaki folder ima svoj alat za build, a ugovor između njih je OpenAPI specifikacija.
 
 ```
 atar/
-├── api/                # Laravel Go: nalozi, parcele, paketi, naplata, obaveštenja, migracije baze, Sentinel Hub
-├── db/                 # SQL funkcije i pogledi za PostGIS (verzionisani, pokreću se kroz migracije API-ja)
+├── api/                # Laravel Go: nalozi, parcele, paketi, naplata, obaveštenja, Sentinel Hub
+├── db/                 # šema baze: SQL migracije (dbmate) i SQL funkcije za PostGIS
 ├── processing/         # Python: sopstvena obrada scena i InSAR; pravi se tek kad zatreba
 ├── analysis/           # Python: faza 0, skripte i notebook-ovi
 ├── web/                # Angular + MapLibre GL JS
@@ -348,7 +350,7 @@ atar/
 ├── contracts/
 │   └── openapi.yaml    # ugovor API-ja; iz njega se generišu klijenti
 ├── infra/
-│   ├── compose.yaml    # PostgreSQL (PostGIS, pgmq, pg_cron), MinIO, TiTiler, api
+│   ├── compose.yaml    # PostgreSQL (PostGIS, pgmq, pg_cron), RustFS, TiTiler, api
 │   └── deploy/         # podešavanje servera, rezervne kopije
 ├── docs/
 ├── Makefile

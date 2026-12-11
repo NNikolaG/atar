@@ -14,9 +14,11 @@ Sve je u ovom repou, podeljeno po folderima:
 | `ios/` | iOS aplikacija | Swift, SwiftUI, MapLibre Native |
 | `android/` | Android aplikacija | Kotlin, Jetpack Compose, MapLibre Native |
 | `contracts/` | OpenAPI ugovor; iz njega se generišu klijenti | OpenAPI |
-| `infra/` | Docker Compose i deploy | PostgreSQL, MinIO, TiTiler |
+| `infra/` | Docker Compose i deploy | PostgreSQL, RustFS (S3), TiTiler |
 
-Folderi se prave kad dođe njihova faza. Detalji su u planu, u delovima "Organizacija koda" i "Lokalni razvoj i Docker".
+Folderi se prave kad dođe njihova faza. Arhitektura i standardi po folderu: [docs/arhitektura.md](docs/arhitektura.md). Uputstvo za agente: [CLAUDE.md](CLAUDE.md).
+
+Lokalno pokretanje: `make up && make migrate`, pa `make web`.
 
 ## Dokumentacija
 

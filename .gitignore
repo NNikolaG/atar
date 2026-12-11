@@ -1,0 +1,39 @@
+# Sistem i editori
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Tajne
+.env
+.env.*
+!.env.example
+
+# Podaci (snimci, rasteri, izvozi) nikad ne idu u git
+*.tif
+*.tiff
+*.nc
+*.zarr/
+data/
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+
+# Node / Angular
+node_modules/
+web/dist/
+web/.angular/
+
+# Go
+api/bin/
+
+# iOS
+ios/**/xcuserdata/
+ios/**/DerivedData/
+
+# Android
+android/.gradle/
+android/**/build/
+android/local.properties

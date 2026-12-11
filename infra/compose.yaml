@@ -1,0 +1,67 @@
+# Lokalno okruženje. Pokretanje iz korena: make up
+name: atar
+
+services:
+  postgres:
+    build: ./postgres
+    image: atar-postgres:dev
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-atar}
+      POSTGRES_USER: ${POSTGRES_USER:-atar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-atar}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Primena db/migrations. Pokreće se jednom: make migrate
+  migrate:
+    image: ghcr.io/amacneil/dbmate:2.38.2
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-atar}:${POSTGRES_PASSWORD:-atar}@postgres:5432/${POSTGRES_DB:-atar}?sslmode=disable
+      DBMATE_MIGRATIONS_DIR: /db/migrations
+      DBMATE_SCHEMA_FILE: /db/schema.sql
+    volumes:
+      - ../db:/db
+
+  s3:
+    image: rustfs/rustfs:1.0.6
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-atar}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-atar-local-secret}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "${S3_PORT:-9000}:9000"
+      - "${S3_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - s3data:/data
+
+  titiler:
+    image: ghcr.io/developmentseed/titiler:2.4.1
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-atar}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-atar-local-secret}
+      AWS_S3_ENDPOINT: s3:9000
+      AWS_HTTPS: "NO"
+      AWS_VIRTUAL_HOSTING: "FALSE"
+      GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+      PORT: "8000"
+    ports:
+      - "${TITILER_PORT:-8081}:8000"
+    depends_on:
+      - s3
+
+  # api: dodaje se u fazi 1 (api/Dockerfile), port 8080
+
+volumes:
+  pgdata:
+  s3data:
