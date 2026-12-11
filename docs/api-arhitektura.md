@@ -1,0 +1,243 @@
+# API: slojevi, izvori podataka i tok obrade
+
+Projekat za `api/` (Laravel Go). Opšta arhitektura i domeni su u `arhitektura.md`, a ovde je kako je API iznutra složen. Laravel Go je beta (0.x); delovi označeni sa **proveriti** se potvrđuju u probnom projektu pre faze 1.
+
+## Princip
+
+Tri pravila drže projekat čistim i kad broj izvora podataka raste:
+
+1. **Domen u sredini, sve ostalo oko njega.** Domen (`parcels`, `observations`, `alerts` ...) zna pravila posla i ne zna za HTTP, Laravel Go handler-e, Sentinel Hub ni Paddle.
+2. **Svaki spoljni izvor je adapter iza interfejsa koji definiše domen.** Domen kaže "treba mi statistika indeksa za poligon u periodu", a adapter zna da je to Sentinel Hub Statistical API sa OAuth tokenom. Novi provajder je novi adapter, bez izmena u domenu.
+3. **Zavisnosti idu samo ka unutra.** HTTP, poslovi i komande zovu domen; adapteri implementiraju interfejse domena; domen ne uvozi ništa od toga. Pravilo proverava `golangci-lint` (depguard) u CI-ju.
+
+```mermaid
+flowchart TB
+  subgraph Ulaz["Ulazni sloj (Laravel Go konvencije)"]
+    H[handlers/&lt;domen&gt;<br/>HTTP: validacija, odgovor po OpenAPI]
+    J[jobs/<br/>poslovi iz reda]
+    C[commands/<br/>CLI i raspored]
+    L[listeners/<br/>događaji]
+  end
+  subgraph Domen["Domenski sloj"]
+    D[parcels, observations, alerts,<br/>identity, billing, notifications,<br/>reports, imagery]
+    P{{interfejsi: ports.go}}
+  end
+  subgraph Izlaz["Izlazni sloj"]
+    S[sources/&lt;provajder&gt;<br/>Sentinel Hub, STAC, FIRMS, GFW,<br/>SkyWatch, UP42, Paddle, APNs, FCM]
+    ST[store.go u domenu<br/>SQL i funkcije iz db/functions]
+    PL[platform/<br/>pgmq driver, S3, GeoJSON tip,<br/>kvote, problem+json]
+  end
+  W[services/services.go<br/>povezuje adaptere sa interfejsima]
+  H & J & C & L --> D
+  D --> P
+  S -. implementira .-> P
+  D --> ST
+  ST & S --> PL
+  W -. pri pokretanju .-> S & D
+```
+
+## Struktura `api/`
+
+Polazi od onoga što pravi `laravel new --go`, uz tri dodatka: domenske pakete, `sources/` i `platform/`.
+
+```
+api/
+├── main.go                    # laravel.Run(bootstrap.Options())
+├── bootstrap/app.go           # rute, drajveri, servisi, middleware, queue konekcije
+├── routes/api.go              # /v1/... rute; samo mapiranje na handlers
+├── handlers/                  # ULAZ: HTTP
+│   ├── parcels/               #   parcels.Index, parcels.Store, parcels.Show ...
+│   └── ...                    #   jedan paket po domenu
+├── jobs/                      # ULAZ: tanki omotači poslova; logika je u domenu
+├── commands/                  # ULAZ: CLI komande i schedule.go
+├── listeners/                 # ULAZ: reakcije na događaje (alert.created → notifications)
+│
+├── parcels/                   # DOMEN, isto za svaki domen:
+│   ├── parcels.go             #   tipovi i pravila (Parcel, Area, validacija geometrije)
+│   ├── service.go             #   slučajevi upotrebe: Create, Import, Share ...
+│   ├── store.go               #   SQL: poziva funkcije iz db/functions/parcels.sql
+│   ├── ports.go               #   interfejsi koje domen traži od spolja (ako ih ima)
+│   ├── events.go              #   događaji koje domen objavljuje
+│   └── middleware.go          #   middleware vezan za domen (npr. vlasništvo nad parcelom)
+├── observations/  alerts/  identity/  billing/  notifications/  reports/  imagery/
+│
+├── sources/                   # IZLAZ: jedan paket po spoljnom sistemu
+│   ├── cdse/                  #   OAuth token (keš, obnova) zajednički za sve CDSE servise
+│   ├── sentinelhub/           #   Statistical i Process API → observations
+│   ├── stac/                  #   CDSE STAC katalog: nove scene → observations
+│   ├── firms/                 #   NASA FIRMS požari → observations
+│   ├── gfw/                   #   Global Forest Watch upozorenja → observations
+│   ├── skywatch/ up42/ skyfi/ #   snimci visoke rezolucije → imagery (faza 2)
+│   ├── paddle/                #   pretplate i webhook-ovi → billing
+│   └── apns/ fcm/             #   push → notifications (faza 2)
+├── platform/                  # zajednička tehnika, bez poslovnih pravila
+│   ├── pgmq/                  #   queue.Driver za Laravel Go nad pgmq
+│   ├── geo/                   #   GeoJSON tip (Scanner/Valuer), granice Srbije, validacija
+│   ├── storage/               #   S3 (RustFS lokalno), putanje po konvenciji ispod
+│   ├── quota/                 #   brojanje i ograničenje poziva po izvoru
+│   └── problem/               #   greške po RFC 9457
+├── contract/                  # GENERISANO iz contracts/openapi.yaml (oapi-codegen, samo tipovi); ne menja se ručno
+├── models/                    # Laravel Go modeli, samo za obične tabele gde ORM pomaže (users, sessions)
+├── services/services.go       # povezivanje: adapteri → interfejsi domena
+└── tests/                     # feature testovi preko HTTP-a + test ugovora
+```
+
+Šta gde ide, ukratko:
+
+| Pitanje | Odgovor |
+| --- | --- |
+| Nova ruta | `contracts/openapi.yaml` → `make clients` → `routes/api.go` → `handlers/<domen>/` → metoda u `<domen>/service.go` |
+| Novi izvor podataka | Interfejs u `<domen>/ports.go` (ako ne postoji) → `sources/<izvor>/` → veza u `services/services.go` → test sa snimljenim odgovorima |
+| Novi pozadinski posao | Logika u `<domen>/service.go`, omotač u `jobs/`, upis u `jobs.All` |
+| Upit nad prostorom | SQL funkcija u `db/functions/<domen>.sql` + migracija, poziv iz `<domen>/store.go` |
+| Domen treba podatak drugog domena | Poziva javnu metodu servisa tog domena; nikad njegov `store.go` |
+
+## Sloj po sloj
+
+### Ulazni sloj: `handlers/`, `jobs/`, `commands/`, `listeners/`
+
+- Handler radi samo četiri stvari: pročita i validira zahtev (`r.Validate[T]()`), proveri pravo (middleware domena), pozove servis domena, vrati odgovor. Bez SQL-a i bez poziva ka spoljnim izvorima.
+- Tipovi zahteva i odgovora su iz `contract/` (generisani iz OpenAPI), pa API ne može tiho da odstupi od ugovora. Test u `tests/` proverava svaki odgovor protiv `openapi.yaml`.
+- Posao (`jobs/`) je omotač: učita parametre i pozove metodu domena. Mora da podnese ponovno izvršavanje (idempotentno), jer red garantuje "bar jednom".
+- Greške izlaze kao `application/problem+json` preko `platform/problem`.
+
+### Domenski sloj
+
+- Paket po domenu iz `arhitektura.md`. Laravel Go i sam preporučuje paket po funkcionalnosti (npr. `app/billing` sa svojim middleware-om).
+- `service.go` dobija zavisnosti kroz konstruktor (store, interfejsi izvora, drugi servisi), pa se testira bez baze i mreže, sa lažnim implementacijama.
+- `ports.go` opisuje šta domen traži, rečima domena, ne provajdera. Primer:
+
+```go
+// observations/ports.go
+type IndexProvider interface {
+    // Statistika indeksa (NDVI, NBR, VV/VH) nad poligonom, po snimku, za period.
+    Statistics(ctx context.Context, q StatsQuery) ([]Sample, error)
+}
+
+type SceneCatalog interface {
+    // Nove scene senzora nad oblašću posle zadatog trenutka.
+    NewScenes(ctx context.Context, sensor Sensor, area geo.MultiPolygon, since time.Time) ([]Scene, error)
+}
+```
+
+- `Sample` je normalizovan zapis bez obzira na izvor: parcela, senzor, scena, vreme snimka, indeks, srednja vrednost, percentili, udeo validnih piksela, udeo oblaka. Sve što se računa posle (detektor, grafici, izveštaji) radi samo sa ovim oblikom.
+
+### Izlazni sloj: `sources/`, `store.go`, `platform/`
+
+- Adapter prevodi u oba smera: domen → zahtev provajdera, odgovor provajdera → tipovi domena. Polja provajdera ne izlaze iz adaptera.
+- Svaki adapter koristi Laravel Go `httpclient` sa: `BaseURL`, vremenskim ograničenjem, `Retry` sa backoff-om samo za 429 i 5xx, i `quota` brojačem pre poziva.
+- CDSE token se dobija jednom i kešira do isteka (`sources/cdse`); CDSE ograničava broj zahteva za token.
+- Sirov odgovor važnih izvora (Statistical API, FIRMS, GFW) čuva se u S3 (`raw/`), da bi se istorija mogla ponovo obraditi kad se promeni detektor, bez novog trošenja kvote.
+- `store.go` zove SQL funkcije iz `db/functions/` preko `db.Select`/`db.Exec` sa `?` parametrima. Geometrija ulazi i izlazi kao GeoJSON tekst (`ST_GeomFromGeoJSON`, `ST_AsGeoJSON`) kroz `platform/geo` tip koji implementira `sql.Scanner` i `driver.Valuer`.
+
+### Povezivanje: `services/services.go`
+
+Jedino mesto koje zna i za domen i za adaptere. Pri pokretanju pravi adaptere iz `.env` i dodeljuje ih poljima tipa interfejs; testovi ta polja zamenjuju lažnim implementacijama (`services.From(ctx).X = fake`).
+
+```go
+type Services struct {
+    Parcels      *parcels.Service
+    Observations *observations.Service
+    Alerts       *alerts.Service
+    // ...
+}
+
+func New(env *config.Env, app *laravel.App) Services {
+    token := cdse.NewTokenSource(env.String("CDSE_CLIENT_ID", ""), env.String("CDSE_CLIENT_SECRET", ""))
+    quota := quota.NewPostgres()
+
+    obs := observations.NewService(
+        observations.NewStore(),
+        sentinelhub.New(token, quota), // implementira observations.IndexProvider
+        stac.New(token, quota),        // implementira observations.SceneCatalog
+    )
+    return Services{
+        Parcels:      parcels.NewService(parcels.NewStore()),
+        Observations: obs,
+        Alerts:       alerts.NewService(alerts.NewStore(), obs),
+    }
+}
+```
+
+## Izvori podataka
+
+| Izvor | Šta daje | Domen | Interfejs | Pristup i ograničenja | Faza |
+| --- | --- | --- | --- | --- | --- |
+| CDSE STAC katalog | Spisak novih Sentinel-1 i Sentinel-2 scena | observations | `SceneCatalog` | CDSE OAuth | 1 |
+| CDSE Sentinel Hub Statistical API | Statistika indeksa po parceli i snimku | observations | `IndexProvider` | CDSE OAuth; 10.000 zahteva mesečno, 300 u minuti | 1 |
+| CDSE Sentinel Hub Process API | Sličica parcele (PNG ili COG isečak) | observations | `ImageryRenderer` | CDSE OAuth; ista kvota | 1 |
+| NASA FIRMS | Aktivni požari (tačke) | observations | `EventSource` | MAP_KEY, besplatan | 1–2 |
+| Global Forest Watch | Integrisana upozorenja o krčenju | observations | `EventSource` | API ključ; za proveru i poređenje | 1 |
+| Open-Meteo | Vreme za izveštaj o šteti | reports | `WeatherProvider` | Besplatno samo za nekomercijalnu upotrebu; **proveriti** uslove pre faze 2 | 2 |
+| SkyWatch, UP42, SkyFi | Pretraga, cena i porudžbina snimka visoke rezolucije | imagery | `ImageryVendor` | Ugovor i licenca po provajderu | 2 |
+| Paddle | Pretplate, webhook-ovi | billing | `PaymentProvider` | API ključ, potpis webhook-a | 1 |
+| E-pošta (Resend ili SES, ugrađeno u Laravel Go) | Slanje upozorenja | notifications | Laravel Go mail | API ključ | 1 |
+| APNs, FCM | Push | notifications | `PushSender` | Sertifikat ili ključ | 2 |
+
+Konvencija za S3 (`platform/storage`):
+
+```
+raw/<izvor>/<yyyy>/<mm>/<dd>/<id>.json   # sirovi odgovori
+thumbs/<parcel_public_id>/<scene_id>.png # sličice
+cog/<parcel_public_id>/<scene_id>.tif    # isečci za TiTiler
+reports/<report_public_id>.pdf
+```
+
+## Tok obrade (faza 1)
+
+```mermaid
+sequenceDiagram
+  participant Cron as Raspored
+  participant Obs as observations
+  participant STAC as sources/stac
+  participant SH as sources/sentinelhub
+  participant DB as PostgreSQL
+  participant Al as alerts
+  participant N as notifications
+  Cron->>Obs: posao DiscoverScenes (jednom dnevno)
+  Obs->>STAC: NewScenes(S1/S2, obuhvat svih aktivnih parcela, od poslednje provere)
+  Obs->>DB: za svaku (parcela × scena) sa pravom na modul: posao FetchStats
+  Obs->>SH: Statistics(parcela, scena)
+  SH-->>Obs: []Sample
+  Obs->>DB: upis u observations (jedinstven ključ: parcela, izvor, scena, indeks)
+  Obs->>Al: posao Evaluate(parcela, senzor)
+  Al->>DB: SQL detektor: novo stanje prema prethodnom
+  Al-->>N: događaj alert.created (ako je prag pređen)
+  N->>N: e-pošta po podešavanjima i tihim satima
+```
+
+- Svaki korak je poseban posao u redu, pa greška jednog izvora ne ruši ostale, a ponovni pokušaj radi samo taj korak.
+- Jedinstveni ključ na `observations` čini ponovljen posao bezopasnim.
+- `quota` pre svakog poziva proverava mesečnu i minutnu kvotu CDSE-a; kad se približi granici, poslovi se odlažu umesto da padnu.
+
+## Redovi poslova
+
+Laravel Go dozvoljava sopstveni queue driver (`queue.Driver`: `Push`, `Reserve`, `Clear`). Plan je `platform/pgmq` driver nad pgmq, proveren sa `queuetest.TestDriver`, da bi isti redovi radili iz API-ja, iz pg_cron-a i kasnije iz Python obrade. **Proveriti** u probnom projektu; ako ne ide, privremeno se koristi ugrađeni `database` driver, a pgmq ostaje za razmenu sa Python-om.
+
+| Red | Poslovi |
+| --- | --- |
+| `observations` | DiscoverScenes, FetchStats, FetchThumbnail, FetchEvents |
+| `alerts` | Evaluate |
+| `notifications` | SendEmail, SendPush |
+| `reports` | RenderReport |
+
+## Testovi
+
+| Nivo | Šta | Kako |
+| --- | --- | --- |
+| Domen | Pravila i slučajevi upotrebe | `go test`, lažne implementacije interfejsa, bez baze i mreže |
+| Adapter | Prevođenje zahteva i odgovora provajdera | `httpclienttest` sa snimljenim stvarnim odgovorima u `testdata/`, `PreventStrayRequests()` |
+| SQL | Funkcije iz `db/functions/` | Prava baza iz `make up`, šema iz dbmate migracija |
+| HTTP | Rute, prava, greške | Laravel Go feature testovi + provera odgovora protiv `openapi.yaml` |
+
+Nijedan test ne zove pravi CDSE, Paddle ni FIRMS; pravi pozivi idu samo kroz ručnu komandu (`laravel sources:check`).
+
+## Šta probni projekat treba da potvrdi
+
+1. `laravel new --go` u `api/`: kako se uklanja frontend (Inertia, React, Vite), jer je API bez interfejsa.
+2. Šema iz dbmate-a umesto Laravel migracija: da okvir ne traži svoje migracije i da `laraveltest.RefreshDatabase` radi nad šemom iz `db/`.
+3. GeoJSON tip u `platform/geo` kroz `db.Select` i modele.
+4. Prijava sa tokenima za veb i mobilne aplikacije (sesije su podrazumevane za veb).
+5. pgmq driver prolazi `queuetest.TestDriver`.
+6. Docker image (`go build`) za `linux/arm64` i `linux/amd64` i ulazak u `make up`.
+7. Generisanje `contract/` iz OpenAPI-ja (oapi-codegen) i test odgovora protiv ugovora.

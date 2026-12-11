@@ -78,7 +78,7 @@ Svaki folder sledi standard svog ekosistema i ima svoj `CLAUDE.md` sa detaljima,
 | `db/` | Čist SQL, pravila u `db/CLAUDE.md` | dbmate |
 | `contracts/` | OpenAPI 3.1 | Redocly CLI (lint) |
 | `infra/` | [Compose specifikacija](https://compose-spec.io/) | Docker Compose |
-| `api/` (faza 1) | Struktura koju generiše Laravel Go (`laravel new`); domeni kao podfolderi unutar njegovih konvencija | Laravel Go CLI, `go test`, `gofmt`, `golangci-lint` |
+| `api/` (faza 1) | Struktura koju generiše Laravel Go (`laravel new`), uz domenske pakete, `sources/` i `platform/`; detalji u [api-arhitektura.md](api-arhitektura.md) | Laravel Go CLI, `go test`, `gofmt`, `golangci-lint` |
 | `ios/` (faza 2) | [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/), SwiftUI, Swift Package moduli po funkcionalnostima | Xcode, Swift Testing, SwiftLint |
 | `android/` (faza 2) | [Android app architecture](https://developer.android.com/topic/architecture) i [modularizacija](https://developer.android.com/topic/modularization) (`:core:*`, `:feature:*`) | Gradle (Kotlin DSL), ktlint, JUnit |
 | `processing/` (kasnije) | Isto kao `analysis/` | uv, ruff, pytest |

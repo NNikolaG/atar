@@ -13,7 +13,7 @@ uv run ruff check . && uv run ruff format .
 uv run jupyter lab          # notebook-ovi
 ```
 
-Pristup Copernicus Data Space: `CDSE_CLIENT_ID` i `CDSE_CLIENT_SECRET` u `analysis/.env` (ne ide u git). Besplatne kvote su u planu, deo "Besplatni izvori i njihove granice"; troši ih štedljivo.
+Pristup Copernicus Data Space: `cp .env.example .env`, pa upiši `CDSE_CLIENT_ID` i `CDSE_CLIENT_SECRET` (gde se dobijaju piše u `.env.example`). `analysis/.env` ne ide u git. Besplatne kvote su u planu, deo "Besplatni izvori i njihove granice"; troši ih štedljivo.
 
 ## Struktura
 
