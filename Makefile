@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f infra/compose.yaml --env-file $(if $(wildcard infra/.env),infra/.env,infra/.env.example)
 
-.PHONY: help up down logs migrate migrate-new psql web web-install web-build
+.PHONY: help up down logs migrate migrate-fresh migrate-new psql api api-test web web-install web-build
 
 help:            ## Spisak komandi
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -14,14 +14,24 @@ down:            ## Zaustavi sve servise
 logs:            ## Prati logove
 	$(COMPOSE) logs -f
 
-migrate:         ## Primeni db/migrations
-	$(COMPOSE) run --rm migrate --wait up
+migrate:         ## Primeni migracije iz api/database/migrations
+	$(COMPOSE) --profile api run --rm api go run . migrate
 
-migrate-new:     ## Nova migracija: make migrate-new name=create_parcels
-	$(COMPOSE) run --rm migrate new $(name)
+migrate-fresh:   ## Obriši lokalnu bazu i primeni sve migracije ispočetka
+	$(COMPOSE) --profile api run --rm api go run . migrate:fresh
+
+migrate-new:     ## Nova SQL migracija: make migrate-new name=create_parcels
+	@test -n "$(name)" || (echo "Upotreba: make migrate-new name=create_parcels"; exit 1)
+	@f=api/database/migrations/sql/$$(date -u +%Y_%m_%d_%H%M%S)_$(name).sql; touch $$f; echo $$f
 
 psql:            ## Konzola baze
 	$(COMPOSE) exec postgres psql -U atar -d atar
+
+api:             ## API dev server u kontejneru (http://localhost:8000)
+	$(COMPOSE) --profile api up api
+
+api-test:        ## Testovi API-ja (go test) u kontejneru
+	$(COMPOSE) --profile api run --rm api go test ./...
 
 web-install:     ## Instaliraj zavisnosti veb aplikacije
 	cd web && npm ci

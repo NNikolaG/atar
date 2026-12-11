@@ -12,7 +12,7 @@ flowchart LR
     AND[android/ Compose]
   end
   subgraph Server["infra/compose.yaml"]
-    API[api/ Laravel Go :8080]
+    API[api/ Laravel Go :8000]
     PG[(postgres :5432<br/>PostGIS, pgmq, pg_cron)]
     S3[(RustFS S3 :9000)]
     TT[TiTiler :8081]
@@ -30,10 +30,10 @@ flowchart LR
 
 | Komponenta | Port lokalno | Vlasnik koda |
 | --- | --- | --- |
-| PostgreSQL | 5432 | `db/` (šema), `infra/postgres/` (image) |
+| PostgreSQL | 5432 | `api/database/` (šema), `infra/postgres/` (image) |
 | RustFS (S3) | 9000 API, 9001 konzola | `infra/` |
 | TiTiler | 8081 | `infra/` |
-| API | 8080 | `api/` |
+| API | 8000 | `api/` |
 | Veb (dev) | 4200 | `web/` |
 
 ## Domeni
@@ -75,10 +75,9 @@ Svaki folder sledi standard svog ekosistema i ima svoj `CLAUDE.md` sa detaljima,
 | --- | --- | --- |
 | `web/` | [Angular style guide](https://angular.dev/style-guide), organizacija po funkcionalnostima (feature folderi) | Angular CLI, Prettier, ESLint, Vitest |
 | `analysis/` | Python paket po [PyPA src layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/), PEP 8 kroz ruff | uv, ruff, pytest |
-| `db/` | Čist SQL, pravila u `db/CLAUDE.md` | dbmate |
 | `contracts/` | OpenAPI 3.1 | Redocly CLI (lint) |
 | `infra/` | [Compose specifikacija](https://compose-spec.io/) | Docker Compose |
-| `api/` (faza 1) | Struktura koju generiše Laravel Go (`laravel new`), uz domenske pakete, `sources/` i `platform/`; detalji u [api-arhitektura.md](api-arhitektura.md) | Laravel Go CLI, `go test`, `gofmt`, `golangci-lint` |
+| `api/` (faza 1) | Struktura koju generiše Laravel Go (`laravel new`), uz domenske pakete, `sources/` i `platform/`; detalji u [api-arhitektura.md](api-arhitektura.md). Šema baze je čist SQL u `api/database/`, pravila u `api/database/CLAUDE.md` | Laravel Go CLI, `go test`, `gofmt`, `golangci-lint` |
 | `ios/` (faza 2) | [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/), SwiftUI, Swift Package moduli po funkcionalnostima | Xcode, Swift Testing, SwiftLint |
 | `android/` (faza 2) | [Android app architecture](https://developer.android.com/topic/architecture) i [modularizacija](https://developer.android.com/topic/modularization) (`:core:*`, `:feature:*`) | Gradle (Kotlin DSL), ktlint, JUnit |
 | `processing/` (kasnije) | Isto kao `analysis/` | uv, ruff, pytest |
@@ -93,7 +92,7 @@ Svaki folder sledi standard svog ekosistema i ima svoj `CLAUDE.md` sa detaljima,
 - Vreme: `timestamptz`, kolone `created_at`, `updated_at`.
 - Geometrija: `geometry(MultiPolygon, 4326)` za parcele; površina se računa preko `geography`.
 - Indeks na svakom stranom ključu; GiST indeks na svakoj geometriji.
-- Prostorna i analitička logika je u SQL funkcijama u `db/functions/`; API ih poziva, ne prepisuje.
+- Prostorna i analitička logika je u SQL funkcijama u `api/database/functions/`; API ih poziva, ne prepisuje.
 
 ### API
 

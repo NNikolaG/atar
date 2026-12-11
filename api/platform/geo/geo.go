@@ -1,0 +1,325 @@
+// Package geo je GeoJSON tip za geometriju parcela (RFC 7946, WGS84).
+//
+// Napolje (API) izlazi kao GeoJSON. U bazu ide kao EWKT (SRID=4326;MULTIPOLYGON(...)),
+// koji PostGIS prima za kolonu geometry(MultiPolygon, 4326) bez ST_ funkcija. Iz baze
+// čita i hex EWKB (ono što PostgreSQL vraća za geometry kolonu) i GeoJSON tekst
+// (izlaz ST_AsGeoJSON iz SQL funkcija).
+package geo
+
+import (
+	"database/sql/driver"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+)
+
+// SRID je WGS84, jedini koordinatni sistem u bazi i API-ju.
+const SRID = 4326
+
+// Point je [geografska dužina, geografska širina].
+type Point [2]float64
+
+// Ring je zatvoren niz tačaka: prva i poslednja su iste.
+type Ring []Point
+
+// Polygon je spoljni prsten i, po potrebi, rupe.
+type Polygon []Ring
+
+// MultiPolygon je geometrija parcele. Jedan poligon je MultiPolygon sa jednim članom.
+type MultiPolygon []Polygon
+
+type geoJSON struct {
+	Type        string          `json:"type"`
+	Coordinates json.RawMessage `json:"coordinates"`
+}
+
+// MarshalJSON vraća GeoJSON MultiPolygon.
+func (m MultiPolygon) MarshalJSON() ([]byte, error) {
+	coords, err := json.Marshal([]Polygon(m))
+	if err != nil {
+		return nil, err
+	}
+
+	return json.Marshal(geoJSON{Type: "MultiPolygon", Coordinates: coords})
+}
+
+// UnmarshalJSON prima GeoJSON Polygon ili MultiPolygon i proverava ga.
+func (m *MultiPolygon) UnmarshalJSON(data []byte) error {
+	var g geoJSON
+	if err := json.Unmarshal(data, &g); err != nil {
+		return err
+	}
+
+	var out MultiPolygon
+	switch g.Type {
+	case "MultiPolygon":
+		// []Polygon, ne MultiPolygon: inače bi se ova metoda pozvala nad koordinatama.
+		var ps []Polygon
+		if err := json.Unmarshal(g.Coordinates, &ps); err != nil {
+			return fmt.Errorf("geo: koordinate: %w", err)
+		}
+		out = MultiPolygon(ps)
+	case "Polygon":
+		var p Polygon
+		if err := json.Unmarshal(g.Coordinates, &p); err != nil {
+			return fmt.Errorf("geo: koordinate: %w", err)
+		}
+		out = MultiPolygon{p}
+	default:
+		return fmt.Errorf("geo: očekivan Polygon ili MultiPolygon, a stigao je %q", g.Type)
+	}
+
+	if err := out.Validate(); err != nil {
+		return err
+	}
+	*m = out
+
+	return nil
+}
+
+// Validate proverava oblik: koordinate u WGS84 opsegu, zatvoreni prstenovi od bar
+// četiri tačke. Samopresecanje i slično popravlja baza (ST_MakeValid) pri upisu.
+func (m MultiPolygon) Validate() error {
+	if len(m) == 0 {
+		return errors.New("geo: geometrija je prazna")
+	}
+	for _, p := range m {
+		if len(p) == 0 {
+			return errors.New("geo: poligon nema prsten")
+		}
+		for _, r := range p {
+			if len(r) < 4 {
+				return errors.New("geo: prsten mora imati bar četiri tačke")
+			}
+			if r[0] != r[len(r)-1] {
+				return errors.New("geo: prsten nije zatvoren")
+			}
+			for _, pt := range r {
+				lon, lat := pt[0], pt[1]
+				if math.IsNaN(lon) || math.IsNaN(lat) || lon < -180 || lon > 180 || lat < -90 || lat > 90 {
+					return fmt.Errorf("geo: tačka [%v, %v] nije u WGS84 opsegu", lon, lat)
+				}
+			}
+		}
+	}
+
+	return nil
+}
+
+// Value upisuje EWKT, koji PostGIS čita direktno u geometry kolonu.
+func (m MultiPolygon) Value() (driver.Value, error) {
+	if err := m.Validate(); err != nil {
+		return nil, err
+	}
+
+	var b strings.Builder
+	b.WriteString("SRID=" + strconv.Itoa(SRID) + ";MULTIPOLYGON(")
+	for i, p := range m {
+		if i > 0 {
+			b.WriteByte(',')
+		}
+		b.WriteByte('(')
+		for j, r := range p {
+			if j > 0 {
+				b.WriteByte(',')
+			}
+			b.WriteByte('(')
+			for k, pt := range r {
+				if k > 0 {
+					b.WriteByte(',')
+				}
+				b.WriteString(strconv.FormatFloat(pt[0], 'f', -1, 64))
+				b.WriteByte(' ')
+				b.WriteString(strconv.FormatFloat(pt[1], 'f', -1, 64))
+			}
+			b.WriteByte(')')
+		}
+		b.WriteByte(')')
+	}
+	b.WriteByte(')')
+
+	return b.String(), nil
+}
+
+// Scan čita hex EWKB (geometry kolona) ili GeoJSON (ST_AsGeoJSON).
+func (m *MultiPolygon) Scan(src any) error {
+	var s string
+	switch v := src.(type) {
+	case string:
+		s = v
+	case []byte:
+		s = string(v)
+	case nil:
+		return errors.New("geo: NULL geometrija; za kolonu koja može biti NULL koristi *geo.MultiPolygon")
+	default:
+		return fmt.Errorf("geo: ne znam da pročitam %T", src)
+	}
+
+	s = strings.TrimSpace(s)
+	if strings.HasPrefix(s, "{") {
+		return m.UnmarshalJSON([]byte(s))
+	}
+
+	raw, err := hex.DecodeString(s)
+	if err != nil {
+		return fmt.Errorf("geo: ni GeoJSON ni hex EWKB: %w", err)
+	}
+	out, err := parseEWKB(raw)
+	if err != nil {
+		return err
+	}
+	*m = out
+
+	return nil
+}
+
+const (
+	wkbPolygon      = 3
+	wkbMultiPolygon = 6
+	ewkbZ           = 0x80000000
+	ewkbM           = 0x40000000
+	ewkbSRID        = 0x20000000
+)
+
+type wkbReader struct {
+	b   []byte
+	ord binary.ByteOrder
+}
+
+func (r *wkbReader) take(n int) ([]byte, error) {
+	if len(r.b) < n {
+		return nil, errors.New("geo: EWKB je kraći nego što treba")
+	}
+	out := r.b[:n]
+	r.b = r.b[n:]
+
+	return out, nil
+}
+
+func (r *wkbReader) uint32() (uint32, error) {
+	b, err := r.take(4)
+	if err != nil {
+		return 0, err
+	}
+
+	return r.ord.Uint32(b), nil
+}
+
+func (r *wkbReader) float64() (float64, error) {
+	b, err := r.take(8)
+	if err != nil {
+		return 0, err
+	}
+
+	return math.Float64frombits(r.ord.Uint64(b)), nil
+}
+
+// header čita red bajtova i tip, preskače SRID i vraća osnovni tip geometrije.
+func (r *wkbReader) header() (uint32, error) {
+	order, err := r.take(1)
+	if err != nil {
+		return 0, err
+	}
+	switch order[0] {
+	case 0:
+		r.ord = binary.BigEndian
+	case 1:
+		r.ord = binary.LittleEndian
+	default:
+		return 0, errors.New("geo: nepoznat red bajtova u EWKB")
+	}
+
+	t, err := r.uint32()
+	if err != nil {
+		return 0, err
+	}
+	if t&(ewkbZ|ewkbM) != 0 {
+		return 0, errors.New("geo: očekivana 2D geometrija")
+	}
+	if t&ewkbSRID != 0 {
+		srid, err := r.uint32()
+		if err != nil {
+			return 0, err
+		}
+		if srid != SRID {
+			return 0, fmt.Errorf("geo: SRID je %d, očekivan %d", srid, SRID)
+		}
+	}
+
+	return t &^ ewkbSRID, nil
+}
+
+func (r *wkbReader) polygon() (Polygon, error) {
+	nRings, err := r.uint32()
+	if err != nil {
+		return nil, err
+	}
+	p := make(Polygon, 0, nRings)
+	for range nRings {
+		nPoints, err := r.uint32()
+		if err != nil {
+			return nil, err
+		}
+		ring := make(Ring, 0, nPoints)
+		for range nPoints {
+			x, err := r.float64()
+			if err != nil {
+				return nil, err
+			}
+			y, err := r.float64()
+			if err != nil {
+				return nil, err
+			}
+			ring = append(ring, Point{x, y})
+		}
+		p = append(p, ring)
+	}
+
+	return p, nil
+}
+
+func parseEWKB(b []byte) (MultiPolygon, error) {
+	r := &wkbReader{b: b}
+	t, err := r.header()
+	if err != nil {
+		return nil, err
+	}
+
+	switch t {
+	case wkbPolygon:
+		p, err := r.polygon()
+		if err != nil {
+			return nil, err
+		}
+		return MultiPolygon{p}, nil
+	case wkbMultiPolygon:
+		n, err := r.uint32()
+		if err != nil {
+			return nil, err
+		}
+		m := make(MultiPolygon, 0, n)
+		for range n {
+			// Svaki član ima svoje zaglavlje (red bajtova i tip).
+			pt, err := r.header()
+			if err != nil {
+				return nil, err
+			}
+			if pt != wkbPolygon {
+				return nil, fmt.Errorf("geo: član MultiPolygon-a je tip %d", pt)
+			}
+			p, err := r.polygon()
+			if err != nil {
+				return nil, err
+			}
+			m = append(m, p)
+		}
+		return m, nil
+	default:
+		return nil, fmt.Errorf("geo: očekivan Polygon ili MultiPolygon, a u bazi je tip %d", t)
+	}
+}

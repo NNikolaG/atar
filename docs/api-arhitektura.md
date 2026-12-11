@@ -24,7 +24,7 @@ flowchart TB
   end
   subgraph Izlaz["Izlazni sloj"]
     S[sources/&lt;provajder&gt;<br/>Sentinel Hub, STAC, FIRMS, GFW,<br/>SkyWatch, UP42, Paddle, APNs, FCM]
-    ST[store.go u domenu<br/>SQL i funkcije iz db/functions]
+    ST[store.go u domenu<br/>SQL i funkcije iz database/functions]
     PL[platform/<br/>pgmq driver, S3, GeoJSON tip,<br/>kvote, problem+json]
   end
   W[services/services.go<br/>povezuje adaptere sa interfejsima]
@@ -55,7 +55,7 @@ api/
 ├── parcels/                   # DOMEN, isto za svaki domen:
 │   ├── parcels.go             #   tipovi i pravila (Parcel, Area, validacija geometrije)
 │   ├── service.go             #   slučajevi upotrebe: Create, Import, Share ...
-│   ├── store.go               #   SQL: poziva funkcije iz db/functions/parcels.sql
+│   ├── store.go               #   SQL: poziva funkcije iz database/functions/parcels.sql
 │   ├── ports.go               #   interfejsi koje domen traži od spolja (ako ih ima)
 │   ├── events.go              #   događaji koje domen objavljuje
 │   └── middleware.go          #   middleware vezan za domen (npr. vlasništvo nad parcelom)
@@ -89,7 +89,7 @@ api/
 | Nova ruta | `contracts/openapi.yaml` → `make clients` → `routes/api.go` → `handlers/<domen>/` → metoda u `<domen>/service.go` |
 | Novi izvor podataka | Interfejs u `<domen>/ports.go` (ako ne postoji) → `sources/<izvor>/` → veza u `services/services.go` → test sa snimljenim odgovorima |
 | Novi pozadinski posao | Logika u `<domen>/service.go`, omotač u `jobs/`, upis u `jobs.All` |
-| Upit nad prostorom | SQL funkcija u `db/functions/<domen>.sql` + migracija, poziv iz `<domen>/store.go` |
+| Upit nad prostorom | SQL funkcija u `database/functions/<domen>.sql` + SQL migracija, poziv iz `<domen>/store.go` |
 | Domen treba podatak drugog domena | Poziva javnu metodu servisa tog domena; nikad njegov `store.go` |
 
 ## Sloj po sloj
@@ -128,7 +128,7 @@ type SceneCatalog interface {
 - Svaki adapter koristi Laravel Go `httpclient` sa: `BaseURL`, vremenskim ograničenjem, `Retry` sa backoff-om samo za 429 i 5xx, i `quota` brojačem pre poziva.
 - CDSE token se dobija jednom i kešira do isteka (`sources/cdse`); CDSE ograničava broj zahteva za token.
 - Sirov odgovor važnih izvora (Statistical API, FIRMS, GFW) čuva se u S3 (`raw/`), da bi se istorija mogla ponovo obraditi kad se promeni detektor, bez novog trošenja kvote.
-- `store.go` zove SQL funkcije iz `db/functions/` preko `db.Select`/`db.Exec` sa `?` parametrima. Geometrija ulazi i izlazi kao GeoJSON tekst (`ST_GeomFromGeoJSON`, `ST_AsGeoJSON`) kroz `platform/geo` tip koji implementira `sql.Scanner` i `driver.Valuer`.
+- `store.go` zove SQL funkcije iz `database/functions/` preko `db.Select`/`db.Exec` sa `?` parametrima. Geometrija je `geo.MultiPolygon` (`sql.Scanner` i `driver.Valuer`): API ga vidi kao GeoJSON, u bazu ide kao EWKT, a iz `geometry` kolone se čita direktno. Upis u parcele ipak ide kroz SQL funkciju (`ST_MakeValid`, `ST_Multi`). `db.Select`/`db.Exec` pretvaraju svaki `?` van navodnika u parametar, pa jsonb operator `?` u upitu iz Go-a mora da se piše `??`.
 
 ### Povezivanje: `services/services.go`
 
@@ -227,16 +227,16 @@ Laravel Go dozvoljava sopstveni queue driver (`queue.Driver`: `Push`, `Reserve`,
 | --- | --- | --- |
 | Domen | Pravila i slučajevi upotrebe | `go test`, lažne implementacije interfejsa, bez baze i mreže |
 | Adapter | Prevođenje zahteva i odgovora provajdera | `httpclienttest` sa snimljenim stvarnim odgovorima u `testdata/`, `PreventStrayRequests()` |
-| SQL | Funkcije iz `db/functions/` | Prava baza iz `make up`, šema iz dbmate migracija |
+| SQL | Funkcije iz `database/functions/` | Test kopija baze (`laraveltest.RefreshDatabase`), šema iz SQL migracija |
 | HTTP | Rute, prava, greške | Laravel Go feature testovi + provera odgovora protiv `openapi.yaml` |
 
 Nijedan test ne zove pravi CDSE, Paddle ni FIRMS; pravi pozivi idu samo kroz ručnu komandu (`laravel sources:check`).
 
 ## Šta probni projekat treba da potvrdi
 
-1. `laravel new --go` u `api/`: kako se uklanja frontend (Inertia, React, Vite), jer je API bez interfejsa.
-2. Šema iz dbmate-a umesto Laravel migracija: da okvir ne traži svoje migracije i da `laraveltest.RefreshDatabase` radi nad šemom iz `db/`.
-3. GeoJSON tip u `platform/geo` kroz `db.Select` i modele.
+1. `laravel new --go` u `api/`: kako se uklanja frontend (Inertia, React, Vite), jer je API bez interfejsa. Urađeno.
+2. Šema baze: rešeno odlukom [0008](odluke/0008-laravel-migracije.md). Laravel pokreće naše SQL migracije iz `database/migrations/sql/`, a `RefreshDatabase` gradi test bazu sa PostGIS-om i pgmq-om (test `tests/feature/database_test.go`).
+3. GeoJSON tip u `platform/geo` kroz `db.Select` i modele. Urađeno: `geo.MultiPolygon` se upisuje kao EWKT, a čita kao hex EWKB (`geometry` kolona) ili GeoJSON (`ST_AsGeoJSON`), pa radi i u modelima i u upitima bez `ST_` omotača (testovi `platform/geo` i `tests/feature/geo_test.go`).
 4. Prijava sa tokenima za veb i mobilne aplikacije (sesije su podrazumevane za veb).
 5. pgmq driver prolazi `queuetest.TestDriver`.
 6. Docker image (`go build`) za `linux/arm64` i `linux/amd64` i ulazak u `make up`.

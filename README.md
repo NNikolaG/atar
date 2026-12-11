@@ -6,8 +6,7 @@ Sve je u ovom repou, podeljeno po folderima:
 
 | Folder | Šta je | Tehnologija |
 | --- | --- | --- |
-| `api/` | Nalozi, parcele, paketi, naplata, obaveštenja, pozivi ka Sentinel Hub-u | Laravel Go, u Dockeru |
-| `db/` | SQL funkcije i pogledi za prostorne upite | PostgreSQL: PostGIS, pgmq, pg_cron |
+| `api/` | Nalozi, parcele, paketi, naplata, obaveštenja, pozivi ka Sentinel Hub-u; šema baze u `api/database/` | Laravel Go, u Dockeru; PostgreSQL sa PostGIS, pgmq, pg_cron |
 | `processing/` | Sopstvena obrada scena i InSAR, tek kad zatreba | Python, u Dockeru |
 | `analysis/` | Provera ideje iz faze 0 | Python skripte i notebook-ovi |
 | `web/` | Veb aplikacija | Angular 22 + MapLibre GL JS |

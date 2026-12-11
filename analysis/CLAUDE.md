@@ -29,5 +29,5 @@ analysis/
 
 1. Satelitski podaci i rezultati ne idu u git (`data/`, `*.tif` su u `.gitignore`); u git idu samo kod, slučajevi i kratak izveštaj.
 2. Svaki slučaj ima izvor i datum; bez izvora ne ulazi u ocenu.
-3. Detektor je čista funkcija: vremenska serija ulaz, upozorenja izlaz. Tako se kasnije prenosi u SQL (`db/functions/alerts.sql`) ili u `processing/`.
+3. Detektor je čista funkcija: vremenska serija ulaz, upozorenja izlaz. Tako se kasnije prenosi u SQL (`api/database/functions/alerts.sql`) ili u `processing/`.
 4. Rezultat faze je izveštaj u `analysis/RESULTS.md`: pogođeno, promašeno, lažna upozorenja, pragovi, i preporuka da li se ide dalje.

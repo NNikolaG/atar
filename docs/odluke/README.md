@@ -7,7 +7,8 @@ Svaka važnija tehnička odluka je jedan kratak fajl: kontekst, odluka, posledic
 | 0001 | [Jedan repo za sve delove](0001-monorepo.md) | Prihvaćeno |
 | 0002 | [API na Laravel Go](0002-api-laravel-go.md) | Prihvaćeno |
 | 0003 | [PostgreSQL radi što više posla](0003-postgres-prvo.md) | Prihvaćeno |
-| 0004 | [Šema kroz SQL migracije (dbmate)](0004-sql-migracije.md) | Prihvaćeno |
+| 0004 | [Šema kroz SQL migracije (dbmate)](0004-sql-migracije.md) | Zamenjeno (0008) |
 | 0005 | [Nativne mobilne aplikacije](0005-nativne-aplikacije.md) | Prihvaćeno |
 | 0006 | [Angular lokalno, Docker za produkciju](0006-angular-lokalno.md) | Prihvaćeno |
 | 0007 | [RustFS kao lokalni S3](0007-rustfs.md) | Prihvaćeno |
+| 0008 | [Šema kroz Laravel migracije pisane u SQL-u](0008-laravel-migracije.md) | Prihvaćeno |

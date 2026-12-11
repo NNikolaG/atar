@@ -19,20 +19,6 @@ services:
       timeout: 3s
       retries: 20
 
-  # Primena db/migrations. Pokreće se jednom: make migrate
-  migrate:
-    image: ghcr.io/amacneil/dbmate:2.38.2
-    profiles: ["tools"]
-    depends_on:
-      postgres:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-atar}:${POSTGRES_PASSWORD:-atar}@postgres:5432/${POSTGRES_DB:-atar}?sslmode=disable
-      DBMATE_MIGRATIONS_DIR: /db/migrations
-      DBMATE_SCHEMA_FILE: /db/schema.sql
-    volumes:
-      - ../db:/db
-
   s3:
     image: rustfs/rustfs:1.0.6
     environment:
@@ -60,8 +46,34 @@ services:
     depends_on:
       - s3
 
-  # api: dodaje se u fazi 1 (api/Dockerfile), port 8080
+  # API u razvoju: Go iz kontejnera, kod iz ../api. Pokretanje: make api
+  api:
+    image: golang:1.27-bookworm
+    profiles: ["api"]
+    working_dir: /src
+    command: ["go", "run", "."]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-atar}:${POSTGRES_PASSWORD:-atar}@postgres:5432/${POSTGRES_DB:-atar}?sslmode=disable
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+    ports:
+      - "${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/up"]
+      interval: 5s
+      timeout: 3s
+      start_period: 120s
+      retries: 20
+    volumes:
+      - ../api:/src
+      - gomod:/go/pkg/mod
+      - gocache:/root/.cache/go-build
 
 volumes:
   pgdata:
   s3data:
+  gomod:
+  gocache:
