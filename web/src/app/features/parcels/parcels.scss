@@ -70,8 +70,9 @@ a { text-decoration: none; }
   .area { margin-inline-start: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 }
 .details { padding: var(--atar-gap-panel) var(--atar-gap-stack); font: var(--atar-label); }
-.atar-badge { margin-block-start: var(--atar-gap-inline); }
-dl { margin: var(--atar-gap-inline) 0; gap: var(--atar-gap-control); }
+dl { margin: 0 0 var(--atar-gap-inline); gap: var(--atar-gap-control); }
+/* Retka radnja: tiho dugme ispod svojstava, ne glavni element panela. */
+.edit { align-self: start; gap: var(--atar-gap-inline); margin-inline-start: calc(-1 * var(--atar-gap-inline)); }
 dt { color: var(--atar-text-muted); }
 dd { margin-inline-start: auto; }
 .notice {

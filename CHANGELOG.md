@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Manje ponavljanja na ekranu: naziv parcele se ne ponavlja u detaljima, „Praćenje” je jedno od svojstava, „Uredi granicu” je tiho dugme, a vremenska traka nema dodatni opis i strelice. Navigacija prikazuje broj samo uz upozorenja. Upozorenja su pregledna lista u kojoj ceo red otvara parcelu, a filter po parceli je oznaka u zaglavlju koja se uklanja jednim klikom.
+
 - Aplikacija ima jedno zaglavlje umesto dva reda alata: dugmad stranice (Parcele, naziv, Detalji) stoje u njemu, uz komande. Izbor teme i link ka dizajn sistemu premešteni su u meni „Atar” na vrhu navigacije i u paletu komandi, a oznaka probnih podataka u dno navigacije. Navigacija se otvara i zatvara prečicom ⌘\ ili Ctrl \. Izabrana tema se pamti i posle osvežavanja stranice.
 
 - Interfejs koristi font Inter, učitan iz same aplikacije. Slova l, I i broj 1 se jasno razlikuju.

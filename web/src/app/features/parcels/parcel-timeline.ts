@@ -9,10 +9,9 @@ import { Component, input, model } from '@angular/core';
           <rect x="2" y="3" width="12" height="11" rx="2"/><path d="M5 1v4m6-4v4M2 7h12"/>
         </svg>
         <output>{{ days()[index()] }}. oktobar</output>
-        <span class="atar-caption">Promene do ovog datuma</span>
       </div>
       <div class="track">
-        <button class="atar-button" type="button" data-icon-only data-variant="ghost"
+        <button class="atar-button step" type="button" data-icon-only data-variant="ghost"
           aria-label="Prethodni datum" [attr.aria-disabled]="index() === 0" (click)="step(-1)">
           <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
         </button>
@@ -27,7 +26,7 @@ import { Component, input, model } from '@angular/core';
             }
           </div>
         </div>
-        <button class="atar-button" type="button" data-icon-only data-variant="ghost"
+        <button class="atar-button step" type="button" data-icon-only data-variant="ghost"
           aria-label="Sledeći datum" [attr.aria-disabled]="index() === days().length - 1" (click)="step(1)">
           <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
         </button>
@@ -37,10 +36,9 @@ import { Component, input, model } from '@angular/core';
   styles: `
     :host { container-type: inline-size; border-block-start: 1px solid var(--atar-divider); }
     .timeline { padding: var(--atar-gap-control) var(--atar-gap-stack); font: var(--atar-label); }
-    .atar-inline span { margin-inline-start: auto; }
     .track {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr);
       align-items: start;
       gap: var(--atar-gap-inline);
       margin-block-start: var(--atar-gap-tight);
@@ -65,11 +63,13 @@ import { Component, input, model } from '@angular/core';
       &[aria-pressed=true] { background: var(--atar-selected); color: var(--atar-action); font-weight: 600; }
     }
     button[aria-disabled=true] { opacity: .45; cursor: default; }
-    @container (width < 21rem) { .atar-inline span { display: none; } }
+    /* Datumi ispod klizača se biraju direktno; strelice trebaju samo kad datumi ne stanu. */
+    .step { display: none; }
     @media (max-height: 32rem) {
       .timeline { display: flex; align-items: center; gap: var(--atar-gap-inline); padding: var(--atar-gap-tight); }
-      .track { flex: 1; margin: 0; }
-      .dates, .atar-inline span, .atar-inline svg { display: none; }
+      .track { flex: 1; margin: 0; grid-template-columns: auto minmax(0, 1fr) auto; }
+      .step { display: inline-grid; }
+      .dates, .atar-inline svg { display: none; }
     }
   `,
 })

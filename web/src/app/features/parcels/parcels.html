@@ -35,10 +35,10 @@
   }
 </div>
 
-<dialog class="atar-dialog" #sheet [attr.aria-label]="panel() === 'list' ? 'Parcele' : 'Detalji parcele'"
+<dialog class="atar-dialog" #sheet [attr.aria-label]="panel() === 'list' ? 'Parcele' : current.name"
   (close)="panel.set(null)">
   <div class="sheet-heading atar-inline">
-    <strong>{{ panel() === 'list' ? 'Parcele' : 'Detalji parcele' }}</strong>
+    <strong>{{ panel() === 'list' ? 'Parcele' : current.name }}</strong>
     <button type="button" class="atar-button" data-variant="ghost" (click)="sheet.close()">Zatvori</button>
   </div>
   @if (panel()) { <ng-container [ngTemplateOutlet]="panel() === 'list' ? list : details" /> }
@@ -72,17 +72,17 @@
 
 <ng-template #details>
   <section class="details atar-stack" aria-label="Detalji parcele" aria-live="polite">
-    <div>
-      <h2 class="atar-panel-title">{{ current.name }}</h2>
-      <span class="atar-badge" data-tone="success">Praćenje aktivno</span>
-    </div>
     <dl class="atar-stack">
+      <div><dt>Praćenje</dt><dd><span class="atar-badge" data-tone="success">Aktivno</span></dd></div>
       <div><dt>Mesto</dt><dd>{{ current.place }}</dd></div>
       <div><dt>Tip zemljišta</dt><dd>{{ current.type }}</dd></div>
       <div><dt>Površina</dt><dd>{{ current.area | hectares }}</dd></div>
     </dl>
     @if (mapReady() && !draft()) {
-      <button type="button" class="atar-button" (click)="edit()">Uredi granicu</button>
+      <button type="button" class="atar-button edit" data-variant="ghost" (click)="edit()">
+        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>
+        Uredi granicu
+      </button>
     }
     <hr class="atar-separator">
     <strong>Do {{ day() }}. oktobra</strong>

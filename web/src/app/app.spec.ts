@@ -63,12 +63,12 @@ describe('App', () => {
     expect(root.querySelectorAll('atar-parcels nav a')).toHaveLength(1);
     await router.navigateByUrl('/app/parcels?id=forest');
     await fixture.whenStable();
-    expect(root.querySelector('section h2')?.textContent).toBe('Crni bor');
+    expect(root.querySelector('header h1')?.textContent).toBe('Crni bor');
     await router.navigateByUrl('/app/alerts?parcel=forest');
     await fixture.whenStable();
     expect(root.querySelector('atar-shell')).toBe(shell);
-    expect(root.querySelectorAll('article')).toHaveLength(1);
-    expect(root.querySelector('article h2')?.textContent).toBe('Moguća seča');
+    expect(root.querySelectorAll('atar-alerts li')).toHaveLength(1);
+    expect(root.querySelector('atar-alerts .title')?.textContent).toBe('Moguća seča');
   });
 
   it('updates alert visibility by day without replacing the map or losing the selection', async () => {

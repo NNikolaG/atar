@@ -30,7 +30,7 @@
       <a class="atar-list-item" [routerLink]="link.value" routerLinkActive="active"
         ariaCurrentWhenActive="page" (click)="drawer.close()">
         <svg viewBox="0 0 16 16" class="atar-icon" aria-hidden="true"><path [attr.d]="link.path"/></svg>
-        {{ link.label }} <span>{{ link.count }}</span>
+        {{ link.label }} @if (link.count) { <span>{{ link.count }}</span> }
       </a>
     }
   </nav>

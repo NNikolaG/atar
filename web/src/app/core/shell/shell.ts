@@ -36,8 +36,9 @@ export class Shell {
   protected readonly modifier = modifierLabel();
   protected readonly catalogIcon = catalogIcon;
   protected readonly collapsed = signal(true);
+  /** Broj stoji samo tamo gde nešto čeka korisnika (upozorenja), kao inbox; ukupan broj parcela je šum. */
   protected readonly links = [
-    { value: '/app/parcels', label: 'Parcele', count: parcels.length, path: 'M2 4 7 2l7 3-2 8-7 1-3-4Z M2 10l6-3-1-5m1 5 4 6' },
+    { value: '/app/parcels', label: 'Parcele', count: null, path: 'M2 4 7 2l7 3-2 8-7 1-3-4Z M2 10l6-3-1-5m1 5 4 6' },
     { value: '/app/alerts', label: 'Upozorenja', count: alerts.length, path: 'M3 7a5 5 0 0 1 10 0v2l1 3H2l1-3Zm4 7h2' },
   ];
   private readonly destinations: readonly Command[] = [
