@@ -1,16 +1,41 @@
 package routes
 
 import (
-	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
-	"go.laravel.com/web"
+
+	"app/handlers/emailverification"
+	"app/handlers/health"
+	"app/handlers/login"
+	"app/handlers/logout"
+	"app/handlers/me"
+	"app/handlers/othersessions"
+	"app/handlers/password"
+	"app/handlers/passwordreset"
+	"app/handlers/refresh"
+	"app/handlers/registration"
+	"app/handlers/sessions"
 )
 
+// API su rute iz contracts/openapi.yaml, pod /v1 (APIPrefix).
 func API(route *routing.Router, cfg *config.Config) {
-	route.Get("/version", version)
-}
+	route.Get("/health", health.Show)
 
-func version(*web.Request) *web.Response {
-	return web.JSON(map[string]string{"laravel": laravel.Version})
+	route.Post("/auth/register", registration.Store)
+	route.Post("/auth/login", login.Store)
+	route.Post("/auth/refresh", refresh.Store)
+	route.Post("/auth/password/forgot", passwordreset.Store)
+	route.Post("/auth/password/reset", passwordreset.Update)
+	route.Post("/auth/email/verify", emailverification.Update)
+
+	route.Middleware(authenticate{}).Group(func(route *routing.Router) {
+		route.Post("/auth/logout", logout.Store)
+		route.Get("/me", me.Show)
+		route.Patch("/me", me.Update)
+		route.Put("/me/password", password.Update)
+		route.Post("/me/email/verification", emailverification.Store)
+		route.Get("/me/sessions", sessions.Index)
+		route.Delete("/me/sessions", othersessions.Destroy)
+		route.Delete("/me/sessions/{sessionId}", sessions.Destroy)
+	})
 }

@@ -1,0 +1,319 @@
+package identity
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"time"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/date"
+	"go.laravel.com/db"
+	"go.laravel.com/mail"
+	"go.laravel.com/model"
+	"go.laravel.com/rate"
+	"go.laravel.com/validation"
+	"go.laravel.com/web"
+
+	"app/models"
+)
+
+// Config su podešavanja iz okruženja (services.New).
+type Config struct {
+	// WebURL je adresa veb aplikacije; linkovi iz emaila vode na nju.
+	WebURL string
+	// CookieSecure: kolačići sa prefiksom __Host- i atributom Secure. Isključuje se samo
+	// za pregledače koji ne prihvataju Secure kolačiće na http://localhost (Safari).
+	CookieSecure bool
+}
+
+const (
+	passwordResetTTL     = 30 * time.Minute
+	emailVerificationTTL = 48 * time.Hour
+	purposePasswordReset = "password_reset"
+	purposeEmailVerify   = "email_verification"
+)
+
+// NormalizeEmail: email se čuva i poredi malim slovima (kolona ima check).
+func NormalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
+}
+
+// Register pravi nalog i prvu sesiju, a link za potvrdu emaila šalje u pozadini.
+func Register(ctx context.Context, cfg Config, ip, name, email, password string, client Client) (*Issued, error) {
+	email = NormalizeEmail(email)
+	if msg := WeakPasswordReason(password, name, email); msg != "" {
+		return nil, invalid("password", msg)
+	}
+	if err := limit(ctx, "register:"+ip, rate.PerHour(10)); err != nil {
+		return nil, err
+	}
+
+	taken, err := model.Query[models.User]().WhereEq("email", email).Exists(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if taken {
+		return nil, invalid("email", "Ovaj email već ima nalog.")
+	}
+
+	hashed, err := HashPassword(password)
+	if err != nil {
+		return nil, err
+	}
+
+	issued, err := db.TransactionValue(ctx, func(ctx context.Context) (*Issued, error) {
+		user := models.User{Name: strings.TrimSpace(name), Email: email, Password: hashed}
+		if err := model.Create(ctx, &user); err != nil {
+			return nil, err
+		}
+
+		return startSession(ctx, user, client)
+	})
+	if err != nil {
+		return nil, err
+	}
+	sendEmailVerification(ctx, cfg, issued.User)
+
+	return issued, nil
+}
+
+// Login proverava lozinku i pravi sesiju. Nepostojeći nalog i pogrešna lozinka daju
+// istu grešku i traju isto (ASVS 6.3.8); 5 neuspeha u minuti po emailu i IP adresi.
+func Login(ctx context.Context, ip, email, password string, client Client) (*Issued, error) {
+	email = NormalizeEmail(email)
+	key := "login:" + email + "|" + ip
+	limitPerMinute := rate.PerMinute(5)
+	if _, err := rate.Check(ctx, key, limitPerMinute); err != nil {
+		return nil, err
+	}
+
+	user, err := model.Query[models.User]().WhereEq("email", email).First(ctx)
+	found := err == nil
+	if err != nil && !isNotFound(err) {
+		return nil, err
+	}
+	hash := dummyHash
+	if found {
+		hash = user.Password
+	}
+	if !CheckPassword(password, hash) || !found {
+		if err := rate.Hit(ctx, key, limitPerMinute); err != nil {
+			return nil, err
+		}
+
+		return nil, ErrInvalidCredentials
+	}
+	_ = rate.Clear(ctx, key)
+
+	return startSession(ctx, user, client)
+}
+
+// ChangePassword menja lozinku uz trenutnu; podrazumevano odjavljuje druge uređaje (ASVS 7.4.3).
+func ChangePassword(ctx context.Context, user *models.User, current *models.UserSession, currentPassword, password string, signOutOthers bool) error {
+	key := fmt.Sprintf("password-change:%d", user.ID)
+	limitPerMinute := rate.PerMinute(5)
+	if _, err := rate.Check(ctx, key, limitPerMinute); err != nil {
+		return err
+	}
+	if !CheckPassword(currentPassword, user.Password) {
+		if err := rate.Hit(ctx, key, limitPerMinute); err != nil {
+			return err
+		}
+
+		return invalid("current_password", "Trenutna lozinka nije tačna.")
+	}
+	if msg := WeakPasswordReason(password, user.Name, user.Email); msg != "" {
+		return invalid("password", msg)
+	}
+
+	hashed, err := HashPassword(password)
+	if err != nil {
+		return err
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := model.Update(ctx, user, db.Values{"password": hashed}); err != nil {
+			return err
+		}
+		if signOutOthers {
+			return RevokeOtherSessions(ctx, user.ID, current, revokedPasswordChanged)
+		}
+
+		return nil
+	})
+}
+
+// RequestPasswordReset šalje link za novu lozinku. Uvek uspeva i radi u pozadini, pa ni
+// odgovor ni vreme odgovora ne otkrivaju da li nalog postoji.
+func RequestPasswordReset(ctx context.Context, cfg Config, ip, email string) error {
+	if err := limit(ctx, "password-forgot:"+ip, rate.PerHour(20)); err != nil {
+		return err
+	}
+	email = NormalizeEmail(email)
+
+	laravel.Background(ctx, func(ctx context.Context) error {
+		if _, err := rate.Attempt(ctx, "password-forgot-email:"+email, rate.PerMinute(1)); err != nil {
+			return nil // novi link za isti email najviše jednom u minuti; tiho
+		}
+		user, err := model.Query[models.User]().WhereEq("email", email).First(ctx)
+		if isNotFound(err) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		token, err := issueUserToken(ctx, user, purposePasswordReset, passwordResetTTL)
+		if err != nil {
+			return err
+		}
+
+		return mail.To(user).Send(ctx, mail.Message{
+			Subject: "Nova lozinka za Atar",
+			Text: fmt.Sprintf("Zdravo %s,\n\nza novu lozinku otvori ovaj link (važi 30 minuta):\n%s/reset-password?token=%s\n\n"+
+				"Ako nisi tražio novu lozinku, ignoriši ovu poruku; stara lozinka i dalje važi.\n\nAtar",
+				user.Name, cfg.WebURL, token),
+		})
+	})
+
+	return nil
+}
+
+// ResetPassword postavlja novu lozinku uz token iz emaila i gasi sve sesije.
+func ResetPassword(ctx context.Context, ip, token, password string) error {
+	if err := limit(ctx, "password-reset:"+ip, rate.PerHour(20)); err != nil {
+		return err
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		t, user, err := useUserToken(ctx, token, purposePasswordReset)
+		if err != nil {
+			return err
+		}
+		if t.Email != user.Email {
+			return invalidToken()
+		}
+		if msg := WeakPasswordReason(password, user.Name, user.Email); msg != "" {
+			return invalid("password", msg)
+		}
+		hashed, err := HashPassword(password)
+		if err != nil {
+			return err
+		}
+		if err := model.Update(ctx, user, db.Values{"password": hashed}); err != nil {
+			return err
+		}
+
+		return RevokeOtherSessions(ctx, user.ID, nil, revokedPasswordReset)
+	})
+}
+
+// SendEmailVerification ponovo šalje link za potvrdu; najviše jednom u minuti.
+func SendEmailVerification(ctx context.Context, cfg Config, user *models.User) error {
+	if user.EmailVerifiedAt != nil {
+		return nil
+	}
+	if err := limit(ctx, fmt.Sprintf("email-verification:%d", user.ID), rate.PerMinute(1)); err != nil {
+		return err
+	}
+	sendEmailVerification(ctx, cfg, *user)
+
+	return nil
+}
+
+func sendEmailVerification(ctx context.Context, cfg Config, user models.User) {
+	laravel.Background(ctx, func(ctx context.Context) error {
+		token, err := issueUserToken(ctx, user, purposeEmailVerify, emailVerificationTTL)
+		if err != nil {
+			return err
+		}
+
+		return mail.To(user).Send(ctx, mail.Message{
+			Subject: "Potvrdi email za Atar",
+			Text: fmt.Sprintf("Zdravo %s,\n\npotvrdi email otvaranjem ovog linka (važi 48 sati):\n%s/verify-email?token=%s\n\n"+
+				"Dok ne potvrdiš email, upozorenja o promenama na parcelama ne stižu na ovu adresu.\n\nAtar",
+				user.Name, cfg.WebURL, token),
+		})
+	})
+}
+
+// VerifyEmail potvrđuje email tokenom iz linka. Link važi samo za adresu na koju je poslat.
+func VerifyEmail(ctx context.Context, ip, token string) error {
+	if err := limit(ctx, "email-verify:"+ip, rate.PerHour(30)); err != nil {
+		return err
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		t, user, err := useUserToken(ctx, token, purposeEmailVerify)
+		if err != nil {
+			return err
+		}
+		if t.Email != user.Email {
+			return invalidToken()
+		}
+		if user.EmailVerifiedAt != nil {
+			return nil
+		}
+
+		return model.Update(ctx, user, db.Values{"email_verified_at": date.Now(ctx)})
+	})
+}
+
+// issueUserToken pravi novi jednokratni token i briše prethodne iste namene.
+func issueUserToken(ctx context.Context, user models.User, purpose string, ttl time.Duration) (string, error) {
+	token, h := newToken(map[string]string{purposePasswordReset: prefixPasswordReset, purposeEmailVerify: prefixEmailVerify}[purpose])
+	err := db.Transaction(ctx, func(ctx context.Context) error {
+		if _, err := model.Query[models.UserToken]().WhereEq("user_id", user.ID).WhereEq("purpose", purpose).Delete(ctx); err != nil {
+			return err
+		}
+
+		return model.Create(ctx, &models.UserToken{
+			UserID: user.ID, Purpose: purpose, TokenHash: h, Email: user.Email,
+			ExpiresAt: date.Now(ctx).Add(ttl),
+		})
+	})
+
+	return token, err
+}
+
+// useUserToken nalazi važeći token i označava ga iskorišćenim.
+func useUserToken(ctx context.Context, token, purpose string) (*models.UserToken, *models.User, error) {
+	t, err := model.Query[models.UserToken]().
+		WhereEq("token_hash", hashToken(token)).
+		WhereEq("purpose", purpose).
+		WhereNull("used_at").
+		WhereGt("expires_at", date.Now(ctx)).
+		LockForUpdate().
+		First(ctx)
+	if isNotFound(err) {
+		return nil, nil, invalidToken()
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := model.Update(ctx, &t, db.Values{"used_at": date.Now(ctx)}); err != nil {
+		return nil, nil, err
+	}
+	user, err := model.Find[models.User](ctx, t.UserID)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return &t, &user, nil
+}
+
+func invalidToken() error {
+	return invalid("token", "Link je neispravan ili je istekao. Zatraži novi.")
+}
+
+// limit broji pokušaj; prekoračenje je *rate.TooManyAttemptsError (429 sa Retry-After).
+func limit(ctx context.Context, key string, l rate.Limit) error {
+	_, err := rate.Attempt(ctx, key, l)
+
+	return err
+}
+
+// invalid je greška validacije jednog polja (422 validation-failed).
+func invalid(field, message string) error {
+	return &web.InputError{Fields: validation.Errors{{Field: field, Messages: []string{message}}}}
+}
