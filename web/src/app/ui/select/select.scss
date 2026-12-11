@@ -1,0 +1,68 @@
+:host {
+  display: inline-block;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.field {
+  display: grid;
+  gap: var(--atar-gap-tight);
+  font: var(--atar-label);
+}
+
+button.atar-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--atar-gap-stack);
+  text-align: start;
+}
+
+.chevron {
+  flex: none;
+  inline-size: var(--atar-gap-inline);
+  block-size: var(--atar-gap-inline);
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+[ngListbox] {
+  inline-size: 100%;
+  max-block-size: 50dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--atar-gap-tight);
+  margin-block: var(--atar-gap-tight);
+  border: 1px solid var(--atar-outline);
+  border-radius: var(--atar-control-radius);
+  background: var(--atar-surface);
+  color: var(--atar-text);
+  font: var(--atar-label);
+}
+
+[ngOption] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--atar-gap-inline);
+  min-block-size: var(--atar-control-height);
+  padding: var(--atar-gap-tight) var(--atar-gap-inline);
+  border-radius: var(--atar-control-radius);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  &[data-active='true'] {
+    outline: var(--atar-focus-width) solid var(--atar-focus);
+    outline-offset: calc(-1 * var(--atar-focus-width));
+    background: var(--atar-hover);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { background: var(--atar-hover); }
+  }
+
+  &[aria-selected='false'] .check { visibility: hidden; }
+}
+
+.check { color: var(--atar-action); }

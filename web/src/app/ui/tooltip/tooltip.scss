@@ -1,0 +1,11 @@
+[role='tooltip'] {
+  margin-block: var(--atar-gap-tight);
+  padding: var(--atar-gap-tight) var(--atar-gap-inline);
+  max-inline-size: calc(100vw - 2 * var(--atar-gap-stack));
+  overflow-wrap: anywhere;
+  border-radius: var(--atar-control-radius);
+  background: var(--atar-tooltip-surface);
+  color: var(--atar-tooltip-text);
+  box-shadow: var(--atar-popup-shadow);
+  font: var(--atar-label);
+}

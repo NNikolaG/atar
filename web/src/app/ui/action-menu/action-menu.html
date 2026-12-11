@@ -1,0 +1,11 @@
+<button type="button" class="atar-button" data-variant="ghost" data-icon-only
+  ngMenuTrigger [menu]="menu" [atarTooltip]="label()">
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <circle cx="3" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="13" cy="8" r="1.25"/>
+  </svg>
+</button>
+<div ngMenu #menu="ngMenu" [attr.aria-label]="label()" (itemSelected)="$event && selected.emit($event)">
+  @for (action of actions(); track action.value) {
+    <div ngMenuItem [value]="action.value" [searchTerm]="action.label">{{ action.label }}</div>
+  }
+</div>

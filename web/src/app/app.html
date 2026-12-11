@@ -1,0 +1,79 @@
+<main>
+  <header>
+    <div class="toolbar">
+      <p><strong>Atar</strong> / Dizajn sistem</p>
+      <div class="theme">
+        <atar-select label="Tema" [options]="themes" value="system" (valueChange)="changeTheme($event)" />
+      </div>
+    </div>
+    <h1>Kontrole i tokeni</h1>
+  </header>
+  <div ngTabs>
+    <div ngTabList class="atar-tab-list" selectedTab="controls" selectionMode="follow" aria-label="Dizajn sistem">
+      <button type="button" ngTab value="controls">Komponente</button>
+      <button type="button" ngTab value="tokens">Tokeni</button>
+    </div>
+    <div ngTabPanel value="controls">
+      <section aria-labelledby="example">
+        <h2 id="example">Primer praćenja parcele</h2>
+        <form novalidate (submit)="$event.preventDefault(); apply(parcel, notify.checked)"
+          (input)="applied.set('')" (reset)="resetParcel()">
+          <div class="atar-field">
+            <label for="parcel-name">Naziv parcele</label>
+            <input class="atar-input" #parcel id="parcel-name" required pattern=".*\S.*" name="parcel"
+              autocomplete="off" [attr.aria-invalid]="parcelError() ? 'true' : 'false'"
+              [attr.aria-describedby]="parcelError() ? 'parcel-error' : null"
+              (blur)="validateParcel(parcel)" (input)="parcelError() && validateParcel(parcel)">
+            <span id="parcel-error" class="atar-field-error" aria-live="polite">{{ parcelError() }}</span>
+          </div>
+          <label class="atar-check"><input #notify type="checkbox" name="notify"> Obavesti me o promenama</label>
+          <div class="actions">
+            <button class="atar-button" data-variant="primary" type="submit">Primeni</button>
+            <button class="atar-button" type="reset">Poništi</button>
+          </div>
+          <output aria-live="polite">{{ applied() }}</output>
+        </form>
+        <details class="atar-disclosure">
+          <summary>Ponašanje kontrola</summary>
+          <p>Tab pomera fokus. Razmak menja izbor u potvrdnom okviru. Enter u polju primenjuje primer kada je naziv popunjen.</p>
+        </details>
+      </section>
+      <section aria-labelledby="parcel-title" class="parcel">
+        <div>
+          <h2 id="parcel-title">Gornja livada</h2>
+          <output>{{ pinned() ? 'U omiljenim · ' : '' }}{{ paused() ? 'Praćenje pauzirano' : 'Praćenje aktivno' }}</output>
+        </div>
+        <atar-action-menu label="Akcije za Gornju livadu" [actions]="parcelActions()" (selected)="handleAction($event)" />
+      </section>
+      <section aria-labelledby="layer-title">
+        <h2 id="layer-title">Sloj karte</h2>
+        <output aria-live="polite">{{ layer() === 'satellite' ? 'Satelitski snimak' : 'Granice parcela' }}</output>
+        <div class="actions">
+          <button class="atar-button" type="button" aria-haspopup="dialog"
+            (click)="openLayerDialog(layerDialog)">Promeni sloj</button>
+        </div>
+        <dialog #layerDialog class="atar-dialog" aria-labelledby="dialog-title">
+          <form method="dialog" (submit)="$event.preventDefault(); layer.set(draftLayer.value); layerDialog.close()">
+            <h2 id="dialog-title">Promeni sloj karte</h2>
+            <fieldset class="atar-radio-group">
+              <legend>Prikaz karte</legend>
+              <label class="atar-check"><input [formControl]="draftLayer" type="radio" name="layer" value="satellite"> Satelitski snimak</label>
+              <label class="atar-check"><input [formControl]="draftLayer" type="radio" name="layer" value="boundaries"> Granice parcela</label>
+            </fieldset>
+            <div class="actions">
+              <button type="button" class="atar-button" (click)="layerDialog.close()">Otkaži</button>
+              <button type="submit" class="atar-button" data-variant="primary">Primeni sloj</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+      <section aria-labelledby="changes-title" id="changes">
+        <h2 id="changes-title">Promene na parceli</h2>
+        <atar-change-filter />
+      </section>
+    </div>
+    <div ngTabPanel value="tokens">
+      <atar-token-gallery />
+    </div>
+  </div>
+</main>

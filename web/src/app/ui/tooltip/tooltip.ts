@@ -1,0 +1,70 @@
+import { CdkConnectedOverlay, type ConnectedPosition } from '@angular/cdk/overlay';
+import { Component, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
+
+@Component({
+  selector: 'button[atarTooltip]',
+  imports: [CdkConnectedOverlay],
+  templateUrl: './tooltip.html',
+  styleUrl: './tooltip.scss',
+  host: {
+    '[attr.aria-label]': 'atarTooltip()',
+    '(pointerenter)': 'enter($event)',
+    '(pointerleave)': 'leave()',
+    '(focus)': 'focus()',
+    '(blur)': 'hide()',
+    '(click)': 'hide()',
+    '(keydown.escape)': 'hide()',
+  },
+})
+export class Tooltip {
+  private static current?: Tooltip;
+  private static lastClosed = 0;
+  private timer?: ReturnType<typeof setTimeout>;
+
+  readonly atarTooltip = input.required<string>();
+  protected readonly origin = inject<ElementRef<HTMLButtonElement>>(ElementRef);
+  protected readonly visible = signal(false);
+  protected readonly positions: ConnectedPosition[] = [
+    { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+    { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+  ];
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.hide());
+  }
+
+  protected focus() {
+    if (this.origin.nativeElement.matches(':focus-visible')) this.show();
+  }
+
+  protected enter(event: PointerEvent) {
+    if (event.pointerType === 'touch') return;
+    clearTimeout(this.timer);
+    if (Tooltip.current || Date.now() - Tooltip.lastClosed < 300) this.show();
+    else this.timer = setTimeout(() => this.show(), 400);
+  }
+
+  protected leave() {
+    clearTimeout(this.timer);
+    if (this.visible() && !this.origin.nativeElement.matches(':focus-visible')) {
+      this.timer = setTimeout(() => this.hide(), 100);
+    }
+  }
+
+  protected show() {
+    clearTimeout(this.timer);
+    if (this.origin.nativeElement.getAttribute('aria-expanded') === 'true') return;
+    if (Tooltip.current !== this) Tooltip.current?.hide();
+    Tooltip.current = this;
+    this.visible.set(true);
+  }
+
+  protected hide() {
+    clearTimeout(this.timer);
+    if (Tooltip.current === this) {
+      Tooltip.current = undefined;
+      Tooltip.lastClosed = Date.now();
+      this.visible.set(false);
+    }
+  }
+}

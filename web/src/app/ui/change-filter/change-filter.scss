@@ -1,0 +1,24 @@
+:host {
+  display: grid;
+  gap: var(--atar-gap-inline);
+}
+
+atar-select { justify-self: start; max-inline-size: 100%; }
+
+p, ul { margin: 0; }
+p, .location {
+  color: var(--atar-text-muted);
+  font: var(--atar-label);
+}
+
+ul { list-style: none; padding: 0; }
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--atar-gap-stack);
+  padding-block: var(--atar-gap-inline);
+  border-block-start: 1px solid var(--atar-divider);
+  font: var(--atar-label);
+}

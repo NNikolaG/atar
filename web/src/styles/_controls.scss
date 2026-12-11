@@ -1,0 +1,167 @@
+.atar-button, .atar-input, .atar-select {
+  min-block-size: var(--atar-control-height);
+  padding: var(--atar-gap-tight) var(--atar-control-padding);
+  border: 1px solid var(--atar-outline);
+  border-radius: var(--atar-control-radius);
+  background: var(--atar-surface);
+  color: var(--atar-text);
+  font: var(--atar-label);
+}
+
+.atar-button {
+  --atar-button-hover: var(--atar-hover);
+  --atar-button-pressed: var(--atar-pressed);
+  cursor: pointer;
+
+  &[data-variant='ghost'] {
+    background: transparent;
+    border-color: transparent;
+    color: var(--atar-text-muted);
+  }
+
+  &[data-icon-only] {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--atar-control-height);
+    padding: 0;
+
+    svg {
+      inline-size: var(--atar-icon-size);
+      block-size: var(--atar-icon-size);
+    }
+  }
+
+  &[data-variant='primary'] {
+    --atar-button-hover: var(--atar-action-hover);
+    --atar-button-pressed: var(--atar-action-pressed);
+    background: var(--atar-action);
+    border-color: transparent;
+    color: var(--atar-on-action);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:enabled:hover { background: var(--atar-button-hover); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:focus-visible) { transition: transform var(--atar-motion-feedback); }
+    &:enabled:active:not(:focus-visible) { transform: scale(.97); }
+  }
+  &:focus-visible { transition: none; }
+  &:enabled:active { background: var(--atar-button-pressed); }
+}
+
+.atar-select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  cursor: pointer;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:enabled:hover { border-color: var(--atar-outline-hover); }
+  }
+}
+
+.atar-input {
+  inline-size: 100%;
+  &::placeholder { color: var(--atar-text-muted); opacity: 1; }
+  &[aria-invalid='true'], &:not([aria-invalid='false']):user-invalid { border-color: var(--atar-error); }
+}
+
+.atar-field {
+  display: grid;
+  gap: var(--atar-gap-tight);
+  font: var(--atar-label);
+}
+
+.atar-field-error {
+  color: var(--atar-error);
+  font: var(--atar-label);
+
+  &:empty { position: absolute; }
+}
+
+.atar-check {
+  display: flex;
+  align-items: center;
+  gap: var(--atar-gap-inline);
+  min-block-size: var(--atar-control-height);
+  font: var(--atar-label);
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    inline-size: var(--atar-gap-stack);
+    block-size: var(--atar-gap-stack);
+    accent-color: var(--atar-action);
+  }
+}
+
+.atar-disclosure {
+  border-block-start: 1px solid var(--atar-divider);
+  summary {
+    align-content: center;
+    min-block-size: var(--atar-control-height);
+    font: var(--atar-label);
+    cursor: pointer;
+  }
+}
+
+:where(.atar-button, .atar-input, .atar-select):disabled, .atar-check:has(input:disabled) {
+  opacity: .55;
+  cursor: default;
+}
+
+.atar-radio-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+
+  legend {
+    padding: 0;
+    margin-block-end: var(--atar-gap-tight);
+    font: var(--atar-label);
+    color: var(--atar-text-muted);
+  }
+}
+
+.atar-dialog {
+  inline-size: min(var(--atar-dialog-width), calc(100% - 2 * var(--atar-gap-stack)));
+  max-block-size: calc(100% - 2 * var(--atar-gap-stack));
+  overflow: auto;
+  padding: var(--atar-gap-panel);
+  background: var(--atar-surface);
+  color: var(--atar-text);
+  border: 1px solid var(--atar-outline);
+  border-radius: var(--atar-panel-radius);
+
+  &::backdrop { background: var(--atar-overlay); }
+}
+
+.atar-tab-list {
+  display: flex;
+  gap: var(--atar-gap-inline);
+  margin-block-end: var(--atar-gap-stack);
+  border-block-end: 1px solid var(--atar-divider);
+
+  [ngTab] {
+    min-block-size: var(--atar-control-height);
+    padding: var(--atar-gap-tight) var(--atar-control-padding);
+    border: 0;
+    border-block-end: var(--atar-focus-width) solid transparent;
+    background: transparent;
+    color: var(--atar-text-muted);
+    font: var(--atar-label);
+    cursor: pointer;
+
+    &[aria-selected="true"] {
+      border-block-end-color: var(--atar-action);
+      color: var(--atar-text);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:enabled:hover { background: var(--atar-hover); }
+    }
+  }
+}
+
+[ngTabPanel][inert] { display: none; }

@@ -1,0 +1,52 @@
+:root {
+  color-scheme: light dark;
+  --atar-canvas: light-dark(var(--atar-ref-gray-50), var(--atar-ref-gray-950));
+  --atar-surface: light-dark(var(--atar-ref-gray-0), var(--atar-ref-gray-900));
+  --atar-hover: light-dark(var(--atar-ref-gray-100), var(--atar-ref-gray-850));
+  --atar-pressed: light-dark(var(--atar-ref-gray-200), var(--atar-ref-gray-800));
+  --atar-divider: light-dark(var(--atar-ref-gray-200), var(--atar-ref-gray-750));
+  --atar-overlay: color-mix(in srgb, var(--atar-ref-gray-950) 58%, transparent);
+  --atar-tooltip-surface: var(--atar-text);
+  --atar-tooltip-text: var(--atar-surface);
+  --atar-popup-shadow: 0 var(--atar-gap-tight) var(--atar-gap-stack) color-mix(in srgb, var(--atar-overlay) 28%, transparent);
+  --atar-menu-width: 14rem;
+  --atar-dialog-width: 24rem;
+  --atar-outline: var(--atar-ref-gray-500);
+  --atar-outline-hover: light-dark(var(--atar-ref-gray-600), var(--atar-ref-gray-200));
+  --atar-text: light-dark(var(--atar-ref-gray-950), var(--atar-ref-gray-50));
+  --atar-text-muted: light-dark(var(--atar-ref-gray-600), var(--atar-ref-gray-200));
+  --atar-action: light-dark(var(--atar-ref-indigo-600), var(--atar-ref-indigo-300));
+  --atar-action-hover: light-dark(var(--atar-ref-indigo-700), var(--atar-ref-indigo-200));
+  --atar-action-pressed: light-dark(var(--atar-ref-indigo-800), var(--atar-ref-indigo-400));
+  --atar-on-action: light-dark(var(--atar-ref-gray-0), var(--atar-ref-gray-950));
+  --atar-focus: light-dark(var(--atar-ref-indigo-600), var(--atar-ref-indigo-300));
+  --atar-error: light-dark(var(--atar-ref-red-700), var(--atar-ref-red-300));
+  --atar-gap-tight: var(--atar-ref-space-1);
+  --atar-gap-inline: var(--atar-ref-space-2);
+  --atar-gap-control: var(--atar-ref-space-3);
+  --atar-gap-stack: var(--atar-ref-space-4);
+  --atar-gap-panel: var(--atar-ref-space-6);
+  --atar-gap-section: var(--atar-ref-space-10);
+  --atar-panel-radius: var(--atar-ref-radius-md);
+  --atar-body: 400 var(--atar-ref-type-md)/1.5 var(--atar-ref-font-sans);
+  --atar-label: 500 var(--atar-ref-type-sm)/1.4 var(--atar-ref-font-sans);
+  --atar-code: 400 var(--atar-ref-type-xs)/1.5 var(--atar-ref-font-mono);
+  --atar-heading: 600 var(--atar-ref-type-lg)/1.25 var(--atar-ref-font-sans);
+  --atar-motion-feedback: var(--atar-ref-duration-fast) cubic-bezier(.23, 1, .32, 1);
+  --atar-control-height: 2rem;
+  --atar-icon-size: var(--atar-ref-space-4);
+  --atar-control-radius: var(--atar-ref-radius-sm);
+  --atar-control-padding: var(--atar-ref-space-3);
+  --atar-focus-width: 2px;
+}
+
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --atar-motion-feedback: 0s; }
+}
+
+@media (pointer: coarse) {
+  :root { --atar-control-height: 2.75rem; }
+}

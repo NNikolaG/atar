@@ -1,0 +1,15 @@
+@use 'styles/tokens/reference';
+@use 'styles/tokens/semantic';
+@use 'styles/controls';
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--atar-canvas);
+  color: var(--atar-text);
+  font: var(--atar-body);
+}
+:focus-visible {
+  outline: var(--atar-focus-width) solid var(--atar-focus);
+  outline-offset: var(--atar-focus-width);
+}

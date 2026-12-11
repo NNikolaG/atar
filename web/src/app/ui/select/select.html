@@ -1,0 +1,27 @@
+<div class="field">
+  <label [for]="triggerId">{{ label() }}</label>
+  <button type="button" class="atar-select" ngCombobox #trigger="ngCombobox"
+    [id]="triggerId" [disabled]="disabled()" [softDisabled]="false" [(expanded)]="expanded"
+    [attr.aria-label]="label()" (blur)="touch.emit()">
+    <span>{{ selected()?.label ?? 'Izaberite' }}</span>
+    <span class="chevron" aria-hidden="true"></span>
+  </button>
+</div>
+
+<ng-template [cdkConnectedOverlay]="{origin: trigger.element, usePopover: 'inline', matchWidth: true}"
+  [cdkConnectedOverlayOpen]="expanded()" (overlayOutsideClick)="expanded.set(false)">
+  <ng-template ngComboboxPopup [combobox]="trigger">
+    <div ngListbox ngComboboxWidget #list="ngListbox" focusMode="activedescendant"
+      selectionMode="explicit" [tabindex]="-1" [attr.aria-label]="label()"
+      [activeDescendant]="list.activeDescendant()" [value]="selectedValues()"
+      (valueChange)="selectValue($event)"
+      (keydown.enter)="closeAfterSelection()" (keydown.space)="closeAfterSelection()">
+      @for (option of options(); track option.value) {
+        <div ngOption [value]="option.value" [label]="option.label" (click)="closeAfterSelection()">
+          <span>{{ option.label }}</span>
+          <span class="check" aria-hidden="true">✓</span>
+        </div>
+      }
+    </div>
+  </ng-template>
+</ng-template>

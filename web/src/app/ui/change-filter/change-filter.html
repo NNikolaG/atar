@@ -1,0 +1,20 @@
+<atar-select label="Vrsta promene" [formField]="filter" [options]="options" />
+
+<p role="status" aria-atomic="true">
+  @if (results().length) {
+    Broj promena: {{ results().length }}
+  } @else {
+    Nema promena izabrane vrste.
+  }
+</p>
+
+@if (results().length) {
+  <ul role="list">
+    @for (change of results(); track change.location) {
+      <li>
+        <span>{{ labels[change.type] }}</span>
+        <span class="location">{{ change.location }}</span>
+      </li>
+    }
+  </ul>
+}

@@ -1,0 +1,117 @@
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
+
+import { Tooltip } from "../tooltip/tooltip";
+
+function normalizeSearch(value: string) {
+  return value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'dj');
+}
+
+@Component({
+  imports: [FormField, Tooltip],
+  selector: 'atar-token-gallery',
+  templateUrl: './token-gallery.html',
+  styleUrl: './token-gallery.scss',
+})
+export class TokenGallery {
+  private readonly groups = [
+    {
+      title: 'Semantičke boje',
+      kind: 'color',
+      samples: [
+        { label: 'Pozadina', token: '--atar-canvas' },
+        { label: 'Površina', token: '--atar-surface' },
+        { label: 'Razdelnik', token: '--atar-divider' },
+        { label: 'Ivica kontrole', token: '--atar-outline' },
+        { label: 'Ivica pri prelasku pokazivačem', token: '--atar-outline-hover' },
+        { label: 'Tekst', token: '--atar-text' },
+        { label: 'Pomoćni tekst', token: '--atar-text-muted' },
+        { label: 'Primarna akcija', token: '--atar-action' },
+        { label: 'Fokus', token: '--atar-focus' },
+        { label: 'Greška', token: '--atar-error' },
+        { label: 'Prelazak pokazivačem', token: '--atar-hover' },
+        { label: 'Pritisak', token: '--atar-pressed' },
+        { label: 'Akcija pri prelasku', token: '--atar-action-hover' },
+        { label: 'Pritisnuta akcija', token: '--atar-action-pressed' },
+        { label: 'Tekst na akciji', token: '--atar-on-action' },
+        { label: 'Zatamnjenje', token: '--atar-overlay' },
+      ],
+    },
+    {
+      title: 'Tipografija',
+      kind: 'type',
+      samples: [
+        { label: 'Pregled parcele', token: '--atar-heading' },
+        { label: 'Promena je zabeležena uz prilazni put.', token: '--atar-body' },
+        { label: 'Naziv parcele', token: '--atar-label' },
+        { label: 'var(--atar-surface)', token: '--atar-code' },
+      ],
+    },
+    {
+      title: 'Razmaci',
+      kind: 'space',
+      samples: [
+        { label: 'Oznaka i polje', token: '--atar-gap-tight' },
+        { label: 'Susedna dugmad', token: '--atar-gap-inline' },
+        { label: 'Unutar kontrole', token: '--atar-gap-control' },
+        { label: 'Redovi obrasca', token: '--atar-gap-stack' },
+        { label: 'Unutar panela', token: '--atar-gap-panel' },
+        { label: 'Između celina', token: '--atar-gap-section' },
+      ],
+    },
+    {
+      title: 'Radijusi',
+      kind: 'radius',
+      samples: [
+        { label: 'Kontrola', token: '--atar-control-radius' },
+        { label: 'Panel', token: '--atar-panel-radius' },
+      ],
+    },
+  ] as const;
+
+  private readonly query = signal('');
+  protected readonly search = form(this.query);
+  protected readonly results = computed(() => {
+    const term = normalizeSearch(this.query());
+    return this.groups.map(group => ({
+      ...group,
+      samples: group.samples.filter(sample =>
+        normalizeSearch(`${group.title} ${sample.label} var(${sample.token})`).includes(term)
+      ),
+    })).filter(group => group.samples.length);
+  });
+  protected readonly count = computed(() =>
+    this.results().reduce((sum, group) => sum + group.samples.length, 0)
+  );
+
+  private readonly destroyRef = inject(DestroyRef);
+  private request = 0;
+  private timer?: ReturnType<typeof setTimeout>;
+  protected readonly copied = signal('');
+  protected readonly failed = signal('');
+
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.timer));
+  }
+
+  protected clearFeedback() {
+    this.request++;
+    clearTimeout(this.timer);
+    this.copied.set('');
+    this.failed.set('');
+  }
+
+  protected async copy(token: string) {
+    this.clearFeedback();
+    const request = this.request;
+    try {
+      await navigator.clipboard.writeText(`var(${token})`);
+    } catch {
+      if (request === this.request) this.failed.set(token);
+      return;
+    }
+    if (request !== this.request || this.destroyRef.destroyed) return;
+    this.copied.set(token);
+    this.timer = setTimeout(() => this.copied.set(''), 2000);
+  }
+}

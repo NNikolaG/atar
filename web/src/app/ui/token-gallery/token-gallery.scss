@@ -1,0 +1,111 @@
+:host {
+  display: grid;
+  gap: var(--atar-gap-stack);
+  font: var(--atar-label);
+}
+
+section {
+  min-inline-size: 0;
+  padding: var(--atar-gap-panel);
+  background: var(--atar-surface);
+  border: 1px solid var(--atar-divider);
+  border-radius: var(--atar-panel-radius);
+}
+
+h2 {
+  margin: 0 0 var(--atar-gap-stack);
+  font: var(--atar-body);
+  font-weight: 600;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--atar-gap-stack);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  display: grid;
+  grid-template-columns: var(--atar-gap-section) minmax(0, 1fr) auto;
+  column-gap: var(--atar-gap-inline);
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+
+code { color: var(--atar-text-muted); font: var(--atar-code); }
+
+i {
+  grid-row: 1 / 3;
+  align-self: center;
+  block-size: var(--atar-control-height);
+  border: 1px solid var(--atar-divider);
+  border-radius: var(--atar-control-radius);
+}
+
+.color i { background: var(--sample); }
+.radius i {
+  background: var(--atar-hover);
+  border-color: var(--atar-outline);
+  border-radius: var(--sample);
+}
+
+.space i {
+  inline-size: var(--sample);
+  block-size: var(--atar-gap-stack);
+  border: 0;
+  border-radius: 0;
+  background: var(--atar-action);
+}
+
+.type {
+  grid-template-columns: minmax(0, 1fr);
+
+  li { grid-template-columns: minmax(0, 1fr) auto; }
+  span { font: var(--sample); }
+}
+
+button {
+  grid-row: 1 / 3;
+  grid-column: -2;
+  align-self: center;
+}
+
+.check { color: var(--atar-action); }
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--atar-gap-inline) var(--atar-gap-stack);
+
+  label {
+    flex: 1 1 15rem;
+    min-inline-size: 0;
+  }
+
+  output {
+    color: var(--atar-text-muted);
+    align-content: center;
+    min-block-size: var(--atar-control-height);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.announcement {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.fallback {
+  grid-column: 1 / -1;
+  color: var(--atar-error);
+  margin-block-start: var(--atar-gap-tight);
+
+  code { user-select: all; }
+}
