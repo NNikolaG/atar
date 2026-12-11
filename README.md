@@ -2,15 +2,25 @@
 
 Atar prati zemljište iz satelita: vlasnik nacrta ili učita parcelu, a aplikacija mu javi kad se na njoj nešto promeni (seča, krčenje, požar, kasnije šteta i pomeranje tla). Ime dolazi od reči atar, sve zemlje jednog sela.
 
-Projekat ima tri dela:
+Sve je u ovom repou, podeljeno po folderima:
 
-- **Backend:** API i obrada satelitskih podataka (Python, FastAPI, PostGIS).
-- **Veb aplikacija:** Angular + MapLibre GL.
-- **Mobilna aplikacija:** isti Angular kod kroz Capacitor.
+| Folder | Šta je | Tehnologija |
+| --- | --- | --- |
+| `api/` | Nalozi, parcele, paketi, naplata, obaveštenja, pozivi ka Sentinel Hub-u | Laravel Go, u Dockeru |
+| `db/` | SQL funkcije i pogledi za prostorne upite | PostgreSQL: PostGIS, pgmq, pg_cron |
+| `processing/` | Sopstvena obrada scena i InSAR, tek kad zatreba | Python, u Dockeru |
+| `analysis/` | Provera ideje iz faze 0 | Python skripte i notebook-ovi |
+| `web/` | Veb aplikacija | Angular 22 + MapLibre GL JS |
+| `ios/` | iOS aplikacija | Swift, SwiftUI, MapLibre Native |
+| `android/` | Android aplikacija | Kotlin, Jetpack Compose, MapLibre Native |
+| `contracts/` | OpenAPI ugovor; iz njega se generišu klijenti | OpenAPI |
+| `infra/` | Docker Compose i deploy | PostgreSQL, MinIO, TiTiler |
+
+Folderi se prave kad dođe njihova faza. Detalji su u planu, u delovima "Organizacija koda" i "Lokalni razvoj i Docker".
 
 ## Dokumentacija
 
-- [Plan proizvoda](docs/plan-proizvoda.md): servisi i redosled, funkcionalnosti, paketi, naplata, arhitektura, faze, pristup tržištu, licence i izvori.
+- [Plan proizvoda](docs/plan-proizvoda.md): servisi i redosled, funkcionalnosti, paketi, naplata, arhitektura i organizacija koda, faze, pristup tržištu, licence i izvori.
 - [Podaci i atribucije](NOTICE.md): izvori podataka i šta aplikacija mora da navede.
 - [Promene](CHANGELOG.md)
 

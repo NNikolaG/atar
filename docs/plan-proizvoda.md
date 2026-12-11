@@ -2,7 +2,7 @@
 
 Verzija od 11. 12. 2026. Izvor: Claude Doc "Plan proizvoda: satelitski nadzor parcela i terena".
 
-Gradimo jednu aplikaciju (backend za obradu, veb i mobilna) za nadzor zemljišta iz satelita, koja počinje upozorenjem o seči i krčenju na parceli, a kasnije dodaje izveštaje o šteti, snimke na zahtev, panel za opštine i praćenje pomeranja tla.
+Gradimo jedan proizvod (API, obrada satelitskih podataka, veb i nativne mobilne aplikacije za iOS i Android) za nadzor zemljišta iz satelita, koja počinje upozorenjem o seči i krčenju na parceli, a kasnije dodaje izveštaje o šteti, snimke na zahtev, panel za opštine i praćenje pomeranja tla.
 
 - **Prvi servis:** nadzor parcele i šume na besplatnim Sentinel podacima; u Srbiji niko to ne prodaje po parceli.
 - **Naplata:** besplatna jedna parcela, paket Čuvar 39 € godišnje, paket Imanje 119 € godišnje, snimci visoke rezolucije kao doplata od 29 €.
@@ -220,70 +220,167 @@ Za pretplate na vebu najlakši put je Paddle, jer je on prodavac prema kupcu i s
 
 ## Arhitektura
 
-Jedno jezgro (nalozi, parcele, paketi, obaveštenja) i odvojeni moduli za svaki servis; novi servis se dodaje kao modul koji čita iste parcele i upisuje svoja upozorenja, bez izmena u aplikacijama.
+Jedno jezgro (nalozi, parcele, paketi, obaveštenja) i odvojeni moduli za svaki servis; novi servis se dodaje kao modul koji čita iste parcele i upisuje svoja upozorenja, bez izmena u aplikacijama. Što više posla radi PostgreSQL (prostorni upiti, statistika po parceli, red poslova, raspored), to je manje koda u API-ju i manje Pythona. Sve što radi na serveru pakuje se u Docker.
 
 ```mermaid
 flowchart TB
   subgraph Izvori
-    S2[Sentinel-2 optika]
-    S1[Sentinel-1 radar]
+    SH[Copernicus Sentinel Hub: statistika i sličice po parceli]
+    RAW[Sentinel-1 i Sentinel-2 cele scene]
     EXT[FIRMS, GFW, Open-Meteo]
     VHR[Kupljeni snimci: SkyWatch, UP42, SkyFi]
   end
-  subgraph Backend["Backend na jednom serveru (prvo besplatan Oracle, kasnije Hetzner)"]
-    W[Python radnici po modulima]
-    Q[Redis red poslova]
-    API[FastAPI]
-    DB[(PostgreSQL + PostGIS)]
+  subgraph Backend["Docker Compose na jednom serveru (prvo besplatan Oracle, kasnije Hetzner)"]
+    API[API: Laravel Go]
+    DB[(PostgreSQL: PostGIS, pgmq, pg_cron)]
     S3[(S3 skladište, COG)]
     TT[TiTiler]
+    W[Python obrada: tek od sopstvene obrade]
   end
   subgraph Aplikacije
-    WEB[Veb: Angular + MapLibre]
-    MOB[Mobilna: Capacitor, push preko FCM]
+    WEB[Veb: Angular + MapLibre GL JS]
+    IOS[iOS: Swift, SwiftUI + MapLibre Native]
+    AND[Android: Kotlin, Compose + MapLibre Native]
   end
-  S2 & S1 & EXT & VHR --> W
-  Q --> W
-  W --> DB & S3
+  SH & EXT & VHR --> API
+  RAW -.-> W
+  API --> DB & S3
+  DB -. pgmq .-> W
+  W -.-> DB & S3
   S3 --> TT
-  API --> DB & Q
-  WEB & MOB --> API
-  WEB & MOB --> TT
+  WEB & IOS & AND --> API
+  WEB & IOS & AND --> TT
 ```
 
-Podaci teku odozgo nadole: nove Sentinel scene i kupljeni snimci ulaze u radnike, moduli upisuju rezultate u bazu i skladište, a aplikacije ih čitaju preko jednog API-ja.
+Isprekidane linije su deo koji se uvodi tek kad backend sam obrađuje cele scene (preko 500 parcela, vidi "Računica po korisniku i hektaru"). Do tada Sentinel Hub radi obradu na svojoj strani, a API samo šalje poligon parcele i dobija statistiku i sličicu.
 
 ### Delovi i alati
 
 | Deo | Predlog | Zašto |
 | --- | --- | --- |
-| API | Python, FastAPI | Isti jezik kao obrada, jedan kod za jednog developera; Laravel ili Go mogu umesto njega ako ti više leže, a obrada ostaje u Pythonu |
-| Obrada | Python radnici: rasterio, xarray, rioxarray, GDAL, sentinelhub-py, openEO klijent, pystac-client | Standardni alati za satelitske rastere |
-| Red poslova | Redis sa Celery ili RQ | Svaka nova scena postaje posao za svaki modul koji je zanima |
-| Baza | PostgreSQL + PostGIS | Parcele kao poligoni, prostorni upiti, istorija upozorenja |
-| Skladište | S3-kompatibilno skladište, snimci kao Cloud Optimized GeoTIFF (COG) | Isečci po parceli, jeftino čuvanje |
-| Prikaz mapa | TiTiler (pločice iz COG-a) i MapLibre GL u aplikaciji | Brz prikaz snimka parcele bez gotovih komercijalnih servisa |
-| Veb | Angular | Tvoj alat |
-| Mobilna | Capacitor nad istim Angular kodom, push preko Firebase Cloud Messaging | Jedan kod za veb, Android i iOS |
-| InSAR (faza 4) | ESA SNAP za pripremu, StaMPS ili ISCE2 + MintPy za vremenske serije | Otvoreni alati; zahtevaju jači server i dosta učenja |
+| API | Laravel Go (beta), uz plan B: Laravel Rust ili Goravel (vidi ispod) | Nalozi, parcele, paketi, naplata, obaveštenja i pozivi ka Sentinel Hub-u |
+| Baza | PostgreSQL sa proširenjima (vidi ispod) | Parcele, prostorni upiti, vremenske serije, red poslova i raspored na jednom mestu |
+| Obrada, faze 1–2 | Sentinel Hub Statistical i Process API, poziva ih API direktno preko HTTP-a | Do 500 parcela obrada je na strani Copernicusa, pa Python na serveru ne treba |
+| Obrada, od sopstvene obrade i faze 4 | Python radnici: rasterio, xarray, GDAL, pystac-client; za InSAR SNAP, ISCE2, MintPy | Za cele scene i InSAR alati postoje samo u Pythonu. Python ovde nije spor: računanje rade GDAL i NumPy, koji su napisani u C-u |
+| Red poslova | pgmq (red u PostgreSQL-u) | Poruke su JSON, a red se koristi preko SQL funkcija, pa radi iz Go-a i iz Pythona bez Redisa |
+| Raspored | pg_cron ili raspored iz Laravel Go | Provera novih scena, čišćenje starih isečaka |
+| Skladište | S3-kompatibilno skladište (MinIO lokalno), snimci kao Cloud Optimized GeoTIFF (COG) | Isečci po parceli, jeftino čuvanje |
+| Prikaz mapa | Vektorske pločice parcela iz PostGIS-a (`ST_AsMVT`), rasterske pločice iz TiTilera, MapLibre GL JS na vebu i MapLibre Native na telefonima | Bez komercijalnih servisa za mape; isti stil na sve tri platforme |
+| Veb | Angular (poslednja verzija, sada 22) | Tvoj alat; pravila su u "Veb aplikacija" |
+| iOS | Swift, SwiftUI, MapLibre Native, push preko APNs | Bolja mapa, rad sa lokacijom na terenu i pozadinska obaveštenja |
+| Android | Kotlin, Jetpack Compose, MapLibre Native, push preko Firebase Cloud Messaging | Isto kao iOS |
+| Ugovor API-ja | OpenAPI specifikacija u `contracts/`; iz nje se generišu klijenti za Angular (TypeScript), iOS (Swift) i Android (Kotlin) | Laravel Go ne pravi OpenAPI sam, pa se specifikacija piše ručno (uz agenta) i proverava testom protiv API-ja |
+| Pakovanje | Docker image za API, obradu i TiTiler; Docker Compose za lokalni rad i server | Oracle Ampere je ARM, pa se image-i grade za `linux/arm64` i `linux/amd64` |
+
+### API: Laravel Go ili Laravel Rust
+
+Laravel je 1. i 2. decembra 2026. izbacio prve beta verzije zvaničnih okvira za Rust i Go ([Laravel Rust](https://laravel.com/blog/introducing-laravel-for-rust), [Laravel Go](https://laravel.com/blog/introducing-laravel-for-go)). Oba imaju isto što i Laravel PHP: modele i migracije za PostgreSQL, sirov SQL, redove poslova (baza, Redis, SQS), e-poštu (Resend, SES), prijavu i raspored, a kompajliraju se u jedan binarni fajl.
+
+| | Laravel Go | Laravel Rust |
+| --- | --- | --- |
+| Osnova | Go standardna biblioteka (`net/http`) | Axum i Tokio |
+| Provera grešaka | Pri pokretanju i u testovima; pogrešno polje u validaciji ne prolazi kompajliranje | Pri kompajliranju: kolone, relacije i dozvole |
+| Kompajliranje | Brzo, malo prostora na disku | Sporo, mnogo prostora na disku; u Docker build-u treba keš |
+| Rad sa agentima | Brz krug izmena i testova; Go je jednostavan i agentima i za čitanje | Kompajler hvata više grešaka agenta, ali je svaki krug sporiji |
+| Zrelost | Beta, bez obećanja o stabilnosti API-ja | Beta, verzije 0.1.x se brzo menjaju; Laravel tvrdi da je skoro izjednačen sa PHP verzijom |
+
+Predlog: **Laravel Go.** Brže kompajliranje znači brži rad sa agentima, image je mali i staje na besplatan Oracle server, a performanse su za ovaj API više nego dovoljne.
+
+Rizici i kako se smanjuju:
+
+1. **Oba okvira su stara nedelju dana.** Agenti ih skoro ne poznaju iz učenja, pa dokumentacija okvira ide u repo ili u kontekst agenta (`api/CLAUDE.md` sa linkovima i primerima), a verzija se zaključava.
+2. **PostGIS se ne pominje u dokumentaciji.** Prostorni upiti se pišu kao sirov SQL i SQL funkcije u bazi, ne preko ORM-a. To je ionako najbolji način za PostGIS, a uz to logika ostaje u bazi ako se okvir promeni.
+3. **Plan B:** ako se Laravel Go pokaže nestabilnim pre faze 1, prelazi se na Goravel (stariji okvir za Go po uzoru na Laravel, verzija 1.19) ili čist Go sa pgx. Pošto je logika u SQL-u i OpenAPI ugovoru, prelazak ne dira bazu ni aplikacije.
+
+### Šta radi PostgreSQL
+
+| Proširenje | Za šta | Od kada |
+| --- | --- | --- |
+| PostGIS | Parcele kao poligoni, provera i popravka geometrije (`ST_MakeValid`), površina, preklapanja, uvoz KML i GeoJSON (`ST_GeomFromKML`, `ST_GeomFromGeoJSON`), vektorske pločice (`ST_AsMVT`) | Faza 1 |
+| pgmq | Red poslova između API-ja i Python obrade | Faza 1 za poslove API-ja, kasnije i za obradu |
+| pg_cron | Periodični poslovi u samoj bazi | Faza 1 |
+| Particionisane tabele (ugrađeno) ili TimescaleDB | Vremenske serije indeksa po parceli (NDVI, radarski odziv po datumu), brzi upiti za grafik i za prag upozorenja | Faza 1 particije; TimescaleDB samo ako zatreba |
+| postgis_raster | Statistika po parceli nad COG-om van baze (`ST_Clip`, `ST_SummaryStats`) | Sopstvena obrada: deo "statistika po parceli" može iz Pythona da pređe u SQL |
+| h3-pg | Heksagonalna mreža za zbirni prikaz promena po opštini | Faza 3 |
+
+Šta PostgreSQL ne može da zameni: preuzimanje i pripremu celih scena (maska oblaka, kalibracija radara, mozaik) i InSAR. To ostaje Python, ali tek kad dođe sopstvena obrada i faza 4.
+
+### Veb aplikacija
+
+- Angular poslednje verzije (sada 22.3), ažurira se na svaku glavnu verziju preko `ng update`.
+- Samostalne (standalone) komponente, signali za stanje, rad bez zone.js (podrazumevano od verzije 21), novi kontrolni tok u šablonima (`@if`, `@for`), `inject()` umesto konstruktora, lenje učitavanje ruta.
+- Klijent za API se generiše iz `contracts/openapi.yaml`, ne piše se ručno.
+- MapLibre GL JS za mapu; parcele kao vektorske pločice iz PostGIS-a, snimci iz TiTilera.
+
+### Lokalni razvoj i Docker
+
+Docker služi da backend i baza rade isto na laptopu i na serveru. Za frontend to ne važi: Angular se razvija lokalno kao i do sada, a Docker se koristi samo za produkcijski build.
+
+| Deo | Lokalno | Produkcija |
+| --- | --- | --- |
+| PostgreSQL, MinIO, TiTiler | Docker Compose | Docker Compose |
+| API (Laravel Go) | Docker Compose sa automatskim restartom na izmenu, ili `go run` lokalno | Docker image, jedan binarni fajl |
+| Veb (Angular) | `ng serve` direktno na Mac-u, sa proxy-jem ka API-ju u Dockeru | Docker image: build u Node kontejneru, statički fajlovi u Caddy kontejneru |
+| iOS, Android | Xcode, Android Studio | Prodavnice aplikacija, build u GitHub Actions |
+
+Zašto Angular ne radi u Dockeru tokom razvoja: na macOS-u Docker vidi fajlove preko deljenog foldera, pa je praćenje izmena sporije, osvežavanje ponekad kasni, a `node_modules` mora u poseban volume. Lokalni `ng serve` je brži i radi isto kao do sada. Produkcijski build ipak ide kroz Docker, pa se razlike u okruženju vide pre objave.
+
+Komande u korenu repoa:
+
+- `make up` diže bazu, skladište, TiTiler i API.
+- `make web` pokreće `ng serve` sa proxy-jem.
+- `make clients` generiše klijente iz OpenAPI-ja za veb, iOS i Android.
+- `make prod-build` gradi sve image-e kao na serveru.
+
+### Organizacija koda
+
+Sve je u jednom GitHub repou (monorepo), podeljeno po folderima. Svaki folder ima svoj alat za build, a ugovor između njih je OpenAPI specifikacija.
+
+```
+atar/
+├── api/                # Laravel Go: nalozi, parcele, paketi, naplata, obaveštenja, migracije baze, Sentinel Hub
+├── db/                 # SQL funkcije i pogledi za PostGIS (verzionisani, pokreću se kroz migracije API-ja)
+├── processing/         # Python: sopstvena obrada scena i InSAR; pravi se tek kad zatreba
+├── analysis/           # Python: faza 0, skripte i notebook-ovi
+├── web/                # Angular + MapLibre GL JS
+├── ios/                # Xcode projekat, SwiftUI
+├── android/            # Gradle projekat, Kotlin + Compose
+├── contracts/
+│   └── openapi.yaml    # ugovor API-ja; iz njega se generišu klijenti
+├── infra/
+│   ├── compose.yaml    # PostgreSQL (PostGIS, pgmq, pg_cron), MinIO, TiTiler, api
+│   └── deploy/         # podešavanje servera, rezervne kopije
+├── docs/
+├── Makefile
+└── README.md
+```
+
+Pravila:
+
+1. **Jedan repo, bez git submodule-a.** Promena API-ja i svih klijenata ide u jednom commitu.
+2. **Folderi ne uvoze kod jedni od drugih.** Razgovaraju samo preko API-ja, baze (pgmq i SQL funkcije) i `contracts/openapi.yaml`.
+3. **Svaki folder ima svoj `CLAUDE.md`** sa komandama za build i test i pravilima za taj deo, da agent radi samo sa onim što mu treba.
+4. **CI po folderu.** GitHub Actions pokreće samo poslove za folder koji se promenio (`paths: [api/**]`, `paths: [ios/**]` i tako dalje).
+5. **Folderi se prave kad dođe njihova faza**, da repo ne bude pun praznih kostura.
+6. **Izdvajanje kasnije.** Ako neki deo dobije svoj tim ili javni repo, izdvaja se sa istorijom preko `git subtree split`.
 
 ### Kako modul radi
 
 1. Modul se prijavi za vrstu podataka koja mu treba (Sentinel-2, Sentinel-1, kupljeni snimak).
-2. Kad stigne nova scena, za svaku parcelu sa pravom na taj modul pravi se posao.
-3. Posao računa promenu u odnosu na prethodno stanje parcele (indeks vegetacije za Sentinel-2, promenu radarskog odziva za Sentinel-1) i upisuje upozorenje ako je prag pređen.
-4. Jezgro šalje obaveštenje i pokazuje upozorenje u aplikaciji; pravo na modul i učestalost dolaze iz paketa korisnika.
+2. Kad stigne nova scena, za svaku parcelu sa pravom na taj modul upisuje se posao u pgmq.
+3. Posao dobija statistiku za parcelu (do 500 parcela od Sentinel Hub-a, kasnije iz sopstvene obrade), upisuje je u vremensku seriju i u SQL-u poredi sa prethodnim stanjem; ako je prag pređen, upisuje upozorenje.
+4. API šalje obaveštenje i pokazuje upozorenje u aplikacijama; pravo na modul i učestalost dolaze iz paketa korisnika.
 5. Za kupljene snimke postoji jedan adapter po provajderu (SkyWatch, UP42, SkyFi), pa se provajder menja bez izmena u modulima.
 
 ## Plan po fazama i prvi korisnici
 
-Prvo se proverava da li upozorenja o seči pogađaju stvarne slučajeve, pa tek onda pravi aplikacija; prvi plaćeni proizvod je veb aplikacija sa paketima Besplatno i Čuvar. Trajanja su procena za jednog developera koji radi pored drugih poslova.
+Prvo se proverava da li upozorenja o seči pogađaju stvarne slučajeve, pa tek onda pravi aplikacija; prvi plaćeni proizvod je veb aplikacija sa paketima Besplatno i Čuvar. Trajanja su procena za jednog developera koji radi pored drugih poslova, uz agente za programiranje (Claude Code) za većinu koda.
 
 | Faza | Šta se pravi | Okvirno trajanje | Kada se ide dalje |
 | --- | --- | --- | --- |
 | 0. Provera ideje | Skripta koja na 5–10 poznatih slučajeva seče u Srbiji (iz vesti i Global Forest Watch upozorenja) računa promenu iz Sentinel-1 i Sentinel-2 | 2 nedelje | Kad algoritam vidi većinu poznatih seča, a lažnih upozorenja je malo |
 | 1. MVP na vebu | Nalog, crtanje ili otpremanje parcele (KML/GeoJSON), upozorenja e-poštom, osnovni PDF izveštaj, paketi Besplatno i Čuvar preko Paddle-a, politika privatnosti | 6–8 nedelja | Kad prvih 50 korisnika ima aktivne parcele i bar nekoliko plaća |
-| 2. Mobilna i doplate | Android pa iOS (Capacitor), push obaveštenja, paket Imanje, deljenje parcele, istorija od 2017, doplata za arhivski snimak visoke rezolucije | 4–6 nedelja | Doplata se pušta tek posle pisane potvrde provajdera da snimak sme da se isporuči korisniku |
+| 2. Mobilna i doplate | Nativne aplikacije, Android pa iOS (Kotlin i Swift), push obaveštenja, paket Imanje, deljenje parcele, istorija od 2017, doplata za arhivski snimak visoke rezolucije | 4–6 nedelja | Doplata se pušta tek posle pisane potvrde provajdera da snimak sme da se isporuči korisniku |
 | 3. Firme i opštine | Grupe parcela, API, panel promena za opštinu, izveštaji za osiguranje | 6–8 nedelja | Pilot sa jednom opštinom ili jednim udruženjem šumovlasnika |
 | 4. InSAR pilot | Mapa pomeranja tla za jednu trasu, klizište ili rudnik | 2–3 meseca učenja i obrade | Kad postoji kupac spreman da plati pilot i stručni partner za proveru na terenu |
 
@@ -357,6 +454,9 @@ Najveće otvoreno pitanje je licenca za snimke visoke rezolucije: obična kupovi
 
 Cene i uslovi pročitani 11. 12. 2026, osim gde piše drugačije.
 
+- [Laravel, Introducing Laravel for Rust](https://laravel.com/blog/introducing-laravel-for-rust), 1. 12. 2026
+- [Laravel, Introducing Laravel for Go](https://laravel.com/blog/introducing-laravel-for-go), 2. 12. 2026
+- [Goravel](https://www.goravel.dev/)
 - [SkyWatch, cene snimaka](https://skywatch.com/data) (strana menjana 17. 6. 2026)
 - [UP42, cene](https://up42.com/pricing)
 - [UP42, minimalne površine](https://docs.up42.com/data/catalog-min-charges)
