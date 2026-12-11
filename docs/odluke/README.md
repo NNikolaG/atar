@@ -12,3 +12,4 @@ Svaka važnija tehnička odluka je jedan kratak fajl: kontekst, odluka, posledic
 | 0006 | [Angular lokalno, Docker za produkciju](0006-angular-lokalno.md) | Prihvaćeno |
 | 0007 | [RustFS kao lokalni S3](0007-rustfs.md) | Prihvaćeno |
 | 0008 | [Šema kroz Laravel migracije pisane u SQL-u](0008-laravel-migracije.md) | Prihvaćeno |
+| 0009 | [Prijava: tokeni sa rotacijom, na vebu u HttpOnly kolačićima](0009-prijava.md) | Prihvaćeno |

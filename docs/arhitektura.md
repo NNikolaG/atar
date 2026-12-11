@@ -101,7 +101,7 @@ Svaki folder sledi standard svog ekosistema i ima svoj `CLAUDE.md` sa detaljima,
 - Geometrija ulazi i izlazi kao GeoJSON (RFC 7946, WGS84).
 - Greške po RFC 9457 (`application/problem+json`).
 - Stranice preko kursora (`?cursor=...&limit=...`), ne preko `offset`.
-- Prijava: kratkotrajni pristupni token + token za osvežavanje; isti tok za veb i mobilne aplikacije.
+- Prijava: kratkotrajni pristupni token + token za osvežavanje koji se menja pri svakoj upotrebi. Mobilne aplikacije ih dobijaju u telu odgovora, a veb samo kao `HttpOnly` kolačiće ([odluka 0009](odluke/0009-prijava.md)).
 
 ### Redovi poslova (pgmq)
 

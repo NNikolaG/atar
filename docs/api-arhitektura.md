@@ -237,7 +237,7 @@ Nijedan test ne zove pravi CDSE, Paddle ni FIRMS; pravi pozivi idu samo kroz ru�
 1. `laravel new --go` u `api/`: kako se uklanja frontend (Inertia, React, Vite), jer je API bez interfejsa. Urađeno.
 2. Šema baze: rešeno odlukom [0008](odluke/0008-laravel-migracije.md). Laravel pokreće naše SQL migracije iz `database/migrations/sql/`, a `RefreshDatabase` gradi test bazu sa PostGIS-om i pgmq-om (test `tests/feature/database_test.go`).
 3. GeoJSON tip u `platform/geo` kroz `db.Select` i modele. Urađeno: `geo.MultiPolygon` se upisuje kao EWKT, a čita kao hex EWKB (`geometry` kolona) ili GeoJSON (`ST_AsGeoJSON`), pa radi i u modelima i u upitima bez `ST_` omotača (testovi `platform/geo` i `tests/feature/geo_test.go`).
-4. Prijava sa tokenima za veb i mobilne aplikacije (sesije su podrazumevane za veb).
+4. Prijava sa tokenima za veb i mobilne aplikacije. Urađeno po [odluci 0009](odluke/0009-prijava.md): paket `identity/`, rute `/v1/auth/*` i `/v1/me*`, testovi tokova u `tests/feature/auth_test.go`. Mejlovi se za sada šalju u pozadini bez ponovnog pokušaja; prelaze na red posla u tački 5.
 5. pgmq driver prolazi `queuetest.TestDriver`.
 6. Docker image (`go build`) za `linux/arm64` i `linux/amd64` i ulazak u `make up`.
 7. Generisanje `contract/` iz OpenAPI-ja (oapi-codegen) i test odgovora protiv ugovora.
