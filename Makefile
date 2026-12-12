@@ -33,8 +33,8 @@ migrate-new:     ## Nova SQL migracija: make migrate-new name=create_parcels
 psql:            ## Konzola baze
 	$(COMPOSE) exec postgres psql -U atar -d atar
 
-api:             ## API (http://localhost:8000) i radnik reda u kontejnerima
-	$(COMPOSE) --profile api up api worker
+api:             ## API (http://localhost:8000), radnik reda i raspored u kontejnerima
+	$(COMPOSE) --profile api up api worker scheduler
 
 api-image:       ## Izgradi produkcijski image API-ja za linux/arm64 i linux/amd64
 	docker buildx build --platform linux/arm64 -f api/Dockerfile api
@@ -46,7 +46,7 @@ release:         ## Pokreni produkcijski image (API na http://localhost:8090 i r
 	printf '%s\n' "select 'create database atar_release' where not exists (select from pg_database where datname = 'atar_release')\\gexec" \
 	  | $(COMPOSE) exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
 	$(COMPOSE) --profile release run --rm api-release migrate --force
-	$(COMPOSE) --profile release up -d --wait api-release worker-release
+	$(COMPOSE) --profile release up -d --wait api-release worker-release scheduler-release
 
 api-test:        ## Testovi API-ja (go test) u kontejneru
 	$(COMPOSE) --profile api run --rm api go test ./...

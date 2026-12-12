@@ -33,10 +33,11 @@ type parcelBody struct {
 		Type        string     `json:"type"`
 		Coordinates [2]float64 `json:"coordinates"`
 	} `json:"center"`
-	Place             *string   `json:"place"`
-	MonitoringStatus  string    `json:"monitoring_status"`
-	MonitoringLimited bool      `json:"monitoring_limited"`
-	GeometryUpdatedAt time.Time `json:"geometry_updated_at"`
+	Place              *string   `json:"place"`
+	MonitoringStatus   string    `json:"monitoring_status"`
+	MonitoringPausedBy *string   `json:"monitoring_paused_by"`
+	MonitoringLimited  bool      `json:"monitoring_limited"`
+	GeometryUpdatedAt  time.Time `json:"geometry_updated_at"`
 }
 
 type alertBody struct {

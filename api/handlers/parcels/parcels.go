@@ -72,9 +72,10 @@ func Show(r *web.Request) *web.Response {
 }
 
 type UpdateParcel struct {
-	Name     validation.Sometimes[string]    `json:"name"`
-	LandType validation.Sometimes[string]    `json:"land_type"`
-	Geometry validation.Sometimes[geo.Input] `json:"geometry"`
+	Name             validation.Sometimes[string]    `json:"name"`
+	LandType         validation.Sometimes[string]    `json:"land_type"`
+	Geometry         validation.Sometimes[geo.Input] `json:"geometry"`
+	MonitoringStatus validation.Sometimes[string]    `json:"monitoring_status"`
 }
 
 func (f *UpdateParcel) Rules() validation.Rules {
@@ -82,10 +83,11 @@ func (f *UpdateParcel) Rules() validation.Rules {
 		rule.Field(&f.Name, nameRules()...),
 		rule.Field(&f.LandType, landTypeRules()...),
 		rule.Field(&f.Geometry, rule.Required.Message("Nacrtaj granicu parcele."), parcels.GeometryRule{}),
+		rule.Field(&f.MonitoringStatus, rule.In("active", "paused").Message("Nadzor može biti aktivan ili pauziran.")),
 	)
 }
 
-// Update: izmena imena, tipa ili granice; samo poslata polja (ugovor: updateParcel).
+// Update: izmena imena, tipa, granice ili nadzora; samo poslata polja (ugovor: updateParcel).
 func Update(r *web.Request) *web.Response {
 	form, err := r.Validate[UpdateParcel]()
 	if err != nil {
@@ -102,6 +104,10 @@ func Update(r *web.Request) *web.Response {
 			return web.Fail(err)
 		}
 		values["geometry"] = g
+	}
+	if status, ok := form.MonitoringStatus.Get(); ok && status != p.MonitoringStatus {
+		values["monitoring_status"] = status
+		values["monitoring_paused_by"] = map[string]any{"paused": "user", "active": nil}[status]
 	}
 	p, err = parcels.Update(r, p, values)
 	if err != nil {

@@ -118,7 +118,7 @@ func (s *SampleParcels) Run(ctx context.Context, c *console.Console) error {
 		if status, err := billing.StatusOf(ctx, user.ID); err != nil {
 			return err
 		} else if status.PlanCode != samplePlan {
-			if err := billing.Grant(ctx, user.ID, samplePlan, nil); err != nil {
+			if err := billing.Grant(ctx, user, samplePlan, nil); err != nil {
 				return err
 			}
 		}
@@ -149,8 +149,9 @@ func (s *SampleParcels) Run(ctx context.Context, c *console.Console) error {
 				status = "paused"
 			}
 			if _, err := db.Exec(ctx, `
-				update parcels set created_at = ?, updated_at = ?, geometry_updated_at = ?, monitoring_status = ?
-				where id = ?`, sp.Drawn.Time, geometryAt, geometryAt, status, p.ID); err != nil {
+				update parcels set created_at = ?, updated_at = ?, geometry_updated_at = ?, monitoring_status = ?,
+				    monitoring_paused_by = case when ? = 'paused' then 'user' end
+				where id = ?`, sp.Drawn.Time, geometryAt, geometryAt, status, status, p.ID); err != nil {
 				return err
 			}
 			for _, sa := range sp.Alerts {

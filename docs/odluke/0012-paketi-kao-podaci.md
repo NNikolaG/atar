@@ -60,7 +60,18 @@ Datum: 12. 12. 2026.
 | Deljenje parcele, više primalaca | Nema | Samo razlika u vrednosti |
 | Snimak visoke rezolucije | 10–29 $ po snimku | Uvek doplata (već odlučeno) |
 
+**Nadzor preko paketa (odlučeno 12. 12. 2026):**
+
+Korisnik može da ostane preko paketa kad mu istekne pretplata ili probni period. Tada:
+
+- Pratimo samo parcele koje staju u paket: prvo one koje se već prate, pa najstarije. Ostale se pauziraju (`monitoring_paused_by = plan`), a korisnik dobija mejl sa spiskom pauziranih parcela.
+- Ništa se ne briše; parcele i upozorenja ostaju.
+- Korisnik sam bira koja parcela se prati: pauzira jednu (`PATCH monitoring_status`), pa nastavi drugu, ako stane u paket.
+- Čim paket opet dozvoli (nova pretplata, `billing:grant`), parcele koje je pauzirao paket same se nastavljaju. Parcele koje je pauzirao korisnik ostaju pauzirane.
+- Usklađivanje radi funkcija baze `billing_fit_monitoring`:
+  - posle nove pretplate odmah;
+  - posle isteka iz rasporeda, jednom na sat (`commands/schedule.go`, servis `scheduler`).
+
 **Otvoreno:**
 
-- Šta radi nadzor kad je korisnik preko paketa posle isteka pretplate ili probnog perioda.
 - Svako novo pravo iz tabele iznad dodaje se kao kolona u `plans`, zajedno sa kodom koji ga proverava, kad dođe njegova funkcija.

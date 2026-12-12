@@ -759,10 +759,15 @@ paths:
     patch:
       tags: [parcels]
       operationId: updateParcel
-      summary: Izmena imena, tipa ili granice
+      summary: Izmena imena, tipa, granice ili nadzora
       description: |
         Šalje se samo ono što se menja. Za granicu važe ista pravila kao kod `createParcel`; nova
         granica menja i `geometry_updated_at`. Ranija upozorenja zadržavaju svoju zonu promene.
+
+        `monitoring_status: paused` pauzira nadzor (pauzirana parcela ne troši paket), a
+        `active` ga nastavlja. Nastavak i veća granica moraju da stanu u paket (403
+        `/problems/plan-limit-exceeded`). Tako korisnik preko paketa bira koju parcelu pratimo:
+        pauzira jednu, pa nastavi drugu.
       requestBody:
         required: true
         content:
@@ -1437,6 +1442,9 @@ components:
           $ref: '#/components/schemas/LandType'
         geometry:
           $ref: '#/components/schemas/ParcelGeometryInput'
+        monitoring_status:
+          type: string
+          enum: [active, paused]
 
     ParcelImportPreview:
       type: object
@@ -1472,7 +1480,7 @@ components:
 
     Parcel:
       type: object
-      required: [id, name, land_type, geometry, area_ha, center, place, monitoring_status, monitoring_limited, geometry_updated_at, created_at, updated_at]
+      required: [id, name, land_type, geometry, area_ha, center, place, monitoring_status, monitoring_paused_by, monitoring_limited, geometry_updated_at, created_at, updated_at]
       properties:
         id:
           $ref: '#/components/schemas/PublicId'
@@ -1499,7 +1507,15 @@ components:
         monitoring_status:
           type: string
           enum: [active, paused]
-          description: paused kad paket ne pokriva parcelu (dolazi sa naplatom)
+          description: Pauzirana parcela se ne prati i ne troši paket
+        monitoring_paused_by:
+          type: [string, 'null']
+          enum: [user, plan, null]
+          description: |
+            Ko je pauzirao nadzor; `null` dok je nadzor aktivan. `plan`: paket je postao manji
+            (istekla pretplata ili probni period), pa API prati samo parcele koje staju, prvo
+            najstarije, a ostale pauzira i javlja mejlom. Takve parcele se same nastavljaju kad
+            paket opet dozvoli. `user`: pauzirao korisnik; nastavlja ih samo on.
         monitoring_limited:
           type: boolean
           description: Parcela manja od 0,5 ha ili uža od 30 m; vide se samo promene na celoj parceli

@@ -111,6 +111,29 @@ services:
       - gomod:/go/pkg/mod
       - gocache:/root/.cache/go-build
 
+  # Raspored (api/commands/schedule.go): na početku svakog minuta pokreće zadatke kojima je
+  # došlo vreme, npr. usklađivanje nadzora posle isteka pretplata.
+  scheduler:
+    image: golang:1.27-bookworm
+    profiles: ["api"]
+    working_dir: /src
+    command: ["go", "run", ".", "schedule:work"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-atar}:${POSTGRES_PASSWORD:-atar}@postgres:5432/${POSTGRES_DB:-atar}?sslmode=disable
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f '/app schedule:work' >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      start_period: 120s
+      retries: 3
+    volumes:
+      - ../api:/src
+      - gomod:/go/pkg/mod
+      - gocache:/root/.cache/go-build
+
   # Produkcijski image API-ja (api/Dockerfile), za proveru pred objavu: make release.
   # Isti image je server, radnik i migracija; podešavanja kao u produkciji (APP_ENV=production).
   # Koristi posebnu bazu (atar_release, pravi je make release), da radnik ne bi preuzimao
@@ -145,6 +168,22 @@ services:
     image: atar-api:local
     profiles: ["release"]
     command: ["queue:work"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: ../api/.env
+    environment: *release-env
+    healthcheck:
+      test: ["CMD", "/app/app", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  scheduler-release:
+    build: *release-build
+    image: atar-api:local
+    profiles: ["release"]
+    command: ["schedule:work"]
     depends_on:
       postgres:
         condition: service_healthy

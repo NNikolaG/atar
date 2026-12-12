@@ -40,3 +40,46 @@ as $$
         where p.user_id = billing_status.user_id and p.monitoring_status = 'active'
     ) u
 $$;
+
+-- billing_fit_monitoring usklađuje nadzor korisnika sa paketom: prate se parcele koje staju u
+-- paket, prvo one koje se već prate, pa najstarije. Prateća parcela koja ne staje pauzira se
+-- (monitoring_paused_by = 'plan'), a parcela koju je pauzirao paket nastavlja se kad stane.
+-- Parcele koje je pauzirao korisnik se ne diraju. Vraća parcele kojima je promenjen nadzor.
+-- Pozivalac prvo zaključava red korisnika (billing.Lock), kao i upis parcele.
+create or replace function billing_fit_monitoring(user_id bigint)
+returns table (parcel_id bigint, parcel_name text, new_status text)
+language plpgsql
+as $$
+declare
+    s record;
+    p record;
+    used_parcels integer := 0;
+    used_area numeric := 0;
+begin
+    select * into s from billing_status(billing_fit_monitoring.user_id);
+    for p in
+        select x.id, x.name, x.area_ha, x.monitoring_status
+        from parcels x
+        where x.user_id = billing_fit_monitoring.user_id
+          and (x.monitoring_status = 'active' or x.monitoring_paused_by = 'plan')
+        order by x.monitoring_status = 'active' desc, x.created_at, x.id
+    loop
+        if (s.max_parcels is null or used_parcels < s.max_parcels)
+           and (s.max_area_ha is null or used_area + p.area_ha <= s.max_area_ha) then
+            used_parcels := used_parcels + 1;
+            used_area := used_area + p.area_ha;
+            if p.monitoring_status = 'paused' then
+                update parcels set monitoring_status = 'active', monitoring_paused_by = null, updated_at = now()
+                where id = p.id;
+                parcel_id := p.id; parcel_name := p.name; new_status := 'active';
+                return next;
+            end if;
+        elsif p.monitoring_status = 'active' then
+            update parcels set monitoring_status = 'paused', monitoring_paused_by = 'plan', updated_at = now()
+            where id = p.id;
+            parcel_id := p.id; parcel_name := p.name; new_status := 'paused';
+            return next;
+        end if;
+    end loop;
+end
+$$;

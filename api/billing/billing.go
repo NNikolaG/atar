@@ -4,6 +4,7 @@ package billing
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -11,7 +12,10 @@ import (
 	"time"
 
 	"go.laravel.com/db"
+	"go.laravel.com/mail"
+	"go.laravel.com/model"
 
+	"app/models"
 	"app/platform/problem"
 )
 
@@ -85,10 +89,10 @@ func hectares(ha float64) string {
 
 // Grant daje korisniku paket bez naplate kroz aplikaciju (faktura, poklon, probni nalog),
 // od sada do until; nil je bez kraja.
-func Grant(ctx context.Context, userID int64, planCode string, until *time.Time) error {
+func Grant(ctx context.Context, user *models.User, planCode string, until *time.Time) error {
 	res, err := db.Exec(ctx, `
 		insert into subscriptions (user_id, plan_id, source, ends_at)
-		select ?, id, 'manual', ? from plans where code = ?`, userID, until, planCode)
+		select ?, id, 'manual', ? from plans where code = ?`, user.ID, until, planCode)
 	if err != nil {
 		return err
 	}
@@ -96,16 +100,86 @@ func Grant(ctx context.Context, userID int64, planCode string, until *time.Time)
 		return fmt.Errorf("nema paketa %q", planCode)
 	}
 
-	return nil
+	return FitMonitoring(ctx, user)
 }
 
 // StartTrial daje probni period paketa koji ga nudi (plans.trial_days), jednom po nalogu.
 // Bez takvog paketa ne radi ništa.
-func StartTrial(ctx context.Context, userID int64) error {
+func StartTrial(ctx context.Context, user *models.User) error {
 	_, err := db.Exec(ctx, `
 		insert into subscriptions (user_id, plan_id, source, ends_at)
 		select ?, id, 'trial', now() + make_interval(days => trial_days) from plans where trial_days is not null
-		on conflict (user_id) where source = 'trial' do nothing`, userID)
+		on conflict (user_id) where source = 'trial' do nothing`, user.ID)
+	if err != nil {
+		return err
+	}
 
-	return err
+	return FitMonitoring(ctx, user)
+}
+
+// FitMonitoring usklađuje nadzor korisnika sa paketom (funkcija baze billing_fit_monitoring)
+// i javlja mejlom koje parcele su pauzirane. Zove se kad se paket promeni: posle nove
+// pretplate odmah, a posle isteka iz rasporeda (FitAllMonitoring).
+func FitMonitoring(ctx context.Context, user *models.User) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := Lock(ctx, user.ID); err != nil {
+			return err
+		}
+		paused, err := db.Select[string](ctx,
+			"select parcel_name from billing_fit_monitoring(?) where new_status = 'paused' order by parcel_name", user.ID)
+		if err != nil || len(paused) == 0 {
+			return err
+		}
+		s, err := StatusOf(ctx, user.ID)
+		if err != nil {
+			return err
+		}
+
+		return mail.To(user).Queue(ctx, mail.Message{
+			Subject: "Noro: pauzirali smo praćenje nekih parcela",
+			Text: fmt.Sprintf("Zdravo %s,\n\ntvoj paket je sada %s i pokriva %s. Zato smo pauzirali praćenje ovih parcela:\n\n- %s\n\n"+
+				"Parcele i njihova upozorenja su sačuvani. U aplikaciji možeš da izabereš koje parcele pratimo, "+
+				"a pauzirane se same nastavljaju kad izabereš veći paket.\n\nNoro",
+				user.Name, s.PlanName, s.limitsText(), strings.Join(paused, "\n- ")),
+		})
+	})
+}
+
+// FitAllMonitoring usklađuje nadzor svima kojima paket više ne pokriva parcele koje se prate
+// (istekla pretplata ili probni period) i svima sa parcelama koje je paket pauzirao.
+func FitAllMonitoring(ctx context.Context) error {
+	ids, err := db.Select[int64](ctx, `
+		select u.id
+		from users u
+		cross join lateral billing_status(u.id) b
+		where (b.max_parcels is not null and b.parcels > b.max_parcels)
+		   or (b.max_area_ha is not null and b.area_ha > b.max_area_ha)
+		   or exists (select 1 from parcels p where p.user_id = u.id and p.monitoring_paused_by = 'plan')`)
+	if err != nil {
+		return err
+	}
+	var errs []error
+	for _, id := range ids {
+		user, err := model.Find[models.User](ctx, id)
+		if err == nil {
+			err = FitMonitoring(ctx, &user)
+		}
+		errs = append(errs, err)
+	}
+
+	return errors.Join(errs...)
+}
+
+// limitsText je ono što paket pokriva: „najviše 1 parcelu do 10 ha ukupno”.
+func (s Status) limitsText() string {
+	switch {
+	case s.MaxParcels != nil && s.MaxAreaHa != nil:
+		return fmt.Sprintf("najviše %s do %s ha ukupno", parcelsText(*s.MaxParcels), hectares(*s.MaxAreaHa))
+	case s.MaxParcels != nil:
+		return "najviše " + parcelsText(*s.MaxParcels)
+	case s.MaxAreaHa != nil:
+		return fmt.Sprintf("najviše %s ha ukupno", hectares(*s.MaxAreaHa))
+	}
+
+	return "neograničeno"
 }

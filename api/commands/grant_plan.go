@@ -55,7 +55,7 @@ func (g *GrantPlan) Run(ctx context.Context, c *console.Console) error {
 	if err != nil {
 		return err
 	}
-	if err := billing.Grant(ctx, user.ID, g.plan, until); err != nil {
+	if err := billing.Grant(ctx, &user, g.plan, until); err != nil {
 		return err
 	}
 	c.Successf("Nalog %s ima paket %s.", user.Email, g.plan)

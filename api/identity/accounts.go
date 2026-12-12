@@ -308,7 +308,7 @@ func VerifyEmail(ctx context.Context, ip, token string) error {
 		}
 
 		// Probni period počinje kad nalog ima pravu adresu, na koju stižu upozorenja.
-		return billing.StartTrial(ctx, user.ID)
+		return billing.StartTrial(ctx, user)
 	})
 }
 

@@ -2,6 +2,7 @@ package feature_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -9,6 +10,7 @@ import (
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/mailtest"
 
+	"app/billing"
 	"app/tests"
 )
 
@@ -112,5 +114,70 @@ func TestConfirmingTheEmailStartsTheTrial(t *testing.T) {
 	}
 	if got := myPlan(as); got.Plan.Code != "free" || got.EndsAt != nil {
 		t.Errorf("posle probnog perioda važi besplatan paket: %+v", got)
+	}
+}
+
+func monitoring(t *testing.T, as *laraveltest.Client, id string) string {
+	t.Helper()
+	p := as.Get("/v1/parcels/" + id).AssertOK().JSON[parcelBody]()
+	if p.MonitoringPausedBy == nil {
+		return p.MonitoringStatus
+	}
+
+	return p.MonitoringStatus + " (" + *p.MonitoringPausedBy + ")"
+}
+
+// Kad probni period istekne, prati se ono što staje u besplatan paket (najstarija parcela), a
+// ostale parcele se pauziraju i korisnik dobija mejl. Korisnik bira koju parcelu pratimo, a
+// veći paket nastavlja parcele koje je pauzirao paket, ali ne i one koje je pauzirao korisnik.
+func TestMonitoringShrinksToThePlanAndTheUserChoosesWhatStays(t *testing.T) {
+	client := tests.New(t)
+	emails := mailtest.New(client)
+	s := register(client, "istek@example.com", "ios")
+	as := client.NewBrowser().WithToken(s.Tokens.AccessToken)
+	client.NewBrowser().PostJSON("/v1/auth/email/verify", map[string]any{"token": lastEmailToken(t, emails)}).AssertNoContent()
+
+	oldest := createParcel(t, as, "Bukva", rectangle(19.84, 45.15, 0.002, 0.002))
+	middle := createParcel(t, as, "Cer", rectangle(19.88, 45.15, 0.003, 0.003))
+	newest := createParcel(t, as, "Abonos", rectangle(19.92, 45.15, 0.002, 0.002))
+
+	if _, err := db.Exec(client.Context(), "update subscriptions set starts_at = now() - interval '31 days', ends_at = now() - interval '1 day'"); err != nil {
+		t.Fatal(err)
+	}
+	if err := billing.FitAllMonitoring(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	want := map[string]string{oldest.ID: "active", middle.ID: "paused (plan)", newest.ID: "paused (plan)"}
+	for id, w := range want {
+		if got := monitoring(t, as, id); got != w {
+			t.Errorf("parcela %s: nadzor %q, očekivano %q", id, got, w)
+		}
+	}
+	queued := emails.QueuedEmails()
+	last := queued[len(queued)-1]
+	if !strings.Contains(last.Text, "- Abonos\n- Cer\n") || !strings.Contains(last.Text, "najviše 1 parcelu do 10 ha ukupno") {
+		t.Errorf("mejl mora nabrojati pauzirane parcele i reći šta paket pokriva:\n%s", last.Text)
+	}
+
+	// Korisnik umesto najstarije bira najnoviju; treća ne staje.
+	as.PatchJSON("/v1/parcels/"+oldest.ID, map[string]any{"monitoring_status": "paused"}).AssertOK()
+	as.PatchJSON("/v1/parcels/"+newest.ID, map[string]any{"monitoring_status": "active"}).AssertOK()
+	assertProblem(t, as.PatchJSON("/v1/parcels/"+middle.ID, map[string]any{"monitoring_status": "active"}), http.StatusForbidden, "plan-limit-exceeded")
+
+	sent := len(emails.QueuedEmails())
+	if err := billing.FitAllMonitoring(client.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if got := monitoring(t, as, newest.ID); got != "active" || len(emails.QueuedEmails()) != sent {
+		t.Errorf("raspored ne sme da poništi izbor korisnika ni da šalje nov mejl: %q", got)
+	}
+
+	client.Command("billing:grant --email=istek@example.com --plan=cuvar").AssertSuccessful()
+	want = map[string]string{oldest.ID: "paused (user)", middle.ID: "active", newest.ID: "active"}
+	for id, w := range want {
+		if got := monitoring(t, as, id); got != w {
+			t.Errorf("posle većeg paketa parcela %s: nadzor %q, očekivano %q", id, got, w)
+		}
 	}
 }

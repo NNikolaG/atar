@@ -128,13 +128,13 @@ func Create(ctx context.Context, user *models.User, name, landType string, g geo
 
 // Update menja samo poslata polja (validation.Sometimes u values). Uz granicu koja se
 // razlikuje od sačuvane ide i vreme njene izmene. Istu granicu okvir ne upisuje, a granicu
-// koja posle čišćenja ispadne ista okidač vraća na staro vreme. Veća granica mora da stane
-// u paket; manja i ista prolaze i kad je korisnik već preko paketa.
+// koja posle čišćenja ispadne ista okidač vraća na staro vreme. Nastavak nadzora i veća
+// granica moraju da stanu u paket; ostalo prolazi i kad je korisnik već preko paketa.
 func Update(ctx context.Context, p *models.Parcel, values db.Values) (*models.Parcel, error) {
 	if g, ok := values["geometry"].(geo.MultiPolygon); ok && !reflect.DeepEqual(g, p.Geometry) {
 		values["geometry_updated_at"] = date.Now(ctx)
 	}
-	before := p.AreaHa
+	areaBefore, wasActive := p.AreaHa, p.MonitoringStatus == "active"
 
 	return db.TransactionValue(ctx, func(ctx context.Context) (*models.Parcel, error) {
 		if err := billing.Lock(ctx, p.UserID); err != nil {
@@ -144,7 +144,7 @@ func Update(ctx context.Context, p *models.Parcel, values db.Values) (*models.Pa
 			return nil, err
 		}
 		saved, err := reload(ctx, p.ID)
-		if err != nil || saved.AreaHa <= before {
+		if err != nil || saved.MonitoringStatus != "active" || (wasActive && saved.AreaHa <= areaBefore) {
 			return saved, err
 		}
 
@@ -173,24 +173,25 @@ func reload(ctx context.Context, id int64) (*models.Parcel, error) {
 
 // View je Parcel iz ugovora.
 type View struct {
-	ID                uuid.UUID        `json:"id"`
-	Name              string           `json:"name"`
-	LandType          string           `json:"land_type"`
-	Geometry          geo.MultiPolygon `json:"geometry"`
-	AreaHa            float64          `json:"area_ha"`
-	Center            geo.Location     `json:"center"`
-	Place             *string          `json:"place"`
-	MonitoringStatus  string           `json:"monitoring_status"`
-	MonitoringLimited bool             `json:"monitoring_limited"`
-	GeometryUpdatedAt time.Time        `json:"geometry_updated_at"`
-	CreatedAt         time.Time        `json:"created_at"`
-	UpdatedAt         time.Time        `json:"updated_at"`
+	ID                 uuid.UUID        `json:"id"`
+	Name               string           `json:"name"`
+	LandType           string           `json:"land_type"`
+	Geometry           geo.MultiPolygon `json:"geometry"`
+	AreaHa             float64          `json:"area_ha"`
+	Center             geo.Location     `json:"center"`
+	Place              *string          `json:"place"`
+	MonitoringStatus   string           `json:"monitoring_status"`
+	MonitoringPausedBy *string          `json:"monitoring_paused_by"`
+	MonitoringLimited  bool             `json:"monitoring_limited"`
+	GeometryUpdatedAt  time.Time        `json:"geometry_updated_at"`
+	CreatedAt          time.Time        `json:"created_at"`
+	UpdatedAt          time.Time        `json:"updated_at"`
 }
 
 func NewView(p models.Parcel) View {
 	return View{
 		ID: p.PublicID, Name: p.Name, LandType: p.LandType, Geometry: p.Geometry, AreaHa: p.AreaHa,
-		Center: p.Center, Place: p.Place, MonitoringStatus: p.MonitoringStatus, MonitoringLimited: p.MonitoringLimited,
+		Center: p.Center, Place: p.Place, MonitoringStatus: p.MonitoringStatus, MonitoringPausedBy: p.MonitoringPausedBy, MonitoringLimited: p.MonitoringLimited,
 		GeometryUpdatedAt: p.GeometryUpdatedAt.UTC(), CreatedAt: p.CreatedAt.UTC(), UpdatedAt: p.UpdatedAt.UTC(),
 	}
 }
