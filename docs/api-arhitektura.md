@@ -25,7 +25,7 @@ flowchart TB
   subgraph Izlaz["Izlazni sloj"]
     S[sources/&lt;provajder&gt;<br/>Sentinel Hub, STAC, FIRMS, GFW,<br/>SkyWatch, UP42, Paddle, APNs, FCM]
     ST[store.go u domenu<br/>SQL i funkcije iz database/functions]
-    PL[platform/<br/>pgmq driver, S3, GeoJSON tip,<br/>kvote, problem+json]
+    PL[platform/<br/>S3, GeoJSON tip,<br/>kvote, problem+json]
   end
   W[services/services.go<br/>povezuje adaptere sa interfejsima]
   H & J & C & L --> D
@@ -71,7 +71,6 @@ api/
 │   ├── paddle/                #   pretplate i webhook-ovi → billing
 │   └── apns/ fcm/             #   push → notifications (faza 2)
 ├── platform/                  # zajednička tehnika, bez poslovnih pravila
-│   ├── pgmq/                  #   queue.Driver za Laravel Go nad pgmq
 │   ├── geo/                   #   GeoJSON tip (Scanner/Valuer), granice Srbije, validacija
 │   ├── storage/               #   S3 (RustFS lokalno), putanje po konvenciji ispod
 │   ├── quota/                 #   brojanje i ograničenje poziva po izvoru
@@ -212,7 +211,9 @@ sequenceDiagram
 
 ## Redovi poslova
 
-Laravel Go dozvoljava sopstveni queue driver (`queue.Driver`: `Push`, `Reserve`, `Clear`). Plan je `platform/pgmq` driver nad pgmq, proveren sa `queuetest.TestDriver`, da bi isti redovi radili iz API-ja, iz pg_cron-a i kasnije iz Python obrade. **Proveriti** u probnom projektu; ako ne ide, privremeno se koristi ugrađeni `database` driver, a pgmq ostaje za razmenu sa Python-om.
+Poslovi API-ja idu kroz ugrađeni `database` drajver Laravel Go-a: tabela `jobs` u istoj bazi, radnik `queue:work` (servis `worker` u `infra/compose.yaml`), ponovni pokušaji i tabela `failed_jobs` (`queue:failed`, `queue:retry`). Raspored (npr. dnevna provera novih scena) radi Laravel raspoređivač, a ne pg_cron. Odluka i razlozi: [0010](odluke/0010-red-poslova.md).
+
+Nazivi u tabeli su imena redova (`queue.Options{Queue: ...}`), pa radnik može da ih obrađuje po prioritetu (`--queue=alerts,notifications,observations,reports`). pgmq se koristi tek kad Python obrada (`processing/`) bude razmenjivala poslove sa API-jem.
 
 | Red | Poslovi |
 | --- | --- |
@@ -237,7 +238,7 @@ Nijedan test ne zove pravi CDSE, Paddle ni FIRMS; pravi pozivi idu samo kroz ru�
 1. `laravel new --go` u `api/`: kako se uklanja frontend (Inertia, React, Vite), jer je API bez interfejsa. Urađeno.
 2. Šema baze: rešeno odlukom [0008](odluke/0008-laravel-migracije.md). Laravel pokreće naše SQL migracije iz `database/migrations/sql/`, a `RefreshDatabase` gradi test bazu sa PostGIS-om i pgmq-om (test `tests/feature/database_test.go`).
 3. GeoJSON tip u `platform/geo` kroz `db.Select` i modele. Urađeno: `geo.MultiPolygon` se upisuje kao EWKT, a čita kao hex EWKB (`geometry` kolona) ili GeoJSON (`ST_AsGeoJSON`), pa radi i u modelima i u upitima bez `ST_` omotača (testovi `platform/geo` i `tests/feature/geo_test.go`).
-4. Prijava sa tokenima za veb i mobilne aplikacije. Urađeno po [odluci 0009](odluke/0009-prijava.md): paket `identity/`, rute `/v1/auth/*` i `/v1/me*`, testovi tokova u `tests/feature/auth_test.go`. Mejlovi se za sada šalju u pozadini bez ponovnog pokušaja; prelaze na red posla u tački 5.
-5. pgmq driver prolazi `queuetest.TestDriver`.
+4. Prijava sa tokenima za veb i mobilne aplikacije. Urađeno po [odluci 0009](odluke/0009-prijava.md): paket `identity/`, rute `/v1/auth/*` i `/v1/me*`, testovi tokova u `tests/feature/auth_test.go`. Mejlovi idu kroz red (tačka 5).
+5. Red poslova. Rešeno odlukom [0010](odluke/0010-red-poslova.md): ugrađeni `database` drajver umesto sopstvenog pgmq drajvera. Mejlovi prijave idu kroz red, a test `TestThePasswordResetLinkIsSentByTheQueueWorker` provlači posao kroz tabelu `jobs` i radnika.
 6. Docker image (`go build`) za `linux/arm64` i `linux/amd64` i ulazak u `make up`.
 7. Generisanje `contract/` iz OpenAPI-ja (oapi-codegen) i test odgovora protiv ugovora.

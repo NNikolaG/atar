@@ -7,7 +7,7 @@ Samo API, bez frontenda. Veb klijent je u `../web`, a mobilni u `../ios` i `../a
 ```
 make up          # baza, S3, TiTiler
 make migrate     # migracije iz database/migrations (SQL u sql/)
-make api         # API na http://localhost:8000 (rute pod /v1; /v1/health proverava i bazu, /up samo proces)
+make api         # API na http://localhost:8000 i radnik reda (rute pod /v1; /v1/health proverava i bazu, /up samo proces)
 make api-test    # go test ./...
 ```
 

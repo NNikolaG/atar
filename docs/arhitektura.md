@@ -55,14 +55,14 @@ Domeni su zajednički rečnik: isti naziv pojma u bazi, u `openapi.yaml` (tag) i
 Pravila između domena:
 
 1. Domen čita tuđe podatke samo preko javnih funkcija ili servisa tog domena, ne direktno iz njegovih tabela (u bazi je dozvoljen JOIN, ali ga piše vlasnik podataka kao SQL funkciju ili pogled).
-2. `alerts` ne zna za `notifications`: upozorenje se upiše, a `notifications` reaguje na događaj `alert.created` (pgmq red `notifications`).
+2. `alerts` ne zna za `notifications`: upozorenje se upiše, a `notifications` reaguje na događaj `alert.created` (posao u redu `notifications`).
 3. `billing` je jedini izvor istine za prava; ostali domeni pitaju `billing` ("sme li ovaj korisnik još jednu parcelu?").
 4. Novi servis (požar, šteta, InSAR) je novi detektor u `alerts` i, po potrebi, novi izvor u `observations`; ne pravi novi domen.
 
 ## Tok podataka (faza 1)
 
 1. Korisnik nacrta ili učita parcelu → `parcels` upiše geometriju kroz SQL funkciju (validacija, površina).
-2. pg_cron jednom dnevno pokrene proveru novih scena → za svaku parcelu sa pravom na modul upisuje se posao u pgmq red `observations`.
+2. Laravel raspoređivač jednom dnevno pokrene proveru novih scena → za svaku parcelu sa pravom na modul upisuje se posao u red `observations`.
 3. API radnik uzme posao, pozove Sentinel Hub Statistical API za poligon parcele i upiše rezultat u `observations` (vremenska serija) i sličicu u S3.
 4. SQL funkcija detektora u `alerts` poredi novo stanje sa prethodnim; ako je prag pređen, upiše upozorenje i pošalje poruku u red `notifications`.
 5. `notifications` šalje e-poštu (kasnije push) po podešavanjima korisnika.
@@ -103,15 +103,17 @@ Svaki folder sledi standard svog ekosistema i ima svoj `CLAUDE.md` sa detaljima,
 - Stranice preko kursora (`?cursor=...&limit=...`), ne preko `offset`.
 - Prijava: kratkotrajni pristupni token + token za osvežavanje koji se menja pri svakoj upotrebi. Mobilne aplikacije ih dobijaju u telu odgovora, a veb samo kao `HttpOnly` kolačiće ([odluka 0009](odluke/0009-prijava.md)).
 
-### Redovi poslova (pgmq)
+### Redovi poslova
+
+Poslovi API-ja idu kroz Laravel red sa `database` drajverom (tabela `jobs`), a ne kroz pgmq ([odluka 0010](odluke/0010-red-poslova.md)).
 
 | Red | Ko piše | Ko čita |
 | --- | --- | --- |
-| `observations` | pg_cron, API | API radnik (kasnije `processing/`) |
+| `observations` | Laravel raspoređivač, API | API radnik |
 | `notifications` | `alerts` | API radnik |
 | `reports` | API | API radnik |
 
-Poruka je JSON sa poljima `type`, `version` i `payload`; čitalac mora da podnese istu poruku dva puta (idempotentno).
+Svaki posao mora da podnese da se izvrši dva puta (idempotentno), jer ga red ponavlja posle greške. pgmq ostaje za razmenu sa Python obradom (`processing/`), kad ona nastane; tada poruka ima polja `type`, `version` i `payload`.
 
 ### Okruženja i konfiguracija
 

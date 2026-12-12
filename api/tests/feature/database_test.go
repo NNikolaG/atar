@@ -9,7 +9,7 @@ import (
 	"app/tests"
 )
 
-// Test baza se gradi iz naših SQL migracija: PostGIS i pgmq moraju da postoje.
+// Test baza se gradi iz naših SQL migracija, sa PostGIS-om.
 func TestTheTestDatabaseHasPostGIS(t *testing.T) {
 	client := tests.New(t)
 
@@ -21,23 +21,5 @@ func TestTheTestDatabaseHasPostGIS(t *testing.T) {
 	}
 	if math.Abs(hectares-90.6) > 1 {
 		t.Errorf("površina je %.1f ha, očekivano oko 90.6", hectares)
-	}
-}
-
-func TestTheTestDatabaseHasTheQueues(t *testing.T) {
-	client := tests.New(t)
-
-	queues, err := db.Select[string](client.Context(), "select queue_name from pgmq.list_queues() order by 1")
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := []string{"notifications", "observations", "reports"}
-	if len(queues) != len(want) {
-		t.Fatalf("redovi su %v, očekivano %v", queues, want)
-	}
-	for i := range want {
-		if queues[i] != want[i] {
-			t.Fatalf("redovi su %v, očekivano %v", queues, want)
-		}
 	}
 }

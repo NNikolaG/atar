@@ -72,6 +72,29 @@ services:
       - gomod:/go/pkg/mod
       - gocache:/root/.cache/go-build
 
+  # Radnik reda (database drajver): šalje mejlove i radi poslove koje API stavi u red.
+  worker:
+    image: golang:1.27-bookworm
+    profiles: ["api"]
+    working_dir: /src
+    command: ["go", "run", ".", "queue:work"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-atar}:${POSTGRES_PASSWORD:-atar}@postgres:5432/${POSTGRES_DB:-atar}?sslmode=disable
+    healthcheck:
+      # Radnik nema HTTP; zdrav je dok mu proces radi (go run ga pokreće kao "app queue:work").
+      test: ["CMD-SHELL", "pgrep -f '/app queue:work' >/dev/null"]
+      interval: 10s
+      timeout: 3s
+      start_period: 120s
+      retries: 3
+    volumes:
+      - ../api:/src
+      - gomod:/go/pkg/mod
+      - gocache:/root/.cache/go-build
+
 volumes:
   pgdata:
   s3data:

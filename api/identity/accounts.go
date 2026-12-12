@@ -2,15 +2,16 @@ package identity
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 
-	laravel "go.laravel.com"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/mail"
 	"go.laravel.com/model"
+	"go.laravel.com/queue"
 	"go.laravel.com/rate"
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
@@ -39,7 +40,7 @@ func NormalizeEmail(email string) string {
 	return strings.ToLower(strings.TrimSpace(email))
 }
 
-// Register pravi nalog i prvu sesiju, a link za potvrdu emaila šalje u pozadini.
+// Register pravi nalog i prvu sesiju, a link za potvrdu emaila stavlja u red.
 func Register(ctx context.Context, cfg Config, ip, name, email, password string, client Client) (*Issued, error) {
 	email = NormalizeEmail(email)
 	if msg := WeakPasswordReason(password, name, email); msg != "" {
@@ -67,13 +68,15 @@ func Register(ctx context.Context, cfg Config, ip, name, email, password string,
 		if err := model.Create(ctx, &user); err != nil {
 			return nil, err
 		}
+		if err := queueEmailVerification(ctx, cfg, user); err != nil {
+			return nil, err
+		}
 
 		return startSession(ctx, user, client)
 	})
 	if err != nil {
 		return nil, err
 	}
-	sendEmailVerification(ctx, cfg, issued.User)
 
 	return issued, nil
 }
@@ -144,39 +147,60 @@ func ChangePassword(ctx context.Context, user *models.User, current *models.User
 	})
 }
 
-// RequestPasswordReset šalje link za novu lozinku. Uvek uspeva i radi u pozadini, pa ni
-// odgovor ni vreme odgovora ne otkrivaju da li nalog postoji.
+// RequestPasswordReset stavlja u red slanje linka za novu lozinku. Uvek uspeva, a
+// nalog se traži tek u poslu, pa ni odgovor ni vreme odgovora ne otkrivaju da li postoji.
 func RequestPasswordReset(ctx context.Context, cfg Config, ip, email string) error {
 	if err := limit(ctx, "password-forgot:"+ip, rate.PerHour(20)); err != nil {
 		return err
 	}
 	email = NormalizeEmail(email)
-
-	laravel.Background(ctx, func(ctx context.Context) error {
-		if _, err := rate.Attempt(ctx, "password-forgot-email:"+email, rate.PerMinute(1)); err != nil {
-			return nil // novi link za isti email najviše jednom u minuti; tiho
-		}
-		user, err := model.Query[models.User]().WhereEq("email", email).First(ctx)
-		if isNotFound(err) {
+	// Novi link za isti email najviše jednom u minuti; višak se tiho odbacuje.
+	if _, err := rate.Attempt(ctx, "password-forgot-email:"+email, rate.PerMinute(1)); err != nil {
+		var tooMany *rate.TooManyAttemptsError
+		if errors.As(err, &tooMany) {
 			return nil
 		}
-		if err != nil {
-			return err
-		}
+		return err
+	}
+	_, err := queue.Dispatch(ctx, SendPasswordResetLink{Email: email, WebURL: cfg.WebURL})
+
+	return err
+}
+
+// SendPasswordResetLink je posao koji nalazi nalog i šalje mu link za novu lozinku.
+type SendPasswordResetLink struct {
+	Email  string
+	WebURL string
+}
+
+func (SendPasswordResetLink) JobName() string { return "identity.send-password-reset-link" }
+
+func (SendPasswordResetLink) JobOptions() queue.Options {
+	return queue.Options{Tries: 3, Backoff: []time.Duration{10 * time.Second, time.Minute}}
+}
+
+func (j SendPasswordResetLink) Handle(ctx context.Context) error {
+	user, err := model.Query[models.User]().WhereEq("email", j.Email).First(ctx)
+	if isNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
 		token, err := issueUserToken(ctx, user, purposePasswordReset, passwordResetTTL)
 		if err != nil {
 			return err
 		}
 
-		return mail.To(user).Send(ctx, mail.Message{
+		return mail.To(user).Queue(ctx, mail.Message{
 			Subject: "Nova lozinka za Atar",
 			Text: fmt.Sprintf("Zdravo %s,\n\nza novu lozinku otvori ovaj link (važi 30 minuta):\n%s/reset-password?token=%s\n\n"+
 				"Ako nisi tražio novu lozinku, ignoriši ovu poruku; stara lozinka i dalje važi.\n\nAtar",
-				user.Name, cfg.WebURL, token),
+				user.Name, j.WebURL, token),
 		})
 	})
-
-	return nil
 }
 
 // ResetPassword postavlja novu lozinku uz token iz emaila i gasi sve sesije.
@@ -216,24 +240,24 @@ func SendEmailVerification(ctx context.Context, cfg Config, user *models.User) e
 	if err := limit(ctx, fmt.Sprintf("email-verification:%d", user.ID), rate.PerMinute(1)); err != nil {
 		return err
 	}
-	sendEmailVerification(ctx, cfg, *user)
-
-	return nil
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		return queueEmailVerification(ctx, cfg, *user)
+	})
 }
 
-func sendEmailVerification(ctx context.Context, cfg Config, user models.User) {
-	laravel.Background(ctx, func(ctx context.Context) error {
-		token, err := issueUserToken(ctx, user, purposeEmailVerify, emailVerificationTTL)
-		if err != nil {
-			return err
-		}
+// queueEmailVerification izdaje token i stavlja mejl u red. Mejl se šalje tek kad se
+// transakcija potvrdi (Laravel čeka commit), a red ga ponovo šalje ako dostava ne uspe.
+func queueEmailVerification(ctx context.Context, cfg Config, user models.User) error {
+	token, err := issueUserToken(ctx, user, purposeEmailVerify, emailVerificationTTL)
+	if err != nil {
+		return err
+	}
 
-		return mail.To(user).Send(ctx, mail.Message{
-			Subject: "Potvrdi email za Atar",
-			Text: fmt.Sprintf("Zdravo %s,\n\npotvrdi email otvaranjem ovog linka (važi 48 sati):\n%s/verify-email?token=%s\n\n"+
-				"Dok ne potvrdiš email, upozorenja o promenama na parcelama ne stižu na ovu adresu.\n\nAtar",
-				user.Name, cfg.WebURL, token),
-		})
+	return mail.To(user).Queue(ctx, mail.Message{
+		Subject: "Potvrdi email za Atar",
+		Text: fmt.Sprintf("Zdravo %s,\n\npotvrdi email otvaranjem ovog linka (važi 48 sati):\n%s/verify-email?token=%s\n\n"+
+			"Dok ne potvrdiš email, upozorenja o promenama na parcelama ne stižu na ovu adresu.\n\nAtar",
+			user.Name, cfg.WebURL, token),
 	})
 }
 

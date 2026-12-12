@@ -27,8 +27,8 @@ migrate-new:     ## Nova SQL migracija: make migrate-new name=create_parcels
 psql:            ## Konzola baze
 	$(COMPOSE) exec postgres psql -U atar -d atar
 
-api:             ## API dev server u kontejneru (http://localhost:8000)
-	$(COMPOSE) --profile api up api
+api:             ## API (http://localhost:8000) i radnik reda u kontejnerima
+	$(COMPOSE) --profile api up api worker
 
 api-test:        ## Testovi API-ja (go test) u kontejneru
 	$(COMPOSE) --profile api run --rm api go test ./...

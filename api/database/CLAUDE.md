@@ -46,7 +46,7 @@ Graditelj šeme u Laravel Go v0.3.0 za PostgreSQL pravi `bigserial`, `varchar(n)
 10. **Ograničenja u bazi, ne samo u kodu:** `not null`, `check`, `unique`, strani ključevi sa jasnim `on delete`.
 11. **Geometrija:** `geometry(MultiPolygon, 4326)`; ulaz kroz funkciju koja radi `ST_MakeValid` i `ST_Multi`; površina preko `::geography`.
 12. **Vremenske serije** (`observations`): particionisanje po mesecu, od prve migracije te tabele.
-13. **Redovi poslova:** samo pgmq (`pgmq.send`, `pgmq.read`, `pgmq.archive`); poruka `{type, version, payload}`.
+13. **Redovi poslova:** poslovi API-ja su u Laravel tabeli `jobs` (odluka `../../docs/odluke/0010-red-poslova.md`) i SQL ih ne dira. pgmq (`pgmq.send`, `pgmq.read`, `pgmq.archive`, poruka `{type, version, payload}`) je samo za razmenu sa Python obradom.
 14. **Velike izmene na tabelama sa podacima:** `create index concurrently`, nova kolona bez `default` koji prepisuje tabelu, popunjavanje u serijama.
 15. **`migrate:fresh` samo lokalno.** Briše sve tabele u bazi, i one koje nije napravila migracija.
 16. **`?` u SQL-u.** Migracije se šalju bazi tačno kako su napisane (`ExecContext`), pa `?` u komentaru ili jsonb operatoru ne smeta. U upitima iz Go-a (`db.Select`, `db.Exec`, modeli) Laravel svaki `?` van navodnika pretvara u parametar, pa jsonb `?` tamo mora da se piše `??`. SQL funkcije iz `functions/` nemaju taj problem, jer ulaze kroz migraciju.

@@ -70,9 +70,9 @@ var tokenInEmail = regexp.MustCompile(`token=(atar_[a-z]{2}_[A-Za-z0-9_-]+)`)
 
 func lastEmailToken(t *testing.T, emails *mailtest.Fake) string {
 	t.Helper()
-	all := emails.Emails()
+	all := emails.QueuedEmails()
 	if len(all) == 0 {
-		t.Fatal("nijedan email nije poslat")
+		t.Fatal("nijedan email nije stavljen u red")
 	}
 	m := tokenInEmail.FindStringSubmatch(all[len(all)-1].Text)
 	if m == nil {
@@ -257,4 +257,22 @@ func TestChangingThePasswordSignsOutOtherDevices(t *testing.T) {
 
 func TestHealthChecksTheDatabase(t *testing.T) {
 	tests.New(t).GetJSON("/v1/health").AssertOK().AssertJSON(map[string]string{"status": "ok"})
+}
+
+// Link za novu lozinku ide kroz pravi red u bazi: posao čeka u tabeli jobs dok ga radnik ne uzme.
+func TestThePasswordResetLinkIsSentByTheQueueWorker(t *testing.T) {
+	client := tests.New(t, laraveltest.Queue("database"))
+	emails := mailtest.New(client)
+	register(client, "radnik@example.com", "ios")
+	sentAtRegistration := len(emails.QueuedEmails())
+
+	client.PostJSON("/v1/auth/password/forgot", map[string]any{"email": "radnik@example.com"}).AssertStatus(http.StatusAccepted)
+	if len(emails.QueuedEmails()) != sentAtRegistration {
+		t.Fatal("link ne sme da se pošalje pre nego što radnik uzme posao")
+	}
+
+	client.Command("queue:work --stop-when-empty --max-time=10").AssertSuccessful()
+	client.AssertDatabaseCount("jobs", 0)
+	token := lastEmailToken(t, emails)
+	client.PostJSON("/v1/auth/password/reset", map[string]any{"token": token, "password": "nova šuma kod potoka"}).AssertNoContent()
 }
