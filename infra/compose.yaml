@@ -95,6 +95,49 @@ services:
       - gomod:/go/pkg/mod
       - gocache:/root/.cache/go-build
 
+  # Produkcijski image API-ja (api/Dockerfile), za proveru pred objavu: make release.
+  # Isti image je server, radnik i migracija; podešavanja kao u produkciji (APP_ENV=production).
+  api-release:
+    build: &release-build
+      context: ../api
+    image: atar-api:local
+    profiles: ["release"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: ../api/.env
+    environment: &release-env
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:${API_RELEASE_PORT:-8090}
+      DATABASE_URL: postgres://${POSTGRES_USER:-atar}:${POSTGRES_PASSWORD:-atar}@postgres:5432/${POSTGRES_DB:-atar}?sslmode=disable
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+    ports:
+      - "${API_RELEASE_PORT:-8090}:8000"
+    healthcheck:
+      # Image nema shell, pa provera mora u obliku CMD.
+      test: ["CMD", "/app/app", "health", "--url=http://127.0.0.1:8000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  worker-release:
+    build: *release-build
+    image: atar-api:local
+    profiles: ["release"]
+    command: ["queue:work"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: ../api/.env
+    environment: *release-env
+    healthcheck:
+      test: ["CMD", "/app/app", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
 volumes:
   pgdata:
   s3data:

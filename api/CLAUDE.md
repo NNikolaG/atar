@@ -9,6 +9,8 @@ make up          # baza, S3, TiTiler
 make migrate     # migracije iz database/migrations (SQL u sql/)
 make api         # API na http://localhost:8000 i radnik reda (rute pod /v1; /v1/health proverava i bazu, /up samo proces)
 make api-test    # go test ./...
+make api-image   # produkcijski image (Dockerfile) za arm64 i amd64
+make release     # produkcijski image lokalno: http://localhost:8090 i radnik
 ```
 
 Na Mac ne instaliraš ni Go ni Laravel CLI. Komande okvira idu kroz kontejner, npr. `docker compose -f infra/compose.yaml --profile api run --rm api go run . route:list`.

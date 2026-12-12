@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f infra/compose.yaml --env-file $(if $(wildcard infra/.env),infra/.env,infra/.env.example)
 
-.PHONY: help up down logs migrate migrate-fresh migrate-new psql api api-test web web-install web-build
+.PHONY: help up down logs migrate migrate-fresh migrate-new psql api api-image release api-test web web-install web-build
 
 help:            ## Spisak komandi
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -9,7 +9,7 @@ up:              ## Podigni bazu, S3 i TiTiler
 	$(COMPOSE) up -d --build --wait postgres s3 titiler
 
 down:            ## Zaustavi sve servise
-	$(COMPOSE) down
+	$(COMPOSE) --profile api --profile release down
 
 logs:            ## Prati logove
 	$(COMPOSE) logs -f
@@ -29,6 +29,15 @@ psql:            ## Konzola baze
 
 api:             ## API (http://localhost:8000) i radnik reda u kontejnerima
 	$(COMPOSE) --profile api up api worker
+
+api-image:       ## Izgradi produkcijski image API-ja za linux/arm64 i linux/amd64
+	docker buildx build --platform linux/arm64 -f api/Dockerfile api
+	docker buildx build --platform linux/amd64 -f api/Dockerfile api
+
+release:         ## Pokreni produkcijski image (API na http://localhost:8090 i radnik) uz migracije
+	$(COMPOSE) --profile release build api-release
+	$(COMPOSE) --profile release run --rm api-release migrate --force
+	$(COMPOSE) --profile release up -d --wait api-release worker-release
 
 api-test:        ## Testovi API-ja (go test) u kontejneru
 	$(COMPOSE) --profile api run --rm api go test ./...

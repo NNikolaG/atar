@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+storage/logs/*
+storage/app/*
+storage/framework/*
+/app
+.git
+.agents
+*.md

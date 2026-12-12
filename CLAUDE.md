@@ -35,6 +35,7 @@ make migrate   # primeni migracije iz api/database/migrations
 make psql      # konzola baze
 make api       # API na http://localhost:8000
 make api-test  # testovi API-ja
+make release   # produkcijski image API-ja lokalno (http://localhost:8090)
 make web       # Angular dev server na http://localhost:4200
 make down      # zaustavi sve
 ```
