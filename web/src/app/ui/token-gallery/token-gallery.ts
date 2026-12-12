@@ -18,6 +18,8 @@ export class TokenGallery {
       samples: [
         { label: 'Pozadina', token: '--atar-canvas' },
         { label: 'Površina', token: '--atar-surface' },
+        { label: 'Podaci uz naslov reda', token: '--atar-metadata' },
+        { label: 'Tanki razdelnik', token: '--atar-hairline' },
         { label: 'Razdelnik', token: '--atar-divider' },
         { label: 'Ivica kontrole', token: '--atar-outline' },
         { label: 'Ivica pri prelasku pokazivačem', token: '--atar-outline-hover' },

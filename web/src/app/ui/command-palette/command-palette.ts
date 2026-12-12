@@ -3,12 +3,14 @@ import { Listbox, Option } from '@angular/aria/listbox';
 import {
   afterRenderEffect, Component, computed, ElementRef, input, output, signal, viewChild,
 } from '@angular/core';
-import { normalizeSearch } from '../normalize-search';
+import { Icon } from '../icon';
+import { searchMatcher } from '../normalize-search';
 import { isModifierShortcut, modifierLabel } from '../shortcut';
 
 export interface Command {
   readonly value: string;
   readonly label: string;
+  readonly detail?: string;
   /** Naslov grupe; komande bez grupe prikazuju se bez naslova. */
   readonly group?: string;
   /** SVG putanja ikone u okviru 16 × 16. */
@@ -34,7 +36,7 @@ export function groupCommands(commands: readonly Command[]): CommandGroup[] {
 
 @Component({
   selector: 'atar-command-palette',
-  imports: [Combobox, ComboboxPopup, ComboboxWidget, Listbox, Option],
+  imports: [Icon, Combobox, ComboboxPopup, ComboboxWidget, Listbox, Option],
   templateUrl: './command-palette.html',
   styleUrl: './command-palette.scss',
   host: { '(document:keydown)': 'shortcut($event)' },
@@ -47,8 +49,8 @@ export class CommandPalette {
   protected readonly query = signal('');
   protected readonly shortcutLabel = modifierLabel() + 'K';
   protected readonly matches = computed(() => {
-    const term = normalizeSearch(this.query());
-    return this.commands().filter(command => normalizeSearch(command.label).includes(term));
+    const matches = searchMatcher(this.query());
+    return this.commands().filter(({ label, detail }) => matches(detail ? label + ' ' + detail : label));
   });
   protected readonly groups = computed(() => groupCommands(this.matches()));
 

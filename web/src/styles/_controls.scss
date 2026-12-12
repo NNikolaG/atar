@@ -40,14 +40,14 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:enabled:hover { background: var(--atar-button-hover); }
+    &:is(:enabled, :any-link):hover { background: var(--atar-button-hover); }
   }
   @media (prefers-reduced-motion: no-preference) {
     &:not(:focus-visible) { transition: transform var(--atar-motion-feedback); }
-    &:enabled:active:not(:focus-visible) { transform: scale(.97); }
+    &:is(:enabled, :any-link):active:not(:focus-visible) { transform: scale(.97); }
   }
   &:focus-visible { transition: none; }
-  &:enabled:active { background: var(--atar-button-pressed); }
+  &:is(:enabled, :any-link):active { background: var(--atar-button-pressed); }
 }
 
 .atar-select {
@@ -66,6 +66,9 @@
   &::placeholder { color: var(--atar-text-muted); opacity: 1; }
   &[aria-invalid='true'], &:not([aria-invalid='false']):user-invalid { border-color: var(--atar-error); }
 }
+
+/* Mesto za dugme „Prikaži lozinku” (atar-password-field) unutar okvira polja. */
+atar-password-field > .atar-input { padding-inline-end: var(--atar-control-height); }
 
 .atar-field {
   display: grid;

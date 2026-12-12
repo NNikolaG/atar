@@ -1,0 +1,24 @@
+import { Component, input } from '@angular/core';
+
+const paths = {
+  search: 'M11.5 6.75a4.75 4.75 0 1 1-9.5 0 4.75 4.75 0 0 1 9.5 0ZM10.25 10.25 14 14',
+  warning: 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM8 5v3.5M8 11h.01',
+  back: 'M14 8H2m5-5L2 8l5 5',
+  next: 'm6 4 4 4-4 4',
+  close: 'm4 4 8 8m0-8-8 8',
+  list: 'M5.5 4H14M5.5 8H14M5.5 12H14M2 4h.25M2 8h.25M2 12h.25',
+  leftPanel: 'M3.5 2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM6 2v12',
+  rightPanel: 'M3.5 2h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM10 2v12',
+} as const;
+
+/** Dekorativna ikona. Pristupačan naziv pripada kontroli koja je sadrži. */
+@Component({
+  selector: 'atar-icon',
+  host: { class: 'atar-icon', 'aria-hidden': 'true' },
+  template: '<svg viewBox="0 0 16 16" width="100%" height="100%"><path [attr.d]="paths[name()]"/></svg>',
+  styles: ':host { display: inline-flex; }',
+})
+export class Icon {
+  readonly name = input.required<keyof typeof paths>();
+  protected readonly paths = paths;
+}

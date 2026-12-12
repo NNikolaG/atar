@@ -1,32 +1,31 @@
-import { Component, computed, inject } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, viewChildren } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { Select } from '../../ui/select/select';
+import { Icon } from '../../ui/icon';
 import { alerts, parcels } from '../../core/preview-data';
+import { Workspace } from '../../core/shell/workspace';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
 import { HectaresPipe } from '../../ui/hectares';
 
 @Component({
   selector: 'atar-alerts',
-  imports: [RouterLink, HectaresPipe, PageToolbarContent],
+  imports: [Select, Icon, RouterLink, HectaresPipe, PageToolbarContent],
   template: `
     <ng-template atarPageToolbar>
       <h1>Upozorenja</h1>
-      @if (parcel(); as filtered) {
-        <span class="atar-chip">{{ filtered.name }}
-          <a class="atar-button" data-icon-only data-variant="ghost" routerLink="/app/alerts"
-            [attr.aria-label]="'Ukloni filter ' + filtered.name">
-            <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6"/></svg>
-          </a>
-        </span>
-      }
+      <atar-select class="compact" label="Parcela" [options]="options"
+        [value]="parcel()?.id ?? 'all'" (valueChange)="filterBy($event)" />
     </ng-template>
     <ul>
       @for (item of items(); track item.id) {
         <li>
-          <a class="atar-list-item" routerLink="/app/parcels" [queryParams]="{id: item.parcel.id}">
+          <a #row class="atar-list-item" [state]="{sourceAlert: item.id}" routerLink="/app/parcels" [queryParams]="{id: item.parcel.id, day: item.day}">
+            <atar-icon name="warning" />
             <span class="title">{{ item.title }}</span>
-            <span class="meta">@if (!parcel()) { {{ item.parcel.name }} · }{{ item.location }} · {{ item.area | hectares }}</span>
+            <span class="meta">@if (!parcel()) { {{ item.parcel.name }} · }{{ item.location }}</span>
+            <span class="area">{{ item.area | hectares }}</span>
             <span class="day">{{ item.day }}. okt</span>
           </a>
         </li>
@@ -37,22 +36,63 @@ import { HectaresPipe } from '../../ui/hectares';
   `,
   styles: `
     h1 { margin: 0; font: var(--atar-panel-title); }
-    ul { margin: 0; padding: 0; list-style: none; }
-    li + li { border-block-start: 1px solid var(--atar-divider); }
-    a.atar-list-item { text-decoration: none; gap: var(--atar-gap-stack); padding-block: var(--atar-gap-control); }
-    .title { flex: none; }
-    .meta { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--atar-text-muted); }
-    .day { margin-inline-start: auto; flex: none; color: var(--atar-text-muted); font-variant-numeric: tabular-nums; }
+    :host { display: block; container-type: inline-size; }
+    atar-select { margin-inline-start: var(--atar-gap-inline); }
+    ul {
+      display: grid;
+      grid-template-columns: auto auto 1fr auto auto;
+      column-gap: var(--atar-gap-control);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li, a.atar-list-item {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: subgrid;
+      column-gap: inherit;
+    }
+    li + li { border-block-start: 1px solid var(--atar-hairline); }
+    a.atar-list-item {
+      text-decoration: none;
+      padding-block: var(--atar-gap-control);
+      row-gap: var(--atar-gap-tight);
+    }
+    li atar-icon { color: var(--atar-warning); }
+    .meta, .area, .day { color: var(--atar-metadata); font: var(--atar-caption); }
+    .area, .day { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .day { padding-inline-start: var(--atar-gap-control); }
     .empty { padding: var(--atar-gap-control) var(--atar-gap-inline); }
-    @media (max-width: 35rem) {
-      a.atar-list-item { flex-wrap: wrap; row-gap: 0; }
-      .meta { order: 1; flex-basis: 100%; }
+    @container (max-width: 40rem) {
+      ul { grid-template-columns: auto 1fr auto; column-gap: var(--atar-gap-inline); }
+      .meta { grid-area: 2 / 2; }
+      .area { grid-area: 2 / 3; }
+      .day { padding: 0; }
     }
   `,
 })
 export class Alerts {
+  private readonly router = inject(Router);
+  protected readonly options = [
+    { value: 'all', label: 'Sve parcele' },
+    ...parcels.map(({ id, name }) => ({ value: id, label: name })),
+  ];
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
   private readonly filter = computed(() => this.params()?.get('parcel'));
   protected readonly parcel = computed(() => parcels.find(parcel => parcel.id === this.filter()));
-  protected readonly items = computed(() => alerts.filter(a => !this.filter() || a.parcel.id === this.filter()));
+  protected readonly items = computed(() => alerts.filter(a => !this.parcel() || a.parcel === this.parcel()));
+
+  private readonly rows = viewChildren<ElementRef<HTMLAnchorElement>>('row');
+
+  constructor() {
+    const workspace = inject(Workspace);
+    afterNextRender(() => {
+      const index = this.items().findIndex(item => item.id === workspace.sourceAlert());
+      this.rows()[index]?.nativeElement.focus();
+    });
+  }
+
+  protected filterBy(value: string) {
+    void this.router.navigate(['/app/alerts'], { queryParams: { parcel: value === 'all' ? null : value } });
+  }
 }

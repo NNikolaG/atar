@@ -5,10 +5,12 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { Icon } from '../../ui/icon';
 import { alerts } from '../../core/preview-data';
+import { Workspace } from '../../core/shell/workspace';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
 import { HectaresPipe } from '../../ui/hectares';
-import { normalizeSearch } from '../../ui/normalize-search';
+import { searchMatcher } from '../../ui/normalize-search';
 import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryDraft } from './boundary';
 import { BoundaryEditor } from './boundary-editor';
@@ -19,7 +21,7 @@ type Panel = 'list' | 'details';
 
 @Component({
   selector: 'atar-parcels',
-  imports: [NgTemplateOutlet, RouterLink, ParcelMap, ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent],
+  imports: [Icon, NgTemplateOutlet, RouterLink, ParcelMap, ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent],
   templateUrl: './parcels.html',
   styleUrl: './parcels.scss',
 })
@@ -35,17 +37,21 @@ export class Parcels {
   protected readonly edited = computed(() => this.selected().boundary !== this.alert()?.parcel.boundary);
   protected readonly compact = signal(false);
   protected readonly panel = signal<Panel | null>(null);
-  protected readonly showList = signal(true);
-  protected readonly showDetails = signal(true);
+  protected readonly workspace = inject(Workspace);
+  protected readonly showList = this.workspace.showList;
+  protected readonly showDetails = this.workspace.showDetails;
   protected readonly days = [6, 9, 12, 15, 18, 21];
-  protected readonly index = signal(this.days.length - 1);
+  protected readonly index = linkedSignal(() => {
+    const index = this.days.indexOf(Number(this.params()?.get('day')));
+    return index < 0 ? this.days.length - 1 : index;
+  });
   protected readonly day = computed(() => this.days[this.index()]);
   protected readonly visibleAlerts = computed(() => alerts.filter(a => a.day <= this.day()));
   protected readonly changeIds = computed(() => this.visibleAlerts().map(a => a.parcel.id));
-  protected readonly query = linkedSignal({ source: this.params, computation: () => '' });
+  protected readonly query = this.workspace.search;
   protected readonly results = computed(() => {
-    const term = normalizeSearch(this.query());
-    return this.parcels().filter(p => normalizeSearch([p.name, p.place, p.type].join(' ')).includes(term));
+    const matches = searchMatcher(this.query());
+    return this.parcels().filter(p => matches([p.name, p.place, p.type].join(' ')));
   });
   protected readonly selected = computed(() => this.parcels().find(p => p.id === this.params()?.get('id')) ?? this.parcels()[0]);
   protected readonly alert = computed(() => this.visibleAlerts().find(a => a.parcel.id === this.selected().id));
@@ -98,8 +104,15 @@ export class Parcels {
     this.query.set('');
   }
 
+  protected selectDate(index: number) {
+    this.index.set(index);
+    void this.router.navigate([], {
+      queryParams: { day: this.days[index] }, queryParamsHandling: 'merge', replaceUrl: true,
+    });
+  }
+
   protected pick(id: string) {
     this.query.set('');
-    void this.router.navigate(['/app/parcels'], { queryParams: { id } });
+    void this.router.navigate(['/app/parcels'], { queryParams: { id }, queryParamsHandling: 'merge' });
   }
 }

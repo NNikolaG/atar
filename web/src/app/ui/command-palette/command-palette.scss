@@ -11,10 +11,19 @@ dialog {
   margin-block-start: min(16dvh, var(--atar-command-width));
   max-block-size: 80dvh;
   box-shadow: var(--atar-popup-shadow);
+  border-color: var(--atar-divider);
+  overscroll-behavior: contain;
+  @media (prefers-reduced-motion: no-preference) {
+    &[open] {
+      transition: opacity var(--atar-motion-feedback), transform var(--atar-motion-feedback);
+      @starting-style { opacity: 0; transform: translateY(calc(-1 * var(--atar-gap-tight))); }
+    }
+  }
 }
 
 .search {
-  border-block-end: 1px solid var(--atar-divider);
+  border-block-end: 1px solid var(--atar-hairline);
+  > atar-icon { margin-inline-start: var(--atar-gap-inline); color: var(--atar-metadata); }
   padding: var(--atar-gap-inline);
 }
 
@@ -25,7 +34,7 @@ input {
   background: transparent;
   color: inherit;
   font: var(--atar-body);
-  padding: var(--atar-gap-tight) var(--atar-gap-inline);
+  padding: var(--atar-gap-tight) 0;
   border-radius: var(--atar-control-radius);
   &::placeholder { color: var(--atar-text-muted); }
   /* Jedino polje u modalnom dijalogu: fokus pokazuju kursor i aktivna stavka, kao u paleti komandi. */
@@ -33,12 +42,14 @@ input {
 }
 
 .search button { padding-inline: var(--atar-gap-tight); }
-:host > button kbd { margin-inline-start: var(--atar-gap-tight); }
+:host > button kbd { background: transparent; box-shadow: none; }
 
 [ngListbox]:not(:empty) {
   padding: var(--atar-gap-tight);
   max-block-size: 55dvh;
   overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: var(--atar-gap-tight);
 }
 
 .group {
@@ -55,11 +66,21 @@ input {
   border-radius: var(--atar-control-radius);
   cursor: pointer;
 
-  svg { color: var(--atar-text-muted); }
+  svg, small { color: var(--atar-metadata); }
+  small { font: var(--atar-caption); }
+  @media (max-width: 30rem) {
+    &:has(small) {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      row-gap: 0;
+      small { grid-area: 2 / 2; }
+    }
+  }
   span { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  kbd { visibility: hidden; }
+  kbd { visibility: hidden; background: transparent; border: 0; box-shadow: none; }
+  @media (pointer: coarse) { kbd { display: none; } }
   &[data-active='true'] {
-    background: var(--atar-hover);
+    background: var(--atar-row-selected);
     kbd { visibility: visible; }
   }
   @media (hover: hover) and (pointer: fine) {
@@ -74,7 +95,7 @@ p {
   &:not(:empty) { padding: var(--atar-gap-stack); }
 }
 
-@media (max-width: 23rem) {
+@media (max-width: 35rem) {
   :host > button {
     inline-size: var(--atar-control-height);
     padding: 0;

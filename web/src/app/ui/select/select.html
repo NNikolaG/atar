@@ -8,7 +8,8 @@
   </button>
 </div>
 
-<ng-template [cdkConnectedOverlay]="{origin: trigger.element, usePopover: 'inline', matchWidth: true}"
+<ng-template [cdkConnectedOverlay]="{origin: trigger.element, usePopover: 'inline', push: true,
+    width: 'max-content', minWidth: expanded() ? trigger.element.offsetWidth : 0}"
   [cdkConnectedOverlayOpen]="expanded()" (overlayOutsideClick)="expanded.set(false)">
   <ng-template ngComboboxPopup [combobox]="trigger">
     <div ngListbox ngComboboxWidget #list="ngListbox" focusMode="activedescendant"

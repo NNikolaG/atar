@@ -38,6 +38,19 @@ describe('CommandPalette', () => {
     expect(root.querySelectorAll('[role="option"]')).toHaveLength(2);
   });
 
+  it('matches words across the name and detail in either order', async () => {
+    const { fixture, root, search } = await setup();
+    fixture.componentRef.setInput('commands', [
+      { value: 'forest', label: 'Crni bor', detail: 'Šuma · Kolašin' },
+      { value: 'meadow', label: 'Gornja livada', detail: 'Livada · Kolašin' },
+    ]);
+    await search('kolasin   CRNI suma');
+    expect(root.querySelectorAll('[role="option"]')).toHaveLength(1);
+    expect(root.querySelector('small')?.textContent).toContain('Šuma');
+    await search('livada bor');
+    expect(root.querySelectorAll('[role="option"]')).toHaveLength(0);
+  });
+
   it('respects an already open dialog and ignores modified shortcuts', async () => {
     const { dialog } = await setup();
     dialog.showModal = vi.fn(() => { dialog.open = true; });

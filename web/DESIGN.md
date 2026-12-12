@@ -8,9 +8,25 @@ Ruta `/app` otvara `/app/parcels`. Okvir u `core/shell` ostaje prikazan dok Angu
 
 Zaglavlje ima jedan red, kao kod Linear-a i Notion-a. Stranica u njega ubacuje svoje kontrole kroz `ng-template atarPageToolbar` (`core/shell/page-toolbar.ts`), pa nema drugi red sa alatima. Desno su komande. Ono što se retko menja ne stoji u zaglavlju: tema i dizajn sistem su u meniju radnog prostora (dugme „Atar” na vrhu navigacije) i u paleti komandi. Oznaka probnih podataka je u dnu navigacije.
 
-Pravilo protiv šuma: podatak se prikazuje jednom, na mestu gde se koristi. Naziv parcele je u zaglavlju, pa ga panel detalja ne ponavlja; na uskom ekranu ga nosi naslov dijaloga. Broj uz stavku navigacije stoji samo kad nešto čeka korisnika (upozorenja), ne kao ukupan broj. Retke radnje („Uredi granicu”) su tiha dugmad, ne glavni element panela. Vremenska traka nema opisni tekst ni strelice; strelice se pojavljuju samo na niskom ekranu, gde datumi ispod klizača ne staju. Upozorenja su lista redova u kojoj je ceo red link, a filter po parceli je čip u zaglavlju. Izabrana tema se čuva u `localStorage` pod ključem `atar-theme`. Skript u `index.html` je primenjuje pre prvog crtanja, da stranica ne trepne.
+Pravilo protiv šuma: podatak se prikazuje jednom, na mestu gde se koristi. Naziv parcele je u zaglavlju, pa ga panel detalja ne ponavlja; na uskom ekranu ga nosi naslov dijaloga. Broj uz stavku navigacije stoji samo kad nešto čeka korisnika (upozorenja), ne kao ukupan broj. Retke radnje („Uredi granicu”) su tiha dugmad, ne glavni element panela. Vremenska traka nema opisni tekst ni strelice; strelice se pojavljuju samo na niskom ekranu, gde datumi ispod klizača ne staju. Upozorenja su lista redova u kojoj je ceo red link, a filter po parceli je kompaktni Angular Aria birač uz naslov. Raspored redova zavisi od širine liste, uključujući prostor koji zauzima otvorena navigacija. Izabrana tema se čuva u `localStorage` pod ključem `atar-theme`. Skript u `index.html` je primenjuje pre prvog crtanja, da stranica ne trepne.
 
-Na `/app/parcels?id=forest` parametar `id` bira parcelu. Pretraga privremeno sužava prikaz, a promena parametara poništava pretragu. Link iz detalja vodi na `/app/alerts?parcel=forest`. Bez parametra prikazana su sva upozorenja. Paleta komandi nudi stranice i pojedinačne parcele. Dugme „Komande” prikazuje prečicu za platformu (⌘K na Apple uređajima, Ctrl K na ostalim), a na dodirnim ekranima je skriva. Površine se prikazuju kroz `HectaresPipe` iz `ui/hectares.ts`: decimalni zarez, nedeljiv razmak pred „ha” i četiri decimale ispod 0,1 ha. Pretraga parcela ima ikonu, a Escape je prazni pre nego što zatvori dijalog.
+Na `/app/parcels?id=forest` parametar `id` bira parcelu. Pretraga privremeno sužava prikaz, a promena parcele poništava pretragu. Spisak i paleta koriste istu pretragu po rečima. Link iz detalja vodi na `/app/alerts?parcel=forest`. Bez parametra prikazana su sva upozorenja. Paleta komandi nudi stranice i pojedinačne parcele. Dugme „Komande” prikazuje prečicu za platformu (⌘K na Apple uređajima, Ctrl K na ostalim), a na dodirnim ekranima je skriva. Površine se prikazuju kroz `HectaresPipe` iz `ui/hectares.ts`: decimalni zarez, nedeljiv razmak pred „ha” i četiri decimale ispod 0,1 ha. Pretraga parcela ima ikonu, a Escape je prazni pre nego što zatvori dijalog.
+
+### Kontinuitet između ekrana
+
+Bočna navigacija i komande „Parcele” i „Upozorenja” vraćaju poslednji prikaz svakog odeljka. Adresa čuva izbor parcele i datum mape, odnosno filter upozorenja. Okvir aplikacije pamti pretragu i otvorene bočne panele do izlaska iz radnog prostora ili ponovnog učitavanja. Direktan link ima prednost.
+
+Kada korisnik otvori mapu iz upozorenja, strelica u zaglavlju vodi nazad na isti spisak i vraća fokus na otvoreni red. Promena datuma zadržava tu vezu. Izbor druge parcele ili promena filtera je uklanja. Na uskom ekranu dugmad za spisak i detalje prikazuju samo ikone i zadržavaju pristupačne nazive.
+
+### Hijerarhija u radnom prostoru
+
+U zaglavlju strelica razdvaja spisak parcela i naziv izabrane parcele kada ima prostora. Prečica za komande je deo dugmeta. U spiskovima naziv zadržava osnovnu boju teksta. Za mesto, površinu i datum služi `--atar-metadata`, a za tanke linije između redova `--atar-hairline`. Fokus ostaje zaseban i koristi `--atar-focus`.
+
+Upozorenje je link u jednom redu sa ikonom u boji upozorenja. Na uskim ekranima mesto i površina prelaze u drugi red. U detaljima parcele ista ikona označava vezu do filtriranog spiska.
+
+Paleta komandi prikazuje tip zemljišta i mesto uz naziv parcele. Pretraga traži sve unete reči u nazivu i dopunskim podacima, bez obzira na redosled i dijakritike. Enter bira aktivan rezultat. Otvoren dijalog blokira prečicu za navigaciju u pozadini. Klik izvan palete ili mobilnog panela zatvara ga, kao i Escape.
+
+Za zajedničke ikone koristi se `atar-icon` iz `ui/icon.ts` sa putanjama u koordinatnom sistemu 16 × 16. Ikone su dekorativne, a pristupačan naziv nosi kontrola. Otvaranje palete koristi `--atar-motion-feedback`, a mobilni paneli `--atar-motion-panel`. Uz smanjeno kretanje prikazuju se odmah.
 
 ## Mapa parcela
 
@@ -18,7 +34,7 @@ Mapa zauzima slobodan prostor između zaglavlja aplikacije i vremenske trake. Gl
 
 Komanda „Slojevi” otvara nativni `details`. Escape sklapa kontrole i vraća fokus na naslov. Prikaz izabrane parcele i pregled svih parcela prilagođavaju se promeni dimenzija mape. Posle ručnog pomeranja ili zumiranja korisnik može da vrati automatsko kadriranje komandom „Centriraj parcelu”.
 
-Vremenska traka koristi nativni klizač, dugmad za susedne datume i direktan izbor dana. Na krajevima opsega dugmad zadržavaju fokus. Izabrani dan je uključen u pregled. Mapa i detalji prikazuju probne promene do tog datuma. Vremenska traka ne menja uličnu podlogu. Početni izbor je poslednji probni datum.
+Vremenska traka koristi nativni klizač, dugmad za susedne datume i direktan izbor dana. Na krajevima opsega dugmad zadržavaju fokus. Izabrani dan je uključen u pregled. Mapa i detalji prikazuju probne promene do tog datuma. Vremenska traka ne menja uličnu podlogu. Link iz upozorenja otvara parcelu na dan promene (npr. `/app/parcels?id=meadow&day=18`). Bez važećeg dana bira se poslednji probni datum. Klizač menja parametar `day` bez dodavanja unosa u istoriju. Izbor druge parcele na mapi ili u spisku čuva datum. Ikona upozorenja uz površinu označava promene zabeležene do tog dana.
 
 `atar-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima skup `parcels` i izbor `selected`, a događaj `picked` vraća identifikator parcele. Spisak je dostupan i tastaturom. Izbor u spisku ili preko URL-a centrira mapu. Pretraga sužava spisak, dok pregled svih parcela obuhvata ceo skup.
 
@@ -89,7 +105,9 @@ Primer naziva parcele proverava nativne uslove `required` i `pattern` po izlasku
 
 Polje vezano kroz `[formField]` dobija direktivu `FieldFeedback` (`#x="atarField"`). Greška se prikazuje kad korisnik napusti polje ili pokuša slanje. Direktiva tada postavlja `aria-invalid`, a poruku iz `x.message()` vezuje kroz `aria-describedby` na element sa `x.errorId`. Stalno uputstvo uz polje se povezuje atributom `atarFieldHint`. Poruka stoji van elementa `label`, da ne postane deo imena polja. Pri neuspešnom slanju fokus prelazi na prvo polje sa greškom, i kad grešku vrati API.
 
-Dugme sa direktivom `[atarPasswordReveal]` privremeno prikazuje lozinku. Naziv „Prikaži lozinku” se ne menja, a stanje objavljuje `aria-pressed`.
+Polje za lozinku se umotava u `atar-password-field`, koji dodaje dugme `[atarPasswordReveal]` unutar okvira polja. Polje sa `[formField]`, `id` i `autocomplete` ostaje u šablonu obrasca. Dugme privremeno prikazuje lozinku. Naziv „Prikaži lozinku” se ne menja, a stanje objavljuje `aria-pressed`.
+
+Ekran naloga (`/app/account`) je jedna kolona širine `--atar-settings-width`. Odeljci (Profil, Lozinka, Uređaji) imaju naslov, po potrebi kratak opis i sadržaj, a deli ih tanka linija. Svaki odeljak ima svoje dugme za čuvanje.
 
 ## Filtriranje liste
 

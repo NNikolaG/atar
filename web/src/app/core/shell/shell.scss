@@ -32,7 +32,7 @@ a { text-decoration: none; }
   svg:first-child { color: var(--atar-action); }
   &[aria-expanded='true'] { background: var(--atar-pressed); }
 }
-.chevron { color: var(--atar-text-muted); }
+
 [ngMenu] {
   position: absolute;
   z-index: 1;
@@ -53,6 +53,8 @@ a { text-decoration: none; }
   }
 }
 
+nav a:not([aria-current]):not(:hover) { color: var(--atar-text-muted); }
+nav a svg, .chevron { color: var(--atar-metadata); }
 nav span { margin-inline-start: auto; font: var(--atar-code); color: var(--atar-text-muted); }
 footer {
   display: grid;
@@ -77,8 +79,8 @@ header {
   display: flex;
   align-items: center;
   gap: var(--atar-gap-inline);
-  min-block-size: calc(var(--atar-control-height) + 2 * var(--atar-gap-control));
-  border-block-end: 1px solid var(--atar-divider);
+  min-block-size: calc(var(--atar-control-height) + 2 * var(--atar-gap-inline));
+  border-block-end: 1px solid var(--atar-hairline);
   padding: var(--atar-gap-inline) var(--atar-gap-control);
 }
 atar-command-palette { margin-inline-start: auto; }
@@ -114,4 +116,13 @@ main {
     max-inline-size: none;
     min-block-size: 0;
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    transition: transform var(--atar-motion-panel);
+    @starting-style { transform: translateX(calc(-1 * var(--atar-gap-panel))); }
+  }
+  .chevron { transition: transform var(--atar-motion-feedback); }
+  .brand[aria-expanded='true'] .chevron { transform: rotate(180deg); }
 }

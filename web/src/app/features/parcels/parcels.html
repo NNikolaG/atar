@@ -1,19 +1,22 @@
 @let current = selected();
 <ng-template atarPageToolbar><div class="bar">
-  <button class="atar-button" type="button" data-variant="ghost" (click)="toggle('list')"
+  @if (workspace.sourceAlert()) {
+    <a class="atar-button" data-variant="ghost" data-icon-only [routerLink]="workspace.inbox()"
+      aria-label="Nazad na upozorenja" title="Nazad na upozorenja">
+      <atar-icon name="back" />
+    </a>
+  }
+  <button class="atar-button" type="button" data-variant="ghost" (click)="toggle('list')" aria-label="Parcele"
     [attr.aria-haspopup]="compact() ? 'dialog' : null" [attr.aria-expanded]="compact() ? null : showList()"
     [attr.aria-controls]="compact() || !showList() ? null : 'parcel-list'">
-    <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M5 4h9M5 8h9M5 12h9M2 4h.2M2 8h.2M2 12h.2"/>
-    </svg> Parcele
+    <atar-icon name="list" /> <span>Parcele</span>
   </button>
-  <h1>{{ current.name }}</h1>
+  <atar-icon name="next" class="breadcrumb" />
+  <h1 [title]="selected().name">{{ selected().name }}</h1>
   <button class="atar-button" type="button" data-variant="ghost" aria-label="Detalji parcele"
     [attr.aria-haspopup]="compact() ? 'dialog' : null" [attr.aria-expanded]="compact() ? null : showDetails()"
     [attr.aria-controls]="compact() || !showDetails() ? null : 'parcel-details'" (click)="toggle('details')">
-    <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
-      <rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M10 2v12"/>
-    </svg> <span>Detalji</span>
+    <atar-icon name="rightPanel" /> <span>Detalji</span>
   </button>
 </div></ng-template>
 <div class="content">
@@ -27,7 +30,7 @@
     @if (draft(); as edit) {
       <atar-boundary-editor [draft]="edit" (confirmed)="confirm()" (cancelled)="draft.set(null)" />
     } @else {
-      <atar-parcel-timeline [days]="days" [(index)]="index" />
+      <atar-parcel-timeline [days]="days" [index]="index()" (indexChange)="selectDate($event)" />
     }
   </div>
   @if (!compact() && showDetails()) {
@@ -35,7 +38,7 @@
   }
 </div>
 
-<dialog class="atar-dialog" #sheet [attr.aria-label]="panel() === 'list' ? 'Parcele' : current.name"
+<dialog closedby="any" class="atar-dialog" #sheet [attr.aria-label]="panel() === 'list' ? 'Parcele' : current.name"
   (close)="panel.set(null)">
   <div class="sheet-heading atar-inline">
     <strong>{{ panel() === 'list' ? 'Parcele' : current.name }}</strong>
@@ -46,20 +49,23 @@
 
 <ng-template #list>
   <div class="search">
-    <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
-      <circle cx="6.7" cy="6.7" r="4.7"/><path d="m10.2 10.2 4 4"/>
-    </svg>
+    <atar-icon name="search" />
     <input type="search" class="atar-input" aria-label="Pretraži parcele" placeholder="Naziv, mesto ili tip"
       autocomplete="off" spellcheck="false" #search [value]="query()" (input)="query.set(search.value)"
       (keydown.escape)="clearSearch($event)">
   </div>
   <nav aria-label="Izbor parcele">
     @for (parcel of results(); track parcel.id) {
-      <a class="atar-list-item" [routerLink]="[]" [queryParams]="{id: parcel.id}" (click)="sheet.open && sheet.close()"
+      <a class="atar-list-item" [routerLink]="[]" [queryParams]="{id: parcel.id}" queryParamsHandling="merge" (click)="sheet.open && sheet.close()"
         [attr.aria-current]="parcel === current ? 'page' : null">
         <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="parcel.outline"/></svg>
         <div>{{ parcel.name }}<span class="atar-caption">{{ parcel.type }} · {{ parcel.place }}</span></div>
-        <span class="area">{{ parcel.area | hectares }}</span>
+        <span class="area atar-inline">
+          @if (changeIds().includes(parcel.id)) {
+            <span role="img" aria-label="Ima upozorenja" title="Ima upozorenja"><atar-icon name="warning" /></span>
+          }
+          {{ parcel.area | hectares }}
+        </span>
       </a>
     } @empty {
       <div class="atar-empty">
@@ -87,9 +93,11 @@
     <hr class="atar-separator">
     <strong>Do {{ day() }}. oktobra</strong>
     @if (alert(); as item) {
-      <a class="notice atar-alert" data-tone="warning" routerLink="/app/alerts" [queryParams]="{parcel: current.id}">
-        <strong>{{ item.title }} <span aria-hidden="true">→</span></strong>
-        <span>{{ item.location }} · {{ item.area | hectares }}</span>
+      <a class="notice atar-list-item" routerLink="/app/alerts" [queryParams]="{parcel: current.id}">
+        <atar-icon name="warning" />
+        <span>{{ item.title }}</span>
+        <atar-icon name="next" />
+        <span class="atar-caption">{{ item.location }} · {{ item.area | hectares }}</span>
         <span class="atar-caption">{{ item.day }}. oktobar</span>
         @if (edited()) { <span class="atar-caption">Upozorenje se odnosi na prethodnu granicu.</span> }
       </a>

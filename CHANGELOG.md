@@ -6,6 +6,14 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Navigacija i paleta komandi vraćaju poslednju parcelu, datum, pretragu, bočne panele i filter upozorenja tokom rada u aplikaciji. Sa mape otvorene iz upozorenja strelica vraća fokus na isti red.
+
+- Upozorenja se filtriraju po parceli u zaglavlju i otvaraju mapu na dan promene. Ispravljen je prazan prikaz pri prelasku na mapu. Izabrani datum ostaje u adresi, a spisak parcela označava upozorenja do tog dana i pretražuje se kao paleta komandi.
+
+- Paleta komandi pronalazi parcele po nazivu, mestu i tipu zemljišta u bilo kom redosledu. Paleta i mobilni paneli se zatvaraju i klikom izvan njih. Usklađene su ikone i prelazi u obe teme.
+
+- Zbijenije zaglavlje i spisak parcela u obe teme. Upozorenja imaju poravnate datume i površine, a u detaljima parcele obeležava ih ikona uz naslov.
+
 - Manje ponavljanja na ekranu: naziv parcele se ne ponavlja u detaljima, „Praćenje” je jedno od svojstava, „Uredi granicu” je tiho dugme, a vremenska traka nema dodatni opis i strelice. Navigacija prikazuje broj samo uz upozorenja. Upozorenja su pregledna lista u kojoj ceo red otvara parcelu, a filter po parceli je oznaka u zaglavlju koja se uklanja jednim klikom.
 
 - Aplikacija ima jedno zaglavlje umesto dva reda alata: dugmad stranice (Parcele, naziv, Detalji) stoje u njemu, uz komande. Izbor teme i link ka dizajn sistemu premešteni su u meni „Atar” na vrhu navigacije i u paletu komandi, a oznaka probnih podataka u dno navigacije. Navigacija se otvara i zatvara prečicom ⌘\ ili Ctrl \. Izabrana tema se pamti i posle osvežavanja stranice.
@@ -17,6 +25,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 - Izabrani redovi u listama i navigaciji imaju neutralnu pozadinu, bez leve linije, zaobljenih uglova i podebljanja, pa se tekst ne pomera pri izboru.
 
 ### Dodato
+
+- Ekran „Nalog” (meni „Atar” ili paleta komandi): izmena imena, stanje potvrde emaila, promena lozinke uz odjavu sa ostalih uređaja i lista uređaja na kojima je nalog prijavljen (pregledač i sistem, npr. „Chrome na macOS-u”), sa odjavom pojedinačnog ili svih ostalih.
 
 - Prijava, novi nalog, zaboravljena lozinka, nova lozinka iz emaila i potvrda emaila. Aplikacija je dostupna samo prijavljenima. Posle prijave vraća korisnika na stranicu koju je otvorio. Sesija se produžava sama dok se aplikacija koristi, a kad istekne, korisnik se vraća na prijavu uz poruku. Meni „Atar” prikazuje email naloga i odjavu. Dok email nije potvrđen, navigacija podseća na potvrdu i nudi novi link.
 

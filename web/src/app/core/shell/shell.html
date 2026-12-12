@@ -27,6 +27,10 @@
         <div role="separator" class="atar-menu-separator"></div>
         <div role="group" [attr.aria-label]="user.email">
           <div class="atar-menu-label account" aria-hidden="true">{{ user.email }}</div>
+          <div ngMenuItem class="atar-menu-item" value="/app/account" searchTerm="Nalog">
+            <svg viewBox="0 0 16 16" class="atar-icon" aria-hidden="true"><path [attr.d]="accountIcon"/></svg>
+            Nalog
+          </div>
           <div ngMenuItem class="atar-menu-item" value="logout" searchTerm="Odjavi se">
             <svg viewBox="0 0 16 16" class="atar-icon" aria-hidden="true"><path [attr.d]="logoutIcon"/></svg>
             Odjavi se
@@ -37,7 +41,7 @@
   </div>
   <nav aria-label="Glavna navigacija">
     @for (link of links; track link.value) {
-      <a class="atar-list-item" [routerLink]="link.value" routerLinkActive="active"
+      <a class="atar-list-item" [routerLink]="workspace.destination(link.value)" routerLinkActive="active"
         ariaCurrentWhenActive="page" (click)="drawer.close()">
         <svg viewBox="0 0 16 16" class="atar-icon" aria-hidden="true"><path [attr.d]="link.path"/></svg>
         {{ link.label }} @if (link.count) { <span>{{ link.count }}</span> }
@@ -57,7 +61,7 @@
   </footer>
 </ng-template>
 <aside id="navigation"><ng-container [ngTemplateOutlet]="navigation" /></aside>
-<dialog #drawer aria-label="Navigacija" class="atar-dialog">
+<dialog closedby="any" #drawer aria-label="Navigacija" class="atar-dialog">
   <button class="atar-button" type="button" (click)="drawer.close()">Zatvori</button>
   <ng-container [ngTemplateOutlet]="navigation" />
 </dialog>
@@ -67,9 +71,7 @@
       [atarTooltip]="collapsed() ? 'Prikaži navigaciju' : 'Sakrij navigaciju'" [atarTooltipShortcut]="modifier + '\\'"
       aria-keyshortcuts="Control+Backslash Meta+Backslash"
       aria-controls="navigation" [attr.aria-expanded]="!collapsed()" (click)="collapsed.set(!collapsed())">
-      <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
-        <rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M6 2v12"/>
-      </svg>
+      <atar-icon name="leftPanel" />
     </button>
     <button class="atar-button mobile" type="button" aria-label="Otvori navigaciju" aria-haspopup="dialog"
       data-icon-only data-variant="ghost" (click)="drawer.showModal()">
