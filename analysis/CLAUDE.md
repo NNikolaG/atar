@@ -21,7 +21,7 @@ Pristup Copernicus Data Space: `cp .env.example .env`, pa upiši `CDSE_CLIENT_ID
 analysis/
 ├── src/atar_analysis/   # kod koji se ponovo koristi: učitavanje slučajeva, preuzimanje, indeksi, detektor, ocena
 ├── notebooks/           # istraživanje i grafici; logika se iz notebook-a seli u src/ čim se ponovi
-├── tests/               # pytest, bez mrežnih poziva (mali lokalni uzorci ili lažni podaci)
+├── tests/               # pytest, bez mrežnih poziva (mali lokalni uzorci u tests/fixtures/)
 └── cases/               # GeoJSON poznatih slučajeva: izvor, prozor u kom se promena desila, granica
 ```
 
@@ -36,6 +36,16 @@ Svaki slučaj je GeoJSON Feature sa poljima iz `atar_analysis.cases.Case`: `kind
 | `hansen-sample.geojson` | 40 gubitaka šume po razredima veličine (2018–2025) i 20 mirnih šuma | `uv run python -m atar_analysis.hansen` |
 
 Granica ne sme da bude nacrtana sa Sentinel-2, jer bi ocena merila samu sebe: EMS proizvodi sa Sentinel-2 se preskaču, a Hansen je iz Landsata. Sirovi podaci za skripte su u `data/raw/` (EMS proizvodi; Hansen `lossyear` pločice i granica Srbije iz geoBoundaries). Gustina krošnje (`treecover2000`, ~800 MB) se ne preuzima; čitaju se samo isečci sa servera.
+
+## Merenja (`data/samples/`)
+
+`uv run python -m atar_analysis.s2` za svaki spreman slučaj traži Sentinel-2 statistiku (NDVI, NBR, percentili, udeo validnih piksela, udeo SCL klasa) iz Statistical API-ja i piše `data/samples/s2.csv` u obliku `atar_analysis.sample.Sample`. Sirovi odgovori su po godini u `data/raw/statistics/s2/`, pa ponovno pokretanje ne troši kvotu; sa listom id-jeva radi samo njih (`s2-partial.csv`).
+
+Šta je izmereno na pravim zahtevima (12. 12. 2026), a nije jasno iz dokumentacije:
+- Geometrija ide u UTM 34N (`EPSG:32634`). U stepenima `resx: 10` znači 10 stepeni i slučaj postane jedan piksel.
+- Cena se množi brojem snimaka sa podacima (dan bez snimka se ne naplaćuje): ~0,033 PU po snimku za mali poligon sa 6 ulaznih kanala, ~0,08 PU za okvir od 6.000 piksela. Zato se meri najveći deo granice slučaja, a veliki poligoni na grubljoj mreži (do 128×128 piksela okvira).
+- `sampleCount` broji piksele okvira, a pikseli van poligona su u `noDataCount`; udeo validnih se računa prema broju piksela poligona.
+- SCL senka oblaka (3) i tamna površina (2) se ne maskiraju: prvi dan posle požara Gabrovnica je pola zgarišta bilo označeno kao senka. Prava senka oblaka ipak spušta NDVI, pa detektor gleda `scl_shadow`.
 
 ## Pravila
 
