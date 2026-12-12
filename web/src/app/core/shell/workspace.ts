@@ -14,6 +14,7 @@ export class Workspace {
   private readonly router = inject(Router);
   readonly map = signal(this.router.parseUrl('/app/parcels'));
   readonly inbox = signal(this.router.parseUrl('/app/alerts'));
+  readonly returnTo = signal(this.map());
   readonly showList = signal(true);
   readonly showDetails = signal(true);
   readonly search = signal('');
@@ -48,6 +49,7 @@ export class Workspace {
         this.map.set(this.router.createUrlTree(['/app/parcels'], {
           queryParams: { id, day: url.queryParamMap.get('day') },
         }));
+        this.returnTo.set(this.map());
       } else if (path === 'app/alerts') {
         const parcel = url.queryParamMap.get('parcel');
         if (parcel !== this.inbox().queryParamMap.get('parcel')) {
@@ -56,6 +58,7 @@ export class Workspace {
           this.preview.set(null);
         }
         this.inbox.set(this.router.createUrlTree(['/app/alerts'], { queryParams: { parcel } }));
+        this.returnTo.set(this.inbox());
       }
     });
   }

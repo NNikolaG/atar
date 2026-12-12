@@ -25,9 +25,9 @@
         <div role="separator" class="noro-menu-separator"></div>
         <div role="group" [attr.aria-label]="user.email">
           <div class="noro-menu-label account" aria-hidden="true">{{ user.email }}</div>
-          <div ngMenuItem class="noro-menu-item" value="/app/account" searchTerm="Nalog">
+          <div ngMenuItem class="noro-menu-item" value="/app/account" searchTerm="Podešavanja">
             <svg viewBox="0 0 16 16" class="noro-icon" aria-hidden="true"><path [attr.d]="accountIcon"/></svg>
-            Nalog
+            Podešavanja
           </div>
           <div ngMenuItem class="noro-menu-item" value="logout" searchTerm="Odjavi se">
             <svg viewBox="0 0 16 16" class="noro-icon" aria-hidden="true"><path [attr.d]="logoutIcon"/></svg>
@@ -40,7 +40,7 @@
   <nav aria-label="Glavna navigacija">
     @for (link of links(); track link.value) {
       <a class="noro-list-item" [routerLink]="workspace.destination(link.value)" routerLinkActive="active"
-        ariaCurrentWhenActive="page" (click)="drawer.close()">
+        ariaCurrentWhenActive="page" (click)="drawer.open && drawer.close()">
         <svg viewBox="0 0 16 16" class="noro-icon" aria-hidden="true"><path [attr.d]="link.path"/></svg>
         {{ link.label }} @if (link.count) { <span>{{ link.count }}</span> }
       </a>
@@ -51,7 +51,7 @@
       <div class="recent-heading noro-caption">Nedavne parcele</div>
       @for (item of recent(); track item.id) {
         <a class="noro-list-item" routerLink="/app/parcels" [queryParams]="{id: item.id, day: item.day}"
-          (click)="drawer.close()">
+          (click)="drawer.open && drawer.close()">
           <svg class="noro-icon" viewBox="0 0 100 100" aria-hidden="true">
             <path [attr.d]="item.outline" vector-effect="non-scaling-stroke" />
           </svg>
@@ -70,13 +70,17 @@
         </p>
       }
     }
-    @if (plan.current(); as item) {
-      <div class="plan">
-        <span>{{ item.name }}</span>
-        <span class="noro-caption">Praćene parcele · {{ item.parcels }}@if (item.parcelLimit !== null) { od {{ item.parcelLimit }} }</span>
-        @if (plan.expiry(); as date) { <span class="noro-caption">Važi do {{ date }}</span> }
-      </div>
-    }
+    <a class="plan noro-list-item" routerLink="/app/account/plan" routerLinkActive="active"
+      ariaCurrentWhenActive="page" (click)="drawer.open && drawer.close()">
+      <span>
+        @if (plan.current(); as item) {
+          {{ item.name }}
+          <span class="noro-caption">Praćene parcele · {{ item.parcels }}@if (item.parcelLimit !== null) { od {{ item.parcelLimit }} }</span>
+          @if (plan.expiry(); as date) { <span class="noro-caption">Važi do {{ date }}</span> }
+        } @else { Paket i potrošnja }
+      </span>
+      <noro-icon name="next" />
+    </a>
     <p class="sources noro-caption">
       Mesta: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
     </p>
@@ -85,7 +89,7 @@
 <aside id="navigation"><ng-container [ngTemplateOutlet]="navigation" /></aside>
 <dialog closedby="any" #drawer aria-label="Navigacija" class="noro-dialog">
   <button class="noro-button close" type="button" data-icon-only data-variant="ghost"
-    aria-label="Zatvori navigaciju" (click)="drawer.close()">
+    aria-label="Zatvori navigaciju" (click)="drawer.open && drawer.close()">
     <noro-icon name="close" />
   </button>
   <ng-container [ngTemplateOutlet]="navigation" />

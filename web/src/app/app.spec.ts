@@ -8,7 +8,8 @@ import type { User } from './core/auth/auth-api';
 import { PlanApi } from './core/billing/plan-api';
 import { ParcelsApi } from './core/parcels/parcels-api';
 import { sampleAlerts, sampleParcels } from './core/parcels/sample';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { Theme } from './core/theme';
 
 const user: User = {
   id: '0193b3a0-7c5e-7a10-9f2a-6c1d2e3f4a5b', name: 'Petar Petrović', email: 'petar@example.com',
@@ -100,6 +101,71 @@ describe('App', () => {
     expect(root.querySelector('noro-shell')).toBe(shell);
     expect(root.querySelectorAll('noro-alerts li')).toHaveLength(1);
     expect(root.querySelector('noro-alerts .title')?.textContent).toBe('Gubitak vegetacije');
+  });
+
+  it('shares usage across settings and returns to the selected map day or filtered inbox', async () => {
+    const load = vi.spyOn(TestBed.inject(PlanApi), 'plan');
+    const fixture = TestBed.createComponent(App);
+    const root: HTMLElement = fixture.nativeElement;
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+    for (const url of ['/app/parcels?id=meadow&day=2026-10-15', '/app/alerts?parcel=forest']) {
+      await router.navigateByUrl(url);
+      await fixture.whenStable();
+      root.querySelector<HTMLAnchorElement>('aside .plan')!.click();
+      await fixture.whenStable();
+      expect(router.url).toBe('/app/account/plan');
+      expect(root.querySelector('main [aria-current=page]')?.textContent).toBe('Paket');
+      expect(Array.from(root.querySelectorAll('meter'), meter => [meter.value, meter.max]))
+        .toEqual([[3, 10], [5, 50]]);
+      await router.navigateByUrl('/app/account/appearance');
+      await fixture.whenStable();
+      expect(root.querySelector('header a')?.getAttribute('href')).toBe(url);
+      root.querySelector<HTMLAnchorElement>('header a')!.click();
+      await fixture.whenStable();
+      expect(router.url).toBe(url);
+    }
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('applies the selected theme through the existing workspace preference', async () => {
+    const fixture = TestBed.createComponent(App);
+    const theme = TestBed.inject(Theme);
+    const initial = theme.value();
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/app/account/appearance');
+    await fixture.whenStable();
+    try {
+      for (const mode of ['dark', 'light', 'system']) {
+        fixture.nativeElement.querySelector('main input[value="' + mode + '"]').click();
+        await fixture.whenStable();
+        expect(theme.value()).toBe(mode);
+        expect(document.documentElement.dataset['theme']).toBe(mode === 'system' ? undefined : mode);
+      }
+    } finally {
+      theme.change(initial);
+    }
+  });
+
+  it('retries unavailable usage and shows unlimited plans without empty meters or expiry', async () => {
+    vi.spyOn(TestBed.inject(PlanApi), 'plan')
+      .mockReturnValueOnce(throwError(() => new Error('offline')))
+      .mockReturnValue(of({
+        name: 'Imanje', parcels: 11, area: 38.5, parcelLimit: null, areaLimit: null,
+        parcelsLeft: null, areaLeft: null, endsAt: null,
+      }));
+    const fixture = TestBed.createComponent(App);
+    const root: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/app/account/plan');
+    await fixture.whenStable();
+    expect(root.querySelector('main [role=alert]')?.textContent).toContain('nisu učitani');
+    root.querySelector<HTMLButtonElement>('main button')!.click();
+    await fixture.whenStable();
+    expect(root.querySelector('aside .plan')?.textContent).toContain('Imanje');
+    expect(root.querySelector('main dl')?.textContent).toContain('38,5');
+    expect(root.querySelector('main dl')?.textContent).toContain('bez ograničenja');
+    expect(root.querySelector('main meter, main time')).toBeNull();
   });
 
   it('updates alert visibility by day without replacing the map or losing the selection', async () => {

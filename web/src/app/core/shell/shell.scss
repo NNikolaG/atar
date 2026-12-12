@@ -73,10 +73,12 @@ footer {
   padding-inline: var(--noro-gap-inline);
 }
 .plan {
-  display: grid;
-  gap: var(--noro-gap-tight);
-  font: var(--noro-label);
-  overflow-wrap: anywhere;
+  justify-self: stretch;
+  inline-size: auto;
+  margin-inline: calc(-1 * var(--noro-gap-inline));
+  padding-block: var(--noro-gap-inline);
+  > span { display: grid; gap: var(--noro-gap-tight); overflow-wrap: anywhere; }
+  noro-icon { margin-inline-start: auto; color: var(--noro-metadata); }
 }
 .sources {
   margin: 0;

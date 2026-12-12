@@ -10,7 +10,7 @@ Zaglavlje i pretraga parcela ostaju vidljivi dok se sadržaj pomera. Pri kretanj
 
 Ruta `/app` otvara `/app/parcels`. Okvir u `core/shell` ostaje prikazan dok Angular Router menja sadržaj između parcela i upozorenja. Na većem ekranu dugme u zaglavlju ili prečica ⌘\ (Ctrl \) skriva i prikazuje navigaciju. Do širine 52 rem ista prečica otvara navigaciju u nativnom dijalogu.
 
-Zaglavlje ima jedan red, kao kod Linear-a i Notion-a. Stranica u njega ubacuje svoje kontrole kroz `ng-template noroPageToolbar` (`core/shell/page-toolbar.ts`), pa nema drugi red sa alatima. Desno su komande. Ono što se retko menja ne stoji u zaglavlju: tema i dizajn sistem su u meniju radnog prostora (dugme „Noro” na vrhu navigacije) i u paleti komandi. Oznaka probnih podataka je u dnu navigacije.
+Zaglavlje ima jedan red, kao kod Linear-a i Notion-a. Stranica u njega ubacuje svoje kontrole kroz `ng-template noroPageToolbar` (`core/shell/page-toolbar.ts`), pa nema drugi red sa alatima. Desno su komande. Ono što se retko menja ne stoji u zaglavlju: tema i dizajn sistem su u meniju radnog prostora (dugme „Noro” na vrhu navigacije) i u paleti komandi. U dnu navigacije je veza do paketa sa brojem praćenih parcela i rokom važenja ako postoji.
 
 Pravilo protiv šuma: podatak se prikazuje jednom, na mestu gde se koristi. Naziv parcele je u zaglavlju, pa ga panel detalja ne ponavlja; na uskom ekranu ga nosi naslov dijaloga. Broj uz stavku navigacije stoji samo kad nešto čeka korisnika (upozorenja), ne kao ukupan broj. Retke radnje („Uredi granicu”) su tiha dugmad, ne glavni element panela. Vremenska traka nema opisni tekst ni strelice; strelice se pojavljuju na niskom ekranu ili kada nema prostora za sve oznake ispod klizača. Upozorenja su lista redova u kojoj je ceo red link, a filter po parceli je kompaktni Angular Aria birač uz naslov. Raspored redova zavisi od širine liste, uključujući prostor koji zauzima otvorena navigacija. Izabrana tema se čuva u `localStorage` pod ključem `noro-theme`. Skript u `index.html` je primenjuje pre prvog crtanja, da stranica ne trepne.
 
@@ -126,6 +126,10 @@ Primer naziva parcele proverava nativne uslove `required` i `pattern` po izlasku
 Polje vezano kroz `[formField]` dobija direktivu `FieldFeedback` (`#x="noroField"`). Greška se prikazuje kad korisnik napusti polje ili pokuša slanje. Direktiva tada postavlja `aria-invalid`, a poruku iz `x.message()` vezuje kroz `aria-describedby` na element sa `x.errorId`. Stalno uputstvo uz polje se povezuje atributom `noroFieldHint`. Poruka stoji van elementa `label`, da ne postane deo imena polja. Pri neuspešnom slanju fokus prelazi na prvo polje sa greškom, i kad grešku vrati API.
 
 Polje za lozinku se umotava u `noro-password-field`, koji dodaje dugme `[noroPasswordReveal]` unutar okvira polja. Polje sa `[formField]`, `id` i `autocomplete` ostaje u šablonu obrasca. Dugme privremeno prikazuje lozinku. Naziv „Prikaži lozinku” se ne menja, a stanje objavljuje `aria-pressed`.
+
+Podešavanja imaju tri direktne adrese. Veze u `.noro-tab-list` označavaju tekuću stranicu kroz `aria-current="page"`. Strelica u zaglavlju vraća korisnika na izabranu parcelu i dan ili filtrirana upozorenja. Direktan ulazak podrazumeva povratak na mapu.
+
+Izgled (`/app/account/appearance`) prikazuje tri teme kao nativnu radio grupu. Izbor odmah važi i za meni radnog prostora. Paket (`/app/account/plan`) prikazuje praćene parcele i površinu. Nativni `meter` se koristi samo za pozitivno ograničenje. Neograničena vrednost ima tekst „bez ograničenja”. Datum isteka prikazuje se po lokalnom vremenu.
 
 Ekran naloga (`/app/account`) je jedna kolona širine `--noro-settings-width`. Odeljci (Profil, Lozinka, Uređaji) imaju naslov, po potrebi kratak opis i sadržaj, a deli ih tanka linija. Svaki odeljak ima svoje dugme za čuvanje.
 

@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Podešavanja sada imaju odeljke Nalog, Izgled i Paket. Iz navigacije možeš da otvoriš pregled praćenih parcela i hektara u okviru paketa. Strelica za povratak vodi na prethodnu parcelu i datum ili filtrirana upozorenja.
+
 - U dnu navigacije vidi se naziv paketa, koliko se parcela prati i do kada paket važi ako ima rok.
 
 - Noro ima novu ikonu za karticu pregledača i početni ekran telefona. U detaljima parcele objašnjenje pauze stoji ispod statusa, a dugmad za pauzu i nastavak imaju svoje ikone.

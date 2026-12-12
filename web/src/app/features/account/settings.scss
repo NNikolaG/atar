@@ -5,7 +5,6 @@
   padding-block: var(--noro-gap-panel);
   min-inline-size: 0;
 }
-:host + :host { border-block-start: 1px solid var(--noro-divider); }
 
 header { display: grid; gap: var(--noro-gap-tight); }
 h2 { margin: 0; font: var(--noro-panel-title); }

@@ -75,6 +75,8 @@ export class Shell {
       .filter(option => option.value !== this.theme.value())
       .map(option => ({ value: option.value, label: 'Tema: ' + option.label, icon: themeIcon, group: 'Podešavanja' })),
     { value: '/app/account', label: 'Nalog: ime, lozinka i uređaji', icon: accountIcon, group: 'Nalog' },
+    { value: '/app/account/appearance', label: 'Izgled i tema', icon: themeIcon, group: 'Podešavanja' },
+    { value: '/app/account/plan', label: 'Paket i potrošnja', group: 'Podešavanja' },
     { value: 'logout', label: 'Odjavi se', icon: logoutIcon, group: 'Nalog' },
   ]);
 

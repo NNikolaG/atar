@@ -147,7 +147,10 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
   margin-block-end: var(--noro-gap-stack);
   border-block-end: 1px solid var(--noro-divider);
 
-  [ngTab] {
+  [ngTab], a {
+    display: inline-grid;
+    align-items: center;
+    text-decoration: none;
     min-block-size: var(--noro-control-height);
     padding: var(--noro-gap-tight) var(--noro-control-padding);
     border: 0;
@@ -157,13 +160,13 @@ noro-password-field > .noro-input { padding-inline-end: var(--noro-control-heigh
     font: var(--noro-label);
     cursor: pointer;
 
-    &[aria-selected="true"] {
+    &[aria-selected="true"], &[aria-current="page"] {
       border-block-end-color: var(--noro-action);
       color: var(--noro-text);
     }
 
     @media (hover: hover) and (pointer: fine) {
-      &:enabled:hover { background: var(--noro-hover); }
+      &:is(:enabled, :any-link):hover { background: var(--noro-hover); }
     }
   }
 }

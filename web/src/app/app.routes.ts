@@ -22,8 +22,22 @@ export const routes: Routes = [
         loadComponent: () => import('./features/alerts/alerts').then(m => m.Alerts),
       },
       {
-        path: 'account', title: 'Nalog · Noro',
-        loadComponent: () => import('./features/account/account-settings').then(m => m.AccountSettings),
+        path: 'account',
+        loadComponent: () => import('./features/account/settings').then(m => m.Settings),
+        children: [
+          {
+            path: '', title: 'Nalog · Noro',
+            loadComponent: () => import('./features/account/account-settings').then(m => m.AccountSettings),
+          },
+          {
+            path: 'appearance', title: 'Izgled · Noro',
+            loadComponent: () => import('./features/account/appearance').then(m => m.Appearance),
+          },
+          {
+            path: 'plan', title: 'Paket i potrošnja · Noro',
+            loadComponent: () => import('./features/account/plan-settings').then(m => m.PlanSettings),
+          },
+        ],
       },
       { path: '**', redirectTo: 'parcels' },
     ],
