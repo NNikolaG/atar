@@ -133,7 +133,7 @@ Podešavanja imaju tri direktne adrese. Veze u `.noro-tab-list` označavaju teku
 
 Izgled (`/app/account/appearance`) prikazuje tri teme kao nativnu radio grupu. Izbor odmah važi i za meni radnog prostora. Paket (`/app/account/plan`) prikazuje praćene parcele i površinu. Nativni `meter` se koristi samo za pozitivno ograničenje. Neograničena vrednost ima tekst „bez ograničenja”. Datum isteka prikazuje se po lokalnom vremenu.
 
-Ekran naloga (`/app/account`) je jedna kolona širine `--noro-settings-width`. Odeljci (Profil, Promena emaila, Lozinka, Uređaji, Brisanje naloga) imaju naslov, po potrebi kratak opis i sadržaj, a deli ih tanka linija. Svaki odeljak ima svoje radnje. Posle zahteva za promenu emaila poruka ispod dugmeta ističe adresu na koju je poslat link. Kvačica potvrđuje slanje linka. Profil prikazuje trenutnu adresu sve do potvrde nove.
+Ekran naloga (`/app/account`) je jedna kolona širine `--noro-settings-width`. Odeljci (Profil, Promena emaila, Lozinka, Uređaji, Tvoji podaci, Brisanje naloga) imaju naslov, po potrebi kratak opis i sadržaj, a deli ih tanka linija. Svaki odeljak ima svoje radnje. Preuzimanje podataka koristi neutralno dugme. Tokom pripreme JSON datoteke indikator rada zauzima mesto ikone, a dugme zadržava širinu i fokus. Posle zahteva za promenu emaila poruka ispod dugmeta ističe adresu na koju je poslat link. Kvačica potvrđuje slanje linka. Profil prikazuje trenutnu adresu sve do potvrde nove.
 
 ## Filtriranje liste
 

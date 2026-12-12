@@ -4,6 +4,7 @@ import { Component, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthApi } from '../../core/auth/auth-api';
+import { Icon } from '../../ui/icon';
 
 /** Ime iz `Content-Disposition: attachment; filename="..."`, inače ime po današnjem datumu. */
 function exportFileName(response: HttpResponse<unknown>, today: Date): string {
@@ -15,18 +16,35 @@ function exportFileName(response: HttpResponse<unknown>, today: Date): string {
 /** Preuzimanje svih podataka naloga (profil, paket, uređaji, parcele, upozorenja) kao JSON. */
 @Component({
   selector: 'noro-export-data',
+  imports: [Icon],
   template: `
     <header>
-      <h2 id="export-title">Tvoji podaci</h2>
-      <p>Profil, paket, uređaji, parcele i upozorenja u jednom JSON fajlu.</p>
+      <h2>Tvoji podaci</h2>
+      <p id="export-description">Profil, paket, uređaji, parcele i upozorenja u jednoj JSON datoteci.</p>
     </header>
     <div class="actions">
-      <button class="noro-button" type="button" aria-describedby="export-title" [attr.aria-disabled]="busy()" (click)="download()">
-        {{ busy() ? 'Pripremanje…' : 'Preuzmi moje podatke' }}
+      <button class="noro-button" type="button" aria-describedby="export-description"
+        [attr.aria-disabled]="busy()" (click)="download()">
+        @if (busy()) {
+          <span class="noro-spinner" aria-hidden="true"></span>
+        } @else {
+          <noro-icon name="download" />
+        }
+        <span aria-live="polite">
+          <span [class.pending]="busy()">Preuzmi moje podatke</span>
+          @if (busy()) { <span>Priprema podataka…</span> }
+        </span>
       </button>
     </div>
   `,
   styleUrl: './settings.scss',
+  styles: `
+    button { display: inline-flex; align-items: center; gap: var(--noro-gap-inline); }
+    button[aria-disabled=true] { cursor: progress; }
+    [aria-live] { display: grid; }
+    [aria-live] span { grid-area: 1 / 1; }
+    .pending { visibility: hidden; }
+  `,
 })
 export class ExportData {
   private readonly api = inject(AuthApi);
