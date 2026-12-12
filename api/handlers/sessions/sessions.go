@@ -19,7 +19,7 @@ type page struct {
 // Index: aktivne sesije korisnika, najnovije prvo (ugovor: listMySessions).
 func Index(r *web.Request) *web.Response {
 	size, err := strconv.Atoi(r.URL.Query().Get("limit"))
-	if err != nil || size < 1 || size > 100 {
+	if err != nil || size < 1 || size > 200 {
 		size = 25
 	}
 	user := r.User[models.User]()

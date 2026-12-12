@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Atar API
-  version: 0.2.0
+  version: 0.3.0
   license:
     name: Vlasnički, sva prava zadržana
     url: https://github.com/NNikolaG/atar/blob/main/LICENSE
@@ -52,6 +52,7 @@ info:
     | `/problems/invalid-refresh-token` | 401 | Token za osvežavanje ne važi; nova prijava |
     | `/problems/csrf-header-missing` | 403 | Veb zahtev bez `X-Atar-Client: web` |
     | `/problems/forbidden` | 403 | Prijavljen, ali bez prava na ovu radnju |
+    | `/problems/plan-limit-exceeded` | 403 | Paket ne dozvoljava još parcela ili površine; ponudi veći paket |
     | `/problems/not-found` | 404 | Nema resursa (ili nije tvoj) |
     | `/problems/refresh-conflict` | 409 | Sesija je upravo osvežena drugim zahtevom; ponovi originalni zahtev |
     | `/problems/too-many-requests` | 429 | Previše pokušaja; čekaj `Retry-After` sekundi |
@@ -552,6 +553,256 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /parcels:
+    get:
+      tags: [parcels]
+      operationId: listParcels
+      summary: Parcele korisnika, sa granicama
+      description: |
+        Po imenu, pa po `id`. Svaka parcela nosi granicu, pa jedna stranica sa `limit=200` puni
+        mapu za uobičajenog korisnika.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Stranica parcela
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Parcel'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [parcels]
+      operationId: createParcel
+      summary: Nova parcela
+      description: |
+        Granicu nacrta korisnik. Površinu, sredinu i `monitoring_limited` računa API; odgovor je
+        cela parcela, pa klijent ne učitava ponovo.
+
+        Pravila za granicu (greška 422 na polju `geometry`, poruka za prikaz ispod editora):
+
+        - GeoJSON `Polygon` ili `MultiPolygon`, WGS84, koordinate `[dužina, širina]`;
+        - unutar oblasti Srbije i susednih zemalja (oko 13–30° istočne dužine, 39–49° severne širine);
+        - najviše 300 ha i 10.000 tačaka; samopresecanja API ispravlja sam.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateParcelRequest'
+            example:
+              name: Šuma iznad potoka
+              land_type: forest
+              geometry:
+                type: Polygon
+                coordinates:
+                  - [[19.8421, 45.1502], [19.8425, 45.1468], [19.8476, 45.1471], [19.8473, 45.1504], [19.8421, 45.1502]]
+      responses:
+        '201':
+          description: Parcela napravljena
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parcel'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/PlanLimitExceeded'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /parcels/{parcelId}:
+    parameters:
+      - $ref: '#/components/parameters/ParcelId'
+    get:
+      tags: [parcels]
+      operationId: getParcel
+      summary: Jedna parcela
+      responses:
+        '200':
+          description: Parcela
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parcel'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      tags: [parcels]
+      operationId: updateParcel
+      summary: Izmena imena, tipa ili granice
+      description: |
+        Šalje se samo ono što se menja. Za granicu važe ista pravila kao kod `createParcel`; nova
+        granica menja i `geometry_updated_at`. Ranija upozorenja zadržavaju svoju zonu promene.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateParcelRequest'
+            example:
+              name: Šuma iznad starog potoka
+      responses:
+        '200':
+          description: Izmenjena parcela
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Parcel'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/PlanLimitExceeded'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      tags: [parcels]
+      operationId: deleteParcel
+      summary: Trajno brisanje parcele
+      description: |
+        Briše parcelu i sva njena upozorenja, bez povratka. Klijent traži potvrdu pre poziva.
+      responses:
+        '204':
+          description: Parcela obrisana
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /alerts:
+    get:
+      tags: [alerts]
+      operationId: listAlerts
+      summary: Upozorenja korisnika, najnovija prvo
+      description: |
+        Sva upozorenja svih parcela, ili jedne uz `parcel_id`. Za tuđu ili nepostojeću parcelu lista
+        je prazna. `meta.unanswered_count` je broj upozorenja bez odgovora (za navigaciju); za sam
+        broj pozovi sa `limit=1`.
+      parameters:
+        - name: parcel_id
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/PublicId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Stranica upozorenja
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Alert'
+                  meta:
+                    $ref: '#/components/schemas/AlertPageMeta'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /alerts/{alertId}:
+    get:
+      tags: [alerts]
+      operationId: getAlert
+      summary: Kartica upozorenja
+      parameters:
+        - $ref: '#/components/parameters/AlertId'
+      responses:
+        '200':
+          description: Upozorenje
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /alerts/{alertId}/feedback:
+    put:
+      tags: [alerts]
+      operationId: setAlertFeedback
+      summary: Odgovor korisnika na upozorenje
+      description: |
+        "Tačno" (`confirmed`), "lažna uzbuna" (`false_alarm`) ili "moja seča" (`own_activity`).
+        Odgovor podešava prag za tu parcelu i meri tačnost. Može da se promeni; važi poslednji.
+      parameters:
+        - $ref: '#/components/parameters/AlertId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [feedback]
+              properties:
+                feedback:
+                  $ref: '#/components/schemas/AlertFeedback'
+            example:
+              feedback: own_activity
+      responses:
+        '200':
+          description: Upozorenje sa odgovorom
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -600,8 +851,20 @@ components:
       schema:
         type: integer
         minimum: 1
-        maximum: 100
+        maximum: 200
         default: 25
+    ParcelId:
+      name: parcelId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/PublicId'
+    AlertId:
+      name: alertId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/PublicId'
     ClientHeader:
       name: X-Atar-Client
       in: header
@@ -722,6 +985,17 @@ components:
             type: /problems/not-found
             title: Nije pronađeno
             status: 404
+    PlanLimitExceeded:
+      description: Paket ne dozvoljava još parcela ili površine (ili veb zahtev bez `X-Atar-Client`)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: /problems/plan-limit-exceeded
+            title: Paket je popunjen
+            status: 403
+            detail: Besplatan paket pokriva jednu parcelu do 10 ha.
     TooManyRequests:
       description: Previše pokušaja
       headers:
@@ -917,17 +1191,223 @@ components:
           $ref: '#/components/schemas/Tokens'
           description: Samo za ios i android; veb ga nikad ne dobija
 
-    MultiPolygon:
+    Position:
+      type: array
+      description: "[dužina, širina] u stepenima (WGS84); treća vrednost (visina) se zanemaruje"
+      minItems: 2
+      maxItems: 3
+      items:
+        type: number
+
+    LinearRing:
+      type: array
+      description: Zatvoren prsten (prva tačka = poslednja); spoljni suprotno kazaljci na satu (RFC 7946)
+      minItems: 4
+      items:
+        $ref: '#/components/schemas/Position'
+
+    Polygon:
       type: object
-      description: GeoJSON geometrija (RFC 7946), WGS84
+      description: GeoJSON Polygon (RFC 7946); prvi prsten je granica, ostali su rupe
       required: [type, coordinates]
       properties:
         type:
           type: string
-          enum: [MultiPolygon, Polygon]
+          enum: [Polygon]
         coordinates:
           type: array
-          items: {}
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/LinearRing'
+
+    MultiPolygon:
+      type: object
+      description: GeoJSON MultiPolygon (RFC 7946), WGS84
+      required: [type, coordinates]
+      properties:
+        type:
+          type: string
+          enum: [MultiPolygon]
+        coordinates:
+          type: array
+          minItems: 1
+          items:
+            type: array
+            minItems: 1
+            items:
+              $ref: '#/components/schemas/LinearRing'
+
+    Point:
+      type: object
+      description: GeoJSON Point (RFC 7946), WGS84
+      required: [type, coordinates]
+      properties:
+        type:
+          type: string
+          enum: [Point]
+        coordinates:
+          $ref: '#/components/schemas/Position'
+
+    ParcelGeometryInput:
+      description: Granica parcele na ulazu; izlaz je uvek MultiPolygon
+      oneOf:
+        - $ref: '#/components/schemas/Polygon'
+        - $ref: '#/components/schemas/MultiPolygon'
+      discriminator:
+        propertyName: type
+        mapping:
+          Polygon: '#/components/schemas/Polygon'
+          MultiPolygon: '#/components/schemas/MultiPolygon'
+
+    LandType:
+      type: string
+      enum: [forest, orchard, field, meadow, plot]
+      description: Šuma, voćnjak, njiva, livada, plac; tekst daje klijent
+
+    ParcelName:
+      type: string
+      minLength: 1
+      maxLength: 100
+
+    CreateParcelRequest:
+      type: object
+      required: [name, land_type, geometry]
+      properties:
+        name:
+          $ref: '#/components/schemas/ParcelName'
+        land_type:
+          $ref: '#/components/schemas/LandType'
+        geometry:
+          $ref: '#/components/schemas/ParcelGeometryInput'
+
+    UpdateParcelRequest:
+      type: object
+      properties:
+        name:
+          $ref: '#/components/schemas/ParcelName'
+        land_type:
+          $ref: '#/components/schemas/LandType'
+        geometry:
+          $ref: '#/components/schemas/ParcelGeometryInput'
+
+    Parcel:
+      type: object
+      required: [id, name, land_type, geometry, area_ha, center, place, monitoring_status, monitoring_limited, geometry_updated_at, created_at, updated_at]
+      properties:
+        id:
+          $ref: '#/components/schemas/PublicId'
+        name:
+          type: string
+        land_type:
+          $ref: '#/components/schemas/LandType'
+        geometry:
+          $ref: '#/components/schemas/MultiPolygon'
+        area_ha:
+          type: number
+          description: Površina u hektarima, zaokružena na 0,01 ha (računa API)
+          examples: [14.87]
+        center:
+          $ref: '#/components/schemas/Point'
+          description: Tačka sigurno unutar parcele, za oznaku i centriranje mape
+        place:
+          type: [string, 'null']
+          description: Opština; null dok je API ne izvede iz granica opština (tada se ne prikazuje)
+        monitoring_status:
+          type: string
+          enum: [active, paused]
+          description: paused kad paket ne pokriva parcelu (dolazi sa naplatom)
+        monitoring_limited:
+          type: boolean
+          description: Parcela manja od 0,5 ha ili uža od 30 m; vide se samo promene na celoj parceli
+        geometry_updated_at:
+          type: string
+          format: date-time
+          description: Poslednja izmena granice; upozorenje starije od ovoga odnosi se na prethodnu granicu
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    AlertFeedback:
+      type: string
+      enum: [confirmed, false_alarm, own_activity]
+      description: '"Tačno", "lažna uzbuna", "moja seča"'
+
+    Alert:
+      type: object
+      required: [id, parcel, kind, confidence, evidence, area_ha, geometry, center, position, observed_from, observed_to, feedback, created_at]
+      properties:
+        id:
+          $ref: '#/components/schemas/PublicId'
+        parcel:
+          type: object
+          required: [id, name]
+          properties:
+            id:
+              $ref: '#/components/schemas/PublicId'
+            name:
+              type: string
+        kind:
+          type: string
+          enum: [vegetation_loss]
+          description: Vrsta promene; kasnije dolazi i fire. Klijent mora da podnese nepoznatu vrednost
+        confidence:
+          type: string
+          enum: [low, medium, high]
+          description: |
+            low: moguća promena, proveriti na terenu; medium: verovatna (dva snimka ili radar);
+            high: pouzdana. Granice po površini potvrđuje faza 0.
+        evidence:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [optical, radar]
+          description: Optika (Sentinel-2), radar (Sentinel-1) ili oba
+        area_ha:
+          type: number
+          description: Površina promene u hektarima, zaokružena na 0,01 ha
+        geometry:
+          $ref: '#/components/schemas/MultiPolygon'
+          description: Zona promene; može imati više delova
+        center:
+          $ref: '#/components/schemas/Point'
+          description: Tačka za mapu i navigaciju do mesta
+        position:
+          type: string
+          enum: [north, north_east, east, south_east, south, south_west, west, north_west, center]
+          description: Gde je promena na parceli (npr. north → "Severni obod"); tekst daje klijent
+        observed_from:
+          type: string
+          format: date-time
+          description: Poslednji čist snimak pre promene
+        observed_to:
+          type: string
+          format: date-time
+          description: Snimak na kome se promena vidi; vremenska traka koristi ovaj datum
+        feedback:
+          oneOf:
+            - $ref: '#/components/schemas/AlertFeedback'
+            - type: 'null'
+          description: Odgovor korisnika; null dok ne odgovori
+        created_at:
+          type: string
+          format: date-time
+          description: Kad je API otkrio promenu
+
+    AlertPageMeta:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [unanswered_count]
+          properties:
+            unanswered_count:
+              type: integer
+              minimum: 0
+              description: Upozorenja bez odgovora, za sve parcele (ne zavisi od parcel_id ni stranice)
 
     PageMeta:
       type: object
