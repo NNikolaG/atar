@@ -1,6 +1,7 @@
-import { afterNextRender, Component, computed, ElementRef, inject, viewChildren } from '@angular/core';
+import { afterNextRender, afterRenderEffect, Component, computed, ElementRef, inject, Injector, viewChildren } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, Scroll } from '@angular/router';
+import { filter, take } from 'rxjs';
 
 import { AlertPreview } from './alert-preview';
 import { Tooltip } from '../../ui/tooltip/tooltip';
@@ -22,13 +23,19 @@ import { DayPipe } from '../../ui/day';
       <atar-select class="compact" label="Parcela" [options]="options()"
         [value]="filter() ?? 'all'" (valueChange)="filterBy($event)" />
     </ng-template>
-    <atar-collection-status [state]="alerts" loadingMessage="Učitavanje upozorenja…"
-      errorMessage="Upozorenja nisu učitana." staleMessage="Osvežavanje nije uspelo. Prikazana su prethodna upozorenja." />
-    @if (alerts.ready()) {
+    @if (!parcels.ready() || parcels.error()) {
+      <atar-collection-status [state]="parcels" loadingMessage="Učitavanje parcela…"
+        errorMessage="Parcele nisu učitane." staleMessage="Parcele nisu osvežene." />
+    }
+    @if (parcels.ready()) {
+      <atar-collection-status [state]="alerts" loadingMessage="Učitavanje upozorenja…"
+        errorMessage="Upozorenja nisu učitana." staleMessage="Osvežavanje nije uspelo. Prikazana su prethodna upozorenja." />
+    }
+    @if (parcels.ready() && alerts.ready()) {
       <ul>
-        @for (item of items(); track item.id) {
+        @for (item of items(); track item.id; let index = $index) {
           @let open = preview() === item.id;
-          <li (keydown.escape)="preview.set(null)">
+          <li #entry (keydown)="navigate($event, index)" [class.open]="open" (focusin)="workspace.lastAlert.set(item.id)">
             <a #row class="atar-list-item" [state]="{sourceAlert: item.id}" routerLink="/app/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
               <atar-icon name="warning" />
               <span class="title">{{ item.title }}</span>
@@ -39,7 +46,7 @@ import { DayPipe } from '../../ui/day';
             <button class="atar-button" data-variant="ghost" data-icon-only type="button"
               [atarTooltip]="(open ? 'Zatvori pregled' : 'Brzi pregled') + ' · ' + item.parcel.name"
               [attr.aria-expanded]="open" [attr.aria-controls]="open ? 'preview-' + item.id : null"
-              (click)="preview.set(open ? null : item.id)">
+              (click)="expand(index, !open)">
               <atar-icon name="next" />
             </button>
             @if (open) {
@@ -81,7 +88,10 @@ import { DayPipe } from '../../ui/day';
       column-gap: inherit;
     }
     li + li { border-block-start: 1px solid var(--atar-hairline); }
+    li, a, button { scroll-margin-block-start: calc(var(--atar-header-height) + var(--atar-gap-inline)); }
     li { align-items: center; }
+    li.open { background: var(--atar-row-selected); }
+    .title, .meta { overflow-wrap: anywhere; }
     button { color: var(--atar-metadata); }
     button[aria-expanded="true"] atar-icon { transform: rotate(90deg); }
     atar-alert-preview { grid-column: 1 / -1; }
@@ -99,7 +109,6 @@ import { DayPipe } from '../../ui/day';
     @container (max-width: 40rem) {
       ul { grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--atar-gap-tight); }
       .meta { grid-area: 2 / 2; }
-      .title, .meta { overflow-wrap: anywhere; }
       .area { grid-area: 2 / 3; }
       .day { padding: 0; }
     }
@@ -108,6 +117,7 @@ import { DayPipe } from '../../ui/day';
 export class Alerts {
   private readonly router = inject(Router);
   private readonly store = inject(ParcelsStore);
+  protected readonly parcels = this.store.parcels;
   protected readonly alerts = this.store.alerts;
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
   protected readonly filter = computed(() => this.params()?.get('parcel') || null);
@@ -131,11 +141,68 @@ export class Alerts {
   protected readonly preview = this.workspace.preview;
   private readonly rows = viewChildren<ElementRef<HTMLAnchorElement>>('row');
 
+  private readonly entries = viewChildren<ElementRef<HTMLLIElement>>('entry');
+  private readonly injector = inject(Injector);
+
   constructor() {
-    afterNextRender(() => {
+    const restore = afterRenderEffect(() => {
+      if (!this.parcels.ready() || !this.alerts.ready()) return;
+      restore.destroy();
       const index = this.items().findIndex(item => item.id === this.workspace.lastAlert());
-      this.rows()[index]?.nativeElement.focus();
+      if (index >= 0) this.reveal(index);
     });
+    // Ruter može da vrati stranicu na vrh posle prvog iscrtavanja.
+    const scroll = toSignal(this.router.events.pipe(filter(event => event instanceof Scroll), take(1)));
+    afterRenderEffect(() => {
+      if (!scroll()) return;
+      const index = this.rows().findIndex(row => row.nativeElement === document.activeElement);
+      if (index >= 0) this.reveal(index, false);
+    });
+  }
+
+  protected navigate(event: KeyboardEvent, index: number) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    // Strelice u pregledu pripadaju njegovim kontrolama (izbor odgovora); Escape i dalje zatvara pregled.
+    if (event.key !== 'Escape' && (event.target as Element).closest('atar-alert-preview')) return;
+    const last = this.items().length - 1;
+    const open = this.preview() === this.items()[index].id;
+    let target = index;
+    switch (event.key) {
+      case 'ArrowUp': target = Math.max(0, index - 1); break;
+      case 'ArrowDown': target = Math.min(last, index + 1); break;
+      case 'Home': target = 0; break;
+      case 'End': target = last; break;
+      case 'ArrowRight': this.expand(index, true); break;
+      case 'ArrowLeft':
+      case 'Escape':
+        if (!open) return;
+        this.expand(index, false);
+        this.rows()[index].nativeElement.focus();
+        break;
+      default: return;
+    }
+    event.preventDefault();
+    if (target === index) return;
+    if (open) {
+      this.expand(target, true);
+      this.rows()[target].nativeElement.focus({ preventScroll: true });
+    } else this.reveal(target);
+  }
+
+  protected expand(index: number, open: boolean) {
+    const id = this.items()[index].id;
+    this.preview.set(open ? id : null);
+    this.workspace.lastAlert.set(id);
+    if (open) {
+      afterNextRender(() => {
+        if (this.preview() === id) this.reveal(this.items().findIndex(item => item.id === id), false);
+      }, { injector: this.injector });
+    }
+  }
+
+  private reveal(index: number, focus = true) {
+    if (focus) this.rows()[index]?.nativeElement.focus({ preventScroll: true });
+    this.entries()[index]?.nativeElement.scrollIntoView?.({ block: 'nearest' });
   }
 
   protected filterBy(value: string) {

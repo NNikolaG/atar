@@ -20,7 +20,9 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
     <div>
       <div>{{ parcel.name }}@if (parcel.place) { · {{ parcel.place }} }</div>
       <div class="atar-caption">{{ parcel.type }} · {{ parcel.area | hectares }}</div>
-      @if (share(); as value) {
+      @if (stale()) {
+        <div class="share">Upozorenje se odnosi na prethodnu granicu.</div>
+      } @else if (share(); as value) {
         <div class="share">Promena na {{ value }} parcele</div>
       }
     </div>
@@ -32,6 +34,7 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
       gap: var(--atar-gap-stack);
       padding: var(--atar-gap-inline) var(--atar-gap-control) var(--atar-gap-stack);
       font: var(--atar-label);
+      overflow-wrap: anywhere;
     }
     svg {
       width: 6rem;
@@ -41,12 +44,21 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
       stroke-width: 1.5;
       stroke-linejoin: round;
     }
+    @container (max-width: 30rem) {
+      :host { display: grid; grid-template-columns: auto 1fr; gap: var(--atar-gap-inline) var(--atar-gap-stack); }
+      :host > div { display: contents; }
+      svg { grid-row: 1 / span 3; }
+      :host > div > div { grid-column: 2; }
+      :host:not(:has(svg)) > div > div, fieldset { grid-column: 1 / -1; }
+    }
+    .atar-segments label { flex: auto; }
     .change { stroke: var(--atar-warning); fill: var(--atar-warning); }
     .share { margin-block-start: var(--atar-gap-inline); }
   `,
 })
 export class AlertPreview {
   readonly item = input.required<ParcelAlert>();
+  protected readonly stale = computed(() => Date.parse(this.item().createdAt) < Date.parse(this.item().parcel.geometryUpdatedAt));
   protected readonly share = computed(() => {
     const { area, parcel } = this.item();
     return parcel.area > 0 ? percent.format(area / parcel.area) : null;
@@ -54,7 +66,7 @@ export class AlertPreview {
 
   protected readonly sketch = computed(() => {
     const { zone: change, parcel: { boundary, center } } = this.item();
-    if (!change?.length || !boundary.length) return null;
+    if (this.stale() || !change?.length || !boundary.length) return null;
     // Obe konture koriste istu lokalnu projekciju, sa severom na vrhu.
     const ratio = Math.cos(center[1] * Math.PI / 180);
     const points = [...boundary, ...change];

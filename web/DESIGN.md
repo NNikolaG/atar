@@ -18,6 +18,8 @@ Na `/app/parcels?id=forest` parametar `id` bira parcelu. Pretraga privremeno su�
 
 ### Kontinuitet između ekrana
 
+U listi upozorenja strelice gore i dole pomeraju fokus, Home i End biraju prvi i poslednji red. Strelica desno otvara brzi pregled koji prati kretanje po listi. Strelica levo ili Escape zatvara pregled. Enter na linku otvara mapu. Po povratku su red i pregled vidljivi ispod zaglavlja. Ako je granica menjana posle upozorenja, pregled objašnjava promenu granice i izostavlja skicu i procenat.
+
 Bočna navigacija i komande „Parcele” i „Upozorenja” vraćaju poslednji prikaz svakog odeljka. Adresa čuva izbor parcele i datum mape, odnosno filter upozorenja. Okvir aplikacije pamti pretragu i otvorene bočne panele do izlaska iz radnog prostora ili ponovnog učitavanja. Direktan link ima prednost.
 
 U spisku parcela strelica nadole iz pretrage fokusira prvi rezultat. Strelice pomeraju fokus bez promene mape, a strelica nagore sa prvog reda vraća fokus u pretragu. Home i End vode na krajeve spiska. Enter otvara parcelu. Desni klik, Shift + F10 na linku i dugme sa tri tačke otvaraju isti Angular Aria meni. Detalji zadržavaju izabrani datum. Radnja za upozorenja otvara spisak filtriran po toj parceli.

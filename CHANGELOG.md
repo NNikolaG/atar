@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Strelicama možeš da pregledaš upozorenja jedno po jedno. Povratak sa mape prikazuje red na kome si stao. Za upozorenja pre izmene granice izostavljeni su skica i procenat promene.
+
 - Parcele i upozorenja stižu sa servera umesto probnih podataka. Promenjena granica parcele se čuva, a površina se računa ponovo. Ako granica nije prihvaćena, poruka objašnjava zašto, a izmena ostaje otvorena. Vremenska traka prelazi preko dana upozorenja. Broj uz „Upozorenja” pokazuje samo ona na koja još nisi odgovorio. Detalji parcele pokazuju i pauzirano ili ograničeno praćenje.
 
 - Atar ima novi znak i ikonu kartice pregledača. Zaglavlje i pretraga parcela ostaju vidljivi pri skrolovanju. Ista prečica otvara i zatvara paletu komandi.

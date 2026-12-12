@@ -119,6 +119,42 @@ describe('Workspace navigation', () => {
     expect(root.textContent).toContain('Nema upozorenja za izabranu parcelu');
   });
 
+  it('moves an open preview with the keyboard and closes it without leaving the row', async () => {
+    const harness = await RouterTestingHarness.create('/app/alerts');
+    const root = harness.routeNativeElement!;
+    const rows = root.querySelectorAll<HTMLAnchorElement>('atar-alerts li a');
+    const press = (key: string) => {
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      harness.detectChanges();
+    };
+    rows[0].focus();
+    press('ArrowRight');
+    expect(root.querySelector('#preview-north')).toBeTruthy();
+    press('ArrowDown');
+    expect(document.activeElement).toBe(rows[1]);
+    expect(root.querySelector('#preview-east')).toBeTruthy();
+    press('Escape');
+    expect(root.querySelector('atar-alert-preview')).toBeNull();
+    expect(document.activeElement).toBe(rows[1]);
+  });
+
+  it('waits for parcel geometry and avoids comparing changes against a newer boundary', async () => {
+    const request = new Subject<readonly Parcel[]>();
+    vi.spyOn(TestBed.inject(ParcelsApi), 'list').mockReturnValueOnce(request);
+    const harness = await RouterTestingHarness.create('/app/alerts');
+    const root = harness.routeNativeElement!;
+    expect(root.textContent).not.toContain('Nema zabeleženih upozorenja');
+    request.next(sampleParcels.map(parcel => ({ ...parcel, geometryUpdatedAt: '2099-01-01T00:00:00Z' })));
+    request.complete();
+    await harness.fixture.whenStable();
+    root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
+    harness.detectChanges();
+    const preview = root.querySelector('atar-alert-preview')!;
+    expect(preview.textContent).toContain('prethodnu granicu');
+    expect(preview.textContent).not.toContain('%');
+    expect(preview.querySelector('svg')).toBeNull();
+  });
+
   it('moves focus within filtered results without changing the selected parcel', async () => {
     const harness = await RouterTestingHarness.create('/app/parcels?id=forest&day=' + sampleDay(18));
     const root = harness.routeNativeElement!;
