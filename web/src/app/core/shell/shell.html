@@ -62,14 +62,7 @@
     </nav>
   }
   <footer>
-    @if (auth.user(); as user) {
-      @if (!user.email_verified) {
-        <p class="verify">
-          Potvrdi email da bi upozorenja stizala i na {{ user.email }}.
-          <button type="button" class="noro-button" data-variant="ghost" (click)="resendVerification()">Pošalji link ponovo</button>
-        </p>
-      }
-    }
+    @if (hasParcels()) { <noro-email-reminder /> }
     <a class="plan noro-list-item" routerLink="/app/account/plan" routerLinkActive="active"
       ariaCurrentWhenActive="page" (click)="drawer.open && drawer.close()">
       <span>

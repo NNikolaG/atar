@@ -5,6 +5,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { FirstParcel } from './first-parcel';
 import { ParcelList } from './parcel-list';
 import { PanelResizer } from '../../ui/panel-resizer';
 import { panelDefault, panelMaximum, panelMinimum, panelWidth } from './panel-width';
@@ -29,7 +30,7 @@ type Panel = 'list' | 'details';
 @Component({
   selector: 'noro-parcels',
   imports: [
-    CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
+    FirstParcel, CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
     ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
   ],
   templateUrl: './parcels.html',

@@ -64,7 +64,7 @@ describe('Workspace navigation', () => {
     root.querySelector<HTMLButtonElement>('noro-collection-status button')!.click();
     await harness.fixture.whenStable();
     expect(list).toHaveBeenCalledTimes(2);
-    expect(root.textContent).toContain('Još nema parcela');
+    expect(root.textContent).toContain('Dodaj prvu parcelu');
     expect(root.querySelector('noro-parcel-map')).toBeNull();
   });
 

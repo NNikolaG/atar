@@ -12,7 +12,7 @@
       <h2>Izaberi datoteku sa granicama</h2>
       <p class="noro-caption">KML, KMZ, GeoJSON ili zipovan shapefile, na primer od geometra. Pre čuvanja možeš da proveriš granice na mapi i izabereš koje parcele želiš da uvezeš.</p>
     </header>
-    <noro-file-picker label="Datoteka sa granicama" accept=".kml, .kmz, .geojson, .json, .zip"
+    <noro-file-picker label="Datoteka sa granicama" [accept]="formats"
       [disabled]="preview.isLoading()" [(file)]="file" />
     @if (preview.isLoading()) {
       <p role="status">Čitanje datoteke…</p>

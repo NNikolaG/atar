@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { overflow, type Plan } from '../../core/billing/plan-api';
 import { PlanStore } from '../../core/billing/plan-store';
+import { Notices } from '../../core/notices';
 import { ApiError } from '../../core/http/problem';
 import { type LandType, landTypes } from '../../core/parcels/parcel';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
@@ -19,6 +20,7 @@ import { FieldFeedback } from '../../ui/field-feedback';
 import { FilePicker } from '../../ui/file-picker/file-picker';
 import { formatHectares, HectaresPipe } from '../../ui/hectares';
 import { Select } from '../../ui/select/select';
+import { boundaryFormats } from './boundary-formats';
 
 interface Row {
   selected: boolean;
@@ -61,7 +63,16 @@ export class ParcelImport {
 
   protected readonly back = inject(Workspace).map;
   protected readonly landTypes = landTypeOptions;
-  protected readonly file = signal<File | null>(null);
+  private readonly notices = inject(Notices);
+  protected readonly formats = boundaryFormats;
+  // Datoteka stiže samo tokom prelaska sa praznog spiska, bez upisa u istoriju pregledača.
+  protected readonly file = signal<File | null>(this.initialFile());
+
+  private initialFile() {
+    const info = this.router.currentNavigation()?.extras.info;
+    return info instanceof File ? info : null;
+  }
+
   protected readonly preview = rxResource({
     params: () => this.file() ?? undefined,
     stream: ({ params }) => this.api.previewImport(params),
@@ -124,7 +135,6 @@ export class ParcelImport {
 
   protected readonly chosen = computed(() => this.model().rows.filter(row => row.selected && !row.locked).length);
 
-  /** Paket se čita pri svakom otvaranju uvoza, jer se potrošnja menja sa svakom sačuvanom parcelom. */
   protected readonly plan = inject(PlanStore).status;
   protected readonly room = computed(() => this.plan.hasValue() ? planRoom(this.plan.value()) : '');
 
@@ -169,7 +179,8 @@ export class ParcelImport {
     this.failures.set(failures);
     if (created.length) this.plan.reload();
     if (created.length && !this.chosen()) {
-      await this.router.navigate(['/app/parcels'], { queryParams: { id: created[0] } });
+      const opened = await this.router.navigate(['/app/parcels'], { queryParams: { id: created[0] } });
+      if (opened) this.notices.success(created.length === 1 ? 'Parcela je sačuvana.' : 'Parcele su sačuvane.');
     }
     return undefined;
   }

@@ -20,8 +20,10 @@ import { DayPipe } from '../../ui/day';
   template: `
     <ng-template noroPageToolbar>
       <h1>Upozorenja</h1>
-      <noro-select class="compact" label="Parcela" [options]="options()"
-        [value]="filter() ?? 'all'" (valueChange)="filterBy($event)" />
+      @if (parcels.items().length || filter()) {
+        <noro-select class="compact" label="Parcela" [options]="options()"
+          [value]="filter() ?? 'all'" (valueChange)="filterBy($event)" />
+      }
     </ng-template>
     @if (!parcels.ready() || parcels.error()) {
       <noro-collection-status [state]="parcels" loadingMessage="Učitavanje parcela…"
@@ -59,7 +61,10 @@ import { DayPipe } from '../../ui/day';
         } @empty {
           <li class="empty">
             <div class="noro-empty">
-              @if (filter()) {
+              @if (!parcels.items().length) {
+                <strong role="status">Ovde ćeš videti promene na parcelama koje pratiš.</strong>
+                <a class="noro-button" routerLink="/app/parcels">Dodaj prvu parcelu</a>
+              } @else if (filter()) {
                 <strong role="status">Nema upozorenja za izabranu parcelu.</strong>
                 <button type="button" class="noro-button" (click)="filterBy('all')">Prikaži sve parcele</button>
               } @else {

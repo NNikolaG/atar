@@ -20,6 +20,12 @@
     </button>
   } @else {
     <h1>Parcele</h1>
+    @if (data.ready()) {
+      <button class="noro-button" type="button" data-variant="ghost" data-icon-only
+        aria-label="Osveži spisak" title="Osveži spisak" [disabled]="data.loading()" (click)="store.reload()">
+        <noro-icon name="refresh" />
+      </button>
+    }
   }
 </div></ng-template>
 <noro-collection-status [state]="data" loadingMessage="Učitavanje parcela…"
@@ -127,9 +133,5 @@
     </section>
   </ng-template>
 } @else if (data.ready()) {
-  <div class="noro-empty">
-    <strong role="status">Još nema parcela za praćenje.</strong>
-    <a class="noro-button" data-variant="primary" routerLink="/app/parcels/import">Uvezi iz datoteke</a>
-    <button type="button" class="noro-button" [disabled]="data.loading()" (click)="data.reload()">Osveži spisak</button>
-  </div>
+  <noro-first-parcel />
 }

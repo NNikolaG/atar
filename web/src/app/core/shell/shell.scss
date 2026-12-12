@@ -84,16 +84,6 @@ footer {
   margin: 0;
   color: var(--noro-text-muted);
 }
-.verify {
-  display: grid;
-  justify-items: start;
-  gap: var(--noro-gap-tight);
-  margin: 0;
-  color: var(--noro-text-muted);
-  font: var(--noro-caption);
-  overflow-wrap: anywhere;
-  button { margin-inline-start: calc(-1 * var(--noro-control-padding)); color: var(--noro-action); }
-}
 .account { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .workspace { background: var(--noro-surface); }
 header {

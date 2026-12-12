@@ -15,6 +15,7 @@ import { sampleParcels } from '../../core/parcels/sample';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { PageToolbar } from '../../core/shell/page-toolbar';
 import { Workspace } from '../../core/shell/workspace';
+import { FirstParcel } from './first-parcel';
 import { ParcelImport } from './parcel-import';
 
 @Component({
@@ -53,6 +54,7 @@ describe('ParcelImport', () => {
     plan = { name: 'Imanje', parcels: 0, area: 0, parcelLimit: null, areaLimit: null, parcelsLeft: null, areaLeft: null, endsAt: null };
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'app', component: TestShell, children: [
+        { path: 'first', component: FirstParcel },
         { path: 'parcels/import', component: ParcelImport },
         { path: 'parcels', component: Map },
       ] }]), {
@@ -78,6 +80,30 @@ describe('ParcelImport', () => {
     };
     return { harness, root, choose, rows, save };
   }
+
+  it('previews a file from the empty workspace exactly once and waits for explicit confirmation', async () => {
+    const harness = await RouterTestingHarness.create('/app/first');
+    const root = harness.routeNativeElement!;
+    const drop = async (file: File) => {
+      const event = new Event('drop', { cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', { value: { files: [file] } });
+      root.querySelector('noro-file-picker label')!.dispatchEvent(event);
+      await harness.fixture.whenStable();
+    };
+    await drop(new File([''], 'plan.jpg'));
+    expect(read).not.toHaveBeenCalled();
+    expect(root.textContent).toContain('Format fajla nije podržan');
+    const file = new File(['{}'], 'granice.geojson');
+    await drop(file);
+    expect(TestBed.inject(Router).url).toBe('/app/parcels/import');
+    expect(read).toHaveBeenCalledExactlyOnceWith(file);
+    expect(root.querySelector('#import-title')?.textContent).toBe(file.name);
+    expect(create).not.toHaveBeenCalled();
+    root.querySelector<HTMLButtonElement>('.actions button[type=button]')!.click();
+    await harness.fixture.whenStable();
+    expect(root.querySelector('input[type=file]')).toBeTruthy();
+    expect(root.textContent).not.toContain(file.name);
+  });
 
   it('shows why a file cannot be read and saves the chosen boundaries with their names and land types', async () => {
     const { harness, root, choose, rows, save } = await open();

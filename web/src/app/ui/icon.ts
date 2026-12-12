@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 
 const paths = {
+  refresh: 'M13.5 6a5.75 5.75 0 1 0 0 4M13.5 2v4h-4',
   pause: 'M5.5 3.5v9m5-9v9',
   play: 'M4.5 3l8 5-8 5z',
   search: 'M11.5 6.75a4.75 4.75 0 1 1-9.5 0 4.75 4.75 0 0 1 9.5 0ZM10.25 10.25 14 14',

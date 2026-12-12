@@ -58,6 +58,8 @@ Lokalna skica koristi mrežu sa približnim korakom od 50 m, odnosno 2 km u šir
 
 ## Uvoz parcela
 
+Kada je spisak uspešno učitan i prazan, prvi ekran nudi izbor datoteke i uputstvo kako doći do granica. Izbor vodi na pregled preko prolaznog `NavigationExtras.info`. Datoteka se ne čuva u URL-u ni istoriji. Čuvanje počinje samo na potvrdu korisnika. Dok nema parcela, podsetnik za potvrdu emaila stoji uz prvi uvoz. Posle čuvanja prelazi u navigaciju.
+
 Strelica u zaglavlju vraća na poslednju parcelu i datum. U redu za uvoz polje za potvrdu bira parcelu za čuvanje. Skica otvara zaseban pregled na mapi sa svim ispravnim granicama iz datoteke, uključujući odvojene delove i unutrašnje prstenove. Promena prikazane parcele ne menja izbor za čuvanje. Escape zatvara pregled i vraća fokus na skicu.
 
 Ispod 38 rem skica, izbor i površina ostaju u jednom redu, a ime i vrsta zemljišta dobijaju punu širinu. Poruka o grešci stoji uz odgovarajuću parcelu. Na niskim ekranima dugmad za čuvanje su na kraju spiska da ne prekriju polja.
@@ -90,7 +92,7 @@ Za novu komponentu prvo izaberi postojeću ulogu. Ako značenje može nezavisno 
 
 | Element | Ugovor |
 | --- | --- |
-| `button.noro-button` | Navedi tip dugmeta. Primarna akcija dobija `data-variant="primary"`. Enter i razmak aktiviraju dugme. Atribut `disabled` isključuje aktiviranje i fokus. |
+| `button.noro-button` | Navedi tip dugmeta. Primarna akcija dobija `data-variant="primary"`. Za nepovratnu radnju koristi `data-variant="danger"` sa jasnim glagolom i opisom posledica. Pauziranje je povratno i koristi `ghost`. Enter i razmak aktiviraju dugme. Atribut `disabled` isključuje aktiviranje i fokus. |
 | `button.noro-button[data-icon-only]` | Kvadratno dugme prati visinu kontrole. Ikona koristi `--noro-icon-size` i `aria-hidden="true"`. Obavezno imenuj radnju preko `aria-label`. Za sporedne radnje uz sadržaj koristi `data-variant="ghost"`. |
 | `input.noro-input` | Poveži polje sa vidljivom oznakom kroz `label.noro-field`. Koristi nativne uslove validacije. Kod aplikativne greške postavi `aria-invalid="true"` i poveži uputstvo za ispravku kroz `aria-describedby`. |
 | `noro-select` | Birač jedne vrednosti koristi Angular Aria combobox i listbox. Vidljiva oznaka imenuje kontrolu. Kontura ističe aktivnu stavku, a kvačica označava potvrđenu vrednost. Escape zatvara listu. |

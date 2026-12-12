@@ -2,7 +2,6 @@ import { Menu, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 
 import { Icon } from '../../ui/icon';
 import { type Command, CommandPalette } from '../../ui/command-palette/command-palette';
@@ -10,7 +9,7 @@ import { isModifierShortcut, modifierLabel } from '../../ui/shortcut';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 import { DayPipe } from '../../ui/day';
 import { Auth } from '../auth/auth';
-import { AuthApi } from '../auth/auth-api';
+import { EmailReminder } from '../auth/email-reminder';
 import { PlanStore } from '../billing/plan-store';
 import { ParcelsStore } from '../parcels/parcels-store';
 import { Theme } from '../theme';
@@ -26,7 +25,7 @@ const logoutIcon = 'M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6';
   selector: 'noro-shell',
   providers: [Workspace, ParcelsStore, PlanStore],
   imports: [
-    Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
+    EmailReminder, Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
     Menu, MenuItem, MenuTrigger, CommandPalette, Tooltip, DayPipe,
   ],
   templateUrl: './shell.html',
@@ -41,7 +40,6 @@ export class Shell {
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly drawer = viewChild.required<ElementRef<HTMLDialogElement>>('drawer');
-  private readonly authApi = inject(AuthApi);
   protected readonly auth = inject(Auth);
   protected readonly plan = inject(PlanStore);
   protected readonly theme = inject(Theme);
@@ -53,6 +51,7 @@ export class Shell {
   protected readonly accountIcon = accountIcon;
   protected readonly collapsed = signal(true);
   private readonly store = inject(ParcelsStore);
+  protected readonly hasParcels = computed(() => this.store.all().length > 0);
   protected readonly recent = computed(() => this.workspace.recent().flatMap(({ id, day }) => {
     const parcel = this.store.find(id);
     return parcel ? [{ id, day, name: parcel.name, outline: parcel.outline }] : [];
@@ -92,11 +91,6 @@ export class Shell {
     } else {
       this.theme.change(value);
     }
-  }
-
-  protected resendVerification() {
-    // Ishod (potvrdu ili grešku) prikazuje problemInterceptor.
-    void firstValueFrom(this.authApi.resendEmailVerification()).catch(() => undefined);
   }
 
   protected shortcut(event: KeyboardEvent) {

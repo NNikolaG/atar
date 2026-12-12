@@ -6,6 +6,9 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Prvu parcelu možeš da uvezeš direktno sa praznog spiska. Pre čuvanja proveri granice i ime. Tu su i uputstvo kako da dobiješ datoteku i link za ponovnu potvrdu emaila.
+- Dugme „Trajno obriši nalog” ima crveni tekst i okvir. Čitač ekrana uz dugme čita posledice brisanja.
+
 - Podešavanja sada imaju odeljke Nalog, Izgled i Paket. Iz navigacije možeš da otvoriš pregled praćenih parcela i hektara u okviru paketa. Strelica za povratak vodi na prethodnu parcelu i datum ili filtrirana upozorenja.
 
 - U dnu navigacije vidi se naziv paketa, koliko se parcela prati i do kada paket važi ako ima rok.
