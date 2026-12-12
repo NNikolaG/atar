@@ -21,6 +21,8 @@
   --atar-tooltip-surface: var(--atar-text);
   --atar-tooltip-text: var(--atar-surface);
   --atar-popup-shadow: 0 var(--atar-gap-tight) var(--atar-gap-stack) color-mix(in srgb, var(--atar-overlay) 28%, transparent);
+  --atar-mark-size: 1.5rem;
+  --atar-header-height: calc(var(--atar-control-height) + 2 * var(--atar-gap-inline));
   --atar-sidebar-width: 15rem;
   --atar-gallery-width: 54rem;
   --atar-workspace-width: 72rem;

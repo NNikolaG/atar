@@ -62,9 +62,12 @@ export class CommandPalette {
     if (!isModifierShortcut(event, 'k')) return;
 
     const dialog = this.dialog().nativeElement;
-    if (dialog.ownerDocument.querySelector('dialog[open]')) return;
+    const modal = dialog.ownerDocument.querySelector('dialog[open]');
+    if (modal && modal !== dialog) return;
     event.preventDefault();
-    this.open();
+    if (event.repeat) return;
+    if (dialog.open) dialog.close();
+    else this.open();
   }
 
   open() {

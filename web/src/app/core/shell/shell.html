@@ -1,9 +1,7 @@
 <ng-template #navigation>
   <div class="workspace-menu">
     <button type="button" class="brand atar-list-item" ngMenuTrigger #trigger="ngMenuTrigger" [menu]="menu">
-      <svg viewBox="0 0 24 24" class="atar-icon" aria-hidden="true">
-        <path d="M2 6 14 2l8 5-3 12-10 3-7-7zM2 15l11-4 1-9m-1 9 6 8"/>
-      </svg>
+      <i class="atar-mark" aria-hidden="true"></i>
       Atar
       <svg viewBox="0 0 16 16" class="atar-icon chevron" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>
     </button>
@@ -77,7 +75,10 @@
 </ng-template>
 <aside id="navigation"><ng-container [ngTemplateOutlet]="navigation" /></aside>
 <dialog closedby="any" #drawer aria-label="Navigacija" class="atar-dialog">
-  <button class="atar-button" type="button" (click)="drawer.close()">Zatvori</button>
+  <button class="atar-button close" type="button" data-icon-only data-variant="ghost"
+    aria-label="Zatvori navigaciju" (click)="drawer.close()">
+    <atar-icon name="close" />
+  </button>
   <ng-container [ngTemplateOutlet]="navigation" />
 </dialog>
 <div class="workspace">

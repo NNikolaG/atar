@@ -40,6 +40,9 @@ atar-collection-status { grid-row: 1; }
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
 }
+.side:has(atar-parcel-list), dialog:has(atar-parcel-list) {
+  scroll-padding-block-start: calc(var(--atar-control-height) + 2 * var(--atar-gap-control));
+}
 .side {
   inline-size: var(--atar-parcel-panel-width);
   overflow-y: auto;

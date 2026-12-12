@@ -4,6 +4,10 @@ Interfejs za praćenje parcela koristi kompaktne redove, neutralne površine i j
 
 ## Okvir aplikacije
 
+Znak Atara čine vrh slova A i dve brazde. Uz naziv se koristi `.atar-mark` iz `public/atar.svg`, u boji `--atar-action` i veličini `--atar-mark-size`. Uz vidljiv naziv znak je dekorativan. Za karticu pregledača koristi se deblji beli znak na indigo podlozi iz `public/favicon.svg`. Rezervni ICO sadrži veličine od 16 do 256 px.
+
+Zaglavlje i pretraga parcela ostaju vidljivi dok se sadržaj pomera. Pri kretanju tastaturom fokusirani red mora ceo stati ispod pretrage. Na računaru se meni uz red otkriva pokazivačem ili fokusom, a na dodir je uvek vidljiv. Ponovni pritisak na ⌘K ili Ctrl K zatvara paletu i vraća fokus. Držanje tastera ne ponavlja radnju.
+
 Ruta `/app` otvara `/app/parcels`. Okvir u `core/shell` ostaje prikazan dok Angular Router menja sadržaj između parcela i upozorenja. Na većem ekranu dugme u zaglavlju ili prečica ⌘\ (Ctrl \) skriva i prikazuje navigaciju. Do širine 52 rem ista prečica otvara navigaciju u nativnom dijalogu.
 
 Zaglavlje ima jedan red, kao kod Linear-a i Notion-a. Stranica u njega ubacuje svoje kontrole kroz `ng-template atarPageToolbar` (`core/shell/page-toolbar.ts`), pa nema drugi red sa alatima. Desno su komande. Ono što se retko menja ne stoji u zaglavlju: tema i dizajn sistem su u meniju radnog prostora (dugme „Atar” na vrhu navigacije) i u paleti komandi. Oznaka probnih podataka je u dnu navigacije.

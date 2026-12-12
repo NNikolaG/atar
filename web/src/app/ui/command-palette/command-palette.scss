@@ -65,15 +65,22 @@ input {
   font: var(--atar-label);
   border-radius: var(--atar-control-radius);
   cursor: pointer;
+  &:not(:has(svg)) { padding-inline-start: calc(var(--atar-gap-control) + var(--atar-icon-size) + var(--atar-gap-inline)); }
 
   svg, small { color: var(--atar-metadata); }
-  small { font: var(--atar-caption); }
+  small {
+    font: var(--atar-caption);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-inline-size: 45%;
+  }
   @media (max-width: 30rem) {
     &:has(small) {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       row-gap: 0;
-      small { grid-area: 2 / 2; }
+      small { grid-area: 2 / 2; max-inline-size: 100%; }
     }
   }
   span { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

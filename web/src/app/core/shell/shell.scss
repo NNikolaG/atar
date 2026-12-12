@@ -13,12 +13,18 @@ aside, dialog[open] {
   overflow: auto;
   border-inline-end: 1px solid var(--atar-divider);
 }
-aside { position: sticky; top: 0; }
+aside { position: sticky; top: 0; z-index: 2; }
 dialog.atar-dialog {
   margin: 0;
   border-radius: 0;
   inline-size: var(--atar-sidebar-width);
   max-block-size: 100dvh;
+}
+.close {
+  position: absolute;
+  inset-block-start: var(--atar-gap-control);
+  inset-inline-end: var(--atar-gap-control);
+  z-index: 1;
 }
 a { text-decoration: none; }
 
@@ -29,7 +35,7 @@ a { text-decoration: none; }
   max-inline-size: 100%;
   border-radius: var(--atar-control-radius);
   font: var(--atar-panel-title);
-  svg:first-child { color: var(--atar-action); }
+  .chevron { margin-inline-start: var(--atar-gap-tight); }
   &[aria-expanded='true'] { background: var(--atar-pressed); }
 }
 
@@ -82,7 +88,11 @@ header {
   display: flex;
   align-items: center;
   gap: var(--atar-gap-inline);
-  min-block-size: calc(var(--atar-control-height) + 2 * var(--atar-gap-inline));
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--atar-surface);
+  min-block-size: var(--atar-header-height);
   border-block-end: 1px solid var(--atar-hairline);
   padding: var(--atar-gap-inline) var(--atar-gap-control);
 }

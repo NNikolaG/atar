@@ -5,6 +5,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html {
+  &:has(atar-shell) { scroll-padding-block-start: calc(var(--atar-header-height) + var(--atar-gap-inline)); }
   scrollbar-color: var(--atar-divider) transparent;
   scrollbar-width: thin;
   -webkit-text-size-adjust: 100%;

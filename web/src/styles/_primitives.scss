@@ -1,3 +1,16 @@
+.atar-mark {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--atar-mark-size);
+  block-size: var(--atar-mark-size);
+  background: var(--atar-action);
+  mask: url('/atar.svg') center / contain no-repeat;
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
 .atar-stack {
   display: flex;
   flex-direction: column;

@@ -8,7 +8,7 @@ import { RouterOutlet } from '@angular/router';
   template: `
     <main>
       <p class="brand">
-        <svg viewBox="0 0 24 24" class="atar-icon" aria-hidden="true"><path d="M2 6 14 2l8 5-3 12-10 3-7-7zM2 15l11-4 1-9m-1 9 6 8"/></svg>
+        <i class="atar-mark" aria-hidden="true"></i>
         Atar
       </p>
       <router-outlet />
@@ -35,7 +35,6 @@ import { RouterOutlet } from '@angular/router';
       gap: var(--atar-gap-inline);
       margin: 0;
       font: var(--atar-panel-title);
-      svg { color: var(--atar-action); }
     }
   `,
 })
