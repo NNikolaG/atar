@@ -1,0 +1,147 @@
+{
+  "type": "FeatureCollection",
+  "name": "Slučajevi iz vesti; granica se dodaje iz Hansena ili ručno sa snimka koji nije Sentinel",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "fire-2024-vidlic",
+        "kind": "fire",
+        "expected": "change",
+        "event_start": "2024-08-24",
+        "event_end": "2024-08-30",
+        "area_ha": 2000,
+        "place": "Vidlič, Stara planina (Pirot, Dimitrovgrad)",
+        "source": "https://www.danas.rs/bbc-news-serbian/veliki-sumski-pozari-na-jugoistoku-srbije-gori-oko-2-500-hektara-dramaticno-i-u-hrvatskoj-dalmaciji/",
+        "geometry_source": "none",
+        "notes": "MUP: oko 2.000 ha suve trave, žbunja i delova bukove šume; pod kontrolom 30. 8. 2024. Granica: Hansen 2024 ili EFFIS."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "fire-2024-neresnica",
+        "kind": "fire",
+        "expected": "change",
+        "event_start": "2024-08-24",
+        "event_end": "2024-08-30",
+        "area_ha": 600,
+        "place": "Neresnica (Kučevo)",
+        "source": "https://www.danas.rs/bbc-news-serbian/veliki-sumski-pozari-na-jugoistoku-srbije-gori-oko-2-500-hektara-dramaticno-i-u-hrvatskoj-dalmaciji/",
+        "geometry_source": "none",
+        "notes": "Bukova šuma, oko 600 ha. Granica: Hansen 2024."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "fire-2019-stara-planina",
+        "kind": "fire",
+        "expected": "change",
+        "event_start": "2019-10-27",
+        "event_end": "2019-10-31",
+        "place": "Stara planina",
+        "source": "https://mapping.emergency.copernicus.eu/activations/EMSR403",
+        "geometry_source": "none",
+        "notes": "Aktivacija EMSR403 nije u novom API-ju EMS-a; granicu proveriti na stranici aktivacije."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "clearing-2026-malka-golaja",
+        "kind": "clearing",
+        "expected": "change",
+        "event_start": "2026-01-01",
+        "event_end": "2026-06-12",
+        "area_ha": 11.49,
+        "place": "Malka Golaja, selo Zvezdan (Zaječar)",
+        "source": "https://www.agronews.rs/inspekcija-nalozila-zijinu-hitnu-obustavu-radova-zbog-krcenja-sume-kod-zajecara/",
+        "geometry_source": "none",
+        "notes": "Šumarska inspekcija 12. 6. 2026. utvrdila krčenje 11,49 ha i naložila obustavu (Serbia Zijin Mining). Početak krčenja nije objavljen; prozor je pretpostavka. Granicu nacrtati na istorijskom oštrom snimku (npr. Google Earth)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "windthrow-2023-novi-sad",
+        "kind": "windthrow",
+        "expected": "change",
+        "event_start": "2023-07-19",
+        "event_end": "2023-07-21",
+        "area_ha": 173.87,
+        "place": "Priobalne šume kod Novog Sada",
+        "source": "https://www.mdpi.com/2073-445x/13/9/1540",
+        "geometry_source": "none",
+        "notes": "Dve superćelijske oluje 19. i 21. 7. 2023. Brojka 173,87 ha je navod čiji izvor nije nađen. Granica: Hansen 2023 u priobalju Dunava."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "clearing-2024-fruska-gora-andrevlje",
+        "kind": "clearing",
+        "expected": "change",
+        "event_start": "2023-11-01",
+        "event_end": "2024-02-14",
+        "place": "Fruška gora, GJ Andrevlje–Testera–Hajdučki breg, odeljenje 83 (Beočin)",
+        "source": "https://www.021.rs/story/Novi-Sad/Vesti/367284/FOTO-Poseceno-stotinak-stabala-na-Fruskoj-gori-OSFG-tvrdi-da-je-seca-bespravna.html",
+        "geometry_source": "none",
+        "notes": "Oko 100 stabala, vest od 14. 2. 2024. Ispod praga vidljivosti na 10 m; proverava kategoriju 'ne vidimo'. Početak prozora je pretpostavka (zimska seča)."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "clearing-2023-backi-brestovac",
+        "kind": "clearing",
+        "expected": "change",
+        "event_start": "2022-11-01",
+        "event_end": "2023-02-28",
+        "area_ha": 10,
+        "place": "Bački Brestovac (Odžaci), bagrem",
+        "source": "https://www.novosti.rs/srbija/vesti/1208519/seku-10-hektara-bagrema-propagiraju-posumljavanje-skandal-kod-odzaka-lovci-daju-stabla-backom-brestovcu",
+        "geometry_source": "none",
+        "notes": "Vest od 28. 2. 2023. kaže da seča traje. Granica: Hansen 2022–2023."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "clearing-2022-kopaonik-zlatibor-ski",
+        "kind": "clearing",
+        "expected": "change",
+        "event_start": "2022-03-26",
+        "event_end": "2025-12-31",
+        "area_ha": 22,
+        "place": "Kopaonik i Zlatibor, nove ski staze",
+        "source": "https://www.021.rs/story/Info/Srbija/301137/Hektari-sume-na-Kopaoniku-i-Zlatiboru-bice-poseceni-zbog-novih-skijalista.html",
+        "geometry_source": "none",
+        "notes": "Vest od 26. 3. 2022. najavljuje seču; kada je stvarno izvedena nije poznato. Granicu i godinu dati Hansen."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "flood-2023-zapadna-srbija",
+        "kind": "flood",
+        "expected": "change",
+        "event_start": "2023-06-16",
+        "event_end": "2023-06-19",
+        "place": "Moravica (Ivanjica, Arilje), Gruža (Knić), Bjelica (Lučani)",
+        "source": "https://reliefweb.int/disaster/fl-2023-000108-srb",
+        "geometry_source": "none",
+        "notes": "Za radar (Sentinel-1). Za detektor seče je zamka: ne sme da se javi kao seča. Granicu plavljenja odrediti posebno."
+      }
+    }
+  ]
+}

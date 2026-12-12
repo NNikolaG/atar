@@ -1,0 +1,6240 @@
+{
+ "type": "FeatureCollection",
+ "name": "Hansen GFC-2025-v1.13, uzorak",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        22.090037500000037,
+        42.486802400000066
+       ],
+       [
+        22.089787500000035,
+        42.486802400000066
+       ],
+       [
+        22.089787500000035,
+        42.48705240000007
+       ],
+       [
+        22.090037500000037,
+        42.48705240000007
+       ],
+       [
+        22.090037500000037,
+        42.486802400000066
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        22.090537500000035,
+        42.486802400000066
+       ],
+       [
+        22.090287500000034,
+        42.486802400000066
+       ],
+       [
+        22.090287500000034,
+        42.48705240000007
+       ],
+       [
+        22.090537500000035,
+        42.48705240000007
+       ],
+       [
+        22.090537500000035,
+        42.486802400000066
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        22.090037500000037,
+        42.48730240000007
+       ],
+       [
+        22.090287500000034,
+        42.48730240000007
+       ],
+       [
+        22.090287500000034,
+        42.48705240000007
+       ],
+       [
+        22.090037500000037,
+        42.48705240000007
+       ],
+       [
+        22.090037500000037,
+        42.48730240000007
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2018-0_1-0_3ha-01",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2018-01-01",
+    "event_end": "2018-12-31",
+    "area_ha": 0.17,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2018, prosečna krošnja 2000. 82%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.909537500000035,
+       44.00580240000007
+      ],
+      [
+       21.909537500000035,
+       44.00555240000007
+      ],
+      [
+       21.910287500000035,
+       44.00555240000007
+      ],
+      [
+       21.910287500000035,
+       44.00580240000007
+      ],
+      [
+       21.909537500000035,
+       44.00580240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2019-0_1-0_3ha-02",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2019-01-01",
+    "event_end": "2019-12-31",
+    "area_ha": 0.17,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2019, prosečna krošnja 2000. 85%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.393537500000036,
+       43.21330240000007
+      ],
+      [
+       22.393537500000036,
+       43.213052400000066
+      ],
+      [
+       22.394537500000038,
+       43.213052400000066
+      ],
+      [
+       22.394537500000038,
+       43.21330240000007
+      ],
+      [
+       22.393537500000036,
+       43.21330240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2019-0_1-0_3ha-03",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2019-01-01",
+    "event_end": "2019-12-31",
+    "area_ha": 0.23,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2019, prosečna krošnja 2000. 84%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.532287500000034,
+       43.03330240000007
+      ],
+      [
+       20.532287500000034,
+       43.03305240000007
+      ],
+      [
+       20.533037500000034,
+       43.03305240000007
+      ],
+      [
+       20.533037500000034,
+       43.03330240000007
+      ],
+      [
+       20.532287500000034,
+       43.03330240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2020-0_1-0_3ha-04",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2020-01-01",
+    "event_end": "2020-12-31",
+    "area_ha": 0.17,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2020, prosečna krošnja 2000. 87%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       19.850287500000032,
+       43.61605240000007
+      ],
+      [
+       19.850287500000032,
+       43.61580240000007
+      ],
+      [
+       19.849787500000033,
+       43.61580240000007
+      ],
+      [
+       19.849787500000033,
+       43.61555240000007
+      ],
+      [
+       19.850537500000033,
+       43.61555240000007
+      ],
+      [
+       19.850537500000033,
+       43.61580240000007
+      ],
+      [
+       19.850787500000035,
+       43.61580240000007
+      ],
+      [
+       19.850787500000035,
+       43.61605240000007
+      ],
+      [
+       19.850287500000032,
+       43.61605240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2022-0_1-0_3ha-05",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2022-01-01",
+    "event_end": "2022-12-31",
+    "area_ha": 0.28,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2022, prosečna krošnja 2000. 80%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.416787500000034,
+       45.08230240000007
+      ],
+      [
+       20.416787500000034,
+       45.082052400000066
+      ],
+      [
+       20.417287500000032,
+       45.082052400000066
+      ],
+      [
+       20.417287500000032,
+       45.08230240000007
+      ],
+      [
+       20.416787500000034,
+       45.08230240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2022-0_1-0_3ha-06",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2022-01-01",
+    "event_end": "2022-12-31",
+    "area_ha": 0.11,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2022, prosečna krošnja 2000. 95%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.025537500000034,
+       43.13630240000007
+      ],
+      [
+       22.025537500000034,
+       43.13580240000007
+      ],
+      [
+       22.026037500000033,
+       43.13580240000007
+      ],
+      [
+       22.026037500000033,
+       43.13605240000007
+      ],
+      [
+       22.026287500000034,
+       43.13605240000007
+      ],
+      [
+       22.026287500000034,
+       43.13630240000007
+      ],
+      [
+       22.025537500000034,
+       43.13630240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2023-0_1-0_3ha-07",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2023-01-01",
+    "event_end": "2023-12-31",
+    "area_ha": 0.28,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2023, prosečna krošnja 2000. 86%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.322787500000036,
+       43.20055240000007
+      ],
+      [
+       22.322787500000036,
+       43.20030240000007
+      ],
+      [
+       22.323537500000036,
+       43.20030240000007
+      ],
+      [
+       22.323537500000036,
+       43.20055240000007
+      ],
+      [
+       22.322787500000036,
+       43.20055240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2023-0_1-0_3ha-08",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2023-01-01",
+    "event_end": "2023-12-31",
+    "area_ha": 0.17,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2023, prosečna krošnja 2000. 87%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       19.751787500000034,
+       44.14355240000007
+      ],
+      [
+       19.751787500000034,
+       44.14330240000007
+      ],
+      [
+       19.752537500000034,
+       44.14330240000007
+      ],
+      [
+       19.752537500000034,
+       44.14355240000007
+      ],
+      [
+       19.751787500000034,
+       44.14355240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2024-0_1-0_3ha-09",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2024-01-01",
+    "event_end": "2024-12-31",
+    "area_ha": 0.17,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2024, prosečna krošnja 2000. 86%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       19.396537500000033,
+       44.48530240000007
+      ],
+      [
+       19.396537500000033,
+       44.48480240000007
+      ],
+      [
+       19.39703750000003,
+       44.48480240000007
+      ],
+      [
+       19.39703750000003,
+       44.48530240000007
+      ],
+      [
+       19.396537500000033,
+       44.48530240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2025-0_1-0_3ha-10",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2025-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 0.22,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2025, prosečna krošnja 2000. 100%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       19.510037500000035,
+       44.65680240000007
+      ],
+      [
+       19.510037500000035,
+       44.656552400000066
+      ],
+      [
+       19.509787500000034,
+       44.656552400000066
+      ],
+      [
+       19.509787500000034,
+       44.656302400000065
+      ],
+      [
+       19.510287500000032,
+       44.656302400000065
+      ],
+      [
+       19.510287500000032,
+       44.65605240000007
+      ],
+      [
+       19.510787500000035,
+       44.65605240000007
+      ],
+      [
+       19.510787500000035,
+       44.65580240000007
+      ],
+      [
+       19.511287500000034,
+       44.65580240000007
+      ],
+      [
+       19.511287500000034,
+       44.65605240000007
+      ],
+      [
+       19.511537500000035,
+       44.65605240000007
+      ],
+      [
+       19.511537500000035,
+       44.656302400000065
+      ],
+      [
+       19.510787500000035,
+       44.656302400000065
+      ],
+      [
+       19.510787500000035,
+       44.656552400000066
+      ],
+      [
+       19.510537500000034,
+       44.656552400000066
+      ],
+      [
+       19.510537500000034,
+       44.65680240000007
+      ],
+      [
+       19.510037500000035,
+       44.65680240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2018-0_3-1ha-01",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2018-01-01",
+    "event_end": "2018-12-31",
+    "area_ha": 0.72,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2018, prosečna krošnja 2000. 91%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.388787500000035,
+       43.91180240000007
+      ],
+      [
+       22.388787500000035,
+       43.911052400000074
+      ],
+      [
+       22.389287500000034,
+       43.911052400000074
+      ],
+      [
+       22.389287500000034,
+       43.91180240000007
+      ],
+      [
+       22.388787500000035,
+       43.91180240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2018-0_3-1ha-02",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2018-01-01",
+    "event_end": "2018-12-31",
+    "area_ha": 0.33,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2018, prosečna krošnja 2000. 89%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.307037500000035,
+       44.08080240000007
+      ],
+      [
+       21.307037500000035,
+       44.08005240000007
+      ],
+      [
+       21.307287500000037,
+       44.08005240000007
+      ],
+      [
+       21.307287500000037,
+       44.080302400000065
+      ],
+      [
+       21.307787500000035,
+       44.080302400000065
+      ],
+      [
+       21.307787500000035,
+       44.08080240000007
+      ],
+      [
+       21.307037500000035,
+       44.08080240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2019-0_3-1ha-03",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2019-01-01",
+    "event_end": "2019-12-31",
+    "area_ha": 0.39,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2019, prosečna krošnja 2000. 97%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.409287500000033,
+       42.53130240000007
+      ],
+      [
+       22.409287500000033,
+       42.53080240000007
+      ],
+      [
+       22.410037500000033,
+       42.53080240000007
+      ],
+      [
+       22.410037500000033,
+       42.53130240000007
+      ],
+      [
+       22.409287500000033,
+       42.53130240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2019-0_3-1ha-04",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2019-01-01",
+    "event_end": "2019-12-31",
+    "area_ha": 0.34,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2019, prosečna krošnja 2000. 70%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.026287500000034,
+       44.44880240000007
+      ],
+      [
+       22.026287500000034,
+       44.44780240000007
+      ],
+      [
+       22.027037500000034,
+       44.44780240000007
+      ],
+      [
+       22.027037500000034,
+       44.44805240000007
+      ],
+      [
+       22.026787500000033,
+       44.44805240000007
+      ],
+      [
+       22.026787500000033,
+       44.44880240000007
+      ],
+      [
+       22.026287500000034,
+       44.44880240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2020-0_3-1ha-05",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2020-01-01",
+    "event_end": "2020-12-31",
+    "area_ha": 0.5,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2020, prosečna krošnja 2000. 89%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.930037500000033,
+       42.77680240000007
+      ],
+      [
+       21.930037500000033,
+       42.776052400000076
+      ],
+      [
+       21.930287500000034,
+       42.776052400000076
+      ],
+      [
+       21.930287500000034,
+       42.775802400000074
+      ],
+      [
+       21.93053750000003,
+       42.775802400000074
+      ],
+      [
+       21.93053750000003,
+       42.776052400000076
+      ],
+      [
+       21.931537500000033,
+       42.776052400000076
+      ],
+      [
+       21.931537500000033,
+       42.77630240000007
+      ],
+      [
+       21.931287500000032,
+       42.77630240000007
+      ],
+      [
+       21.931287500000032,
+       42.77655240000007
+      ],
+      [
+       21.93053750000003,
+       42.77655240000007
+      ],
+      [
+       21.93053750000003,
+       42.77680240000007
+      ],
+      [
+       21.930037500000033,
+       42.77680240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2020-0_3-1ha-06",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2020-01-01",
+    "event_end": "2020-12-31",
+    "area_ha": 0.79,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2020, prosečna krošnja 2000. 93%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.696787500000035,
+       42.77380240000007
+      ],
+      [
+       21.696787500000035,
+       42.773052400000076
+      ],
+      [
+       21.697537500000035,
+       42.773052400000076
+      ],
+      [
+       21.697537500000035,
+       42.77330240000007
+      ],
+      [
+       21.697287500000034,
+       42.77330240000007
+      ],
+      [
+       21.697287500000034,
+       42.77380240000007
+      ],
+      [
+       21.696787500000035,
+       42.77380240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2021-0_3-1ha-07",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2021-01-01",
+    "event_end": "2021-12-31",
+    "area_ha": 0.4,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2021, prosečna krošnja 2000. 77%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.996037500000032,
+       43.88080240000007
+      ],
+      [
+       20.996037500000032,
+       43.88055240000007
+      ],
+      [
+       20.995537500000033,
+       43.88055240000007
+      ],
+      [
+       20.995537500000033,
+       43.880052400000075
+      ],
+      [
+       20.996537500000034,
+       43.880052400000075
+      ],
+      [
+       20.996537500000034,
+       43.88030240000007
+      ],
+      [
+       20.996787500000032,
+       43.88030240000007
+      ],
+      [
+       20.996787500000032,
+       43.88080240000007
+      ],
+      [
+       20.996037500000032,
+       43.88080240000007
+      ]
+     ],
+     [
+      [
+       20.996287500000033,
+       43.88055240000007
+      ],
+      [
+       20.996537500000034,
+       43.88055240000007
+      ],
+      [
+       20.996537500000034,
+       43.88030240000007
+      ],
+      [
+       20.996287500000033,
+       43.88030240000007
+      ],
+      [
+       20.996287500000033,
+       43.88055240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2022-0_3-1ha-08",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2022-01-01",
+    "event_end": "2022-12-31",
+    "area_ha": 0.61,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2022, prosečna krošnja 2000. 68%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.313537500000034,
+       44.18880240000007
+      ],
+      [
+       20.313537500000034,
+       44.18830240000007
+      ],
+      [
+       20.313787500000036,
+       44.18830240000007
+      ],
+      [
+       20.313787500000036,
+       44.188052400000075
+      ],
+      [
+       20.314787500000033,
+       44.188052400000075
+      ],
+      [
+       20.314787500000033,
+       44.18855240000007
+      ],
+      [
+       20.313787500000036,
+       44.18855240000007
+      ],
+      [
+       20.313787500000036,
+       44.18880240000007
+      ],
+      [
+       20.313537500000034,
+       44.18880240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2024-0_3-1ha-09",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2024-01-01",
+    "event_end": "2024-12-31",
+    "area_ha": 0.55,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2024, prosečna krošnja 2000. 82%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.779287500000034,
+       43.31105240000007
+      ],
+      [
+       20.779287500000034,
+       43.310302400000076
+      ],
+      [
+       20.780037500000034,
+       43.310302400000076
+      ],
+      [
+       20.780037500000034,
+       43.31105240000007
+      ],
+      [
+       20.779287500000034,
+       43.31105240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2025-0_3-1ha-10",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2025-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 0.51,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2025, prosečna krošnja 2000. 94%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        22.751787500000034,
+        42.97705240000007
+       ],
+       [
+        22.751537500000033,
+        42.97705240000007
+       ],
+       [
+        22.751537500000033,
+        42.97730240000007
+       ],
+       [
+        22.751787500000034,
+        42.97730240000007
+       ],
+       [
+        22.751787500000034,
+        42.97705240000007
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        22.751787500000034,
+        42.97755240000007
+       ],
+       [
+        22.751037500000034,
+        42.97755240000007
+       ],
+       [
+        22.751037500000034,
+        42.97830240000007
+       ],
+       [
+        22.751787500000034,
+        42.97830240000007
+       ],
+       [
+        22.751787500000034,
+        42.977802400000066
+       ],
+       [
+        22.752037500000036,
+        42.977802400000066
+       ],
+       [
+        22.752037500000036,
+        42.97755240000007
+       ],
+       [
+        22.752537500000034,
+        42.97755240000007
+       ],
+       [
+        22.752537500000034,
+        42.97730240000007
+       ],
+       [
+        22.753287500000035,
+        42.97730240000007
+       ],
+       [
+        22.753287500000035,
+        42.97705240000007
+       ],
+       [
+        22.752037500000036,
+        42.97705240000007
+       ],
+       [
+        22.752037500000036,
+        42.97730240000007
+       ],
+       [
+        22.751787500000034,
+        42.97730240000007
+       ],
+       [
+        22.751787500000034,
+        42.97755240000007
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2018-1-5ha-01",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2018-01-01",
+    "event_end": "2018-12-31",
+    "area_ha": 1.08,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2018, prosečna krošnja 2000. 81%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       19.376537500000033,
+       45.26905240000007
+      ],
+      [
+       19.376537500000033,
+       45.26880240000007
+      ],
+      [
+       19.375037500000033,
+       45.26880240000007
+      ],
+      [
+       19.375037500000033,
+       45.26755240000007
+      ],
+      [
+       19.375537500000032,
+       45.26755240000007
+      ],
+      [
+       19.375537500000032,
+       45.26730240000007
+      ],
+      [
+       19.378537500000032,
+       45.26730240000007
+      ],
+      [
+       19.378537500000032,
+       45.26905240000007
+      ],
+      [
+       19.376537500000033,
+       45.26905240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2019-1-5ha-02",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2019-01-01",
+    "event_end": "2019-12-31",
+    "area_ha": 4.9,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2019, prosečna krošnja 2000. 81%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.275037500000032,
+       45.15305240000007
+      ],
+      [
+       20.275037500000032,
+       45.15280240000007
+      ],
+      [
+       20.274537500000033,
+       45.15280240000007
+      ],
+      [
+       20.274537500000033,
+       45.15255240000007
+      ],
+      [
+       20.274037500000034,
+       45.15255240000007
+      ],
+      [
+       20.274037500000034,
+       45.152302400000075
+      ],
+      [
+       20.273287500000034,
+       45.152302400000075
+      ],
+      [
+       20.273287500000034,
+       45.15205240000007
+      ],
+      [
+       20.27278750000003,
+       45.15205240000007
+      ],
+      [
+       20.27278750000003,
+       45.152302400000075
+      ],
+      [
+       20.271787500000034,
+       45.152302400000075
+      ],
+      [
+       20.271787500000034,
+       45.15205240000007
+      ],
+      [
+       20.271537500000033,
+       45.15205240000007
+      ],
+      [
+       20.271537500000033,
+       45.15130240000007
+      ],
+      [
+       20.271787500000034,
+       45.15130240000007
+      ],
+      [
+       20.271787500000034,
+       45.15155240000007
+      ],
+      [
+       20.27203750000003,
+       45.15155240000007
+      ],
+      [
+       20.27203750000003,
+       45.15180240000007
+      ],
+      [
+       20.272287500000033,
+       45.15180240000007
+      ],
+      [
+       20.272287500000033,
+       45.15155240000007
+      ],
+      [
+       20.27278750000003,
+       45.15155240000007
+      ],
+      [
+       20.27278750000003,
+       45.15105240000007
+      ],
+      [
+       20.273037500000033,
+       45.15105240000007
+      ],
+      [
+       20.273037500000033,
+       45.15155240000007
+      ],
+      [
+       20.27428750000003,
+       45.15155240000007
+      ],
+      [
+       20.27428750000003,
+       45.15205240000007
+      ],
+      [
+       20.275287500000033,
+       45.15205240000007
+      ],
+      [
+       20.275287500000033,
+       45.152302400000075
+      ],
+      [
+       20.275537500000034,
+       45.152302400000075
+      ],
+      [
+       20.275537500000034,
+       45.15255240000007
+      ],
+      [
+       20.275787500000032,
+       45.15255240000007
+      ],
+      [
+       20.275787500000032,
+       45.15280240000007
+      ],
+      [
+       20.275537500000034,
+       45.15280240000007
+      ],
+      [
+       20.275537500000034,
+       45.15305240000007
+      ],
+      [
+       20.275037500000032,
+       45.15305240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2020-1-5ha-03",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2020-01-01",
+    "event_end": "2020-12-31",
+    "area_ha": 2.67,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2020, prosečna krošnja 2000. 81%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        20.877787500000036,
+        44.66780240000007
+       ],
+       [
+        20.877537500000034,
+        44.66780240000007
+       ],
+       [
+        20.877537500000034,
+        44.66805240000007
+       ],
+       [
+        20.877787500000036,
+        44.66805240000007
+       ],
+       [
+        20.877787500000036,
+        44.66780240000007
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        20.877787500000036,
+        44.668302400000066
+       ],
+       [
+        20.878537500000036,
+        44.668302400000066
+       ],
+       [
+        20.878537500000036,
+        44.66855240000007
+       ],
+       [
+        20.879037500000035,
+        44.66855240000007
+       ],
+       [
+        20.879037500000035,
+        44.66880240000007
+       ],
+       [
+        20.879287500000036,
+        44.66880240000007
+       ],
+       [
+        20.879287500000036,
+        44.66905240000007
+       ],
+       [
+        20.879787500000035,
+        44.66905240000007
+       ],
+       [
+        20.879787500000035,
+        44.66930240000007
+       ],
+       [
+        20.880537500000035,
+        44.66930240000007
+       ],
+       [
+        20.880537500000035,
+        44.66955240000007
+       ],
+       [
+        20.881287500000035,
+        44.66955240000007
+       ],
+       [
+        20.881287500000035,
+        44.669802400000066
+       ],
+       [
+        20.881537500000036,
+        44.669802400000066
+       ],
+       [
+        20.881537500000036,
+        44.67005240000007
+       ],
+       [
+        20.882287500000036,
+        44.67005240000007
+       ],
+       [
+        20.882287500000036,
+        44.67030240000007
+       ],
+       [
+        20.883037500000036,
+        44.67030240000007
+       ],
+       [
+        20.883037500000036,
+        44.67005240000007
+       ],
+       [
+        20.882787500000035,
+        44.67005240000007
+       ],
+       [
+        20.882787500000035,
+        44.669802400000066
+       ],
+       [
+        20.882287500000036,
+        44.669802400000066
+       ],
+       [
+        20.882287500000036,
+        44.66955240000007
+       ],
+       [
+        20.881787500000033,
+        44.66955240000007
+       ],
+       [
+        20.881787500000033,
+        44.66930240000007
+       ],
+       [
+        20.881037500000033,
+        44.66930240000007
+       ],
+       [
+        20.881037500000033,
+        44.66905240000007
+       ],
+       [
+        20.880537500000035,
+        44.66905240000007
+       ],
+       [
+        20.880537500000035,
+        44.66855240000007
+       ],
+       [
+        20.879787500000035,
+        44.66855240000007
+       ],
+       [
+        20.879787500000035,
+        44.668302400000066
+       ],
+       [
+        20.879037500000035,
+        44.668302400000066
+       ],
+       [
+        20.879037500000035,
+        44.66805240000007
+       ],
+       [
+        20.877787500000036,
+        44.66805240000007
+       ],
+       [
+        20.877787500000036,
+        44.668302400000066
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2021-1-5ha-04",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2021-01-01",
+    "event_end": "2021-12-31",
+    "area_ha": 2.42,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2021, prosečna krošnja 2000. 76%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       19.348787500000036,
+       45.23980240000007
+      ],
+      [
+       19.348787500000036,
+       45.23955240000007
+      ],
+      [
+       19.347287500000036,
+       45.23955240000007
+      ],
+      [
+       19.347287500000036,
+       45.23930240000007
+      ],
+      [
+       19.347037500000035,
+       45.23930240000007
+      ],
+      [
+       19.347037500000035,
+       45.23905240000008
+      ],
+      [
+       19.347287500000036,
+       45.23905240000008
+      ],
+      [
+       19.347287500000036,
+       45.238802400000075
+      ],
+      [
+       19.348037500000036,
+       45.238802400000075
+      ],
+      [
+       19.348037500000036,
+       45.238552400000074
+      ],
+      [
+       19.349037500000033,
+       45.238552400000074
+      ],
+      [
+       19.349037500000033,
+       45.23830240000007
+      ],
+      [
+       19.349287500000035,
+       45.23830240000007
+      ],
+      [
+       19.349287500000035,
+       45.23805240000007
+      ],
+      [
+       19.349537500000036,
+       45.23805240000007
+      ],
+      [
+       19.349537500000036,
+       45.23780240000007
+      ],
+      [
+       19.349787500000033,
+       45.23780240000007
+      ],
+      [
+       19.349787500000033,
+       45.23805240000007
+      ],
+      [
+       19.350037500000035,
+       45.23805240000007
+      ],
+      [
+       19.350037500000035,
+       45.23830240000007
+      ],
+      [
+       19.349787500000033,
+       45.23830240000007
+      ],
+      [
+       19.349787500000033,
+       45.238552400000074
+      ],
+      [
+       19.349287500000035,
+       45.238552400000074
+      ],
+      [
+       19.349287500000035,
+       45.238802400000075
+      ],
+      [
+       19.348787500000036,
+       45.238802400000075
+      ],
+      [
+       19.348787500000036,
+       45.23905240000008
+      ],
+      [
+       19.348537500000035,
+       45.23905240000008
+      ],
+      [
+       19.348537500000035,
+       45.23930240000007
+      ],
+      [
+       19.349037500000033,
+       45.23930240000007
+      ],
+      [
+       19.349037500000033,
+       45.23955240000007
+      ],
+      [
+       19.350287500000036,
+       45.23955240000007
+      ],
+      [
+       19.350287500000036,
+       45.23980240000007
+      ],
+      [
+       19.348787500000036,
+       45.23980240000007
+      ]
+     ],
+     [
+      [
+       19.348037500000036,
+       45.23930240000007
+      ],
+      [
+       19.348287500000033,
+       45.23930240000007
+      ],
+      [
+       19.348287500000033,
+       45.23905240000008
+      ],
+      [
+       19.348037500000036,
+       45.23905240000008
+      ],
+      [
+       19.348037500000036,
+       45.23930240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2021-1-5ha-05",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2021-01-01",
+    "event_end": "2021-12-31",
+    "area_ha": 1.96,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2021, prosečna krošnja 2000. 82%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.657287500000034,
+       44.21030240000007
+      ],
+      [
+       21.657287500000034,
+       44.210052400000066
+      ],
+      [
+       21.657037500000033,
+       44.210052400000066
+      ],
+      [
+       21.657037500000033,
+       44.209802400000065
+      ],
+      [
+       21.657287500000034,
+       44.209802400000065
+      ],
+      [
+       21.657287500000034,
+       44.20930240000007
+      ],
+      [
+       21.657537500000032,
+       44.20930240000007
+      ],
+      [
+       21.657537500000032,
+       44.20905240000007
+      ],
+      [
+       21.658287500000032,
+       44.20905240000007
+      ],
+      [
+       21.658287500000032,
+       44.20930240000007
+      ],
+      [
+       21.658787500000034,
+       44.20930240000007
+      ],
+      [
+       21.658787500000034,
+       44.209802400000065
+      ],
+      [
+       21.658537500000033,
+       44.209802400000065
+      ],
+      [
+       21.658537500000033,
+       44.210052400000066
+      ],
+      [
+       21.658037500000034,
+       44.210052400000066
+      ],
+      [
+       21.658037500000034,
+       44.21030240000007
+      ],
+      [
+       21.657287500000034,
+       44.21030240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2022-1-5ha-06",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2022-01-01",
+    "event_end": "2022-12-31",
+    "area_ha": 1.33,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2022, prosečna krošnja 2000. 92%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.929287500000033,
+       43.79130240000007
+      ],
+      [
+       20.929287500000033,
+       43.79080240000007
+      ],
+      [
+       20.928787500000034,
+       43.79080240000007
+      ],
+      [
+       20.928787500000034,
+       43.79105240000007
+      ],
+      [
+       20.928537500000033,
+       43.79105240000007
+      ],
+      [
+       20.928537500000033,
+       43.790552400000074
+      ],
+      [
+       20.928037500000034,
+       43.790552400000074
+      ],
+      [
+       20.928037500000034,
+       43.79030240000007
+      ],
+      [
+       20.929287500000033,
+       43.79030240000007
+      ],
+      [
+       20.929287500000033,
+       43.790552400000074
+      ],
+      [
+       20.930037500000033,
+       43.790552400000074
+      ],
+      [
+       20.930037500000033,
+       43.79105240000007
+      ],
+      [
+       20.930287500000034,
+       43.79105240000007
+      ],
+      [
+       20.930287500000034,
+       43.79130240000007
+      ],
+      [
+       20.929287500000033,
+       43.79130240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2023-1-5ha-07",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2023-01-01",
+    "event_end": "2023-12-31",
+    "area_ha": 1.06,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2023, prosečna krošnja 2000. 77%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.898037500000033,
+       44.41530240000007
+      ],
+      [
+       21.898037500000033,
+       44.41505240000007
+      ],
+      [
+       21.897537500000034,
+       44.41505240000007
+      ],
+      [
+       21.897537500000034,
+       44.41480240000007
+      ],
+      [
+       21.897287500000033,
+       44.41480240000007
+      ],
+      [
+       21.897287500000033,
+       44.414552400000076
+      ],
+      [
+       21.897037500000035,
+       44.414552400000076
+      ],
+      [
+       21.897037500000035,
+       44.414302400000075
+      ],
+      [
+       21.895787500000033,
+       44.414302400000075
+      ],
+      [
+       21.895787500000033,
+       44.414552400000076
+      ],
+      [
+       21.895537500000035,
+       44.414552400000076
+      ],
+      [
+       21.895537500000035,
+       44.414302400000075
+      ],
+      [
+       21.895287500000034,
+       44.414302400000075
+      ],
+      [
+       21.895287500000034,
+       44.41355240000007
+      ],
+      [
+       21.895787500000033,
+       44.41355240000007
+      ],
+      [
+       21.895787500000033,
+       44.41380240000007
+      ],
+      [
+       21.896287500000035,
+       44.41380240000007
+      ],
+      [
+       21.896287500000035,
+       44.414052400000074
+      ],
+      [
+       21.897787500000035,
+       44.414052400000074
+      ],
+      [
+       21.897787500000035,
+       44.414302400000075
+      ],
+      [
+       21.898037500000033,
+       44.414302400000075
+      ],
+      [
+       21.898037500000033,
+       44.414552400000076
+      ],
+      [
+       21.898537500000035,
+       44.414552400000076
+      ],
+      [
+       21.898537500000035,
+       44.41480240000007
+      ],
+      [
+       21.898787500000033,
+       44.41480240000007
+      ],
+      [
+       21.898787500000033,
+       44.41505240000007
+      ],
+      [
+       21.899287500000035,
+       44.41505240000007
+      ],
+      [
+       21.899287500000035,
+       44.41530240000007
+      ],
+      [
+       21.898037500000033,
+       44.41530240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2024-1-5ha-08",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2024-01-01",
+    "event_end": "2024-12-31",
+    "area_ha": 1.99,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2024, prosečna krošnja 2000. 85%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       19.300037500000034,
+       45.17955240000007
+      ],
+      [
+       19.300037500000034,
+       45.17930240000007
+      ],
+      [
+       19.300287500000035,
+       45.17930240000007
+      ],
+      [
+       19.300287500000035,
+       45.17905240000007
+      ],
+      [
+       19.300537500000033,
+       45.17905240000007
+      ],
+      [
+       19.300537500000033,
+       45.17880240000007
+      ],
+      [
+       19.300787500000034,
+       45.17880240000007
+      ],
+      [
+       19.300787500000034,
+       45.17855240000007
+      ],
+      [
+       19.301037500000035,
+       45.17855240000007
+      ],
+      [
+       19.301037500000035,
+       45.17830240000007
+      ],
+      [
+       19.301537500000034,
+       45.17830240000007
+      ],
+      [
+       19.301537500000034,
+       45.17780240000007
+      ],
+      [
+       19.301787500000035,
+       45.17780240000007
+      ],
+      [
+       19.301787500000035,
+       45.17755240000007
+      ],
+      [
+       19.302287500000034,
+       45.17755240000007
+      ],
+      [
+       19.302287500000034,
+       45.17730240000007
+      ],
+      [
+       19.302537500000035,
+       45.17730240000007
+      ],
+      [
+       19.302537500000035,
+       45.17705240000007
+      ],
+      [
+       19.303037500000034,
+       45.17705240000007
+      ],
+      [
+       19.303037500000034,
+       45.17730240000007
+      ],
+      [
+       19.303287500000035,
+       45.17730240000007
+      ],
+      [
+       19.303287500000035,
+       45.17755240000007
+      ],
+      [
+       19.303537500000033,
+       45.17755240000007
+      ],
+      [
+       19.303537500000033,
+       45.17780240000007
+      ],
+      [
+       19.303787500000034,
+       45.17780240000007
+      ],
+      [
+       19.303787500000034,
+       45.17805240000007
+      ],
+      [
+       19.304037500000035,
+       45.17805240000007
+      ],
+      [
+       19.304037500000035,
+       45.17830240000007
+      ],
+      [
+       19.303537500000033,
+       45.17830240000007
+      ],
+      [
+       19.303537500000033,
+       45.17880240000007
+      ],
+      [
+       19.303287500000035,
+       45.17880240000007
+      ],
+      [
+       19.303287500000035,
+       45.17905240000007
+      ],
+      [
+       19.303037500000034,
+       45.17905240000007
+      ],
+      [
+       19.303037500000034,
+       45.17930240000007
+      ],
+      [
+       19.302287500000034,
+       45.17930240000007
+      ],
+      [
+       19.302287500000034,
+       45.17880240000007
+      ],
+      [
+       19.302037500000033,
+       45.17880240000007
+      ],
+      [
+       19.302037500000033,
+       45.17855240000007
+      ],
+      [
+       19.301287500000033,
+       45.17855240000007
+      ],
+      [
+       19.301287500000033,
+       45.17905240000007
+      ],
+      [
+       19.300787500000034,
+       45.17905240000007
+      ],
+      [
+       19.300787500000034,
+       45.17955240000007
+      ],
+      [
+       19.300037500000034,
+       45.17955240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2024-1-5ha-09",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2024-01-01",
+    "event_end": "2024-12-31",
+    "area_ha": 3.55,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2024, prosečna krošnja 2000. 79%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.148787500000033,
+       43.11880240000007
+      ],
+      [
+       21.148787500000033,
+       43.11830240000007
+      ],
+      [
+       21.149037500000034,
+       43.11830240000007
+      ],
+      [
+       21.149037500000034,
+       43.11755240000007
+      ],
+      [
+       21.148787500000033,
+       43.11755240000007
+      ],
+      [
+       21.148787500000033,
+       43.11780240000007
+      ],
+      [
+       21.148287500000034,
+       43.11780240000007
+      ],
+      [
+       21.148287500000034,
+       43.11705240000007
+      ],
+      [
+       21.149287500000035,
+       43.11705240000007
+      ],
+      [
+       21.149287500000035,
+       43.11730240000007
+      ],
+      [
+       21.149537500000033,
+       43.11730240000007
+      ],
+      [
+       21.149537500000033,
+       43.11755240000007
+      ],
+      [
+       21.149787500000034,
+       43.11755240000007
+      ],
+      [
+       21.149787500000034,
+       43.11730240000007
+      ],
+      [
+       21.150287500000033,
+       43.11730240000007
+      ],
+      [
+       21.150287500000033,
+       43.11705240000007
+      ],
+      [
+       21.150537500000034,
+       43.11705240000007
+      ],
+      [
+       21.150537500000034,
+       43.11755240000007
+      ],
+      [
+       21.151287500000034,
+       43.11755240000007
+      ],
+      [
+       21.151287500000034,
+       43.11780240000007
+      ],
+      [
+       21.151037500000033,
+       43.11780240000007
+      ],
+      [
+       21.151037500000033,
+       43.11855240000007
+      ],
+      [
+       21.149787500000034,
+       43.11855240000007
+      ],
+      [
+       21.149787500000034,
+       43.11880240000007
+      ],
+      [
+       21.148787500000033,
+       43.11880240000007
+      ]
+     ],
+     [
+      [
+       21.149787500000034,
+       43.11780240000007
+      ],
+      [
+       21.150037500000035,
+       43.11780240000007
+      ],
+      [
+       21.150037500000035,
+       43.11755240000007
+      ],
+      [
+       21.149787500000034,
+       43.11755240000007
+      ],
+      [
+       21.149787500000034,
+       43.11780240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2025-1-5ha-10",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2025-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 2.94,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2025, prosečna krošnja 2000. 85%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.705787500000035,
+       43.94455240000007
+      ],
+      [
+       21.705787500000035,
+       43.94430240000007
+      ],
+      [
+       21.705537500000034,
+       43.94430240000007
+      ],
+      [
+       21.705537500000034,
+       43.94405240000007
+      ],
+      [
+       21.704537500000036,
+       43.94405240000007
+      ],
+      [
+       21.704537500000036,
+       43.943802400000074
+      ],
+      [
+       21.703287500000034,
+       43.943802400000074
+      ],
+      [
+       21.703287500000034,
+       43.94355240000007
+      ],
+      [
+       21.702787500000035,
+       43.94355240000007
+      ],
+      [
+       21.702787500000035,
+       43.94330240000007
+      ],
+      [
+       21.702537500000034,
+       43.94330240000007
+      ],
+      [
+       21.702537500000034,
+       43.94280240000007
+      ],
+      [
+       21.701787500000034,
+       43.94280240000007
+      ],
+      [
+       21.701787500000034,
+       43.94205240000007
+      ],
+      [
+       21.701287500000035,
+       43.94205240000007
+      ],
+      [
+       21.701287500000035,
+       43.94155240000007
+      ],
+      [
+       21.702287500000036,
+       43.94155240000007
+      ],
+      [
+       21.702287500000036,
+       43.94180240000007
+      ],
+      [
+       21.705037500000035,
+       43.94180240000007
+      ],
+      [
+       21.705037500000035,
+       43.94155240000007
+      ],
+      [
+       21.705787500000035,
+       43.94155240000007
+      ],
+      [
+       21.705787500000035,
+       43.94205240000007
+      ],
+      [
+       21.706537500000035,
+       43.94205240000007
+      ],
+      [
+       21.706537500000035,
+       43.94180240000007
+      ],
+      [
+       21.707287500000035,
+       43.94180240000007
+      ],
+      [
+       21.707287500000035,
+       43.94280240000007
+      ],
+      [
+       21.707037500000034,
+       43.94280240000007
+      ],
+      [
+       21.707037500000034,
+       43.943802400000074
+      ],
+      [
+       21.706537500000035,
+       43.943802400000074
+      ],
+      [
+       21.706537500000035,
+       43.94430240000007
+      ],
+      [
+       21.706287500000034,
+       43.94430240000007
+      ],
+      [
+       21.706287500000034,
+       43.94455240000007
+      ],
+      [
+       21.705787500000035,
+       43.94455240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2018-5-500ha-01",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2018-01-01",
+    "event_end": "2018-12-31",
+    "area_ha": 9.81,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2018, prosečna krošnja 2000. 88%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.298537500000034,
+       45.28880240000007
+      ],
+      [
+       20.298537500000034,
+       45.28855240000007
+      ],
+      [
+       20.298037500000035,
+       45.28855240000007
+      ],
+      [
+       20.298037500000035,
+       45.28830240000007
+      ],
+      [
+       20.297787500000034,
+       45.28830240000007
+      ],
+      [
+       20.297787500000034,
+       45.288052400000076
+      ],
+      [
+       20.297287500000035,
+       45.288052400000076
+      ],
+      [
+       20.297287500000035,
+       45.28730240000007
+      ],
+      [
+       20.297787500000034,
+       45.28730240000007
+      ],
+      [
+       20.297787500000034,
+       45.28705240000007
+      ],
+      [
+       20.298537500000034,
+       45.28705240000007
+      ],
+      [
+       20.298537500000034,
+       45.28680240000007
+      ],
+      [
+       20.298787500000035,
+       45.28680240000007
+      ],
+      [
+       20.298787500000035,
+       45.286552400000076
+      ],
+      [
+       20.299037500000036,
+       45.286552400000076
+      ],
+      [
+       20.299037500000036,
+       45.286302400000075
+      ],
+      [
+       20.299787500000036,
+       45.286302400000075
+      ],
+      [
+       20.299787500000036,
+       45.286052400000074
+      ],
+      [
+       20.300037500000034,
+       45.286052400000074
+      ],
+      [
+       20.300037500000034,
+       45.286302400000075
+      ],
+      [
+       20.300537500000036,
+       45.286302400000075
+      ],
+      [
+       20.300537500000036,
+       45.28680240000007
+      ],
+      [
+       20.301287500000036,
+       45.28680240000007
+      ],
+      [
+       20.301287500000036,
+       45.287552400000074
+      ],
+      [
+       20.300787500000034,
+       45.287552400000074
+      ],
+      [
+       20.300787500000034,
+       45.287802400000075
+      ],
+      [
+       20.300287500000035,
+       45.287802400000075
+      ],
+      [
+       20.300287500000035,
+       45.288052400000076
+      ],
+      [
+       20.300037500000034,
+       45.288052400000076
+      ],
+      [
+       20.300037500000034,
+       45.28830240000007
+      ],
+      [
+       20.299537500000035,
+       45.28830240000007
+      ],
+      [
+       20.299537500000035,
+       45.28855240000007
+      ],
+      [
+       20.299287500000034,
+       45.28855240000007
+      ],
+      [
+       20.299287500000034,
+       45.28880240000007
+      ],
+      [
+       20.298537500000034,
+       45.28880240000007
+      ]
+     ],
+     [
+      [
+       20.297787500000034,
+       45.287802400000075
+      ],
+      [
+       20.298037500000035,
+       45.287802400000075
+      ],
+      [
+       20.298037500000035,
+       45.28730240000007
+      ],
+      [
+       20.297787500000034,
+       45.28730240000007
+      ],
+      [
+       20.297787500000034,
+       45.287802400000075
+      ]
+     ],
+     [
+      [
+       20.298537500000034,
+       45.287802400000075
+      ],
+      [
+       20.298787500000035,
+       45.287802400000075
+      ],
+      [
+       20.298787500000035,
+       45.287552400000074
+      ],
+      [
+       20.298537500000034,
+       45.287552400000074
+      ],
+      [
+       20.298537500000034,
+       45.287802400000075
+      ]
+     ],
+     [
+      [
+       20.299037500000036,
+       45.28705240000007
+      ],
+      [
+       20.299287500000034,
+       45.28705240000007
+      ],
+      [
+       20.299287500000034,
+       45.28680240000007
+      ],
+      [
+       20.299037500000036,
+       45.28680240000007
+      ],
+      [
+       20.299037500000036,
+       45.28705240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2019-5-500ha-02",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2019-01-01",
+    "event_end": "2019-12-31",
+    "area_ha": 5.17,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2019, prosečna krošnja 2000. 63%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        20.793287500000034,
+        43.43930240000007
+       ],
+       [
+        20.793537500000035,
+        43.43930240000007
+       ],
+       [
+        20.793537500000035,
+        43.43880240000007
+       ],
+       [
+        20.793787500000036,
+        43.43880240000007
+       ],
+       [
+        20.793787500000036,
+        43.43855240000007
+       ],
+       [
+        20.794037500000034,
+        43.43855240000007
+       ],
+       [
+        20.794037500000034,
+        43.43830240000007
+       ],
+       [
+        20.793787500000036,
+        43.43830240000007
+       ],
+       [
+        20.793787500000036,
+        43.437552400000065
+       ],
+       [
+        20.793537500000035,
+        43.437552400000065
+       ],
+       [
+        20.793537500000035,
+        43.436302400000066
+       ],
+       [
+        20.793287500000034,
+        43.436302400000066
+       ],
+       [
+        20.793287500000034,
+        43.436052400000065
+       ],
+       [
+        20.792787500000035,
+        43.436052400000065
+       ],
+       [
+        20.792787500000035,
+        43.436302400000066
+       ],
+       [
+        20.792287500000036,
+        43.436302400000066
+       ],
+       [
+        20.792287500000036,
+        43.43655240000007
+       ],
+       [
+        20.792037500000035,
+        43.43655240000007
+       ],
+       [
+        20.792037500000035,
+        43.43730240000007
+       ],
+       [
+        20.791787500000034,
+        43.43730240000007
+       ],
+       [
+        20.791787500000034,
+        43.437802400000066
+       ],
+       [
+        20.791537500000036,
+        43.437802400000066
+       ],
+       [
+        20.791537500000036,
+        43.43805240000007
+       ],
+       [
+        20.791287500000035,
+        43.43805240000007
+       ],
+       [
+        20.791287500000035,
+        43.43830240000007
+       ],
+       [
+        20.790537500000035,
+        43.43830240000007
+       ],
+       [
+        20.790537500000035,
+        43.43880240000007
+       ],
+       [
+        20.791037500000034,
+        43.43880240000007
+       ],
+       [
+        20.791037500000034,
+        43.439052400000065
+       ],
+       [
+        20.791787500000034,
+        43.439052400000065
+       ],
+       [
+        20.791787500000034,
+        43.43930240000007
+       ],
+       [
+        20.792287500000036,
+        43.43930240000007
+       ],
+       [
+        20.792287500000036,
+        43.43955240000007
+       ],
+       [
+        20.792537500000034,
+        43.43955240000007
+       ],
+       [
+        20.792537500000034,
+        43.43980240000007
+       ],
+       [
+        20.792787500000035,
+        43.43980240000007
+       ],
+       [
+        20.792787500000035,
+        43.43955240000007
+       ],
+       [
+        20.793287500000034,
+        43.43955240000007
+       ],
+       [
+        20.793287500000034,
+        43.43930240000007
+       ]
+      ],
+      [
+       [
+        20.791787500000034,
+        43.43805240000007
+       ],
+       [
+        20.792287500000036,
+        43.43805240000007
+       ],
+       [
+        20.792287500000036,
+        43.43830240000007
+       ],
+       [
+        20.791787500000034,
+        43.43830240000007
+       ],
+       [
+        20.791787500000034,
+        43.43805240000007
+       ]
+      ],
+      [
+       [
+        20.792537500000034,
+        43.43805240000007
+       ],
+       [
+        20.792787500000035,
+        43.43805240000007
+       ],
+       [
+        20.792787500000035,
+        43.43830240000007
+       ],
+       [
+        20.792537500000034,
+        43.43830240000007
+       ],
+       [
+        20.792537500000034,
+        43.43805240000007
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        20.793287500000034,
+        43.44005240000007
+       ],
+       [
+        20.793537500000035,
+        43.44005240000007
+       ],
+       [
+        20.793537500000035,
+        43.44080240000007
+       ],
+       [
+        20.793287500000034,
+        43.44080240000007
+       ],
+       [
+        20.793287500000034,
+        43.44155240000007
+       ],
+       [
+        20.792787500000035,
+        43.44155240000007
+       ],
+       [
+        20.792787500000035,
+        43.44180240000007
+       ],
+       [
+        20.793037500000036,
+        43.44180240000007
+       ],
+       [
+        20.793037500000036,
+        43.442052400000065
+       ],
+       [
+        20.792787500000035,
+        43.442052400000065
+       ],
+       [
+        20.792787500000035,
+        43.44255240000007
+       ],
+       [
+        20.793287500000034,
+        43.44255240000007
+       ],
+       [
+        20.793287500000034,
+        43.44180240000007
+       ],
+       [
+        20.793537500000035,
+        43.44180240000007
+       ],
+       [
+        20.793537500000035,
+        43.44155240000007
+       ],
+       [
+        20.794037500000034,
+        43.44155240000007
+       ],
+       [
+        20.794037500000034,
+        43.44130240000007
+       ],
+       [
+        20.794287500000035,
+        43.44130240000007
+       ],
+       [
+        20.794287500000035,
+        43.44080240000007
+       ],
+       [
+        20.794037500000034,
+        43.44080240000007
+       ],
+       [
+        20.794037500000034,
+        43.43980240000007
+       ],
+       [
+        20.793787500000036,
+        43.43980240000007
+       ],
+       [
+        20.793787500000036,
+        43.43955240000007
+       ],
+       [
+        20.793287500000034,
+        43.43955240000007
+       ],
+       [
+        20.793287500000034,
+        43.44005240000007
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2020-5-500ha-03",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2020-01-01",
+    "event_end": "2020-12-31",
+    "area_ha": 7.58,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2020, prosečna krošnja 2000. 76%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.034287500000033,
+       44.95880240000007
+      ],
+      [
+       21.034287500000033,
+       44.958552400000066
+      ],
+      [
+       21.033537500000033,
+       44.958552400000066
+      ],
+      [
+       21.033537500000033,
+       44.958302400000065
+      ],
+      [
+       21.033287500000032,
+       44.958302400000065
+      ],
+      [
+       21.033287500000032,
+       44.95805240000007
+      ],
+      [
+       21.032787500000033,
+       44.95805240000007
+      ],
+      [
+       21.032787500000033,
+       44.95730240000007
+      ],
+      [
+       21.033287500000032,
+       44.95730240000007
+      ],
+      [
+       21.033287500000032,
+       44.957052400000066
+      ],
+      [
+       21.034037500000032,
+       44.957052400000066
+      ],
+      [
+       21.034037500000032,
+       44.956802400000065
+      ],
+      [
+       21.034287500000033,
+       44.956802400000065
+      ],
+      [
+       21.034287500000033,
+       44.95655240000007
+      ],
+      [
+       21.034787500000032,
+       44.95655240000007
+      ],
+      [
+       21.034787500000032,
+       44.95630240000007
+      ],
+      [
+       21.035787500000033,
+       44.95630240000007
+      ],
+      [
+       21.035787500000033,
+       44.95655240000007
+      ],
+      [
+       21.036537500000033,
+       44.95655240000007
+      ],
+      [
+       21.036537500000033,
+       44.95755240000007
+      ],
+      [
+       21.036287500000032,
+       44.95755240000007
+      ],
+      [
+       21.036287500000032,
+       44.95805240000007
+      ],
+      [
+       21.035787500000033,
+       44.95805240000007
+      ],
+      [
+       21.035787500000033,
+       44.958302400000065
+      ],
+      [
+       21.035037500000033,
+       44.958302400000065
+      ],
+      [
+       21.035037500000033,
+       44.958552400000066
+      ],
+      [
+       21.034787500000032,
+       44.958552400000066
+      ],
+      [
+       21.034787500000032,
+       44.95880240000007
+      ],
+      [
+       21.034287500000033,
+       44.95880240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2021-5-500ha-04",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2021-01-01",
+    "event_end": "2021-12-31",
+    "area_ha": 5.31,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2021, prosečna krošnja 2000. 91%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.142037500000036,
+       42.80680240000007
+      ],
+      [
+       22.142037500000036,
+       42.80630240000007
+      ],
+      [
+       22.142287500000037,
+       42.80630240000007
+      ],
+      [
+       22.142287500000037,
+       42.80605240000008
+      ],
+      [
+       22.143037500000037,
+       42.80605240000008
+      ],
+      [
+       22.143037500000037,
+       42.80505240000007
+      ],
+      [
+       22.143287500000035,
+       42.80505240000007
+      ],
+      [
+       22.143287500000035,
+       42.80480240000007
+      ],
+      [
+       22.144037500000035,
+       42.80480240000007
+      ],
+      [
+       22.144037500000035,
+       42.80455240000008
+      ],
+      [
+       22.143787500000037,
+       42.80455240000008
+      ],
+      [
+       22.143787500000037,
+       42.804302400000076
+      ],
+      [
+       22.144287500000036,
+       42.804302400000076
+      ],
+      [
+       22.144287500000036,
+       42.804052400000074
+      ],
+      [
+       22.144787500000035,
+       42.804052400000074
+      ],
+      [
+       22.144787500000035,
+       42.80330240000007
+      ],
+      [
+       22.145287500000038,
+       42.80330240000007
+      ],
+      [
+       22.145287500000038,
+       42.80355240000007
+      ],
+      [
+       22.145537500000035,
+       42.80355240000007
+      ],
+      [
+       22.145537500000035,
+       42.80330240000007
+      ],
+      [
+       22.145787500000036,
+       42.80330240000007
+      ],
+      [
+       22.145787500000036,
+       42.80305240000008
+      ],
+      [
+       22.145537500000035,
+       42.80305240000008
+      ],
+      [
+       22.145537500000035,
+       42.802802400000076
+      ],
+      [
+       22.145787500000036,
+       42.802802400000076
+      ],
+      [
+       22.145787500000036,
+       42.802552400000074
+      ],
+      [
+       22.146537500000036,
+       42.802552400000074
+      ],
+      [
+       22.146537500000036,
+       42.80330240000007
+      ],
+      [
+       22.146287500000035,
+       42.80330240000007
+      ],
+      [
+       22.146287500000035,
+       42.804052400000074
+      ],
+      [
+       22.146037500000038,
+       42.804052400000074
+      ],
+      [
+       22.146037500000038,
+       42.804302400000076
+      ],
+      [
+       22.145787500000036,
+       42.804302400000076
+      ],
+      [
+       22.145787500000036,
+       42.80455240000008
+      ],
+      [
+       22.145537500000035,
+       42.80455240000008
+      ],
+      [
+       22.145537500000035,
+       42.80480240000007
+      ],
+      [
+       22.145287500000038,
+       42.80480240000007
+      ],
+      [
+       22.145287500000038,
+       42.80505240000007
+      ],
+      [
+       22.144787500000035,
+       42.80505240000007
+      ],
+      [
+       22.144787500000035,
+       42.80530240000007
+      ],
+      [
+       22.144537500000038,
+       42.80530240000007
+      ],
+      [
+       22.144537500000038,
+       42.80505240000007
+      ],
+      [
+       22.144287500000036,
+       42.80505240000007
+      ],
+      [
+       22.144287500000036,
+       42.805552400000074
+      ],
+      [
+       22.144037500000035,
+       42.805552400000074
+      ],
+      [
+       22.144037500000035,
+       42.80605240000008
+      ],
+      [
+       22.144287500000036,
+       42.80605240000008
+      ],
+      [
+       22.144287500000036,
+       42.80630240000007
+      ],
+      [
+       22.144537500000038,
+       42.80630240000007
+      ],
+      [
+       22.144537500000038,
+       42.80655240000007
+      ],
+      [
+       22.144787500000035,
+       42.80655240000007
+      ],
+      [
+       22.144787500000035,
+       42.80680240000007
+      ],
+      [
+       22.143287500000035,
+       42.80680240000007
+      ],
+      [
+       22.143287500000035,
+       42.80655240000007
+      ],
+      [
+       22.142787500000036,
+       42.80655240000007
+      ],
+      [
+       22.142787500000036,
+       42.80680240000007
+      ],
+      [
+       22.142037500000036,
+       42.80680240000007
+      ]
+     ],
+     [
+      [
+       22.144787500000035,
+       42.80455240000008
+      ],
+      [
+       22.145287500000038,
+       42.80455240000008
+      ],
+      [
+       22.145287500000038,
+       42.804052400000074
+      ],
+      [
+       22.144787500000035,
+       42.804052400000074
+      ],
+      [
+       22.144787500000035,
+       42.80455240000008
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2021-5-500ha-05",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2021-01-01",
+    "event_end": "2021-12-31",
+    "area_ha": 5.56,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2021, prosečna krošnja 2000. 82%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        19.626287500000036,
+        43.592802400000075
+       ],
+       [
+        19.626787500000034,
+        43.592802400000075
+       ],
+       [
+        19.626787500000034,
+        43.59255240000007
+       ],
+       [
+        19.626287500000036,
+        43.59255240000007
+       ],
+       [
+        19.626287500000036,
+        43.592802400000075
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        19.623037500000034,
+        43.59630240000007
+       ],
+       [
+        19.623287500000036,
+        43.59630240000007
+       ],
+       [
+        19.623287500000036,
+        43.59655240000007
+       ],
+       [
+        19.624037500000036,
+        43.59655240000007
+       ],
+       [
+        19.624037500000036,
+        43.59630240000007
+       ],
+       [
+        19.623537500000033,
+        43.59630240000007
+       ],
+       [
+        19.623537500000033,
+        43.59605240000007
+       ],
+       [
+        19.623287500000036,
+        43.59605240000007
+       ],
+       [
+        19.623287500000036,
+        43.595552400000074
+       ],
+       [
+        19.623537500000033,
+        43.595552400000074
+       ],
+       [
+        19.623537500000033,
+        43.59530240000007
+       ],
+       [
+        19.623287500000036,
+        43.59530240000007
+       ],
+       [
+        19.623287500000036,
+        43.59480240000007
+       ],
+       [
+        19.623037500000034,
+        43.59480240000007
+       ],
+       [
+        19.623037500000034,
+        43.594302400000075
+       ],
+       [
+        19.622537500000035,
+        43.594302400000075
+       ],
+       [
+        19.622537500000035,
+        43.59405240000007
+       ],
+       [
+        19.623037500000034,
+        43.59405240000007
+       ],
+       [
+        19.623037500000034,
+        43.59355240000007
+       ],
+       [
+        19.623287500000036,
+        43.59355240000007
+       ],
+       [
+        19.623287500000036,
+        43.59330240000007
+       ],
+       [
+        19.623787500000034,
+        43.59330240000007
+       ],
+       [
+        19.623787500000034,
+        43.59305240000007
+       ],
+       [
+        19.624037500000036,
+        43.59305240000007
+       ],
+       [
+        19.624037500000036,
+        43.59255240000007
+       ],
+       [
+        19.625287500000034,
+        43.59255240000007
+       ],
+       [
+        19.625287500000034,
+        43.592802400000075
+       ],
+       [
+        19.625537500000036,
+        43.592802400000075
+       ],
+       [
+        19.625537500000036,
+        43.59255240000007
+       ],
+       [
+        19.626287500000036,
+        43.59255240000007
+       ],
+       [
+        19.626287500000036,
+        43.59205240000007
+       ],
+       [
+        19.625287500000034,
+        43.59205240000007
+       ],
+       [
+        19.625287500000034,
+        43.59230240000007
+       ],
+       [
+        19.624787500000036,
+        43.59230240000007
+       ],
+       [
+        19.624787500000036,
+        43.59155240000007
+       ],
+       [
+        19.624287500000033,
+        43.59155240000007
+       ],
+       [
+        19.624287500000033,
+        43.59180240000007
+       ],
+       [
+        19.624037500000036,
+        43.59180240000007
+       ],
+       [
+        19.624037500000036,
+        43.59205240000007
+       ],
+       [
+        19.623787500000034,
+        43.59205240000007
+       ],
+       [
+        19.623787500000034,
+        43.59230240000007
+       ],
+       [
+        19.623287500000036,
+        43.59230240000007
+       ],
+       [
+        19.623287500000036,
+        43.592802400000075
+       ],
+       [
+        19.622537500000035,
+        43.592802400000075
+       ],
+       [
+        19.622537500000035,
+        43.59305240000007
+       ],
+       [
+        19.622287500000034,
+        43.59305240000007
+       ],
+       [
+        19.622287500000034,
+        43.59405240000007
+       ],
+       [
+        19.621037500000035,
+        43.59405240000007
+       ],
+       [
+        19.621037500000035,
+        43.594302400000075
+       ],
+       [
+        19.620787500000034,
+        43.594302400000075
+       ],
+       [
+        19.620787500000034,
+        43.59455240000007
+       ],
+       [
+        19.620537500000033,
+        43.59455240000007
+       ],
+       [
+        19.620537500000033,
+        43.59480240000007
+       ],
+       [
+        19.620037500000034,
+        43.59480240000007
+       ],
+       [
+        19.620037500000034,
+        43.59530240000007
+       ],
+       [
+        19.621037500000035,
+        43.59530240000007
+       ],
+       [
+        19.621037500000035,
+        43.59505240000007
+       ],
+       [
+        19.620787500000034,
+        43.59505240000007
+       ],
+       [
+        19.620787500000034,
+        43.59480240000007
+       ],
+       [
+        19.621787500000035,
+        43.59480240000007
+       ],
+       [
+        19.621787500000035,
+        43.59455240000007
+       ],
+       [
+        19.622287500000034,
+        43.59455240000007
+       ],
+       [
+        19.622287500000034,
+        43.595552400000074
+       ],
+       [
+        19.623037500000034,
+        43.595552400000074
+       ],
+       [
+        19.623037500000034,
+        43.59630240000007
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        19.622037500000033,
+        43.595802400000075
+       ],
+       [
+        19.622287500000034,
+        43.595802400000075
+       ],
+       [
+        19.622287500000034,
+        43.595552400000074
+       ],
+       [
+        19.622037500000033,
+        43.595552400000074
+       ],
+       [
+        19.622037500000033,
+        43.595802400000075
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2022-5-500ha-06",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2022-01-01",
+    "event_end": "2022-12-31",
+    "area_ha": 5.83,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2022, prosečna krošnja 2000. 84%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.812037500000034,
+       43.76305240000007
+      ],
+      [
+       21.812037500000034,
+       43.76280240000007
+      ],
+      [
+       21.812287500000032,
+       43.76280240000007
+      ],
+      [
+       21.812287500000032,
+       43.76255240000007
+      ],
+      [
+       21.812037500000034,
+       43.76255240000007
+      ],
+      [
+       21.812037500000034,
+       43.76205240000007
+      ],
+      [
+       21.811787500000033,
+       43.76205240000007
+      ],
+      [
+       21.811787500000033,
+       43.76180240000007
+      ],
+      [
+       21.812287500000032,
+       43.76180240000007
+      ],
+      [
+       21.812287500000032,
+       43.76155240000007
+      ],
+      [
+       21.813037500000032,
+       43.76155240000007
+      ],
+      [
+       21.813037500000032,
+       43.76130240000007
+      ],
+      [
+       21.812787500000034,
+       43.76130240000007
+      ],
+      [
+       21.812787500000034,
+       43.76105240000007
+      ],
+      [
+       21.813037500000032,
+       43.76105240000007
+      ],
+      [
+       21.813037500000032,
+       43.76055240000007
+      ],
+      [
+       21.813287500000033,
+       43.76055240000007
+      ],
+      [
+       21.813287500000033,
+       43.76030240000007
+      ],
+      [
+       21.814537500000032,
+       43.76030240000007
+      ],
+      [
+       21.814537500000032,
+       43.76055240000007
+      ],
+      [
+       21.814287500000034,
+       43.76055240000007
+      ],
+      [
+       21.814287500000034,
+       43.760802400000074
+      ],
+      [
+       21.814537500000032,
+       43.760802400000074
+      ],
+      [
+       21.814537500000032,
+       43.76105240000007
+      ],
+      [
+       21.814287500000034,
+       43.76105240000007
+      ],
+      [
+       21.814287500000034,
+       43.76130240000007
+      ],
+      [
+       21.814787500000033,
+       43.76130240000007
+      ],
+      [
+       21.814787500000033,
+       43.76155240000007
+      ],
+      [
+       21.815287500000032,
+       43.76155240000007
+      ],
+      [
+       21.815287500000032,
+       43.76180240000007
+      ],
+      [
+       21.814787500000033,
+       43.76180240000007
+      ],
+      [
+       21.814787500000033,
+       43.76255240000007
+      ],
+      [
+       21.814537500000032,
+       43.76255240000007
+      ],
+      [
+       21.814537500000032,
+       43.76280240000007
+      ],
+      [
+       21.814037500000033,
+       43.76280240000007
+      ],
+      [
+       21.814037500000033,
+       43.76305240000007
+      ],
+      [
+       21.812037500000034,
+       43.76305240000007
+      ]
+     ],
+     [
+      [
+       21.813037500000032,
+       43.76255240000007
+      ],
+      [
+       21.813287500000033,
+       43.76255240000007
+      ],
+      [
+       21.813287500000033,
+       43.762302400000074
+      ],
+      [
+       21.813037500000032,
+       43.762302400000074
+      ],
+      [
+       21.813037500000032,
+       43.76255240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2022-5-500ha-07",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2022-01-01",
+    "event_end": "2022-12-31",
+    "area_ha": 5.09,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2022, prosečna krošnja 2000. 84%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       18.909287500000033,
+       45.73255240000007
+      ],
+      [
+       18.909287500000033,
+       45.732302400000066
+      ],
+      [
+       18.908287500000032,
+       45.732302400000066
+      ],
+      [
+       18.908287500000032,
+       45.732052400000065
+      ],
+      [
+       18.907787500000033,
+       45.732052400000065
+      ],
+      [
+       18.907787500000033,
+       45.73180240000007
+      ],
+      [
+       18.907537500000032,
+       45.73180240000007
+      ],
+      [
+       18.907537500000032,
+       45.73130240000007
+      ],
+      [
+       18.907287500000034,
+       45.73130240000007
+      ],
+      [
+       18.907287500000034,
+       45.730802400000066
+      ],
+      [
+       18.907037500000033,
+       45.730802400000066
+      ],
+      [
+       18.907037500000033,
+       45.73030240000007
+      ],
+      [
+       18.906787500000032,
+       45.73030240000007
+      ],
+      [
+       18.906787500000032,
+       45.73005240000007
+      ],
+      [
+       18.906537500000034,
+       45.73005240000007
+      ],
+      [
+       18.906537500000034,
+       45.72980240000007
+      ],
+      [
+       18.906287500000033,
+       45.72980240000007
+      ],
+      [
+       18.906287500000033,
+       45.729052400000064
+      ],
+      [
+       18.906537500000034,
+       45.729052400000064
+      ],
+      [
+       18.906537500000034,
+       45.729302400000066
+      ],
+      [
+       18.906787500000032,
+       45.729302400000066
+      ],
+      [
+       18.906787500000032,
+       45.729052400000064
+      ],
+      [
+       18.907037500000033,
+       45.729052400000064
+      ],
+      [
+       18.907037500000033,
+       45.72855240000007
+      ],
+      [
+       18.907287500000034,
+       45.72855240000007
+      ],
+      [
+       18.907287500000034,
+       45.72830240000007
+      ],
+      [
+       18.907537500000032,
+       45.72830240000007
+      ],
+      [
+       18.907537500000032,
+       45.72855240000007
+      ],
+      [
+       18.908037500000034,
+       45.72855240000007
+      ],
+      [
+       18.908037500000034,
+       45.72880240000007
+      ],
+      [
+       18.907787500000033,
+       45.72880240000007
+      ],
+      [
+       18.907787500000033,
+       45.729052400000064
+      ],
+      [
+       18.908037500000034,
+       45.729052400000064
+      ],
+      [
+       18.908037500000034,
+       45.72955240000007
+      ],
+      [
+       18.907787500000033,
+       45.72955240000007
+      ],
+      [
+       18.907787500000033,
+       45.73005240000007
+      ],
+      [
+       18.908037500000034,
+       45.73005240000007
+      ],
+      [
+       18.908037500000034,
+       45.73030240000007
+      ],
+      [
+       18.909037500000032,
+       45.73030240000007
+      ],
+      [
+       18.909037500000032,
+       45.73005240000007
+      ],
+      [
+       18.909287500000033,
+       45.73005240000007
+      ],
+      [
+       18.909287500000033,
+       45.72980240000007
+      ],
+      [
+       18.909037500000032,
+       45.72980240000007
+      ],
+      [
+       18.909037500000032,
+       45.72955240000007
+      ],
+      [
+       18.909287500000033,
+       45.72955240000007
+      ],
+      [
+       18.909287500000033,
+       45.729302400000066
+      ],
+      [
+       18.909537500000035,
+       45.729302400000066
+      ],
+      [
+       18.909537500000035,
+       45.729052400000064
+      ],
+      [
+       18.909787500000032,
+       45.729052400000064
+      ],
+      [
+       18.909787500000032,
+       45.72880240000007
+      ],
+      [
+       18.910787500000033,
+       45.72880240000007
+      ],
+      [
+       18.910787500000033,
+       45.729052400000064
+      ],
+      [
+       18.912287500000033,
+       45.729052400000064
+      ],
+      [
+       18.912287500000033,
+       45.729302400000066
+      ],
+      [
+       18.914037500000035,
+       45.729302400000066
+      ],
+      [
+       18.914037500000035,
+       45.72955240000007
+      ],
+      [
+       18.915287500000034,
+       45.72955240000007
+      ],
+      [
+       18.915287500000034,
+       45.72980240000007
+      ],
+      [
+       18.915537500000035,
+       45.72980240000007
+      ],
+      [
+       18.915537500000035,
+       45.73005240000007
+      ],
+      [
+       18.915787500000032,
+       45.73005240000007
+      ],
+      [
+       18.915787500000032,
+       45.730802400000066
+      ],
+      [
+       18.915537500000035,
+       45.730802400000066
+      ],
+      [
+       18.915537500000035,
+       45.73105240000007
+      ],
+      [
+       18.914787500000035,
+       45.73105240000007
+      ],
+      [
+       18.914787500000035,
+       45.730802400000066
+      ],
+      [
+       18.913287500000035,
+       45.730802400000066
+      ],
+      [
+       18.913287500000035,
+       45.732302400000066
+      ],
+      [
+       18.913037500000033,
+       45.732302400000066
+      ],
+      [
+       18.913037500000033,
+       45.73255240000007
+      ],
+      [
+       18.910787500000033,
+       45.73255240000007
+      ],
+      [
+       18.910787500000033,
+       45.732302400000066
+      ],
+      [
+       18.909787500000032,
+       45.732302400000066
+      ],
+      [
+       18.909787500000032,
+       45.73255240000007
+      ],
+      [
+       18.909287500000033,
+       45.73255240000007
+      ]
+     ],
+     [
+      [
+       18.911537500000033,
+       45.73005240000007
+      ],
+      [
+       18.911787500000035,
+       45.73005240000007
+      ],
+      [
+       18.911787500000035,
+       45.72980240000007
+      ],
+      [
+       18.911537500000033,
+       45.72980240000007
+      ],
+      [
+       18.911537500000033,
+       45.73005240000007
+      ]
+     ],
+     [
+      [
+       18.910787500000033,
+       45.72955240000007
+      ],
+      [
+       18.911037500000035,
+       45.72955240000007
+      ],
+      [
+       18.911037500000035,
+       45.729302400000066
+      ],
+      [
+       18.910787500000033,
+       45.729302400000066
+      ],
+      [
+       18.910787500000033,
+       45.72955240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2023-5-500ha-08",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2023-01-01",
+    "event_end": "2023-12-31",
+    "area_ha": 19.79,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2023, prosečna krošnja 2000. 74%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.134287500000035,
+       44.70755240000007
+      ],
+      [
+       21.134287500000035,
+       44.70730240000007
+      ],
+      [
+       21.132537500000034,
+       44.70730240000007
+      ],
+      [
+       21.132537500000034,
+       44.70680240000007
+      ],
+      [
+       21.130787500000032,
+       44.70680240000007
+      ],
+      [
+       21.130787500000032,
+       44.70655240000007
+      ],
+      [
+       21.130287500000033,
+       44.70655240000007
+      ],
+      [
+       21.130287500000033,
+       44.70680240000007
+      ],
+      [
+       21.130037500000032,
+       44.70680240000007
+      ],
+      [
+       21.130037500000032,
+       44.707052400000066
+      ],
+      [
+       21.130287500000033,
+       44.707052400000066
+      ],
+      [
+       21.130287500000033,
+       44.70730240000007
+      ],
+      [
+       21.129037500000035,
+       44.70730240000007
+      ],
+      [
+       21.129037500000035,
+       44.707052400000066
+      ],
+      [
+       21.128037500000033,
+       44.707052400000066
+      ],
+      [
+       21.128037500000033,
+       44.70655240000007
+      ],
+      [
+       21.128537500000032,
+       44.70655240000007
+      ],
+      [
+       21.128537500000032,
+       44.70630240000007
+      ],
+      [
+       21.128787500000033,
+       44.70630240000007
+      ],
+      [
+       21.128787500000033,
+       44.70580240000007
+      ],
+      [
+       21.129037500000035,
+       44.70580240000007
+      ],
+      [
+       21.129037500000035,
+       44.705552400000066
+      ],
+      [
+       21.129287500000032,
+       44.705552400000066
+      ],
+      [
+       21.129287500000032,
+       44.70530240000007
+      ],
+      [
+       21.129537500000033,
+       44.70530240000007
+      ],
+      [
+       21.129537500000033,
+       44.70480240000007
+      ],
+      [
+       21.131037500000033,
+       44.70480240000007
+      ],
+      [
+       21.131037500000033,
+       44.70505240000007
+      ],
+      [
+       21.131537500000032,
+       44.70505240000007
+      ],
+      [
+       21.131537500000032,
+       44.70530240000007
+      ],
+      [
+       21.132787500000035,
+       44.70530240000007
+      ],
+      [
+       21.132787500000035,
+       44.705552400000066
+      ],
+      [
+       21.134037500000034,
+       44.705552400000066
+      ],
+      [
+       21.134037500000034,
+       44.70580240000007
+      ],
+      [
+       21.135037500000035,
+       44.70580240000007
+      ],
+      [
+       21.135037500000035,
+       44.70630240000007
+      ],
+      [
+       21.135287500000032,
+       44.70630240000007
+      ],
+      [
+       21.135287500000032,
+       44.70680240000007
+      ],
+      [
+       21.135037500000035,
+       44.70680240000007
+      ],
+      [
+       21.135037500000035,
+       44.70730240000007
+      ],
+      [
+       21.134537500000032,
+       44.70730240000007
+      ],
+      [
+       21.134537500000032,
+       44.70755240000007
+      ],
+      [
+       21.134287500000035,
+       44.70755240000007
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2024-5-500ha-09",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2024-01-01",
+    "event_end": "2024-12-31",
+    "area_ha": 10.23,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2024, prosečna krošnja 2000. 58%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiPolygon",
+    "coordinates": [
+     [
+      [
+       [
+        21.506037500000033,
+        42.74430240000007
+       ],
+       [
+        21.506037500000033,
+        42.74480240000007
+       ],
+       [
+        21.506287500000035,
+        42.74480240000007
+       ],
+       [
+        21.506287500000035,
+        42.74505240000007
+       ],
+       [
+        21.506537500000032,
+        42.74505240000007
+       ],
+       [
+        21.506537500000032,
+        42.74480240000007
+       ],
+       [
+        21.507287500000032,
+        42.74480240000007
+       ],
+       [
+        21.507287500000032,
+        42.74605240000007
+       ],
+       [
+        21.508037500000032,
+        42.74605240000007
+       ],
+       [
+        21.508037500000032,
+        42.74580240000007
+       ],
+       [
+        21.508537500000035,
+        42.74580240000007
+       ],
+       [
+        21.508537500000035,
+        42.74505240000007
+       ],
+       [
+        21.508037500000032,
+        42.74505240000007
+       ],
+       [
+        21.508037500000032,
+        42.74480240000007
+       ],
+       [
+        21.508537500000035,
+        42.74480240000007
+       ],
+       [
+        21.508537500000035,
+        42.74430240000007
+       ],
+       [
+        21.507037500000035,
+        42.74430240000007
+       ],
+       [
+        21.507037500000035,
+        42.74455240000007
+       ],
+       [
+        21.506537500000032,
+        42.74455240000007
+       ],
+       [
+        21.506537500000032,
+        42.74405240000007
+       ],
+       [
+        21.507037500000035,
+        42.74405240000007
+       ],
+       [
+        21.507037500000035,
+        42.74380240000007
+       ],
+       [
+        21.507287500000032,
+        42.74380240000007
+       ],
+       [
+        21.507287500000032,
+        42.74330240000007
+       ],
+       [
+        21.507037500000035,
+        42.74330240000007
+       ],
+       [
+        21.507037500000035,
+        42.74305240000007
+       ],
+       [
+        21.506537500000032,
+        42.74305240000007
+       ],
+       [
+        21.506537500000032,
+        42.74380240000007
+       ],
+       [
+        21.506287500000035,
+        42.74380240000007
+       ],
+       [
+        21.506287500000035,
+        42.74280240000007
+       ],
+       [
+        21.505787500000032,
+        42.74280240000007
+       ],
+       [
+        21.505787500000032,
+        42.74255240000007
+       ],
+       [
+        21.505537500000035,
+        42.74255240000007
+       ],
+       [
+        21.505537500000035,
+        42.74180240000007
+       ],
+       [
+        21.504787500000035,
+        42.74180240000007
+       ],
+       [
+        21.504787500000035,
+        42.74205240000007
+       ],
+       [
+        21.504537500000033,
+        42.74205240000007
+       ],
+       [
+        21.504537500000033,
+        42.74230240000007
+       ],
+       [
+        21.504037500000035,
+        42.74230240000007
+       ],
+       [
+        21.504037500000035,
+        42.74130240000007
+       ],
+       [
+        21.503787500000033,
+        42.74130240000007
+       ],
+       [
+        21.503787500000033,
+        42.74080240000007
+       ],
+       [
+        21.503287500000035,
+        42.74080240000007
+       ],
+       [
+        21.503287500000035,
+        42.74055240000007
+       ],
+       [
+        21.502537500000034,
+        42.74055240000007
+       ],
+       [
+        21.502537500000034,
+        42.74005240000007
+       ],
+       [
+        21.502287500000033,
+        42.74005240000007
+       ],
+       [
+        21.502287500000033,
+        42.73980240000007
+       ],
+       [
+        21.501787500000034,
+        42.73980240000007
+       ],
+       [
+        21.501787500000034,
+        42.74005240000007
+       ],
+       [
+        21.501037500000034,
+        42.74005240000007
+       ],
+       [
+        21.501037500000034,
+        42.73955240000007
+       ],
+       [
+        21.500787500000033,
+        42.73955240000007
+       ],
+       [
+        21.500787500000033,
+        42.73930240000007
+       ],
+       [
+        21.500537500000032,
+        42.73930240000007
+       ],
+       [
+        21.500537500000032,
+        42.73955240000007
+       ],
+       [
+        21.500037500000033,
+        42.73955240000007
+       ],
+       [
+        21.500037500000033,
+        42.73930240000007
+       ],
+       [
+        21.499537500000034,
+        42.73930240000007
+       ],
+       [
+        21.499537500000034,
+        42.73955240000007
+       ],
+       [
+        21.499287500000033,
+        42.73955240000007
+       ],
+       [
+        21.499287500000033,
+        42.73980240000007
+       ],
+       [
+        21.499537500000034,
+        42.73980240000007
+       ],
+       [
+        21.499537500000034,
+        42.74055240000007
+       ],
+       [
+        21.500037500000033,
+        42.74055240000007
+       ],
+       [
+        21.500037500000033,
+        42.74030240000007
+       ],
+       [
+        21.500287500000034,
+        42.74030240000007
+       ],
+       [
+        21.500287500000034,
+        42.74005240000007
+       ],
+       [
+        21.500787500000033,
+        42.74005240000007
+       ],
+       [
+        21.500787500000033,
+        42.74055240000007
+       ],
+       [
+        21.500287500000034,
+        42.74055240000007
+       ],
+       [
+        21.500287500000034,
+        42.74130240000007
+       ],
+       [
+        21.501537500000033,
+        42.74130240000007
+       ],
+       [
+        21.501537500000033,
+        42.74155240000007
+       ],
+       [
+        21.501787500000034,
+        42.74155240000007
+       ],
+       [
+        21.501787500000034,
+        42.74205240000007
+       ],
+       [
+        21.502287500000033,
+        42.74205240000007
+       ],
+       [
+        21.502287500000033,
+        42.74255240000007
+       ],
+       [
+        21.503037500000033,
+        42.74255240000007
+       ],
+       [
+        21.503037500000033,
+        42.74280240000007
+       ],
+       [
+        21.503287500000035,
+        42.74280240000007
+       ],
+       [
+        21.503287500000035,
+        42.74255240000007
+       ],
+       [
+        21.503787500000033,
+        42.74255240000007
+       ],
+       [
+        21.503787500000033,
+        42.74305240000007
+       ],
+       [
+        21.504037500000035,
+        42.74305240000007
+       ],
+       [
+        21.504037500000035,
+        42.74330240000007
+       ],
+       [
+        21.505537500000035,
+        42.74330240000007
+       ],
+       [
+        21.505537500000035,
+        42.74355240000007
+       ],
+       [
+        21.505287500000033,
+        42.74355240000007
+       ],
+       [
+        21.505287500000033,
+        42.74405240000007
+       ],
+       [
+        21.504787500000035,
+        42.74405240000007
+       ],
+       [
+        21.504787500000035,
+        42.74380240000007
+       ],
+       [
+        21.504537500000033,
+        42.74380240000007
+       ],
+       [
+        21.504537500000033,
+        42.74355240000007
+       ],
+       [
+        21.503287500000035,
+        42.74355240000007
+       ],
+       [
+        21.503287500000035,
+        42.74330240000007
+       ],
+       [
+        21.501537500000033,
+        42.74330240000007
+       ],
+       [
+        21.501537500000033,
+        42.74355240000007
+       ],
+       [
+        21.501787500000034,
+        42.74355240000007
+       ],
+       [
+        21.501787500000034,
+        42.74405240000007
+       ],
+       [
+        21.502287500000033,
+        42.74405240000007
+       ],
+       [
+        21.502287500000033,
+        42.74430240000007
+       ],
+       [
+        21.502787500000032,
+        42.74430240000007
+       ],
+       [
+        21.502787500000032,
+        42.74405240000007
+       ],
+       [
+        21.503037500000033,
+        42.74405240000007
+       ],
+       [
+        21.503037500000033,
+        42.74380240000007
+       ],
+       [
+        21.504037500000035,
+        42.74380240000007
+       ],
+       [
+        21.504037500000035,
+        42.74455240000007
+       ],
+       [
+        21.504287500000032,
+        42.74455240000007
+       ],
+       [
+        21.504287500000032,
+        42.74480240000007
+       ],
+       [
+        21.504537500000033,
+        42.74480240000007
+       ],
+       [
+        21.504537500000033,
+        42.74455240000007
+       ],
+       [
+        21.505287500000033,
+        42.74455240000007
+       ],
+       [
+        21.505287500000033,
+        42.74430240000007
+       ],
+       [
+        21.506037500000033,
+        42.74430240000007
+       ]
+      ],
+      [
+       [
+        21.504787500000035,
+        42.74280240000007
+       ],
+       [
+        21.504787500000035,
+        42.74255240000007
+       ],
+       [
+        21.505037500000032,
+        42.74255240000007
+       ],
+       [
+        21.505037500000032,
+        42.74280240000007
+       ],
+       [
+        21.505287500000033,
+        42.74280240000007
+       ],
+       [
+        21.505287500000033,
+        42.74305240000007
+       ],
+       [
+        21.504537500000033,
+        42.74305240000007
+       ],
+       [
+        21.504537500000033,
+        42.74280240000007
+       ],
+       [
+        21.504787500000035,
+        42.74280240000007
+       ]
+      ],
+      [
+       [
+        21.503787500000033,
+        42.74205240000007
+       ],
+       [
+        21.503787500000033,
+        42.74230240000007
+       ],
+       [
+        21.503537500000032,
+        42.74230240000007
+       ],
+       [
+        21.503537500000032,
+        42.74205240000007
+       ],
+       [
+        21.503787500000033,
+        42.74205240000007
+       ]
+      ],
+      [
+       [
+        21.503287500000035,
+        42.74155240000007
+       ],
+       [
+        21.503287500000035,
+        42.74205240000007
+       ],
+       [
+        21.503037500000033,
+        42.74205240000007
+       ],
+       [
+        21.503037500000033,
+        42.74155240000007
+       ],
+       [
+        21.503287500000035,
+        42.74155240000007
+       ]
+      ],
+      [
+       [
+        21.502537500000034,
+        42.74130240000007
+       ],
+       [
+        21.502537500000034,
+        42.74155240000007
+       ],
+       [
+        21.502287500000033,
+        42.74155240000007
+       ],
+       [
+        21.502287500000033,
+        42.74130240000007
+       ],
+       [
+        21.502537500000034,
+        42.74130240000007
+       ]
+      ],
+      [
+       [
+        21.502287500000033,
+        42.74030240000007
+       ],
+       [
+        21.502287500000033,
+        42.74055240000007
+       ],
+       [
+        21.501787500000034,
+        42.74055240000007
+       ],
+       [
+        21.501787500000034,
+        42.74030240000007
+       ],
+       [
+        21.502287500000033,
+        42.74030240000007
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        21.505537500000035,
+        42.74480240000007
+       ],
+       [
+        21.505537500000035,
+        42.74455240000007
+       ],
+       [
+        21.505287500000033,
+        42.74455240000007
+       ],
+       [
+        21.505287500000033,
+        42.74480240000007
+       ],
+       [
+        21.504787500000035,
+        42.74480240000007
+       ],
+       [
+        21.504787500000035,
+        42.74505240000007
+       ],
+       [
+        21.505787500000032,
+        42.74505240000007
+       ],
+       [
+        21.505787500000032,
+        42.74480240000007
+       ],
+       [
+        21.505537500000035,
+        42.74480240000007
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        21.508537500000035,
+        42.74480240000007
+       ],
+       [
+        21.508537500000035,
+        42.74505240000007
+       ],
+       [
+        21.508787500000032,
+        42.74505240000007
+       ],
+       [
+        21.508787500000032,
+        42.74480240000007
+       ],
+       [
+        21.508537500000035,
+        42.74480240000007
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        21.509037500000034,
+        42.74505240000007
+       ],
+       [
+        21.508787500000032,
+        42.74505240000007
+       ],
+       [
+        21.508787500000032,
+        42.74530240000007
+       ],
+       [
+        21.509037500000034,
+        42.74530240000007
+       ],
+       [
+        21.509037500000034,
+        42.74505240000007
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        21.504537500000033,
+        42.74505240000007
+       ],
+       [
+        21.504537500000033,
+        42.74555240000007
+       ],
+       [
+        21.504787500000035,
+        42.74555240000007
+       ],
+       [
+        21.504787500000035,
+        42.74505240000007
+       ],
+       [
+        21.504537500000033,
+        42.74505240000007
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        21.510287500000032,
+        42.74630240000007
+       ],
+       [
+        21.510287500000032,
+        42.74580240000007
+       ],
+       [
+        21.509287500000035,
+        42.74580240000007
+       ],
+       [
+        21.509287500000035,
+        42.74605240000007
+       ],
+       [
+        21.509037500000034,
+        42.74605240000007
+       ],
+       [
+        21.509037500000034,
+        42.74580240000007
+       ],
+       [
+        21.508537500000035,
+        42.74580240000007
+       ],
+       [
+        21.508537500000035,
+        42.74630240000007
+       ],
+       [
+        21.509287500000035,
+        42.74630240000007
+       ],
+       [
+        21.509287500000035,
+        42.74655240000007
+       ],
+       [
+        21.510037500000035,
+        42.74655240000007
+       ],
+       [
+        21.510037500000035,
+        42.74630240000007
+       ],
+       [
+        21.510287500000032,
+        42.74630240000007
+       ]
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "loss-2025-5-500ha-10",
+    "kind": "forest_loss",
+    "expected": "change",
+    "event_start": "2025-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 15.96,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: gubitak šume u 2025, prosečna krošnja 2000. 84%. Uzrok nepoznat (seča, požar, vetrolom, topole). Gubitak sa kraja godine Hansen ponekad beleži tek sledeće godine."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.906402452800425,
+       43.57802800425328
+      ],
+      [
+       20.90639966323311,
+       43.57982883700301
+      ],
+      [
+       20.903922510286534,
+       43.57982678212251
+      ],
+      [
+       20.90392537368007,
+       43.57802594950123
+      ],
+      [
+       20.906402452800425,
+       43.57802800425328
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-01",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 91%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.667387710247056,
+       43.41251981582768
+      ],
+      [
+       21.66740748598293,
+       43.41432058091342
+      ],
+      [
+       21.664937253162257,
+       43.41433497114011
+      ],
+      [
+       21.66491755060789,
+       43.412534205154515
+      ],
+      [
+       21.667387710247056,
+       43.41251981582768
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-02",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 80%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.17437209509646,
+       43.00601449919016
+      ],
+      [
+       22.17440640151045,
+       43.007815136094116
+      ],
+      [
+       22.17195286908769,
+       43.00784028830405
+      ],
+      [
+       22.171918634305538,
+       43.00603964982597
+      ],
+      [
+       22.17437209509646,
+       43.00601449919016
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-03",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 89%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.193137887859155,
+       43.06702484045788
+      ],
+      [
+       21.19314354233089,
+       43.068825826879255
+      ],
+      [
+       21.19068707618369,
+       43.06882994634733
+      ],
+      [
+       21.190681493626407,
+       43.06702895966813
+      ],
+      [
+       21.193137887859155,
+       43.06702484045788
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-04",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 84%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.131172318122516,
+       43.9775366362174
+      ],
+      [
+       20.131146061334533,
+       43.979337137592566
+      ],
+      [
+       20.128652644213595,
+       43.9793181494438
+      ],
+      [
+       20.128678976329503,
+       43.97751764925473
+      ],
+      [
+       20.131172318122516,
+       43.9775366362174
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-05",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 90%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       19.356455905574016,
+       44.973295829878744
+      ],
+      [
+       19.356404486977766,
+       44.97509548152674
+      ],
+      [
+       19.353869054810172,
+       44.97505895476212
+      ],
+      [
+       19.353920552638183,
+       44.973259305393235
+      ],
+      [
+       19.356455905574016,
+       44.973295829878744
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-06",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 77%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.74390020660344,
+       44.0852690126626
+      ],
+      [
+       21.743922772804687,
+       44.08706953530959
+      ],
+      [
+       21.741424755517595,
+       44.08708577404737
+      ],
+      [
+       21.741402265074417,
+       44.08528525038615
+      ],
+      [
+       21.74390020660344,
+       44.0852690126626
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-07",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 95%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.733905505895002,
+       44.332769123756144
+      ],
+      [
+       21.733927961847506,
+       44.334569572141824
+      ],
+      [
+       21.73141945573711,
+       44.33458566283126
+      ],
+      [
+       21.73139707652052,
+       44.33278521344086
+      ],
+      [
+       21.733905505895002,
+       44.332769123756144
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-08",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 87%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.39540169713731,
+       44.650012019087164
+      ],
+      [
+       22.395444865122442,
+       44.65181198014662
+      ],
+      [
+       22.39292326389075,
+       44.65184276780931
+      ],
+      [
+       22.39288017384963,
+       44.650042804828345
+      ],
+      [
+       22.39540169713731,
+       44.650012019087164
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-09",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 84%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.134402381889085,
+       43.74027555690077
+      ],
+      [
+       21.134406410333515,
+       43.74207633578001
+      ],
+      [
+       21.131922580888432,
+       43.74207922955389
+      ],
+      [
+       21.131918626889096,
+       43.74027845049379
+      ],
+      [
+       21.134402381889085,
+       43.74027555690077
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-10",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 92%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.528923074698117,
+       44.289782301250064
+      ],
+      [
+       20.528908682095285,
+       44.291582850250016
+      ],
+      [
+       20.526401887012103,
+       44.291572484531194
+      ],
+      [
+       20.526416356194627,
+       44.289771936178546
+      ],
+      [
+       20.528923074698117,
+       44.289782301250064
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-11",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 94%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.18614248255468,
+       43.29177494244206
+      ],
+      [
+       21.186147975161436,
+       43.293575858575224
+      ],
+      [
+       21.183682481071635,
+       43.29357984425545
+      ],
+      [
+       21.18367706121239,
+       43.291778927872976
+      ],
+      [
+       21.18614248255468,
+       43.29177494244206
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-12",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 94%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.54266576026962,
+       44.67602120844767
+      ],
+      [
+       21.542682564741625,
+       44.67782161525507
+      ],
+      [
+       21.540159200666395,
+       44.677833577845284
+      ],
+      [
+       21.540142474322508,
+       44.67603317029111
+      ],
+      [
+       21.54266576026962,
+       44.67602120844767
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-13",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 90%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.546915834222666,
+       43.96303202090557
+      ],
+      [
+       20.546902148137953,
+       43.9648326778719
+      ],
+      [
+       20.544409128129008,
+       43.9648227650447
+      ],
+      [
+       20.54442288951051,
+       43.963022108697665
+      ],
+      [
+       20.546915834222666,
+       43.96303202090557
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-14",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 88%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       20.940143431465582,
+       43.158527566648814
+      ],
+      [
+       20.940141673440845,
+       43.160328533428256
+      ],
+      [
+       20.93768153240767,
+       43.160327219944286
+      ],
+      [
+       20.937683362686048,
+       43.158526253247025
+      ],
+      [
+       20.940143431465582,
+       43.158527566648814
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-15",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 83%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       21.421646170161125,
+       43.648272450912536
+      ],
+      [
+       21.42165876756914,
+       43.65007321500078
+      ],
+      [
+       21.419178792795936,
+       43.650082335780105
+      ],
+      [
+       21.419166269473934,
+       43.64828157112178
+      ],
+      [
+       21.421646170161125,
+       43.648272450912536
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-16",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 95%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       19.797172325352076,
+       43.748540285035304
+      ],
+      [
+       19.797136265188396,
+       43.7503406687196
+      ],
+      [
+       19.79465263744211,
+       43.75031450051067
+      ],
+      [
+       19.794688772017565,
+       43.748514118461394
+      ],
+      [
+       19.797172325352076,
+       43.748540285035304
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-17",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 92%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.152899292161678,
+       44.349514630871234
+      ],
+      [
+       22.152934587623488,
+       44.35131485677151
+      ],
+      [
+       22.150425669455572,
+       44.35134015599725
+      ],
+      [
+       22.150390450759406,
+       44.34953992851751
+      ],
+      [
+       22.152899292161678,
+       44.349514630871234
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-18",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 83%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.42987475587209,
+       43.34301181005097
+      ],
+      [
+       22.429917019202794,
+       43.34481215766124
+      ],
+      [
+       22.427450207703032,
+       43.34484297746611
+      ],
+      [
+       22.427408017222223,
+       43.34304262792879
+      ],
+      [
+       22.42987475587209,
+       43.34301181005097
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-19",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 84%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       22.687870531322684,
+       43.32950914090935
+      ],
+      [
+       22.687920394794357,
+       43.33130927175701
+      ],
+      [
+       22.685454432295497,
+       43.331345646789295
+      ],
+      [
+       22.68540464158759,
+       43.32954551366746
+      ],
+      [
+       22.687870531322684,
+       43.32950914090935
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "stable-forest-20",
+    "kind": "stable_forest",
+    "expected": "no_change",
+    "event_start": "2018-01-01",
+    "event_end": "2025-12-31",
+    "area_ha": 4.0,
+    "place": "",
+    "source": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/",
+    "geometry_source": "hansen",
+    "notes": "Hansen: prosečna krošnja 2000. 86%, bez gubitka 2001–2025 u kvadratu i ~250 m oko njega. Svako upozorenje je lažno."
+   }
+  }
+ ]
+}

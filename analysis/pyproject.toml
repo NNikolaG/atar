@@ -16,6 +16,8 @@ dependencies = [
   "pandas>=2.2",
   "matplotlib>=3.9",
   "python-dotenv>=1.0",
+  "requests>=2.32",
+  "scipy>=1.14",
 ]
 
 [dependency-groups]

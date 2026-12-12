@@ -22,8 +22,20 @@ analysis/
 ├── src/atar_analysis/   # kod koji se ponovo koristi: učitavanje slučajeva, preuzimanje, indeksi, detektor, ocena
 ├── notebooks/           # istraživanje i grafici; logika se iz notebook-a seli u src/ čim se ponovi
 ├── tests/               # pytest, bez mrežnih poziva (mali lokalni uzorci ili lažni podaci)
-└── cases/               # (pravi se) GeoJSON poznatih slučajeva + izvor (link na vest ili GFW) i datum seče
+└── cases/               # GeoJSON poznatih slučajeva: izvor, prozor u kom se promena desila, granica
 ```
+
+## Slučajevi (`cases/`)
+
+Svaki slučaj je GeoJSON Feature sa poljima iz `atar_analysis.cases.Case`: `kind`, `expected` (`change` ili `no_change`), prozor `event_start`–`event_end`, `source`, `geometry_source`. U ocenu ulaze samo slučajevi sa granicom (`Case.ready`).
+
+| Fajl | Šta | Kako nastaje |
+| --- | --- | --- |
+| `news.geojson` | Slučajevi iz vesti; granica još nije dodata | Ručno |
+| `ems-emsr914.geojson` | Požari avgusta 2026. (Maglič, Deliblato, Gabrovnica, Lukovo): konačna granica i dnevni prirast izgorelog, za merenje kašnjenja | `uv run python -m atar_analysis.ems EMSR914` |
+| `hansen-sample.geojson` | 40 gubitaka šume po razredima veličine (2018–2025) i 20 mirnih šuma | `uv run python -m atar_analysis.hansen` |
+
+Granica ne sme da bude nacrtana sa Sentinel-2, jer bi ocena merila samu sebe: EMS proizvodi sa Sentinel-2 se preskaču, a Hansen je iz Landsata. Sirovi podaci za skripte su u `data/raw/` (EMS proizvodi; Hansen `lossyear` pločice i granica Srbije iz geoBoundaries). Gustina krošnje (`treecover2000`, ~800 MB) se ne preuzima; čitaju se samo isečci sa servera.
 
 ## Pravila
 
