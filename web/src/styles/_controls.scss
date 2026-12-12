@@ -31,6 +31,13 @@
     }
   }
 
+  &[data-variant='danger'] {
+    --noro-button-hover: color-mix(in srgb, var(--noro-error) 6%, var(--noro-surface));
+    --noro-button-pressed: color-mix(in srgb, var(--noro-error) 12%, var(--noro-surface));
+    color: var(--noro-error);
+    border-color: color-mix(in srgb, var(--noro-error) 72%, var(--noro-surface));
+  }
+
   &[data-variant='primary'] {
     --noro-button-hover: var(--noro-action-hover);
     --noro-button-pressed: var(--noro-action-pressed);

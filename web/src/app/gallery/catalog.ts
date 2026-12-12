@@ -29,7 +29,7 @@ export const groups = [
     page('slider', 'Klizač', 'input.noro-slider', 'Strelicama podešavaš osetljivost u koracima od pet procenata.'),
     page('file-picker', 'Izbor fajla', 'noro-file-picker', 'Izaberi ili prevuci jedan fajl sa granicama parcele. Fajl ostaje na uređaju.'),
     page('chip', 'Filter oznaka', '.noro-chip', 'Ukloni pojedinačan filter bez promene ostalih uslova.'),
-    page('button', 'Dugme', '.noro-button', 'Primarna akcija završava zadatak. Sporedne akcije koriste neutralno ili nenaglašeno dugme.'),
+    page('button', 'Dugme', '.noro-button', 'Primarna akcija završava zadatak. Sporedne akcije koriste neutralno ili nenaglašeno dugme. Nepovratna radnja ima crveni tekst i okvir.'),
     page('input', 'Tekstualno polje', '.noro-input', 'Oznaka ostaje vidljiva tokom unosa. Objašnjenje greške se prikazuje uz polje.'),
     page('checkbox', 'Potvrdni okvir', '.noro-check', 'Označi jednu ili više nezavisnih opcija. Klik na oznaku menja izbor.'),
     page('switch', 'Prekidač', 'input[role="switch"]', 'Postavka se primenjuje odmah. Razmak menja stanje fokusiranog prekidača.'),

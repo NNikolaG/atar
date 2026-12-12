@@ -28,13 +28,14 @@ import { fieldErrors, focusFirstError } from './account-form';
         <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
       </div>
       <div class="actions">
-        <button class="noro-button" type="submit" [attr.aria-disabled]="form().submitting()">
+        <button class="noro-button" data-variant="danger" type="submit" aria-describedby="delete-account-warning" [attr.aria-disabled]="form().submitting()">
           {{ form().submitting() ? 'Brisanje…' : 'Trajno obriši nalog' }}
         </button>
       </div>
     </form>
   `,
   styleUrl: './settings.scss',
+  styles: '.noro-alert { margin: 0; }',
 })
 export class DeleteAccountForm {
   private readonly auth = inject(Auth);

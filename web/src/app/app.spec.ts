@@ -64,10 +64,10 @@ describe('App', () => {
     await fixture.whenStable();
     expect(root.querySelector('h1')?.textContent).toBe('Dugme');
     expect(root.querySelectorAll('aside [aria-current="page"]')).toHaveLength(1);
-    expect(root.querySelectorAll('noro-specimen button')).toHaveLength(3);
+    expect(root.querySelectorAll('noro-specimen button')).toHaveLength(4);
     root.querySelector<HTMLInputElement>('noro-specimen input[role="switch"]')!.click();
     await fixture.whenStable();
-    expect(root.querySelectorAll('noro-specimen button:disabled')).toHaveLength(3);
+    expect(root.querySelectorAll('noro-specimen button:disabled')).toHaveLength(4);
     await router.navigateByUrl('/tokens');
     await fixture.whenStable();
     expect(root.querySelector('noro-token-gallery')).toBeTruthy();

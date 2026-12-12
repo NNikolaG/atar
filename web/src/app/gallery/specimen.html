@@ -22,12 +22,12 @@
       @case ('list-item') { <noro-layout-examples [id]="id" /> }
       @case ('button') {
         <div class="row">
-          @for (action of ['Sačuvaj', 'Otkaži', 'Preskoči']; track action) {
-            <button type="button" class="noro-button" [attr.data-variant]="['primary', 'default', 'ghost'][$index]"
+          @for (action of ['Sačuvaj', 'Otkaži', 'Preskoči', 'Trajno obriši']; track action) {
+            <button type="button" class="noro-button" [attr.data-variant]="['primary', 'default', 'ghost', 'danger'][$index]"
               [disabled]="disabled()" (click)="result.set(action)">{{ action }}</button>
           }
         </div>
-        <output>{{ result() ? 'Izabrano dugme · ' + result() : 'Izaberi jednu od tri akcije.' }}</output>
+        <output>{{ result() ? 'Izabrano dugme · ' + result() : 'Izaberi akciju.' }}</output>
       }
       @case ('input') {
         <label class="noro-field">Naziv parcele
