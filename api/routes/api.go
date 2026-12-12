@@ -37,6 +37,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Post("/auth/logout", logout.Store)
 		route.Get("/me", me.Show)
 		route.Patch("/me", me.Update)
+		route.Delete("/me", me.Destroy)
 		route.Put("/me/password", password.Update)
 		route.Post("/me/email/verification", emailverification.Store)
 		route.Get("/me/sessions", sessions.Index)

@@ -421,6 +421,41 @@ paths:
           $ref: '#/components/responses/ValidationFailed'
         default:
           $ref: '#/components/responses/Problem'
+    delete:
+      tags: [identity]
+      operationId: deleteMe
+      summary: Brisanje naloga
+      description: |
+        Trajno briše nalog sa svim parcelama, upozorenjima, sesijama i pretplatama, odmah i bez
+        mogućnosti povratka. Traži trenutnu lozinku; pogrešna lozinka je greška validacije na
+        `password`. Svi uređaji su odmah odjavljeni, a veb dobija obrisane kolačiće. Na adresu
+        naloga stiže potvrda da je nalog obrisan. Ista adresa posle može da otvori nov nalog.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password:
+                  type: string
+                  maxLength: 128
+            example:
+              password: šuma kod potoka
+      responses:
+        '204':
+          description: Nalog obrisan
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
 
   /me/password:
     put:

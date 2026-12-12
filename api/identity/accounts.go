@@ -171,6 +171,37 @@ func ChangePassword(ctx context.Context, user *models.User, current *models.User
 	})
 }
 
+// DeleteAccount trajno briše nalog uz trenutnu lozinku. Parcele, upozorenja, sesije,
+// tokeni i pretplate idu kaskadno iz baze, pa ukradena sesija bez lozinke ne briše ništa.
+// Potvrda ide na adresu naloga, da vlasnik sazna i za brisanje koje nije sam pokrenuo.
+func DeleteAccount(ctx context.Context, user *models.User, password string) error {
+	key := fmt.Sprintf("account-delete:%d", user.ID)
+	limitPerMinute := rate.PerMinute(5)
+	if _, err := rate.Check(ctx, key, limitPerMinute); err != nil {
+		return err
+	}
+	if !CheckPassword(password, user.Password) {
+		if err := rate.Hit(ctx, key, limitPerMinute); err != nil {
+			return err
+		}
+
+		return invalid("password", "Lozinka nije tačna.")
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if _, err := model.Query[models.User]().WhereEq("id", user.ID).Delete(ctx); err != nil {
+			return err
+		}
+
+		return mail.To(*user).Queue(ctx, mail.Message{
+			Subject: "Noro nalog je obrisan",
+			Text: fmt.Sprintf("Zdravo %s,\n\ntvoj Noro nalog je obrisan, zajedno sa parcelama i upozorenjima. "+
+				"Ako ga nisi ti obrisao, odmah promeni lozinku na emailu i javi nam se odgovorom na ovu poruku.\n\nNoro",
+				user.Name),
+		})
+	})
+}
+
 // RequestPasswordReset stavlja u red slanje linka za novu lozinku. Uvek uspeva, a
 // nalog se traži tek u poslu, pa ni odgovor ni vreme odgovora ne otkrivaju da li postoji.
 func RequestPasswordReset(ctx context.Context, cfg Config, ip, email string) error {
