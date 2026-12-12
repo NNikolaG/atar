@@ -1,3 +1,5 @@
+import type { MultiPolygon } from 'geojson';
+
 import type { components } from '../api/schema';
 import type { Point } from '../../ui/parcel-map/map-data';
 
@@ -27,8 +29,8 @@ export interface Parcel {
   readonly center: Point;
   /** SVG putanja skice u okviru 0–100. */
   readonly outline: string;
-  /** Spoljni prsten granice (zatvoren), [dužina, širina]. */
-  readonly boundary: Point[];
+  /** Granica, svi delovi; [dužina, širina]. */
+  readonly boundary: MultiPolygon;
   readonly paused: boolean;
   /** Mala ili uska parcela: vide se samo promene na celoj parceli. */
   readonly limited: boolean;
@@ -47,8 +49,8 @@ export interface AlertRecord {
   readonly area: number;
   /** Deo parcele („Severni deo”). */
   readonly location: string;
-  /** Spoljni prsten zone promene. */
-  readonly zone: Point[];
+  /** Zona promene, svi delovi. */
+  readonly zone: MultiPolygon;
   /** null dok korisnik ne odgovori. */
   readonly feedback: AlertFeedback | null;
   /** ISO vreme otkrivanja. */

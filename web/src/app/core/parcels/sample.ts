@@ -1,3 +1,5 @@
+import type { MultiPolygon } from 'geojson';
+
 import type { Point } from '../../ui/parcel-map/map-data';
 import type { AlertRecord, LandType, Parcel } from './parcel';
 import { sketch } from './sketch';
@@ -21,10 +23,11 @@ function project(center: Point, area: number, vertices: Point[]) {
 
 function parcel(id: string, name: string, landType: LandType, area: number, place: string,
                 center: Point, vertices: Point[]): Parcel {
-  const boundary = project(center, area, vertices)(vertices);
+  const ring = project(center, area, vertices)(vertices);
+  const boundary: MultiPolygon = { type: 'MultiPolygon', coordinates: [[ring]] };
   return {
     id, name, type: types[landType], landType, area, place, center, boundary,
-    outline: sketch(boundary.slice(0, -1)), paused: false, limited: area < 0.5,
+    outline: sketch(ring.slice(0, -1)), paused: false, limited: area < 0.5,
     geometryUpdatedAt: `${new Date().getFullYear()}-09-01T08:00:00Z`,
   };
 }
@@ -48,7 +51,7 @@ function pick(id: string): [Point, Point[]] {
 
 function zone(id: string, ring: Point[]) {
   const [center, area, vertices] = shapes[id];
-  return project(center, area, vertices)(ring);
+  return { type: 'MultiPolygon', coordinates: [[project(center, area, vertices)(ring)]] } satisfies MultiPolygon;
 }
 
 /** Dan u oktobru tekuće godine (YYYY-MM-DD), da prikaz ne dobije godinu. */

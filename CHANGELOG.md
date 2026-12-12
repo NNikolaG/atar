@@ -6,6 +6,10 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Parcela iz više delova i zona promene iz više delova crtaju se cele na mapi, u spisku i u brzom pregledu, a ne samo prvi deo. Granica iz više delova se za sada ne menja na mapi, da se ostali delovi ne izgube. Mesto parcele ima navod izvora (© OpenStreetMap) u bočnoj navigaciji.
+
+- Oznake na vremenskoj traci pokazuju godinu ili mesec kad se promene, pa se upozorenja iz različitih godina ne mešaju.
+
 - Pri uvozu parcela klik na skicu otvara mapu pre čuvanja. Na telefonu polja za ime i vrstu zemljišta zauzimaju punu širinu.
 
 - Strelicama možeš da pregledaš upozorenja jedno po jedno. Povratak sa mape prikazuje red na kome si stao. Za upozorenja pre izmene granice izostavljeni su skica i procenat promene.

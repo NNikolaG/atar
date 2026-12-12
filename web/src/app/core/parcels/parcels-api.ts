@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import type { MultiPolygon } from 'geojson';
 import { inject, Service } from '@angular/core';
 import { EMPTY, expand, map, type Observable, reduce } from 'rxjs';
 
@@ -7,7 +8,7 @@ import { apiBase } from '../http/problem';
 import type { Point } from '../../ui/parcel-map/map-data';
 import { landTypes } from './parcel';
 import type { AlertFeedback, AlertRecord, ImportedBoundary, NewParcel, Parcel, ParcelImport } from './parcel';
-import { sketch } from './sketch';
+import { sketchShape } from './sketch';
 
 type Schemas = components['schemas'];
 
@@ -30,13 +31,12 @@ const kinds: Record<string, readonly [high: string, medium: string, low: string]
 const otherKind = ['Promena na parceli', 'Verovatna promena', 'Moguća promena'] as const;
 const confidence = { high: 0, medium: 1, low: 2 } as const;
 
-/** Spoljni prsten prvog dela; ekrani za sada crtaju parcelu kao jedan poligon. */
-function outerRing(geometry: Schemas['MultiPolygon']): Point[] {
-  return (geometry.coordinates[0]?.[0] ?? []).map(([x, y]): Point => [x, y]);
+function multiPolygon(geometry: Schemas['MultiPolygon']): MultiPolygon {
+  return { type: 'MultiPolygon', coordinates: geometry.coordinates };
 }
 
 function toParcel(parcel: Schemas['Parcel']): Parcel {
-  const boundary = outerRing(parcel.geometry);
+  const boundary = multiPolygon(parcel.geometry);
   return {
     id: parcel.id,
     name: parcel.name,
@@ -45,7 +45,7 @@ function toParcel(parcel: Schemas['Parcel']): Parcel {
     area: parcel.area_ha,
     place: parcel.place,
     center: [parcel.center.coordinates[0], parcel.center.coordinates[1]],
-    outline: sketch(boundary.slice(0, -1)),
+    outline: sketchShape(boundary),
     boundary,
     paused: parcel.monitoring_status === 'paused',
     limited: parcel.monitoring_limited,
@@ -62,7 +62,7 @@ function toAlert(alert: Schemas['Alert']): AlertRecord {
     date: alert.observed_to.slice(0, 10),
     area: alert.area_ha,
     location: positions[alert.position] ?? 'Na parceli',
-    zone: outerRing(alert.geometry),
+    zone: multiPolygon(alert.geometry),
     feedback: alert.feedback,
     createdAt: alert.created_at,
   };
@@ -72,7 +72,7 @@ function toImported(item: Schemas['ImportedParcel']): ImportedBoundary {
   return {
     name: item.name,
     geometry: item.geometry,
-    outline: sketch(outerRing(item.geometry).slice(0, -1)),
+    outline: sketchShape(item.geometry),
     area: item.area_ha,
     problem: item.problem,
   };

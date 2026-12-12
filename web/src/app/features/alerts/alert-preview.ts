@@ -3,7 +3,7 @@ import { Component, computed, ElementRef, inject, input, linkedSignal, signal, v
 import type { AlertFeedback, ParcelAlert } from '../../core/parcels/parcel';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { HectaresPipe } from '../../ui/hectares';
-import type { Point } from '../../ui/parcel-map/map-data';
+import { frame, outerRings } from '../../core/parcels/sketch';
 
 const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSignificantDigits: 2 });
 
@@ -14,8 +14,8 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
     @let parcel = item().parcel;
     @if (sketch(); as shape) {
       <svg viewBox="0 0 100 100" role="img" [attr.aria-label]="'Položaj promene · ' + item().location">
-        <polygon [attr.points]="shape.boundary" />
-        <polygon class="change" [attr.points]="shape.change" />
+        <path [attr.d]="shape.boundary" />
+        <path class="change" [attr.d]="shape.change" />
       </svg>
     }
     <div>
@@ -107,21 +107,13 @@ export class AlertPreview {
   });
 
   protected readonly sketch = computed(() => {
-    const { zone: change, parcel: { boundary, center } } = this.item();
-    if (this.stale() || !change?.length || !boundary.length) return null;
-    // Obe konture koriste istu lokalnu projekciju, sa severom na vrhu.
-    const ratio = Math.cos(center[1] * Math.PI / 180);
-    const points = [...boundary, ...change];
-    const xs = points.map(([x]) => x);
-    const ys = points.map(([, y]) => y);
-    const width = Math.max(...xs) - Math.min(...xs);
-    const height = Math.max(...ys) - Math.min(...ys);
-    const scale = 90 / Math.max(width * ratio, height);
-    if (!Number.isFinite(scale)) return null;
-    const cx = Math.min(...xs) + width / 2;
-    const cy = Math.min(...ys) + height / 2;
-    const project = (ring: Point[]) => ring.map(([x, y]) =>
-      `${50 + (x - cx) * ratio * scale},${50 - (y - cy) * scale}`).join(' ');
+    const { zone, parcel } = this.item();
+    if (this.stale()) return null;
+    const boundary = outerRings(parcel.boundary);
+    const change = outerRings(zone);
+    // Obe konture dele isti okvir, sa severom na vrhu.
+    const project = frame([...boundary, ...change], 90);
+    if (!project || !change.flat().length || !boundary.flat().length) return null;
     return { boundary: project(boundary), change: project(change) };
   });
 }

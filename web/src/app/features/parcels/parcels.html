@@ -86,10 +86,14 @@
         <div><dt>Površina</dt><dd>{{ current.area | hectares }}</dd></div>
       </dl>
       @if (mapReady() && !draft()) {
-        <button type="button" class="atar-button edit" data-variant="ghost" (click)="edit()">
-          <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>
-          Uredi granicu
-        </button>
+        @if (editable()) {
+          <button type="button" class="atar-button edit" data-variant="ghost" (click)="edit()">
+            <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>
+            Uredi granicu
+          </button>
+        } @else {
+          <p class="atar-caption">Granica ima više delova i za sada ne može da se menja na mapi.</p>
+        }
       }
       <hr class="atar-separator">
       @if (day(); as value) {

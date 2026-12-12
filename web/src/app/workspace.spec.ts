@@ -9,6 +9,7 @@ import { of, Subject, throwError } from 'rxjs';
 import type { AlertRecord, Parcel } from './core/parcels/parcel';
 import { ParcelsApi } from './core/parcels/parcels-api';
 import { sampleAlerts, sampleDay, sampleParcels } from './core/parcels/sample';
+import type { Point } from './ui/parcel-map/map-data';
 import { ParcelsStore } from './core/parcels/parcels-store';
 import { Workspace } from './core/shell/workspace';
 import { PageToolbar } from './core/shell/page-toolbar';
@@ -73,7 +74,7 @@ describe('Workspace navigation', () => {
     const root = harness.routeNativeElement!;
     const map = root.querySelector('atar-parcel-map');
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
-    store.saveBoundary('forest', sampleParcels[1].boundary).subscribe();
+    store.saveBoundary('forest', sampleParcels[1].boundary.coordinates[0][0] as Point[]).subscribe();
     expect(store.find('forest')?.area).toBe(10);
     // Server od sada vraća sačuvanu granicu; jedno osvežavanje ne uspe.
     list.mockReturnValue(of(sampleParcels.map(parcel => parcel.id === 'forest' ? { ...parcel, area: 10 } : parcel)));

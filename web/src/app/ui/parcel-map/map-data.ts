@@ -8,7 +8,7 @@ export interface MapParcel {
   place: string | null;
   center: Point;
   boundary: Point[] | MultiPolygon;
-  change?: Point[];
+  change?: Point[] | MultiPolygon;
 }
 
 export function mapData(parcels: readonly MapParcel[]): FeatureCollection<Polygon | MultiPolygon> {

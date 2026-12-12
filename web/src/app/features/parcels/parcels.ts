@@ -17,6 +17,7 @@ import { PageToolbarContent } from '../../core/shell/page-toolbar';
 import { HectaresPipe } from '../../ui/hectares';
 import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryDraft } from './boundary';
+import { outerRings } from '../../core/parcels/sketch';
 import { BoundaryEditor } from './boundary-editor';
 import { ParcelTimeline } from './parcel-timeline';
 import { DayPipe } from '../../ui/day';
@@ -82,6 +83,8 @@ export class Parcels {
   });
   protected readonly query = this.workspace.search;
   protected readonly selected = computed(() => this.store.find(this.params()?.get('id')) ?? this.parcels().at(0));
+  /** Mapa menja granicu od jednog dela; granica od više delova bi izgubila ostale delove. */
+  protected readonly editable = computed(() => this.selected()?.boundary.coordinates.length === 1);
   protected readonly alert = computed(() => this.visibleAlerts().find(a => a.parcel.id === this.selected()?.id));
   /** Granica je menjana posle otkrivanja promene, pa se zona odnosi na prethodnu granicu. */
   protected readonly stale = computed(() => {
@@ -144,7 +147,7 @@ export class Parcels {
   protected edit() {
     if (this.sheet().nativeElement.open) this.sheet().nativeElement.close();
     const current = this.selected();
-    if (current) this.draft.set(new BoundaryDraft(current.boundary));
+    if (current && this.editable()) this.draft.set(new BoundaryDraft(outerRings(current.boundary)[0]));
   }
 
   protected chooseVertex(index: number) {
