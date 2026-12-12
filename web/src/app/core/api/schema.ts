@@ -331,7 +331,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Granice iz datoteke (KML, KMZ, GeoJSON), bez čuvanja
+         * Granice iz datoteke (KML, KMZ, GeoJSON, zipovan shapefile), bez čuvanja
          * @description Prvi korak uvoza: API pročita datoteku i vrati granice koje je našao, a ništa ne čuva.
          *     Korisnik izabere koje želi, da im ime i vrstu zemljišta, a klijent svaku napravi sa
          *     `createParcel`.
@@ -341,13 +341,19 @@ export interface paths {
          *     - GeoJSON: `FeatureCollection`, `Feature` ili sama geometrija; svaki `Feature` sa
          *       `Polygon` ili `MultiPolygon` je jedna granica, a ime mu je svojstvo `name` ili `naziv`
          *       (bez obzira na velika slova).
-         *     - Koordinate moraju biti WGS84 (geografska dužina i širina); visina se odbacuje.
-         *     - Tačke i linije se preskaču i broje u `skipped_count`.
+         *     - Zipovan shapefile: svaki `.shp` u zipu, sa `.dbf`, `.prj` i `.cpg` istog imena. Zapis
+         *       sa poligonom je jedna granica, a ime mu je polje `name` ili `naziv` iz `.dbf`
+         *       (kodna strana iz `.cpg`; bez nje UTF-8, a inače Windows-1250). Koordinate se
+         *       preračunavaju u WGS84 po `.prj`, npr. iz Gaus-Krigera (MGI 1901) ili ETRS89/UTM;
+         *       bez `.prj` moraju već biti u WGS84.
+         *     - KML i GeoJSON moraju biti u WGS84 (geografska dužina i širina); visina se odbacuje.
+         *     - Tačke, linije i prazni zapisi se preskaču i broje u `skipped_count`.
          *
          *     Granica koja ne ispunjava pravila iz `createParcel` stiže sa porukom u `problem`; klijent
          *     je prikaže i ne nudi je za čuvanje. Greška 422 na polju `file` znači da datoteka ne može
-         *     da se pročita: nije KML, KMZ ni GeoJSON, nije u WGS84, nema nijednu granicu ili ih ima
-         *     više od 200. Datoteka sme imati najviše 5 MB.
+         *     da se pročita: nije KML, KMZ, GeoJSON ni zipovan shapefile, nije u WGS84, shapefile nema
+         *     `.prj` ili mu koordinatni sistem nije prepoznat, nema nijednu granicu ili ih ima više od
+         *     200. Datoteka sme imati najviše 5 MB, a raspakovana 50 MB.
          */
         post: operations["previewParcelImport"];
         delete?: never;
@@ -600,7 +606,7 @@ export interface components {
         };
         ParcelImportPreview: {
             data: components["schemas"]["ImportedParcel"][];
-            /** @description Objekti bez površine (tačke, linije) koji su preskočeni */
+            /** @description Objekti bez površine (tačke, linije, prazni zapisi) koji su preskočeni */
             skipped_count: number;
         };
         ImportedParcel: {
@@ -1423,7 +1429,7 @@ export interface operations {
                 "multipart/form-data": {
                     /**
                      * Format: binary
-                     * @description KML, KMZ ili GeoJSON, do 5 MB
+                     * @description KML, KMZ, GeoJSON ili zipovan shapefile, do 5 MB
                      */
                     file: string;
                 };

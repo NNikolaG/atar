@@ -10,9 +10,9 @@
   @if (!preview.hasValue()) {
     <header>
       <h2>Izaberi datoteku sa granicama</h2>
-      <p class="atar-caption">Pre čuvanja možeš da proveriš granice na mapi i izabereš koje parcele želiš da uvezeš.</p>
+      <p class="atar-caption">KML, KMZ, GeoJSON ili zipovan shapefile, na primer od geometra. Pre čuvanja možeš da proveriš granice na mapi i izabereš koje parcele želiš da uvezeš.</p>
     </header>
-    <atar-file-picker label="Datoteka sa granicama" accept=".kml, .kmz, .geojson, .json"
+    <atar-file-picker label="Datoteka sa granicama" accept=".kml, .kmz, .geojson, .json, .zip"
       [disabled]="preview.isLoading()" [(file)]="file" />
     @if (preview.isLoading()) {
       <p role="status">Čitanje datoteke…</p>

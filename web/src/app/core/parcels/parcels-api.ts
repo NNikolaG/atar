@@ -98,7 +98,7 @@ export class ParcelsApi {
     return this.http.post<Schemas['Parcel']>(`${apiBase}/parcels`, body).pipe(map(toParcel));
   }
 
-  /** Granice iz KML, KMZ ili GeoJSON datoteke; ništa se ne čuva. */
+  /** Granice iz KML, KMZ, GeoJSON ili zipovanog shapefile-a; ništa se ne čuva. */
   previewImport(file: File): Observable<ParcelImport> {
     const body = new FormData();
     body.append('file', file);
