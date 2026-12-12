@@ -51,6 +51,10 @@ type sampleAlert struct {
 	feedback       string
 }
 
+// sampleParcelAge je koliko dana unazad su parcele nacrtane: pre najstarijeg upozorenja,
+// jer upozorenje starije od granice veb prikazuje kao „odnosi se na prethodnu granicu”.
+const sampleParcelAge = 60
+
 var sampleParcelSet = []sampleParcel{
 	{name: "Crni bor", landType: "forest", lon: 19.8421, lat: 45.1468, w: 0.0055, h: 0.0034, alerts: []sampleAlert{
 		{x: 0.5, y: 0.85, confidence: "medium", optical: true, radar: true, daysAgo: 6},
@@ -95,6 +99,10 @@ func (s *SampleParcels) Run(ctx context.Context, c *console.Console) error {
 		for _, sp := range sampleParcelSet {
 			p, err := parcels.Create(ctx, &user, sp.name, sp.landType, rect(sp.lon, sp.lat, sp.w, sp.h))
 			if err != nil {
+				return err
+			}
+			drawn := date.Now(ctx).AddDate(0, 0, -sampleParcelAge)
+			if _, err := db.Exec(ctx, "update parcels set created_at = ?, updated_at = ?, geometry_updated_at = ? where id = ?", drawn, drawn, drawn, p.ID); err != nil {
 				return err
 			}
 			for _, sa := range sp.alerts {

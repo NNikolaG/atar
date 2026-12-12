@@ -45,10 +45,11 @@ type alertBody struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
 	} `json:"parcel"`
-	Evidence []string `json:"evidence"`
-	AreaHa   float64  `json:"area_ha"`
-	Position string   `json:"position"`
-	Feedback *string  `json:"feedback"`
+	Evidence     []string  `json:"evidence"`
+	ObservedFrom time.Time `json:"observed_from"`
+	AreaHa       float64   `json:"area_ha"`
+	Position     string    `json:"position"`
+	Feedback     *string   `json:"feedback"`
 }
 
 type alertList struct {
@@ -296,12 +297,22 @@ func TestSampleParcelsCanBeCreatedForAnAccount(t *testing.T) {
 	type list struct {
 		Data []parcelBody `json:"data"`
 	}
-	if n := len(as.GetJSON("/v1/parcels").AssertOK().JSON[list]().Data); n != 4 {
-		t.Errorf("očekivane 4 probne parcele, dobijeno %d", n)
+	parcels := as.GetJSON("/v1/parcels").AssertOK().JSON[list]().Data
+	if len(parcels) != 4 {
+		t.Errorf("očekivane 4 probne parcele, dobijeno %d", len(parcels))
 	}
 	alerts := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList]()
 	if len(alerts.Data) != 4 || alerts.Meta.UnansweredCount != 2 {
 		t.Errorf("očekivana 4 upozorenja, 2 bez odgovora: %+v", alerts.Meta)
+	}
+	drawn := map[string]time.Time{}
+	for _, p := range parcels {
+		drawn[p.ID] = p.GeometryUpdatedAt
+	}
+	for _, a := range alerts.Data {
+		if !a.ObservedFrom.After(drawn[a.Parcel.ID]) {
+			t.Errorf("upozorenje %s posmatra period od %s, a granica je nacrtana %s; mora biti posle granice", a.ID, a.ObservedFrom, drawn[a.Parcel.ID])
+		}
 	}
 
 	client.Command("dev:sample-parcels --email=proba@example.com").AssertFailed().AssertErrorOutputContains("--fresh")
