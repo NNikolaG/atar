@@ -15,5 +15,5 @@ Datum: 11. 12. 2026. Zamenjuje [0004](0004-sql-migracije.md).
 - Testovi i `migrate:fresh` rade bez dodatnog koda.
 - Šema je i dalje čist SQL. Ako okvir zamenimo, fajlovi iz `sql/` se prenose u drugi alat bez prepisivanja.
 - Migracije idu samo unapred (okvir nema `down`).
-- pg_cron postoji samo u bazi `atar`, pa se u test kopijama baze preskače (provera u SQL-u).
+- pg_cron postoji samo u bazi `noro`, pa se u test kopijama baze preskače (provera u SQL-u).
 - Vlasnik šeme je `api/`. Python (`analysis/`, `processing/`) koristi bazu, ali je ne menja.

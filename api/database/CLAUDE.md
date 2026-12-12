@@ -37,7 +37,7 @@ Graditelj šeme u Laravel Go v0.3.0 za PostgreSQL pravi `bigserial`, `varchar(n)
 1. **Migracije idu samo unapred.** Laravel nema `down` ni rollback. Ispravka je nova migracija; migracija koja je u `main` grani se ne menja i ne preimenuje (ime je ključ u tabeli `migrations`).
 2. **Prazan fajl se odbija** pri `migrate`, da se ne bi upisao kao izvršen pre nego što je napisan.
 3. **Svaka migracija je u transakciji.** Za `create index concurrently` i slično, prvi red fajla je `-- no-transaction`, a SQL mora biti bezbedan za ponovno pokretanje (`if not exists`).
-4. **pg_cron postoji samo u bazi `atar`** (`cron.database_name`). Testovi rade nad kopijama (`atar_test_1`, ...), pa sve što dira pg_cron ide u `do` blok sa proverom `current_database() = current_setting('cron.database_name', true)`.
+4. **pg_cron postoji samo u bazi `noro`** (`cron.database_name`). Testovi rade nad kopijama (`noro_test_1`, ...), pa sve što dira pg_cron ide u `do` blok sa proverom `current_database() = current_setting('cron.database_name', true)`.
 5. **Nazivi:** mala slova, `snake_case`, tabele u množini (`parcels`, `alert_detectors`), kolone u jednini.
 6. **Ključevi:** `id bigint generated always as identity primary key`; za API `public_id uuid not null default uuidv7() unique`. Interni `id` ne izlazi iz baze.
 7. **Tipovi:** `timestamptz` (nikad `timestamp`), `text` umesto `varchar(n)` uz `check` kad treba ograničenje, `numeric` za novac, `jsonb` samo za stvarno nestrukturisane podatke.

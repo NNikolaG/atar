@@ -8,7 +8,7 @@ Standard: [Compose specifikacija](https://compose-spec.io/). Komande se pokreću
 | `api` | `golang:1.27-bookworm` (kod iz `../api`) | 8000 | Profil `api`; `make api`, `make migrate`, `make api-test` |
 | `worker` | `golang:1.27-bookworm` (kod iz `../api`) | - | Profil `api`; radnik reda (`queue:work`), diže ga `make api` |
 | `scheduler` | `golang:1.27-bookworm` (kod iz `../api`) | - | Profil `api`; raspored zadataka (`schedule:work`, `api/commands/schedule.go`), diže ga `make api` |
-| `api-release`, `worker-release`, `scheduler-release` | `../api/Dockerfile` (produkcijski image) | 8090 | Profil `release`; `make release` gradi image, pravi bazu `atar_release` ako je nema, pokreće migracije, API, radnika i raspored. Posebna baza drži red poslova i podatke odvojeno od razvoja. Image nema shell, pa je healthcheck u obliku `CMD` |
+| `api-release`, `worker-release`, `scheduler-release` | `../api/Dockerfile` (produkcijski image) | 8090 | Profil `release`; `make release` gradi image, pravi bazu `noro_release` ako je nema, pokreće migracije, API, radnika i raspored. Posebna baza drži red poslova i podatke odvojeno od razvoja. Image nema shell, pa je healthcheck u obliku `CMD` |
 | `s3` | `rustfs/rustfs` | 9000, konzola 9001 | Vidi `docs/odluke/0007-rustfs.md` |
 | `titiler` | `ghcr.io/developmentseed/titiler` | 8081 | Pločice iz COG-a sa S3 |
 

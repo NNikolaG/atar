@@ -31,7 +31,7 @@ migrate-new:     ## Nova SQL migracija: make migrate-new name=create_parcels
 	@f=api/database/migrations/sql/$$(date -u +%Y_%m_%d_%H%M%S)_$(name).sql; touch $$f; echo $$f
 
 psql:            ## Konzola baze
-	$(COMPOSE) exec postgres psql -U atar -d atar
+	$(COMPOSE) exec postgres psql -U noro -d noro
 
 api:             ## API (http://localhost:8000), radnik reda i raspored u kontejnerima
 	$(COMPOSE) --profile api up api worker scheduler
@@ -43,7 +43,7 @@ api-image:       ## Izgradi produkcijski image API-ja za linux/arm64 i linux/amd
 release:         ## Pokreni produkcijski image (API na http://localhost:8090 i radnik) uz migracije
 	$(COMPOSE) --profile release build api-release
 	$(COMPOSE) up -d --wait postgres
-	printf '%s\n' "select 'create database atar_release' where not exists (select from pg_database where datname = 'atar_release')\\gexec" \
+	printf '%s\n' "select 'create database noro_release' where not exists (select from pg_database where datname = 'noro_release')\\gexec" \
 	  | $(COMPOSE) exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
 	$(COMPOSE) --profile release run --rm api-release migrate --force
 	$(COMPOSE) --profile release up -d --wait api-release worker-release scheduler-release

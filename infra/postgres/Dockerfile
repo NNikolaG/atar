@@ -20,4 +20,4 @@ ADD https://raw.githubusercontent.com/pgmq/pgmq/v${PGMQ_VERSION}/pgmq-extension/
 RUN chmod 644 /usr/share/postgresql/18/extension/pgmq*
 
 # pg_cron mora da se učita pri pokretanju servera.
-CMD ["postgres", "-c", "shared_preload_libraries=pg_cron", "-c", "cron.database_name=atar", "-c", "cron.timezone=Europe/Belgrade"]
+CMD ["postgres", "-c", "shared_preload_libraries=pg_cron", "-c", "cron.database_name=noro", "-c", "cron.timezone=Europe/Belgrade"]
