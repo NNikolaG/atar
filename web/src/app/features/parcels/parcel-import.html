@@ -1,10 +1,17 @@
 <ng-template atarPageToolbar>
-  <h1>Uvoz parcela</h1>
+  <div class="atar-inline">
+    <a class="atar-button" data-variant="ghost" data-icon-only [routerLink]="back()"
+      aria-label="Nazad na parcele" title="Nazad na parcele"><atar-icon name="back" /></a>
+    <h1>Uvoz parcela</h1>
+  </div>
 </ng-template>
 
 <div class="page atar-stack">
   @if (!preview.hasValue()) {
-    <p class="atar-caption">Granice parcela iz KML, KMZ ili GeoJSON datoteke, na primer od geometra. Ništa se ne čuva dok ne izabereš parcele.</p>
+    <header>
+      <h2>Izaberi datoteku sa granicama</h2>
+      <p class="atar-caption">Pre čuvanja možeš da proveriš granice na mapi i izabereš koje parcele želiš da uvezeš.</p>
+    </header>
     <atar-file-picker label="Datoteka sa granicama" accept=".kml, .kmz, .geojson, .json"
       [disabled]="preview.isLoading()" [(file)]="file" />
     @if (preview.isLoading()) {
@@ -12,7 +19,6 @@
     } @else if (fileError(); as message) {
       <p class="atar-field-error" role="alert">{{ message }}</p>
     }
-    <a class="atar-button" data-variant="ghost" routerLink="/app/parcels">Nazad na parcele</a>
   } @else {
     <form [formRoot]="form" class="atar-stack" aria-labelledby="import-title">
       <header>
@@ -20,25 +26,32 @@
         <p class="atar-caption">
           Granica u datoteci: {{ boundaries().length }}.
           @if (skipped()) { Preskočeno je tačaka i linija: {{ skipped() }}. }
-          Izaberi koje se čuvaju i proveri ime i vrstu zemljišta.
+          @if (mapped().length) {
+            Otvori skicu za pregled na mapi.
+          } @else {
+            Nema granica za uvoz. Izaberi drugu datoteku.
+          }
         </p>
       </header>
       <ul>
         @for (row of form.rows; track $index; let index = $index) {
           @let boundary = boundaries()[index];
-          <li [class.unavailable]="row.locked().value()">
-            <input type="checkbox" class="pick" [formField]="row.selected"
-              [attr.aria-label]="'Sačuvaj ' + (row.name().value() || 'parcelu ' + (index + 1))">
-            <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="boundary.outline" /></svg>
+          @let title = row.name().value() || 'Parcela ' + (index + 1);
+          <li>
+            <label class="atar-check">
+              <input type="checkbox" class="pick" [formField]="row.selected" [attr.aria-label]="'Sačuvaj ' + title">
+            </label>
+            <button class="sketch" type="button" [disabled]="!!boundary.problem" aria-haspopup="dialog"
+              [attr.aria-label]="'Prikaži na mapi: ' + title" (click)="inspecting.set(index); panel.showModal()">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="boundary.outline" /></svg>
+            </button>
             <div class="atar-field name">
-              <label [for]="'import-name-' + index">Ime</label>
-              <input [id]="'import-name-' + index" class="atar-input" [formField]="row.name" #name="atarField"
-               >
+              <label [for]="'import-name-' + index">Ime parcele</label>
+              <input [id]="'import-name-' + index" class="atar-input" [formField]="row.name" #name="atarField">
               <span class="atar-field-error" [id]="name.errorId">{{ name.message() }}</span>
             </div>
-            <atar-select class="type" label="Vrsta zemljišta" [options]="landTypes" [formField]="row.landType"
-              />
-            <span class="area">{{ boundary.area | hectares }}</span>
+            <atar-select class="type" label="Vrsta zemljišta" [options]="landTypes" [formField]="row.landType" />
+            <span class="area">@if (!boundary.problem) { {{ boundary.area | hectares }} }</span>
             @if (saved().has(index)) {
               <span class="note atar-badge" data-tone="success">Sačuvano</span>
             } @else if (boundary.problem) {
@@ -50,13 +63,27 @@
         }
       </ul>
       <div class="actions atar-inline">
-        <button class="atar-button" data-variant="primary" type="submit"
-          [attr.aria-disabled]="form().submitting() || !chosen()">
-          {{ form().submitting() ? 'Čuvanje…' : chosen() === 1 ? 'Sačuvaj 1 parcelu' : 'Sačuvaj parcele: ' + chosen() }}
-        </button>
+        @if (mapped().length) {
+          <button class="atar-button" data-variant="primary" type="submit"
+            [attr.aria-disabled]="form().submitting() || !chosen()">
+            {{ form().submitting() ? 'Čuvanje…' : chosen() === 1 ? 'Sačuvaj 1 parcelu' : 'Sačuvaj parcele: ' + chosen() }}
+          </button>
+        }
         <button class="atar-button" data-variant="ghost" type="button" [disabled]="form().submitting()"
           (click)="restart()">Druga datoteka</button>
       </div>
     </form>
   }
 </div>
+
+<dialog #panel class="atar-dialog" closedby="any" aria-labelledby="map-title" (close)="inspecting.set(null)">
+  <div class="atar-inline">
+    <h2 id="map-title" aria-live="polite">{{ current()?.name }}</h2>
+    @if (current(); as view) { <span class="area">{{ view.area | hectares }}</span> }
+    <button class="atar-button" type="button" data-variant="ghost" data-icon-only
+      aria-label="Zatvori pregled" (click)="panel.close()"><atar-icon name="close" /></button>
+  </div>
+  @if (current(); as view) {
+    <atar-parcel-map [parcels]="mapped()" [selected]="view.parcel" (picked)="pick($event)" />
+  }
+</dialog>

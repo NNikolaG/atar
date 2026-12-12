@@ -9,6 +9,10 @@ import { type LandType, landTypes } from '../../core/parcels/parcel';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
+import { Workspace } from '../../core/shell/workspace';
+import { Icon } from '../../ui/icon';
+import { bounds, type MapParcel } from '../../ui/parcel-map/map-data';
+import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { FilePicker } from '../../ui/file-picker/file-picker';
 import { HectaresPipe } from '../../ui/hectares';
@@ -30,7 +34,7 @@ const landTypeOptions = Object.entries(landTypes).map(([value, label]) => ({ val
  */
 @Component({
   selector: 'atar-parcel-import',
-  imports: [FilePicker, FormField, FormRoot, FieldFeedback, Select, HectaresPipe, RouterLink, PageToolbarContent],
+  imports: [Icon, ParcelMap, FilePicker, FormField, FormRoot, FieldFeedback, Select, HectaresPipe, RouterLink, PageToolbarContent],
   templateUrl: './parcel-import.html',
   styleUrl: './parcel-import.scss',
 })
@@ -39,6 +43,7 @@ export class ParcelImport {
   private readonly store = inject(ParcelsStore);
   private readonly router = inject(Router);
 
+  protected readonly back = inject(Workspace).map;
   protected readonly landTypes = landTypeOptions;
   protected readonly file = signal<File | null>(null);
   protected readonly preview = rxResource({
@@ -47,6 +52,29 @@ export class ParcelImport {
   });
   protected readonly boundaries = computed(() => this.preview.hasValue() ? this.preview.value().boundaries : []);
   protected readonly skipped = computed(() => this.preview.hasValue() ? this.preview.value().skipped : 0);
+
+  protected readonly inspecting = signal<number | null>(null);
+  protected readonly mapped = computed(() => this.boundaries().flatMap<MapParcel>((item, index) => {
+    if (item.problem) return [];
+    const boundary = item.geometry;
+    const [[west, south], [east, north]] = bounds([{ boundary }]);
+    return [{
+      id: String(index), place: null, outline: item.outline, boundary,
+      center: [(west + east) / 2, (south + north) / 2],
+    }];
+  }));
+  protected readonly current = computed(() => {
+    const index = this.inspecting();
+    if (index === null) return null;
+    const parcel = this.mapped().find(item => item.id === String(index));
+    return parcel && {
+      parcel, name: this.model().rows[index].name || `Parcela ${index + 1}`, area: this.boundaries()[index].area,
+    };
+  });
+
+  protected pick(id: string) {
+    this.inspecting.set(Number(id));
+  }
 
   /** Poruka API-ja za datoteku koja ne može da se pročita; ostale greške prikazuje problemInterceptor. */
   protected readonly fileError = computed(() => {

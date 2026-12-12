@@ -12,10 +12,11 @@ import { ParcelsApi } from '../../core/parcels/parcels-api';
 import { sampleParcels } from '../../core/parcels/sample';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
 import { PageToolbar } from '../../core/shell/page-toolbar';
+import { Workspace } from '../../core/shell/workspace';
 import { ParcelImport } from './parcel-import';
 
 @Component({
-  providers: [ParcelsStore],
+  providers: [ParcelsStore, Workspace],
   imports: [NgTemplateOutlet, RouterOutlet],
   template: '<ng-container [ngTemplateOutlet]="toolbar.template()" /><router-outlet />',
 })
@@ -105,6 +106,27 @@ describe('ParcelImport', () => {
     expect(TestBed.inject(Router).url).toBe('/app/parcels?id=id-Bukova%20%C5%A1uma');
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
     expect(store.find('id-Livada kod puta')?.name).toBe('Livada kod puta');
+  });
+
+  it('opens only valid boundaries and keeps the choice independent of the map', async () => {
+    const { harness, root, rows, choose } = await open();
+    await choose(new File(['{}'], 'granice.geojson'));
+    const dialog = root.querySelector('dialog')!;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
+    const sketches = rows().map(row => row.querySelector<HTMLButtonElement>('.sketch')!);
+    expect(sketches[2].disabled).toBe(true);
+    const pick = rows()[0].querySelector<HTMLInputElement>('.pick')!;
+    pick.click();
+    sketches[0].click();
+    await harness.fixture.whenStable();
+    expect(root.querySelector('dialog[open] #map-title')?.textContent).toContain('Bukova šuma');
+    expect(root.querySelector('atar-parcel-map')).toBeTruthy();
+    root.querySelector<HTMLButtonElement>('dialog button')!.click();
+    await harness.fixture.whenStable();
+    expect(root.querySelector('atar-parcel-map')).toBeNull();
+    expect(pick.checked).toBe(false);
+    expect(root.querySelector('button[type=submit]')?.textContent).toContain('Sačuvaj 1 parcelu');
   });
 
   it('keeps the screen open with the reason when the API rejects one boundary, and saves only the rest on retry', async () => {

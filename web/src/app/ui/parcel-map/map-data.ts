@@ -1,4 +1,4 @@
-import type { FeatureCollection, LineString, Point as GeoPoint, Polygon } from 'geojson';
+import type { FeatureCollection, LineString, Point as GeoPoint, MultiPolygon, Polygon } from 'geojson';
 
 export type Point = [number, number];
 
@@ -7,18 +7,18 @@ export interface MapParcel {
   outline: string;
   place: string | null;
   center: Point;
-  boundary: Point[];
+  boundary: Point[] | MultiPolygon;
   change?: Point[];
 }
 
-export function mapData(parcels: readonly MapParcel[]): FeatureCollection<Polygon> {
+export function mapData(parcels: readonly MapParcel[]): FeatureCollection<Polygon | MultiPolygon> {
   return {
     type: 'FeatureCollection',
     features: parcels.flatMap(parcel => {
-      const feature = (ring: Point[], kind: string) => ({
+      const feature = (ring: Point[] | MultiPolygon, kind: string) => ({
         type: 'Feature' as const,
         properties: { id: parcel.id, kind },
-        geometry: { type: 'Polygon' as const, coordinates: [ring] },
+        geometry: Array.isArray(ring) ? { type: 'Polygon' as const, coordinates: [ring] } : ring,
       });
       const shapes = [feature(parcel.boundary, 'parcel')];
       if (parcel.change) shapes.push(feature(parcel.change, 'change'));
@@ -27,11 +27,21 @@ export function mapData(parcels: readonly MapParcel[]): FeatureCollection<Polygo
   };
 }
 
-export function bounds(parcels: readonly MapParcel[]): [Point, Point] {
-  const vertices = parcels.flatMap(parcel => parcel.boundary);
-  const xs = vertices.map(([x]) => x);
-  const ys = vertices.map(([, y]) => y);
-  return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
+export function bounds(parcels: readonly Pick<MapParcel, 'boundary'>[]): [Point, Point] {
+  const min: Point = [Infinity, Infinity];
+  const max: Point = [-Infinity, -Infinity];
+  for (const { boundary } of parcels) {
+    const polygons = Array.isArray(boundary) ? [[boundary]] : boundary.coordinates;
+    for (const [outer] of polygons) {
+      for (const [x, y] of outer) {
+        min[0] = Math.min(min[0], x);
+        min[1] = Math.min(min[1], y);
+        max[0] = Math.max(max[0], x);
+        max[1] = Math.max(max[1], y);
+      }
+    }
+  }
+  return [min, max];
 }
 
 // Lokalna mreža sa približnim razmakom u metrima oko izabrane parcele.

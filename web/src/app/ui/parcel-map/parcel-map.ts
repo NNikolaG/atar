@@ -16,7 +16,7 @@ import { mapStyle } from './map-style';
 export class ParcelMap {
   readonly parcels = input.required<readonly MapParcel[]>();
   readonly selected = input.required<MapParcel>();
-  readonly changeIds = input.required<readonly string[]>();
+  readonly changeIds = input<readonly string[] | null>(null);
   readonly draft = input<Point[] | null>(null);
   readonly activeVertex = input<number | null>(null);
   readonly placed = output<Point>();
@@ -65,7 +65,7 @@ export class ParcelMap {
       const map = this.map;
       if (!this.ready() || !map) return;
       map.getCanvas().style.cursor = this.draft() ? 'crosshair' : '';
-      map.setFilter('change', ['all', ['==', 'kind', 'change'], ['in', 'id', ...this.changeIds()]]);
+      map.setFilter('change', ['all', ['==', 'kind', 'change'], ['in', 'id', ...(this.changeIds() ?? [])]]);
       for (const id of ['land', 'edges', 'active', 'pins']) this.visible(id, this.boundaries());
       this.visible('change', this.changes());
       this.visible('streets', this.streets());

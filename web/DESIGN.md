@@ -56,6 +56,12 @@ Geometrija u `core/preview-data.ts` koristi izmišljene poligone sa geografskim 
 
 Lokalna skica koristi mrežu sa približnim korakom od 50 m, odnosno 2 km u širem pregledu. Podebljana linija označava izbor. Granice i promene se uključuju nezavisno. Razmera se menja sa zumom. Bez WebGL-a ostaje statična skica. Uključivanje OpenStreetMap podloge šalje zahteve za prikazano područje na `tile.openstreetmap.org`. Izvor je naveden na mapi. Pri grešci se vraća lokalna skica. Za produkcijsku podlogu i snimke potrebno je povezati predviđene izvore pločica.
 
+## Uvoz parcela
+
+Strelica u zaglavlju vraća na poslednju parcelu i datum. U redu za uvoz polje za potvrdu bira parcelu za čuvanje. Skica otvara zaseban pregled na mapi sa svim ispravnim granicama iz datoteke, uključujući odvojene delove i unutrašnje prstenove. Promena prikazane parcele ne menja izbor za čuvanje. Escape zatvara pregled i vraća fokus na skicu.
+
+Ispod 38 rem skica, izbor i površina ostaju u jednom redu, a ime i vrsta zemljišta dobijaju punu širinu. Poruka o grešci stoji uz odgovarajuću parcelu. Na niskim ekranima dugmad za čuvanje su na kraju spiska da ne prekriju polja.
+
 ## Uređivanje probne granice
 
 Dugme „Uredi granicu” u detaljima otvara nacrt izabrane parcele. Zelena linija prati nacrt, a original ostaje vidljiv do potvrde. Klik na mapu dodaje tačku na kraj niza. Dugme na temenu bira tačku za pomeranje ili uklanjanje. Kada mapa ima fokus, strelice pomeraju prikaz, a Enter postavlja tačku na krstić u centru. „Crtaj iznova” prazni nacrt. „Poništi korak” vraća prethodni niz tačaka.

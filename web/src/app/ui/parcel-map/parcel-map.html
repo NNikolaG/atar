@@ -59,7 +59,9 @@
     </summary>
     <div role="group" aria-label="Slojevi mape">
       <label class="atar-check"><input type="checkbox" [checked]="boundaries()" (change)="boundaries.set(!boundaries())">Granice</label>
-      <label class="atar-check"><input type="checkbox" [checked]="changes()" (change)="changes.set(!changes())">Promene</label>
+      @if (changeIds() !== null) {
+        <label class="atar-check"><input type="checkbox" [checked]="changes()" (change)="changes.set(!changes())">Promene</label>
+      }
       <label class="atar-check"><input type="checkbox" role="switch" [checked]="streets()" (change)="toggleStreets()">OpenStreetMap</label>
     </div>
   </details>
