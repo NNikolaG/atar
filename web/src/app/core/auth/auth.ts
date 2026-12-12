@@ -72,6 +72,14 @@ export class Auth {
     await this.router.navigateByUrl('/login');
   }
 
+  /** Nalog je obrisan i svi uređaji odjavljeni: nazad na prijavu. */
+  async deleteAccount(password: string): Promise<void> {
+    await firstValueFrom(this.api.deleteAccount(password));
+    this.clear();
+    this.notices.success('Nalog je obrisan. Potvrda stiže na email.');
+    await this.router.navigateByUrl('/login');
+  }
+
   /**
    * Novi par tokena. Kad više zahteva istovremeno dobije 401, svi čekaju isto osvežavanje,
    * jer token za osvežavanje važi samo jednom.

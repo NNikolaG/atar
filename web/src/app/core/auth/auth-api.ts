@@ -104,6 +104,11 @@ export class AuthApi {
     return this.http.delete<void>(`${apiBase}/me/sessions`, { context: notify('Ostali uređaji su odjavljeni.') });
   }
 
+  /** Brisanje naloga sa svim parcelama; API briše i kolačiće sesije. */
+  deleteAccount(password: string): Observable<void> {
+    return this.http.delete<void>(`${apiBase}/me`, { body: { password } });
+  }
+
   resendEmailVerification(): Observable<void> {
     return this.http.post<void>(`${apiBase}/me/email/verification`, null, {
       context: notify('Poslali smo novi link za potvrdu. Link važi 48 sati.'),

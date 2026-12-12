@@ -1,17 +1,19 @@
 import { Component, viewChild } from '@angular/core';
 
+import { DeleteAccountForm } from './delete-account-form';
 import { PasswordForm } from './password-form';
 import { ProfileForm } from './profile-form';
 import { SessionList } from './session-list';
 
-/** Nalog prijavljenog korisnika: ime i email, lozinka i uređaji na kojima je prijavljen. */
+/** Nalog prijavljenog korisnika: ime i email, lozinka i uređaji na kojima je prijavljen, i brisanje naloga. */
 @Component({
   selector: 'noro-account-settings',
-  imports: [ProfileForm, PasswordForm, SessionList],
+  imports: [ProfileForm, PasswordForm, SessionList, DeleteAccountForm],
   template: `
     <noro-profile-form />
     <noro-password-form (changed)="sessions().reload()" />
     <noro-session-list />
+    <noro-delete-account-form />
   `,
   styles: `
     :host { display: grid; }

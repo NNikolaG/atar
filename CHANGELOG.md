@@ -54,6 +54,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
+- Nalog može da se obriše u podešavanjima naloga, uz lozinku. Brisanje se ne može opozvati: nestaju sve parcele i upozorenja, svi uređaji se odjavljuju, a potvrda stiže na email.
+
 - Praćenje parcele može da se pauzira i nastavi iz detalja parcele. Parcela koju je paket pauzirao jer ne staje u njega to i piše. Kad nastavak ne staje u paket, poruka kaže zašto, pa korisnik može da pauzira drugu parcelu i nastavi ovu.
 
 - Uvoz parcela pre čuvanja pokazuje koliko još parcela i hektara staje u paket. Granice koje ne staju su označene, a čuvanje čeka dok izbor ne stane u paket.
