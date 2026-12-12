@@ -104,6 +104,12 @@ export class Auth {
       .finally(() => (this.refreshing = null));
   }
 
+  /** Ponovo pita API ko je prijavljen (npr. posle potvrde nove adrese). */
+  async reload(): Promise<User | null> {
+    if (!this.signedIn()) return this.current();
+    return this.accept(await firstValueFrom(this.api.me()));
+  }
+
   /** Posle potvrde emaila ili izmene profila. */
   update(user: User) {
     if (this.signedIn()) this.user.set(user);

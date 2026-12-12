@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { Auth, homeUrl } from '../../core/auth/auth';
 import { AuthApi } from '../../core/auth/auth-api';
-import { hasProblem } from '../../core/http/problem';
+import { ApiError } from '../../core/http/problem';
 
 /**
  * Link iz emaila: `/verify-email?token=...`. Ne traži prijavu, jer se link često otvara na
@@ -19,7 +19,7 @@ import { hasProblem } from '../../core/http/problem';
       @switch (state()) {
         @case ('pending') { <p role="status">Potvrđujemo email…</p> }
         @case ('invalid') {
-          <p role="alert">Link je istekao ili je već iskorišćen.</p>
+          <p role="alert">{{ reason() }}</p>
         }
         @case ('failed') { <p>Potvrda nije uspela. Otvori link ponovo.</p> }
       }
@@ -39,6 +39,7 @@ export class VerifyEmail {
   private readonly api = inject(AuthApi);
   private readonly router = inject(Router);
   private readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token');
+  protected readonly reason = signal('Link je istekao ili je već iskorišćen.');
   protected readonly state = signal<'pending' | 'invalid' | 'failed'>(this.token ? 'pending' : 'invalid');
 
   constructor() {
@@ -50,11 +51,18 @@ export class VerifyEmail {
   private async verify(token: string) {
     try {
       await firstValueFrom(this.api.verifyEmail(token));
-      const user = await this.auth.current();
-      if (user) this.auth.update({ ...user, email_verified: true });
+      // Link može da potvrdi i novu adresu posle promene emaila, pa se korisnik čita ponovo.
+      const user = await this.auth.reload().catch(() => null);
       await this.router.navigateByUrl(user ? homeUrl : '/login');
     } catch (error) {
-      this.state.set(hasProblem(error, 'validation-failed') ? 'invalid' : 'failed');
+      if (error instanceof ApiError && error.is('validation-failed')) {
+        // Npr. „Ovu adresu je u međuvremenu zauzeo drugi nalog.”
+        const message = error.problem.errors?.['token']?.[0];
+        if (message) this.reason.set(message);
+        this.state.set('invalid');
+      } else {
+        this.state.set('failed');
+      }
     }
   }
 

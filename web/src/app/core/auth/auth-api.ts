@@ -104,6 +104,11 @@ export class AuthApi {
     return this.http.delete<void>(`${apiBase}/me/sessions`, { context: notify('Ostali uređaji su odjavljeni.') });
   }
 
+  /** Adresa se menja tek kad korisnik otvori link poslat na novu adresu. */
+  changeEmail(email: string, password: string): Observable<void> {
+    return this.http.put<void>(`${apiBase}/me/email`, { email, password });
+  }
+
   /** Brisanje naloga sa svim parcelama; API briše i kolačiće sesije. */
   deleteAccount(password: string): Observable<void> {
     return this.http.delete<void>(`${apiBase}/me`, { body: { password } });

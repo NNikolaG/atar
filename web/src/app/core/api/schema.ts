@@ -174,6 +174,10 @@ export interface paths {
          * @description Token je iz linka `{WEB_URL}/verify-email?token=...` i važi 48 sati. Ne traži prijavu, jer se
          *     link često otvara na drugom uređaju. Neispravan ili istekao token je greška validacije na
          *     polju `token`; tada ponudi novi link (`POST /me/email/verification`).
+         *
+         *     Isti link potvrđuje i novu adresu posle promene emaila (`PUT /me/email`): nalog tada dobija
+         *     novu adresu, već potvrđenu. Ako je adresu u međuvremenu zauzeo drugi nalog, to je greška
+         *     validacije na polju `token`.
          */
         post: operations["verifyEmail"];
         delete?: never;
@@ -205,7 +209,7 @@ export interface paths {
         head?: never;
         /**
          * Izmena profila
-         * @description Za sada samo ime. Promena emaila dolazi kasnije (traži ponovnu prijavu).
+         * @description Samo ime. Email se menja preko `PUT /me/email`, uz potvrdu nove adrese.
          */
         patch: operations["updateMe"];
         trace?: never;
@@ -224,6 +228,30 @@ export interface paths {
          *     ostaje prijavljena. Pogrešna trenutna lozinka je greška validacije na `current_password`.
          */
         put: operations["changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Promena emaila
+         * @description Traži trenutnu lozinku. Na novu adresu stiže link za potvrdu (isti kao posle registracije,
+         *     važi 48 sati), a na staru obaveštenje o zahtevu. Dok se link ne otvori, nalog ima staru
+         *     adresu (`GET /me`); posle potvrde ima novu, već potvrđenu. Novi zahtev poništava prethodni
+         *     link. Pogrešna lozinka je greška validacije na `password`, a zauzeta ili ista adresa na
+         *     `email`.
+         */
+        put: operations["changeEmail"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1336,6 +1364,43 @@ export interface operations {
         responses: {
             /** @description Lozinka promenjena */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    changeEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "email": "petar.novi@example.com",
+                 *       "password": "šuma kod potoka"
+                 *     }
+                 */
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Link za potvrdu je poslat na novu adresu */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
