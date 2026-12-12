@@ -1,6 +1,6 @@
-import { Component, input, model } from '@angular/core';
+import { Component, computed, input, model } from '@angular/core';
 
-import { DayPipe } from '../../ui/day';
+import { DayPipe, dayTicks } from '../../ui/day';
 
 @Component({
   selector: 'atar-parcel-timeline',
@@ -25,7 +25,7 @@ import { DayPipe } from '../../ui/day';
           <div class="dates atar-caption">
             @for (day of days(); track day) {
               <button type="button" [style.--position]="$index / ($count - 1)" [attr.aria-pressed]="$index === index()" [attr.aria-label]="day | day"
-                (click)="index.set($index)">{{ day | day:'number' }}</button>
+                (click)="index.set($index)">{{ ticks()[$index] }}</button>
             }
           </div>
         </div>
@@ -79,6 +79,7 @@ import { DayPipe } from '../../ui/day';
 export class ParcelTimeline {
   readonly days = input.required<readonly string[]>();
   readonly index = model.required<number>();
+  protected readonly ticks = computed(() => dayTicks(this.days()));
 
   protected step(direction: number) {
     this.index.update(current => Math.max(0, Math.min(this.days().length - 1, current + direction)));
