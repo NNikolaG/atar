@@ -4,9 +4,10 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { Workspace } from '../../core/shell/workspace';
-import { PageToolbar } from '../../core/shell/page-toolbar';
-import { Parcels } from './parcels';
+import { Workspace } from './core/shell/workspace';
+import { PageToolbar } from './core/shell/page-toolbar';
+import { Alerts } from './features/alerts/alerts';
+import { Parcels } from './features/parcels/parcels';
 
 @Component({
   providers: [Workspace],
@@ -21,15 +22,34 @@ class TestShell {
 @Component({ template: '' })
 class Start {}
 
-describe('Parcels navigation', () => {
+describe('Workspace navigation', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'app', component: TestShell, children: [
         { path: 'account', component: Start },
-        { path: 'alerts', component: Start },
+        { path: 'alerts', component: Alerts },
         { path: 'parcels', component: Parcels },
       ] }])],
     });
+  });
+
+  it('remembers the preview and last date per parcel while the inbox filter stays the same', async () => {
+    const harness = await RouterTestingHarness.create('/app/alerts?parcel=meadow');
+    const workspace = harness.routeDebugElement!.injector.get(Workspace);
+    const root = harness.routeNativeElement!;
+    root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
+    harness.detectChanges();
+    expect(root.querySelector('atar-alert-preview')?.textContent).toContain('2,5%');
+    await TestBed.inject(Router).navigateByUrl('/app/parcels?id=meadow&day=18', { state: { sourceAlert: 'east' } });
+    await harness.navigateByUrl('/app/parcels?id=meadow&day=15');
+    await harness.navigateByUrl('/app/parcels?id=forest');
+    expect(workspace.recent().map(({id, day}) => [id, day])).toEqual([['forest', 21], ['meadow', 15]]);
+    await harness.navigateByUrl(workspace.inbox().toString());
+    expect(root.querySelector('atar-alert-preview')).not.toBeNull();
+    expect(document.activeElement).toBe(root.querySelector('atar-alerts li a'));
+    await harness.navigateByUrl('/app/alerts');
+    expect(root.querySelector('atar-alert-preview')).toBeNull();
+    expect(workspace.lastAlert()).toBeNull();
   });
 
   it('resumes both views through account navigation and clears stale context on a new selection', async () => {

@@ -48,6 +48,21 @@
       </a>
     }
   </nav>
+  @if (workspace.recent().length) {
+    <nav aria-label="Nedavne parcele">
+      <div class="recent-heading atar-caption">Nedavne parcele</div>
+      @for (item of workspace.recent(); track item.id) {
+        <a class="atar-list-item" routerLink="/app/parcels" [queryParams]="{id: item.id, day: item.day}"
+          (click)="drawer.close()">
+          <svg class="atar-icon" viewBox="0 0 100 100" aria-hidden="true">
+            <path [attr.d]="item.outline" vector-effect="non-scaling-stroke" />
+          </svg>
+          <span class="name">{{ item.name }}</span>
+          <span class="date">{{ item.day }}. okt</span>
+        </a>
+      }
+    </nav>
+  }
   <footer>
     @if (auth.user(); as user) {
       @if (!user.email_verified) {

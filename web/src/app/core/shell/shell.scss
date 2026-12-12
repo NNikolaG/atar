@@ -55,7 +55,10 @@ a { text-decoration: none; }
 
 nav a:not([aria-current]):not(:hover) { color: var(--atar-text-muted); }
 nav a svg, .chevron { color: var(--atar-metadata); }
-nav span { margin-inline-start: auto; font: var(--atar-code); color: var(--atar-text-muted); }
+.recent-heading { padding: var(--atar-gap-tight) var(--atar-gap-inline); }
+.name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.date { white-space: nowrap; }
+nav span:not(.name) { margin-inline-start: auto; font: var(--atar-code); color: var(--atar-text-muted); }
 footer {
   display: grid;
   justify-items: start;

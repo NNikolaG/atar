@@ -16,6 +16,10 @@ Na `/app/parcels?id=forest` parametar `id` bira parcelu. Pretraga privremeno su�
 
 Bočna navigacija i komande „Parcele” i „Upozorenja” vraćaju poslednji prikaz svakog odeljka. Adresa čuva izbor parcele i datum mape, odnosno filter upozorenja. Okvir aplikacije pamti pretragu i otvorene bočne panele do izlaska iz radnog prostora ili ponovnog učitavanja. Direktan link ima prednost.
 
+„Nedavne parcele” prikazuju do tri različite parcele redom poslednje posete. Datum uz svaku vodi na poslednji snimak koji je korisnik gledao. Menjanje datuma ažurira isti red. Istorija ostaje samo u okviru prijavljenog radnog prostora.
+
+U upozorenjima klik na red otvara mapu na dan promene. Strelica na kraju reda je zasebno dugme za brzi pregled. Samo jedan pregled je otvoren. Escape u redu zatvara pregled. Povratak na isti spisak čuva pregled i vraća fokus na poslednje otvoreno upozorenje čak i posle promene parcele na mapi. Promena filtera briše taj izbor.
+
 Kada korisnik otvori mapu iz upozorenja, strelica u zaglavlju vodi nazad na isti spisak i vraća fokus na otvoreni red. Promena datuma zadržava tu vezu. Izbor druge parcele ili promena filtera je uklanja. Na uskom ekranu dugmad za spisak i detalje prikazuju samo ikone i zadržavaju pristupačne nazive.
 
 ### Hijerarhija u radnom prostoru

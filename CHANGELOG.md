@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Bočna navigacija vraća na tri nedavno gledane parcele i njihove datume. Strelica uz upozorenje prikazuje skicu promene i udeo zahvaćene površine. Pri povratku sa mape ostaju otvoren pregled i fokus na redu.
+
 - Navigacija i paleta komandi vraćaju poslednju parcelu, datum, pretragu, bočne panele i filter upozorenja tokom rada u aplikaciji. Sa mape otvorene iz upozorenja strelica vraća fokus na isti red.
 
 - Upozorenja se filtriraju po parceli u zaglavlju i otvaraju mapu na dan promene. Ispravljen je prazan prikaz pri prelasku na mapu. Izabrani datum ostaje u adresi, a spisak parcela označava upozorenja do tog dana i pretražuje se kao paleta komandi.

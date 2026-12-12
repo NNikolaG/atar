@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  afterNextRender, Component, computed, DestroyRef, ElementRef, inject, linkedSignal, signal, viewChild,
+  afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, linkedSignal, signal, viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -57,6 +57,7 @@ export class Parcels {
   protected readonly alert = computed(() => this.visibleAlerts().find(a => a.parcel.id === this.selected().id));
 
   constructor() {
+    effect(() => this.workspace.remember(this.selected(), this.day()));
     const host = inject(ElementRef<HTMLElement>).nativeElement;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
