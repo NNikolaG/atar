@@ -1,4 +1,4 @@
-import { Component, computed, input, model } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, model, signal } from '@angular/core';
 
 import { DayPipe, dayTicks } from '../../ui/day';
 
@@ -13,7 +13,7 @@ import { DayPipe, dayTicks } from '../../ui/day';
         </svg>
         <output>{{ days()[index()] | day }}</output>
       </div>
-      <div class="track">
+      <div class="track" [class.dense]="dense()">
         <button class="atar-button step" type="button" data-icon-only data-variant="ghost"
           aria-label="Prethodni datum" [attr.aria-disabled]="index() === 0" (click)="step(-1)">
           <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
@@ -58,7 +58,7 @@ import { DayPipe, dayTicks } from '../../ui/day';
       padding: 0;
       font: inherit;
       font-variant-numeric: tabular-nums;
-      inline-size: var(--atar-target-size);
+      inline-size: calc(var(--atar-target-size) + 2 * var(--atar-gap-inline));
       block-size: var(--atar-target-size);
       color: var(--atar-text-muted);
       cursor: pointer;
@@ -68,6 +68,11 @@ import { DayPipe, dayTicks } from '../../ui/day';
     button[aria-disabled=true] { opacity: .45; cursor: default; }
     /* Datumi ispod klizača se biraju direktno; strelice trebaju samo kad datumi ne stanu. */
     .step { display: none; }
+    .dense {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      .step { display: inline-grid; }
+      .dates { display: none; }
+    }
     @media (max-height: 32rem) {
       .timeline { display: flex; align-items: center; gap: var(--atar-gap-inline); padding: var(--atar-gap-tight); }
       .track { flex: 1; margin: 0; grid-template-columns: auto minmax(0, 1fr) auto; }
@@ -80,6 +85,24 @@ export class ParcelTimeline {
   readonly days = input.required<readonly string[]>();
   readonly index = model.required<number>();
   protected readonly ticks = computed(() => dayTicks(this.days()));
+
+  // Krajevi klizača zauzimaju 3 rem zajedno. Svakom razmaku između datuma ostavljamo
+  // širinu godine i prostor za fokus, ukupno još 3 rem.
+  private readonly width = signal(Infinity);
+  protected readonly dense = computed(() => this.width() < this.days().length * 3);
+
+  constructor() {
+    const host = inject(ElementRef<HTMLElement>).nativeElement;
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(([entry]) => {
+        this.width.set(entry.contentRect.width / parseFloat(getComputedStyle(document.documentElement).fontSize));
+      });
+      observer.observe(host);
+      destroy.onDestroy(() => observer.disconnect());
+    });
+  }
 
   protected step(direction: number) {
     this.index.update(current => Math.max(0, Math.min(this.days().length - 1, current + direction)));

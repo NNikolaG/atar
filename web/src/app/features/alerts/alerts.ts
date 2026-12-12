@@ -37,7 +37,10 @@ import { DayPipe } from '../../ui/day';
           @let open = preview() === item.id;
           <li #entry (keydown)="navigate($event, index)" [class.open]="open" (focusin)="workspace.lastAlert.set(item.id)">
             <a #row class="atar-list-item" [state]="{sourceAlert: item.id}" routerLink="/app/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
-              <atar-icon name="warning" />
+              @let status = item.feedback ? 'Odgovoreno' : 'Bez odgovora';
+              <span class="status" [class.answered]="item.feedback" role="img" [attr.aria-label]="status" [title]="status">
+                <atar-icon [name]="item.feedback ? 'checkedCircle' : 'warning'" />
+              </span>
               <span class="title">{{ item.title }}</span>
               <span class="meta">@if (!filter()) { {{ item.parcel.name }} · }{{ item.location }}</span>
               <span class="area">{{ item.area | hectares }}</span>
@@ -101,7 +104,8 @@ import { DayPipe } from '../../ui/day';
       padding-block: var(--atar-gap-control);
       row-gap: var(--atar-gap-tight);
     }
-    a atar-icon { color: var(--atar-warning); }
+    .status { display: flex; color: var(--atar-warning); }
+    .answered { color: var(--atar-metadata); }
     .meta, .area, .day { color: var(--atar-metadata); font: var(--atar-caption); }
     .area, .day { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .day { padding-inline-start: var(--atar-gap-control); }

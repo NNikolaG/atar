@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- U spisku upozorenja kvačica označava sačuvan odgovor, a uzvičnik upozorenje bez odgovora. Godine na vremenskoj traci imaju šire dugme. Kada oznake ne staju, uz klizač se pojavljuju strelice.
+
 - Parcela iz više delova i zona promene iz više delova crtaju se cele na mapi, u spisku i u brzom pregledu, a ne samo prvi deo. Granica iz više delova se za sada ne menja na mapi, da se ostali delovi ne izgube. Mesto parcele ima navod izvora (© OpenStreetMap) u bočnoj navigaciji.
 
 - Oznake na vremenskoj traci pokazuju godinu ili mesec kad se promene, pa se upozorenja iz različitih godina ne mešaju.

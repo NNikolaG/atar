@@ -2,6 +2,7 @@ import { Component, input } from '@angular/core';
 
 const paths = {
   search: 'M11.5 6.75a4.75 4.75 0 1 1-9.5 0 4.75 4.75 0 0 1 9.5 0ZM10.25 10.25 14 14',
+  checkedCircle: 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM5 8l2 2 4-4',
   warning: 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM8 5v3.5M8 11h.01',
   back: 'M14 8H2m5-5L2 8l5 5',
   next: 'm6 4 4 4-4 4',

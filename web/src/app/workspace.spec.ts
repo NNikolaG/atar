@@ -227,6 +227,8 @@ describe('Workspace navigation', () => {
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
     const save = vi.spyOn(TestBed.inject(ParcelsApi), 'setFeedback');
     await harness.fixture.whenStable();
+    const status = () => root.querySelector('atar-alerts a [role="img"]')?.getAttribute('aria-label');
+    expect(status()).toBe('Bez odgovora');
     expect(store.unanswered()).toBe(2);
     root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
     await harness.fixture.whenStable();
@@ -236,6 +238,7 @@ describe('Workspace navigation', () => {
     await harness.fixture.whenStable();
     expect(save).toHaveBeenCalledWith(sampleAlerts[1].id, 'false_alarm');
     expect(store.unanswered()).toBe(1);
+    expect(status()).toBe('Odgovoreno');
     expect(option('Lažna uzbuna').checked).toBe(true);
     save.mockReturnValueOnce(throwError(() => new Error('offline')));
     option('Moja seča').click();
