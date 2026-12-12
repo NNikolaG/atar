@@ -129,6 +129,46 @@ Ograničenja parcele:
 - **Njive i livade** se menjaju same od sebe (košenje, žetva, oranje). Upozorenje o seči važi samo za piksele koji su prethodnih godina bili stabilna šuma; za njive i voćnjake treba drugačija pravila.
 - **Jedan snimak nije dovoljan.** Senka oblaka ili izmaglica koju maska ne uhvati izgleda kao nagli pad zelenila. Upozorenje ide tek kad se pad vidi na dva snimka zaredom ili ga potvrdi radar.
 
+## Drugi izvori nadzora
+
+Satelit vidi veće promene danima posle događaja, a kamera, senzor ili čovek na terenu vide ih odmah, ali samo na jednom mestu. Zato Atar prima i druge izvore, ali ne pravi posebnu vezu za svaki uređaj i proizvođača. Otvara nekoliko opštih ulaza u koje većina uređaja već ume da šalje, a svaki događaj postaje isto upozorenje kao i satelitsko, uz oznaku izvora.
+
+### Ulazi
+
+| Ulaz | Šta korisnik radi | Ko ga koristi | Kada |
+| --- | --- | --- | --- |
+| Mejl adresa po parceli | U kameri ili njenoj aplikaciji upiše adresu parcele (npr. `sufa-gornji-kraj@...`); svaka poruka sa slikom postaje upozorenje na toj parceli | Vlasnici lovačkih i 4G kamera bez ikakvog programiranja | Prvi ulaz, faza 2 |
+| Ručna prijava i otpremanje | Fotografija sa telefona sa lokacijom, snimak drona, GPX trag obilaska | Vlasnik, čuvar, komšija sa pristupom parceli | Fotografija u dnevnik već u MVP-u; dron i GPX faza 2 |
+| Webhook sa našim formatom | Jedan URL po nalogu i jedan JSON opis događaja (parcela ili tačka, vreme, vrsta, slika) | Ko ume da programira ili koristi n8n, Make ili Home Assistant | Faza 3, uz API za firme |
+| Standardni protokoli | MQTT za sopstvene senzore; LoRaWAN preko The Things Network za senzore u šumi i polju bez mobilnog signala | Udruženja šumovlasnika, plantaže, opštine | Faza 3 ili kasnije, kad neko to traži |
+
+Posebnu vezu za jednog proizvođača pravimo tek kad je traži više plaćenih korisnika. Za početak samo mejl, jer pokriva kamere bez ikakvog koda na strani korisnika.
+
+### Vrste izvora
+
+| Izvor | Šta javlja | Kako ulazi | Napomena |
+| --- | --- | --- | --- |
+| Lovačke i 4G kamere | Kretanje, ljudi, vozila, fotografija | Mejl; kasnije webhook | Deo kamera šalje slike na mejl preko SMTP-a; poznati brendovi uglavnom šalju samo u svoju aplikaciju (vidi ispod) |
+| GPS uređaji na mehanizaciji | Traktor ili prikolica ulazi u parcelu ili je napušta | Webhook (npr. iz Traccar servera) | Nije provereno koji uređaji i servisi šalju događaje van svoje platforme |
+| Akustični senzori za motornu testeru | Zvuk testere u šumi | MQTT ili LoRaWAN | Nije provereno da li se takvi senzori prodaju pojedincima u Srbiji i po kojoj ceni |
+| Javni podaci o požarima | Aktivni požar na ili pored parcele | API: NASA FIRMS, EFFIS | FIRMS je već u planu; EFFIS je evropski sistem za šumske požare |
+| Upozorenja o vremenu | Oluja, grad, jak vetar za opštinu parcele | API: RHMZ ili Meteoalarm | Služi da se upozorenje o šteti poveže sa uzrokom; nije provereno da li RHMZ daje mašinski čitljiv izvor |
+| Prijava komšije ili čuvara | Opis i fotografija sa terena | Ručna prijava kroz deljen pristup parceli | Koristi postojeće deljenje parcele iz faze 2 |
+
+### Kako se izvori spajaju
+
+1. **Isto upozorenje, drugi izvor.** Događaj iz kamere, senzora ili prijave upisuje se kao upozorenje na parceli, sa izvorom, vremenom, tačkom ili površinom i prilogom (slika, GPX). Danas tabela upozorenja zna samo za satelitske dokaze (optika i radar), pa ovo traži proširenje šeme kad dođe faza 2.
+2. **Satelit potvrđuje.** Kad kamera javi vozilo u šumi, Atar posle prvog sledećeg snimka proveri da li je na tom mestu nestalo zelenila i to upiše uz isto upozorenje. Obrnuto, satelitsko upozorenje dobija sliku sa kamere ako je ona tog dana nešto snimila.
+3. **Jedno obaveštenje, ne deset.** Kamera može da pošalje desetine slika na sat. Događaji sa istog izvora u kratkom razmaku spajaju se u jedno upozorenje, a korisnik bira osetljivost po izvoru.
+4. **Mejl se proverava.** Prima se samo sa adresa koje je korisnik upisao kao svoje kamere, uz ograničenje broja poruka po satu, da adresa parcele ne postane ulaz za spam.
+
+### Šta nije provereno
+
+- **Koje kamere šalju na mejl.** Uputstvo za Hunter Premium PRO 4G kaže da kamera šalje fotografije na upisane mejl adrese preko SMTP-a ili MMS-a. Reolinkov vodič kaže da većina 4G kamera šalje slike u svoju aplikaciju, a za mejl pominje samo obaveštenja. Pre faze 2 treba proveriti 5–10 kamera koje se prodaju u Srbiji i napraviti spisak onih koje rade sa Atarom.
+- **Kamere koje rade samo kroz aplikaciju** (veliki brendovi sa oblakom): nije provereno da li neka od njih može da prosledi sliku na mejl ili webhook. Ako ne može, za njih ostaje ručno prosleđivanje ili posebna veza kad je traži više korisnika.
+- **U koji paket ide koji ulaz** odlučuje se zajedno sa cenama.
+- **Lični podaci:** kamera snima ljude, a snimak sa licem ili tablicom je lični podatak. Pre faze 2 proveriti šta Zakon o zaštiti podataka o ličnosti traži za čuvanje takvih slika (rok čuvanja, ko ih vidi, brisanje).
+
 ## Paketi
 
 Besplatan paket daje jednu parcelu sa pravim upozorenjima, da korisnik vidi vrednost; plaća se veća površina, brže i češće obaveštavanje i izveštaji. Snimci visoke rezolucije su uvek doplata po komadu, jer svaki ima stvaran trošak.
@@ -400,8 +440,8 @@ Prvo se proverava da li upozorenja o seči pogađaju stvarne slučajeve, pa tek 
 | --- | --- | --- | --- |
 | 0. Provera ideje | Skripta koja na 5–10 poznatih slučajeva seče u Srbiji (iz vesti i Global Forest Watch upozorenja) računa promenu iz Sentinel-1 i Sentinel-2 | 2 nedelje | Kad algoritam vidi većinu poznatih seča, a lažnih upozorenja je malo |
 | 1. MVP na vebu | Nalog, crtanje ili otpremanje parcele (KML/GeoJSON), upozorenja e-poštom, osnovni PDF izveštaj, paketi Besplatno i Čuvar preko Paddle-a, politika privatnosti | 6–8 nedelja | Kad prvih 50 korisnika ima aktivne parcele i bar nekoliko plaća |
-| 2. Mobilna i doplate | Nativne aplikacije, Android pa iOS (Kotlin i Swift), push obaveštenja, paket Imanje, deljenje parcele, istorija od 2017, doplata za arhivski snimak visoke rezolucije | 4–6 nedelja | Doplata se pušta tek posle pisane potvrde provajdera da snimak sme da se isporuči korisniku |
-| 3. Firme i opštine | Grupe parcela, API, panel promena za opštinu, izveštaji za osiguranje | 6–8 nedelja | Pilot sa jednom opštinom ili jednim udruženjem šumovlasnika |
+| 2. Mobilna i doplate | Nativne aplikacije, Android pa iOS (Kotlin i Swift), push obaveštenja, paket Imanje, deljenje parcele, istorija od 2017, doplata za arhivski snimak visoke rezolucije, mejl adresa po parceli za kamere, ručna prijava sa terena | 4–6 nedelja | Doplata se pušta tek posle pisane potvrde provajdera da snimak sme da se isporuči korisniku |
+| 3. Firme i opštine | Grupe parcela, API, webhook za druge izvore nadzora, panel promena za opštinu, izveštaji za osiguranje | 6–8 nedelja | Pilot sa jednom opštinom ili jednim udruženjem šumovlasnika |
 | 4. InSAR pilot | Mapa pomeranja tla za jednu trasu, klizište ili rudnik | 2–3 meseca učenja i obrade | Kad postoji kupac spreman da plati pilot i stručni partner za proveru na terenu |
 
 ## Pristup tržištu u Srbiji
@@ -466,6 +506,7 @@ Najveće otvoreno pitanje je licenca za snimke visoke rezolucije: obična kupovi
 - **Komercijalni snimci:** SkyFi EULA dozvoljava samo internu upotrebu kupca (provereno u katalogu, cenovnik avgust 2025). Planet ima partnerski program koji dozvoljava isporuku krajnjim korisnicima uz njihov EULA. Pre faze 2 treba pismeno pitati SkyWatch i UP42 da li smeju da se kupuju snimci za krajnjeg korisnika preko API-ja.
 - **Granice parcela:** podaci RGZ/GeoSrbija se ne preuzimaju bez pisane saglasnosti RGZ-a. Korisnik crta parcelu ili otprema svoj KML/GeoJSON i potvrđuje da ima pravo da je prati.
 - **Lični podaci (Zakon o zaštiti podataka o ličnosti):** lokacija parcele uz ime vlasnika je lični podatak. Potrebni su politika privatnosti, jasna svrha, rok čuvanja i brisanje naloga na zahtev. Za server u EU (Hetzner u Nemačkoj ili Finskoj) proveriti da li je prenos dozvoljen bez dodatnih mera.
+- **Snimci sa kamera:** fotografije koje korisnik šalje sa svojih kamera mogu da sadrže lica i tablice. Treba odrediti rok čuvanja, ko ih vidi i kako se brišu, i u uslovima korišćenja reći da korisnik odgovara za postavljanje kamere.
 - **Tuđe parcele:** aplikacija ne sme da postane alat za praćenje tuđeg imanja; prijava parcele uz izjavu korisnika i mogućnost prijave zloupotrebe.
 - **Šta upozorenje ne garantuje:** pri 10 m po pikselu ne vide se pojedinačna stabla, a oblaci kasne optiku. Izveštaj je pomoćni dokaz sa datumom i izvorom, ne veštačenje. To treba pisati u uslovima korišćenja.
 - **Firma i porezi:** oblik (preduzetnik ili DOO), PDV i e-faktura za firme i javni sektor dogovoriti sa knjigovođom pre prve naplate.
@@ -477,6 +518,8 @@ Cene i uslovi pročitani 11. 12. 2026, osim gde piše drugačije.
 - [Laravel, Introducing Laravel for Rust](https://laravel.com/blog/introducing-laravel-for-rust), 1. 12. 2026
 - [Laravel, Introducing Laravel for Go](https://laravel.com/blog/introducing-laravel-for-go), 2. 12. 2026
 - [Goravel](https://www.goravel.dev/)
+- [Hunter Premium PRO 4G, uputstvo, strana 20](https://manualslib.com/manual/2782475/Hunter-Premium-Pro-4g.html?page=20), pročitano 12. 12. 2026
+- [Reolink, vodič za 4G kamere](https://reolink.com/blog/cellular-trail-cameras-buying-guide/), pročitano 12. 12. 2026
 - [SkyWatch, cene snimaka](https://skywatch.com/data) (strana menjana 17. 6. 2026)
 - [UP42, cene](https://up42.com/pricing)
 - [UP42, minimalne površine](https://docs.up42.com/data/catalog-min-charges)
