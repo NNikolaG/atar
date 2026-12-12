@@ -15,6 +15,12 @@ make release     # produkcijski image lokalno: http://localhost:8090 i radnik
 
 Na Mac ne instaliraš ni Go ni Laravel CLI. Komande okvira idu kroz kontejner, npr. `docker compose -f infra/compose.yaml --profile api run --rm api go run . route:list`.
 
+Granice opština (mesto parcele) iz OpenStreetMap-a, jednom po okruženju i kad se granice promene; traje oko minut:
+
+```
+docker compose -f infra/compose.yaml --profile api run --rm api go run . municipalities:import
+```
+
 Probne parcele i upozorenja za lokalnu proveru ekrana (nalog mora da postoji; `--fresh` prvo briše njegove parcele):
 
 ```

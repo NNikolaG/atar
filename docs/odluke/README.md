@@ -14,3 +14,4 @@ Svaka važnija tehnička odluka je jedan kratak fajl: kontekst, odluka, posledic
 | 0008 | [Šema kroz Laravel migracije pisane u SQL-u](0008-laravel-migracije.md) | Prihvaćeno |
 | 0009 | [Prijava: tokeni sa rotacijom, na vebu u HttpOnly kolačićima](0009-prijava.md) | Prihvaćeno |
 | 0010 | [Red poslova: database drajver Laravel Go-a](0010-red-poslova.md) | Prihvaćeno; menja deo 0003 o pgmq-u |
+| 0011 | [Mesto parcele iz granica opština OpenStreetMap-a](0011-opstine-iz-osm.md) | Prihvaćeno |

@@ -1407,7 +1407,11 @@ components:
           description: Tačka sigurno unutar parcele, za oznaku i centriranje mape
         place:
           type: [string, 'null']
-          description: Opština; null dok je API ne izvede iz granica opština (tada se ne prikazuje)
+          description: |
+            Opština ili grad, latinicom (npr. „Čajetina”, „Novi Sad”), iz granica opština
+            OpenStreetMap-a; null van Srbije (tada se ne prikazuje). Klijent koji prikazuje
+            mesto navodi izvor podataka: „© OpenStreetMap” sa linkom na
+            https://www.openstreetmap.org/copyright (odluka 0011).
         monitoring_status:
           type: string
           enum: [active, paused]
