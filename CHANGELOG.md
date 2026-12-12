@@ -4,6 +4,10 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ## [Neobjavljeno]
 
+### Dodato
+
+- Odgovor na upozorenje: u brzom pregledu možeš da ga označiš kao tačno, lažnu uzbunu ili svoju seču. Odgovor može da se promeni, a broj uz „Upozorenja” se odmah smanji.
+
 ### Izmenjeno
 
 - Strelicama možeš da pregledaš upozorenja jedno po jedno. Povratak sa mape prikazuje red na kome si stao. Za upozorenja pre izmene granice izostavljeni su skica i procenat promene.

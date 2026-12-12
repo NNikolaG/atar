@@ -41,6 +41,7 @@ describe('Workspace navigation', () => {
           list: () => of(sampleParcels),
           alerts: () => of(sampleAlerts),
           updateBoundary: () => of(sampleParcels[0]),
+          setFeedback: (id, feedback) => of({ ...sampleAlerts.find(alert => alert.id === id)!, feedback }),
         } satisfies Partial<ParcelsApi>,
       }],
     });
@@ -217,6 +218,29 @@ describe('Workspace navigation', () => {
     expect(workspace.search()).toBe('');
     await harness.navigateByUrl('/app/alerts');
     expect(workspace.inbox().toString()).toBe('/app/alerts');
+  });
+
+  it('saves an answer from the preview and restores the saved one when saving fails', async () => {
+    const harness = await RouterTestingHarness.create('/app/alerts?parcel=meadow');
+    const root = harness.routeNativeElement!;
+    const store = harness.routeDebugElement!.injector.get(ParcelsStore);
+    const save = vi.spyOn(TestBed.inject(ParcelsApi), 'setFeedback');
+    await harness.fixture.whenStable();
+    expect(store.unanswered()).toBe(2);
+    root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
+    await harness.fixture.whenStable();
+    const option = (label: string) => Array.from(root.querySelectorAll('atar-alert-preview label'))
+      .find(item => item.textContent?.trim() === label)!.querySelector('input')!;
+    option('Lažna uzbuna').click();
+    await harness.fixture.whenStable();
+    expect(save).toHaveBeenCalledWith(sampleAlerts[1].id, 'false_alarm');
+    expect(store.unanswered()).toBe(1);
+    expect(option('Lažna uzbuna').checked).toBe(true);
+    save.mockReturnValueOnce(throwError(() => new Error('offline')));
+    option('Moja seča').click();
+    await harness.fixture.whenStable();
+    expect(option('Lažna uzbuna').checked).toBe(true);
+    expect(option('Moja seča').checked).toBe(false);
   });
 
   it('renders the toolbar and date when entering an existing shell and changing parcels', async () => {
