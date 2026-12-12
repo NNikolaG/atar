@@ -64,7 +64,7 @@ func CheckPassword(password, encoded string) bool {
 }
 
 // dummyHash se proverava kad nalog ne postoji, da prijava traje isto (bez otkrivanja naloga).
-var dummyHash = mustHash("atar: nalog ne postoji")
+var dummyHash = mustHash("noro: nalog ne postoji")
 
 func mustHash(password string) string {
 	h, err := HashPassword(password)

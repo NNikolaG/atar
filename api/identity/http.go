@@ -18,15 +18,15 @@ import (
 // ClientHeader: veb ga šalje uz svaki zahtev (CSRF, RFC 10017 6.1.3.3). Forma ili slika sa
 // drugog sajta ne može da postavi sopstveno zaglavlje, a fetch sa drugog sajta bi tražio
 // CORS, koji za /v1 nije otvoren.
-const ClientHeader = "X-Atar-Client"
+const ClientHeader = "X-Noro-Client"
 
 // CookieNames vraća imena kolačića: sa prefiksom __Host- (ASVS 3.3.3) kad je Secure uključen.
 func (c Config) CookieNames() (access, refresh string) {
 	if c.CookieSecure {
-		return "__Host-atar_access", "__Host-atar_refresh"
+		return "__Host-noro_access", "__Host-noro_refresh"
 	}
 
-	return "atar_access", "atar_refresh"
+	return "noro_access", "noro_refresh"
 }
 
 func (c Config) cookie(name, value string, expires time.Time, now time.Time) *http.Cookie {
@@ -65,7 +65,8 @@ func (c Config) WithoutAuthCookies(res *web.Response) *web.Response {
 
 // RequireWebHeader proverava CSRF zaglavlje za veb klijenta.
 func RequireWebHeader(r *web.Request) error {
-	if r.Header.Get(ClientHeader) != ClientWeb {
+	// Staro zaglavlje važi dok veb ne pređe na novo ime (preimenovanje u Noro); posle se briše.
+	if r.Header.Get(ClientHeader) != ClientWeb && r.Header.Get("X-Atar-Client") != ClientWeb {
 		return ErrCSRFHeaderMissing
 	}
 
@@ -99,7 +100,7 @@ func CurrentSession(ctx context.Context) *models.UserSession {
 }
 
 // Authenticate je middleware za zaštićene rute: Bearer token (mobilni) ili kolačić uz
-// zaglavlje X-Atar-Client: web (veb). Korisnika dalje vide r.User i auth.Can.
+// zaglavlje X-Noro-Client: web (veb). Korisnika dalje vide r.User i auth.Can.
 type Authenticate struct {
 	Config Config
 }

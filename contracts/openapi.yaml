@@ -20,8 +20,8 @@ info:
     ### Veb (Angular)
 
     - U `register`, `login` i `refresh` pošalji `"client": {"type": "web"}`.
-    - Tokeni stižu **samo kao kolačići** `__Host-atar_access` i `__Host-atar_refresh` (`HttpOnly`, `Secure`, `SameSite=Strict`). JavaScript ih ne vidi i ne čuva; pregledač ih šalje sam.
-    - **Svaki** zahtev ka API-ju mora da ima zaglavlje `X-Atar-Client: web` (zaštita od CSRF-a). Bez njega API odgovara `403 csrf-header-missing`.
+    - Tokeni stižu **samo kao kolačići** `__Host-noro_access` i `__Host-noro_refresh` (`HttpOnly`, `Secure`, `SameSite=Strict`). JavaScript ih ne vidi i ne čuva; pregledač ih šalje sam.
+    - **Svaki** zahtev ka API-ju mora da ima zaglavlje `X-Noro-Client: web` (zaštita od CSRF-a). Bez njega API odgovara `403 csrf-header-missing`.
     - Veb i API moraju biti na istom sajtu: u razvoju preko Angular proxy-ja (`/api` → API), u produkciji preko reverse proxy-ja.
 
     ### Mobilne aplikacije
@@ -50,7 +50,7 @@ info:
     | `/problems/invalid-credentials` | 401 | Pogrešan email ili lozinka (namerno se ne kaže šta) |
     | `/problems/unauthenticated` | 401 | Nema važećeg pristupnog tokena; probaj `refresh` |
     | `/problems/invalid-refresh-token` | 401 | Token za osvežavanje ne važi; nova prijava |
-    | `/problems/csrf-header-missing` | 403 | Veb zahtev bez `X-Atar-Client: web` |
+    | `/problems/csrf-header-missing` | 403 | Veb zahtev bez `X-Noro-Client: web` |
     | `/problems/forbidden` | 403 | Prijavljen, ali bez prava na ovu radnju |
     | `/problems/plan-limit-exceeded` | 403 | Paket ne dozvoljava još parcela ili površine; ponudi veći paket |
     | `/problems/not-found` | 404 | Nema resursa (ili nije tvoj) |
@@ -199,7 +199,7 @@ paths:
       summary: Novi par tokena za postojeću sesiju
       description: |
         Veb: telo je `{"client": {"type": "web"}}`, a token za osvežavanje šalje pregledač u kolačiću
-        (uz `X-Atar-Client: web`). Mobilne aplikacije šalju `refresh_token` u telu.
+        (uz `X-Noro-Client: web`). Mobilne aplikacije šalju `refresh_token` u telu.
 
         Stari token za osvežavanje posle ovoga više ne važi. Pozovi ovo samo jednom kad više
         zahteva istovremeno dobije 401 (vidi opis na vrhu).
@@ -219,7 +219,7 @@ paths:
               mobile:
                 value:
                   client: { type: ios, device_name: iPhone 16 }
-                  refresh_token: atar_rt_Gm1yK0h3c2sZVq3Jt0Yx9fV0pXnQe7cWbL4u2aDzR8s
+                  refresh_token: noro_rt_Gm1yK0h3c2sZVq3Jt0Yx9fV0pXnQe7cWbL4u2aDzR8s
       responses:
         '200':
           $ref: '#/components/responses/AuthSession'
@@ -328,7 +328,7 @@ paths:
                 password:
                   $ref: '#/components/schemas/NewPassword'
             example:
-              token: atar_pr_q8Zt0nV3yH6bKc1sW4fR9mXe2LpJ7aUd5gTo0iNw3Ek
+              token: noro_pr_q8Zt0nV3yH6bKc1sW4fR9mXe2LpJ7aUd5gTo0iNw3Ek
               password: nova šuma kod potoka
       responses:
         '204':
@@ -361,7 +361,7 @@ paths:
                 token:
                   type: string
             example:
-              token: atar_ev_Hn4cX1rT8wQ2zL6pM0vB9sK3dF7gJ5yA1eU2oI8uR4t
+              token: noro_ev_Hn4cX1rT8wQ2zL6pM0vB9sK3dF7gJ5yA1eU2oI8uR4t
       responses:
         '204':
           description: Email potvrđen
@@ -957,23 +957,23 @@ components:
     cookieAuth:
       type: apiKey
       in: cookie
-      name: __Host-atar_access
+      name: __Host-noro_access
       description: Veb. Kolačić postavlja API; pregledač ga šalje sam. Ide uz `csrfHeader`.
     csrfHeader:
       type: apiKey
       in: header
-      name: X-Atar-Client
-      description: "Veb mora da pošalje `X-Atar-Client: web` uz svaki zahtev."
+      name: X-Noro-Client
+      description: "Veb mora da pošalje `X-Noro-Client: web` uz svaki zahtev."
 
   headers:
     SetAuthCookies:
       description: |
-        Samo za `client.type = web`: `__Host-atar_access` (15 minuta) i `__Host-atar_refresh`
+        Samo za `client.type = web`: `__Host-noro_access` (15 minuta) i `__Host-noro_refresh`
         (do isteka sesije), oba `Path=/; Secure; HttpOnly; SameSite=Strict`.
       schema:
         type: string
     ClearCookies:
-      description: "Samo za veb: brisanje `__Host-atar_access` i `__Host-atar_refresh`."
+      description: "Samo za veb: brisanje `__Host-noro_access` i `__Host-noro_refresh`."
       schema:
         type: string
     RetryAfter:
@@ -1011,7 +1011,7 @@ components:
       schema:
         $ref: '#/components/schemas/PublicId'
     ClientHeader:
-      name: X-Atar-Client
+      name: X-Noro-Client
       in: header
       required: false
       description: Obavezno za veb (`web`), kad se token šalje kolačićem
@@ -1072,9 +1072,9 @@ components:
                   current: true
                 tokens:
                   token_type: Bearer
-                  access_token: atar_at_Vb6nM2xQ9rT4yK1pL8sD3fG7hJ0wE5uZ2cA6iO9eR1t
+                  access_token: noro_at_Vb6nM2xQ9rT4yK1pL8sD3fG7hJ0wE5uZ2cA6iO9eR1t
                   access_token_expires_at: '2026-12-12T09:45:00Z'
-                  refresh_token: atar_rt_Gm1yK0h3c2sZVq3Jt0Yx9fV0pXnQe7cWbL4u2aDzR8s
+                  refresh_token: noro_rt_Gm1yK0h3c2sZVq3Jt0Yx9fV0pXnQe7cWbL4u2aDzR8s
                   refresh_token_expires_at: '2027-12-12T09:30:00Z'
     ValidationFailed:
       description: Neispravan unos
@@ -1111,14 +1111,14 @@ components:
             title: Nisi prijavljen
             status: 401
     CsrfHeaderMissing:
-      description: "Veb zahtev sa kolačićem bez `X-Atar-Client: web`"
+      description: "Veb zahtev sa kolačićem bez `X-Noro-Client: web`"
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
           example:
             type: /problems/csrf-header-missing
-            title: Nedostaje zaglavlje X-Atar-Client
+            title: Nedostaje zaglavlje X-Noro-Client
             status: 403
     NotFound:
       description: Nema resursa
@@ -1131,7 +1131,7 @@ components:
             title: Nije pronađeno
             status: 404
     PlanLimitExceeded:
-      description: Paket ne dozvoljava još parcela ili površine (ili veb zahtev bez `X-Atar-Client`)
+      description: Paket ne dozvoljava još parcela ili površine (ili veb zahtev bez `X-Noro-Client`)
       content:
         application/problem+json:
           schema:

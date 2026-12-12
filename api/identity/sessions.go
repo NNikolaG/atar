@@ -49,7 +49,7 @@ var (
 	ErrUnauthenticated    = problem.New(http.StatusUnauthorized, "unauthenticated", "Nisi prijavljen")
 	ErrInvalidRefresh     = problem.New(http.StatusUnauthorized, "invalid-refresh-token", "Sesija je istekla").WithDetail("Prijavi se ponovo.")
 	ErrRefreshConflict    = problem.New(http.StatusConflict, "refresh-conflict", "Sesija je upravo osvežena")
-	ErrCSRFHeaderMissing  = problem.New(http.StatusForbidden, "csrf-header-missing", "Nedostaje zaglavlje X-Atar-Client")
+	ErrCSRFHeaderMissing  = problem.New(http.StatusForbidden, "csrf-header-missing", "Nedostaje zaglavlje X-Noro-Client")
 	ErrSessionNotFound    = problem.New(http.StatusNotFound, "not-found", "Nije pronađeno")
 )
 

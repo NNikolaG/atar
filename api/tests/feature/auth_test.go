@@ -42,7 +42,7 @@ type problemBody struct {
 }
 
 func register(client *laraveltest.Client, email, clientType string) *authSession {
-	res := client.WithHeader("X-Atar-Client", "web").PostJSON("/v1/auth/register", map[string]any{
+	res := client.WithHeader("X-Noro-Client", "web").PostJSON("/v1/auth/register", map[string]any{
 		"name": "Petar Petrović", "email": email, "password": strongPassword,
 		"client": map[string]any{"type": clientType, "device_name": "Test"},
 	}).AssertStatus(http.StatusCreated)
@@ -68,7 +68,7 @@ func assertProblem(t *testing.T, res *webtest.Response, status int, code string)
 	return p
 }
 
-var tokenInEmail = regexp.MustCompile(`token=(atar_[a-z]{2}_[A-Za-z0-9_-]+)`)
+var tokenInEmail = regexp.MustCompile(`token=(noro_[a-z]{2}_[A-Za-z0-9_-]+)`)
 
 func lastEmailToken(t *testing.T, emails *mailtest.Fake) string {
 	t.Helper()
@@ -84,18 +84,18 @@ func lastEmailToken(t *testing.T, emails *mailtest.Fake) string {
 	return m[1]
 }
 
-// Veb: tokeni samo u HttpOnly kolačićima, a svaki zahtev mora da ima X-Atar-Client: web.
+// Veb: tokeni samo u HttpOnly kolačićima, a svaki zahtev mora da ima X-Noro-Client: web.
 func TestTheWebClientUsesCookiesAndTheCSRFHeader(t *testing.T) {
 	client := tests.New(t)
 
-	res := client.WithHeader("X-Atar-Client", "web").PostJSON("/v1/auth/register", map[string]any{
+	res := client.WithHeader("X-Noro-Client", "web").PostJSON("/v1/auth/register", map[string]any{
 		"name": "Petar", "email": "Petar@Example.com", "password": strongPassword, "client": map[string]any{"type": "web"},
 	}).AssertStatus(http.StatusCreated)
 
 	if s := res.JSON[authSession](); s.Tokens != nil || s.User.Email != "petar@example.com" {
 		t.Errorf("veb ne sme da dobije tokene u telu, a email se čuva malim slovima: %+v", s)
 	}
-	for _, name := range []string{"__Host-atar_access", "__Host-atar_refresh"} {
+	for _, name := range []string{"__Host-noro_access", "__Host-noro_refresh"} {
 		c := res.Cookie(name)
 		if c == nil {
 			t.Fatalf("nema kolačića %s", name)
@@ -105,11 +105,11 @@ func TestTheWebClientUsesCookiesAndTheCSRFHeader(t *testing.T) {
 		}
 	}
 
-	access := res.Cookie("__Host-atar_access").Value
-	browser := client.NewBrowser().WithCookie("__Host-atar_access", access)
+	access := res.Cookie("__Host-noro_access").Value
+	browser := client.NewBrowser().WithCookie("__Host-noro_access", access)
 
 	assertProblem(t, browser.GetJSON("/v1/me"), http.StatusForbidden, "csrf-header-missing")
-	browser.WithHeader("X-Atar-Client", "web").GetJSON("/v1/me").AssertOK().AssertJSONPath("email", "petar@example.com")
+	browser.WithHeader("X-Noro-Client", "web").GetJSON("/v1/me").AssertOK().AssertJSONPath("email", "petar@example.com")
 }
 
 // Mobilni: rotacija tokena, trka dva osvežavanja i otkrivanje ukradenog tokena (RFC 9700 4.14).
@@ -193,7 +193,7 @@ func TestOneAccountOnTheWebAndAPhoneFromTheSameAddress(t *testing.T) {
 	phone := register(client.NewBrowser().WithIP("192.0.2.10"), "dragan@example.com", "ios")
 	const chromeOnMac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
-	browser := client.NewBrowser().WithIP("192.0.2.10").WithHeader("X-Atar-Client", "web").WithHeader("User-Agent", chromeOnMac)
+	browser := client.NewBrowser().WithIP("192.0.2.10").WithHeader("X-Noro-Client", "web").WithHeader("User-Agent", chromeOnMac)
 	browser.PostJSON("/v1/auth/login", map[string]any{
 		"email": "dragan@example.com", "password": strongPassword, "client": map[string]any{"type": "web"},
 	}).AssertOK()
@@ -228,7 +228,7 @@ func TestWeakPasswordsAreRejectedInSerbian(t *testing.T) {
 		"mojNorolozinka":    "Lozinka ne sme da sadrži reč „noro”.",
 		"jovan@example.com": "Lozinka ne sme da bude isto što i ime ili email.",
 	} {
-		res := client.WithHeader("X-Atar-Client", "web").PostJSON("/v1/auth/register", map[string]any{
+		res := client.WithHeader("X-Noro-Client", "web").PostJSON("/v1/auth/register", map[string]any{
 			"name": "Jovan", "email": "jovan@example.com", "password": password, "client": map[string]any{"type": "web"},
 		})
 		p := assertProblem(t, res, http.StatusUnprocessableEntity, "validation-failed")

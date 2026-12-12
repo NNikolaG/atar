@@ -8,10 +8,10 @@ import (
 
 // Prefiksi tokena: vidi se šta je token, a alati za tajne ga lakše prepoznaju u logovima.
 const (
-	prefixAccess        = "atar_at_"
-	prefixRefresh       = "atar_rt_"
-	prefixPasswordReset = "atar_pr_"
-	prefixEmailVerify   = "atar_ev_"
+	prefixAccess        = "noro_at_"
+	prefixRefresh       = "noro_rt_"
+	prefixPasswordReset = "noro_pr_"
+	prefixEmailVerify   = "noro_ev_"
 )
 
 // newToken vraća nasumičan token od 256 bita (ASVS 7.2.3 traži bar 128) i njegov SHA-256 hash.
