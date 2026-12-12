@@ -1,0 +1,27 @@
+// Odeljak ekrana naloga: naslov sa opisom, pa sadržaj; odeljke deli tanka linija.
+:host {
+  display: grid;
+  gap: var(--atar-gap-stack);
+  padding-block: var(--atar-gap-panel);
+  min-inline-size: 0;
+}
+:host + :host { border-block-start: 1px solid var(--atar-divider); }
+
+header { display: grid; gap: var(--atar-gap-tight); }
+h2 { margin: 0; font: var(--atar-panel-title); }
+header p { margin: 0; color: var(--atar-text-muted); font: var(--atar-label); }
+
+form { display: grid; gap: var(--atar-gap-stack); }
+.hint { color: var(--atar-text-muted); font: var(--atar-caption); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--atar-gap-inline); }
+
+// Tekstualna radnja unutar rečenice (npr. „Pošalji link ponovo”).
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--atar-action);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

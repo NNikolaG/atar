@@ -4,12 +4,12 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { Auth, safeNext } from '../../core/auth/auth';
 import { FieldFeedback } from '../../ui/field-feedback';
-import { PasswordReveal } from '../../ui/password-reveal';
+import { PasswordField } from '../../ui/password-field';
 import { fieldErrors, focusFirstError } from './account-form';
 
 @Component({
   selector: 'atar-login',
-  imports: [FormField, FormRoot, FieldFeedback, PasswordReveal, RouterLink],
+  imports: [FormField, FormRoot, FieldFeedback, PasswordField, RouterLink],
   templateUrl: './login.html',
   styleUrl: './account.scss',
 })

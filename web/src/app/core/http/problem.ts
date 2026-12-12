@@ -1,5 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
+import type { components } from '../api/schema';
+
 /** Osnova svih ruta API-ja; u razvoju je Angular proxy prosleđuje na API (proxy.conf.json). */
 export const apiBase = '/api/v1';
 
@@ -22,13 +24,7 @@ export type ProblemType =
   | 'network';
 
 /** Greška API-ja po RFC 9457; `title` i `detail` su na srpskom i smeju da se prikažu. */
-export interface Problem {
-  readonly type: string;
-  readonly title: string;
-  readonly status: number;
-  readonly detail?: string;
-  readonly errors?: Readonly<Record<string, readonly string[]>>;
-}
+export type Problem = Readonly<components['schemas']['Problem']>;
 
 /** Jedini oblik greške koji HttpClient vraća pozivaocima (pretvara ga problemInterceptor). */
 export class ApiError extends Error {

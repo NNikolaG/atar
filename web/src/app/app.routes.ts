@@ -17,6 +17,10 @@ export const routes: Routes = [
         path: 'alerts', title: 'Upozorenja · Atar',
         loadComponent: () => import('./features/alerts/alerts').then(m => m.Alerts),
       },
+      {
+        path: 'account', title: 'Nalog · Atar',
+        loadComponent: () => import('./features/account/account-settings').then(m => m.AccountSettings),
+      },
       { path: '**', redirectTo: 'parcels' },
     ],
   },

@@ -18,19 +18,6 @@ form { display: grid; gap: var(--atar-gap-stack); }
 }
 .hint { color: var(--atar-text-muted); font: var(--atar-caption); }
 
-.password {
-  position: relative;
-  .atar-input { padding-inline-end: var(--atar-control-height); }
-  button {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    min-block-size: 0;
-    block-size: 100%;
-    &[aria-pressed='true'] { color: var(--atar-text); }
-  }
-}
-
 [type='submit'] {
   inline-size: 100%;
   &[aria-disabled='true'] { cursor: progress; }

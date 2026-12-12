@@ -4,13 +4,13 @@ import { Router, RouterLink } from '@angular/router';
 
 import { Auth, homeUrl } from '../../core/auth/auth';
 import { FieldFeedback } from '../../ui/field-feedback';
-import { PasswordReveal } from '../../ui/password-reveal';
+import { PasswordField } from '../../ui/password-field';
 import { fieldErrors, focusFirstError } from './account-form';
 import { passwordRules } from './password-rules';
 
 @Component({
   selector: 'atar-register',
-  imports: [FormField, FormRoot, FieldFeedback, PasswordReveal, RouterLink],
+  imports: [FormField, FormRoot, FieldFeedback, PasswordField, RouterLink],
   templateUrl: './register.html',
   styleUrl: './account.scss',
 })

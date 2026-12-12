@@ -26,7 +26,8 @@ import { RouterOutlet } from '@angular/router';
       display: grid;
       gap: var(--atar-gap-panel);
       inline-size: min(100%, var(--atar-account-width));
-      padding-block-start: 12dvh;
+      padding-block-start: min(12dvh, 6rem);
+      @media (max-width: 35rem) { padding-block-start: 0; }
     }
     .brand {
       display: flex;

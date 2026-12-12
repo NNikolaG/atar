@@ -2,34 +2,27 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import type { components } from '../api/schema';
 import { apiBase } from '../http/problem';
 import { notify, quietly } from '../http/problem-interceptor';
 
-// Oblici iz contracts/openapi.yaml (tag identity). Kad core/api dobije generisane tipove, ovo ih koristi.
+// Oblici dolaze iz core/api/schema.ts, koji `npm run api:types` generiše iz contracts/openapi.yaml.
+type Schemas = components['schemas'];
 
-export interface User {
-  readonly id: string;
-  readonly name: string;
-  readonly email: string;
-  /** Dok je false, upozorenja na email se ne šalju; aplikacija podseća. */
-  readonly email_verified: boolean;
-  readonly created_at: string;
-}
-
-export interface Session {
-  readonly id: string;
-  readonly client_type: 'web' | 'ios' | 'android';
-  readonly device_name: string | null;
-  readonly created_at: string;
-  readonly last_used_at: string;
-  readonly expires_at: string;
-  readonly current: boolean;
-}
-
+export type User = Readonly<Schemas['User']>;
+export type Session = Readonly<Schemas['Session']>;
 /** Veb nikad ne dobija `tokens`: tokeni su u HttpOnly kolačićima. */
-export interface AuthSession {
-  readonly user: User;
-  readonly session: Session;
+export type AuthSession = Readonly<Pick<Schemas['AuthSession'], 'user' | 'session'>>;
+
+export interface Page<T> {
+  readonly data: readonly T[];
+  readonly meta: Readonly<Schemas['PageMeta']>;
+}
+
+export interface PasswordChange {
+  readonly current_password: string;
+  readonly password: string;
+  readonly sign_out_other_sessions: boolean;
 }
 
 export interface Credentials {
@@ -86,6 +79,29 @@ export class AuthApi {
 
   verifyEmail(token: string): Observable<void> {
     return this.http.post<void>(`${apiBase}/auth/email/verify`, { token }, { context: notify('Email je potvrđen.') });
+  }
+
+  updateName(name: string): Observable<User> {
+    return this.http.patch<User>(`${apiBase}/me`, { name }, { context: notify('Ime je sačuvano.') });
+  }
+
+  changePassword(change: PasswordChange): Observable<void> {
+    return this.http.put<void>(`${apiBase}/me/password`, change, { context: notify('Lozinka je promenjena.') });
+  }
+
+  sessions(cursor: string | null = null): Observable<Page<Session>> {
+    const params: Record<string, string> = cursor ? { cursor, limit: '100' } : { limit: '100' };
+    return this.http.get<Page<Session>>(`${apiBase}/me/sessions`, { params });
+  }
+
+  revokeSession(id: string): Observable<void> {
+    return this.http.delete<void>(`${apiBase}/me/sessions/${encodeURIComponent(id)}`, {
+      context: notify('Uređaj je odjavljen.'),
+    });
+  }
+
+  revokeOtherSessions(): Observable<void> {
+    return this.http.delete<void>(`${apiBase}/me/sessions`, { context: notify('Ostali uređaji su odjavljeni.') });
   }
 
   resendEmailVerification(): Observable<void> {
