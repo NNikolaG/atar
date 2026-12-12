@@ -137,7 +137,7 @@ Satelit vidi veće promene danima posle događaja, a kamera, senzor ili čovek n
 
 | Ulaz | Šta korisnik radi | Ko ga koristi | Kada |
 | --- | --- | --- | --- |
-| Mejl adresa po parceli | U kameri ili njenoj aplikaciji upiše adresu parcele (npr. `sufa-gornji-kraj@...`); svaka poruka sa slikom postaje upozorenje na toj parceli | Vlasnici lovačkih i 4G kamera bez ikakvog programiranja | Prvi ulaz, faza 2 |
+| Mejl adresa po parceli | U kameri ili njenoj aplikaciji upiše adresu parcele (npr. `suma-gornji-kraj@...`); svaka poruka sa slikom postaje upozorenje na toj parceli | Vlasnici lovačkih i 4G kamera bez ikakvog programiranja | Prvi ulaz, faza 2 |
 | Ručna prijava i otpremanje | Fotografija sa telefona sa lokacijom, snimak drona, GPX trag obilaska | Vlasnik, čuvar, komšija sa pristupom parceli | Fotografija u dnevnik već u MVP-u; dron i GPX faza 2 |
 | Webhook sa našim formatom | Jedan URL po nalogu i jedan JSON opis događaja (parcela ili tačka, vreme, vrsta, slika) | Ko ume da programira ili koristi n8n, Make ili Home Assistant | Faza 3, uz API za firme |
 | Standardni protokoli | MQTT za sopstvene senzore; LoRaWAN preko The Things Network za senzore u šumi i polju bez mobilnog signala | Udruženja šumovlasnika, plantaže, opštine | Faza 3 ili kasnije, kad neko to traži |
