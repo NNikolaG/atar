@@ -26,6 +26,7 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"WORKFLOW_STORE":       "memory",
 		}),
 		laraveltest.RefreshDatabase,
+		Contract,
 	}, with...)
 
 	return laraveltest.New(t, bootstrap.Options(), with...)

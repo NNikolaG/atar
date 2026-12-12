@@ -69,6 +69,8 @@ services:
       retries: 20
     volumes:
       - ../api:/src
+      # Ugovor, za test koji proverava svaki odgovor (tests/contract.go).
+      - ../contracts:/contracts:ro
       - gomod:/go/pkg/mod
       - gocache:/root/.cache/go-build
 

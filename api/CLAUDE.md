@@ -29,7 +29,8 @@ docker compose -f infra/compose.yaml --profile api exec api go run . dev:sample-
 4. Prijava je naša, ne okvirova (`identity/`, odluka `../docs/odluke/0009-prijava.md`): `auth.Attempt`, `Login` i `Logout` rade samo uz sesije. Zaštićene rute idu kroz `authenticate` u `routes/`, a korisnika daje `r.User[models.User]()`, sesiju `identity.CurrentSession(r)`.
 5. Parcele i upozorenja su domeni `parcels/` i `alerts/`. Granica stiže kao `geo.Input` (validacija okvira veže objekte u strukture), proverava je `parcels.GeometryRule`, a čisti baza (okidač `parcels_before_write`). Površinu, sredinu i ograničen nadzor računa baza. Liste se sortiraju po `public_id`, nikad po `id`, jer kursor nosi vrednosti sortiranja; straničenje je u `platform/page`.
 6. Greške su RFC 9457 `problem+json` (`platform/problem`), poruke validacije su na srpskom: svako pravilo dobija `.Message(...)`.
-7. API okvira se ne pogađa: dokumentacija instalirane verzije je u modulu `go.laravel.com` (`go list -m -f '{{.Dir}}/docs' go.laravel.com`), a uputstva su u `.agents/skills/`.
+7. Svaki odgovor u testovima prolazi kroz proveru ugovora (`tests/contract.go`, uključena u `tests.New`). Kad test padne sa „ne odgovara ugovoru”, ispravi API ili, ako je ugovor zastareo, prvo ugovor. Ugovor je u kontejner montiran kao `/contracts`.
+8. API okvira se ne pogađa: dokumentacija instalirane verzije je u modulu `go.laravel.com` (`go list -m -f '{{.Dir}}/docs' go.laravel.com`), a uputstva su u `.agents/skills/`.
 
 Konvencije okvira (raspored, handleri, testovi) su u `AGENTS.md`, na engleskom, onako kako ih okvir isporučuje.
 

@@ -75,10 +75,9 @@ api/
 │   ├── storage/               #   S3 (RustFS lokalno), putanje po konvenciji ispod
 │   ├── quota/                 #   brojanje i ograničenje poziva po izvoru
 │   └── problem/               #   greške po RFC 9457
-├── contract/                  # GENERISANO iz contracts/openapi.yaml (oapi-codegen, samo tipovi); ne menja se ručno
 ├── models/                    # Laravel Go modeli, samo za obične tabele gde ORM pomaže (users, sessions)
 ├── services/services.go       # povezivanje: adapteri → interfejsi domena
-└── tests/                     # feature testovi preko HTTP-a + test ugovora
+└── tests/                     # feature testovi preko HTTP-a; svaki odgovor se proverava protiv ugovora (contract.go)
 ```
 
 Šta gde ide, ukratko:
@@ -96,7 +95,7 @@ api/
 ### Ulazni sloj: `handlers/`, `jobs/`, `commands/`, `listeners/`
 
 - Handler radi samo četiri stvari: pročita i validira zahtev (`r.Validate[T]()`), proveri pravo (middleware domena), pozove servis domena, vrati odgovor. Bez SQL-a i bez poziva ka spoljnim izvorima.
-- Tipovi zahteva i odgovora su iz `contract/` (generisani iz OpenAPI), pa API ne može tiho da odstupi od ugovora. Test u `tests/` proverava svaki odgovor protiv `openapi.yaml`.
+- API ne može tiho da odstupi od ugovora: u testovima svaki odgovor prolazi kroz proveru protiv `contracts/openapi.yaml` (`tests/contract.go`). Ruta, status i telo moraju biti opisani u ugovoru, inače test pada. Tipovi odgovora su obične Go strukture u domenu (`View`), ne generisani kod.
 - Posao (`jobs/`) je omotač: učita parametre i pozove metodu domena. Mora da podnese ponovno izvršavanje (idempotentno), jer red garantuje "bar jednom".
 - Greške izlaze kao `application/problem+json` preko `platform/problem`.
 
@@ -241,7 +240,7 @@ Nijedan test ne zove pravi CDSE, Paddle ni FIRMS; pravi pozivi idu samo kroz ru�
 4. Prijava sa tokenima za veb i mobilne aplikacije. Urađeno po [odluci 0009](odluke/0009-prijava.md): paket `identity/`, rute `/v1/auth/*` i `/v1/me*`, testovi tokova u `tests/feature/auth_test.go`. Mejlovi idu kroz red (tačka 5).
 5. Red poslova. Rešeno odlukom [0010](odluke/0010-red-poslova.md): ugrađeni `database` drajver umesto sopstvenog pgmq drajvera. Mejlovi prijave idu kroz red, a test `TestThePasswordResetLinkIsSentByTheQueueWorker` provlači posao kroz tabelu `jobs` i radnika.
 6. Docker image (`go build`) za `linux/arm64` i `linux/amd64`. Urađeno: `api/Dockerfile` gradi statički binarni fajl (~37 MB image, distroless, korisnik nonroot, bez shell-a) za obe arhitekture bez emulacije (`make api-image`). Isti image je server, radnik (`queue:work`) i migracija (`migrate --force`); zdravlje proverava komanda `app health`. `make release` ga pokreće lokalno sa produkcijskim podešavanjima na portu 8090. U `make up` ne ulazi, jer se u razvoju API pokreće iz koda (`make api`).
-7. Generisanje `contract/` iz OpenAPI-ja (oapi-codegen) i test odgovora protiv ugovora.
+7. Provera odgovora protiv ugovora. Urađeno: `tests.New` uključuje opciju `tests.Contract`, koja svaki odgovor u feature testovima proverava protiv `contracts/openapi.yaml` (biblioteka `pb33f/libopenapi-validator`, MIT, podržava OpenAPI 3.1). Ruta koje nema u ugovoru, status koji nije opisan i telo koje ne odgovara šemi obaraju test, uz putanju polja (`$.data[0]: missing property 'area_ha'`). Generisanje Go tipova (oapi-codegen) je odbačeno: provera već hvata svako odstupanje, a generisani tipovi za `oneOf` i `nullable` bi samo udvostručili strukture `View`. Strogi režim biblioteke (prijava polja kojih nema u ugovoru) nije uključen, jer pogrešno prijavljuje mape (`errors`) i sastavljene šeme.
 
 ## Pre prve produkcije
 
