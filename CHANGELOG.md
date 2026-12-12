@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Noro ima novu ikonu za karticu pregledača i početni ekran telefona. U detaljima parcele objašnjenje pauze stoji ispod statusa, a dugmad za pauzu i nastavak imaju svoje ikone.
+
 - Atar se sada zove Noro. Novi naziv i znak su u aplikaciji i na kartici pregledača, a mejlovi za potvrdu adrese i promenu lozinke nose ime Noro. Nova lozinka ne sme da sadrži reč „noro”.
 
 - U spisku upozorenja kvačica označava sačuvan odgovor, a uzvičnik upozorenje bez odgovora. Godine na vremenskoj traci imaju šire dugme. Kada oznake ne staju, uz klizač se pojavljuju strelice.

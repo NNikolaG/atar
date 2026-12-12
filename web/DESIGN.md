@@ -4,7 +4,7 @@ Interfejs za praćenje parcela koristi kompaktne redove, neutralne površine i j
 
 ## Okvir aplikacije
 
-Znak aplikacije Noro čine dva povezana prstena na dijagonali, po jedan za svako „o” u nazivu. Uz naziv se koristi `.atar-mark` iz `public/noro.svg`, u boji `--atar-action` i veličini `--atar-mark-size`. Uz vidljiv naziv znak je dekorativan. Za karticu pregledača koristi se deblji beli znak na indigo podlozi iz `public/favicon.svg`. Rezervni ICO sadrži veličine od 16 do 256 px.
+Znak aplikacije Noro čine dva povezana prstena na dijagonali, po jedan za svako „o” u nazivu. Uz naziv se koristi `.atar-mark` iz `public/noro.svg`, u boji `--atar-action` i veličini `--atar-mark-size`. Uz vidljiv naziv znak je dekorativan. Za karticu pregledača koristi se deblji beli znak na indigo podlozi iz `public/favicon.svg`. Rezervni ICO sadrži veličine od 16 do 256 px. Za početni ekran telefona znak ima dodatnu marginu da ga sistemska maska ne odseče. PNG za Apple ima 180 px, a manifest navodi 192 i 512 px.
 
 Zaglavlje i pretraga parcela ostaju vidljivi dok se sadržaj pomera. Pri kretanju tastaturom fokusirani red mora ceo stati ispod pretrage. Na računaru se meni uz red otkriva pokazivačem ili fokusom, a na dodir je uvek vidljiv. Ponovni pritisak na ⌘K ili Ctrl K zatvara paletu i vraća fokus. Držanje tastera ne ponavlja radnju.
 

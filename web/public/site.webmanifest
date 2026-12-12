@@ -1,0 +1,10 @@
+{
+  "name": "Noro · Nadzor imanja",
+  "short_name": "Noro",
+  "lang": "sr-Latn",
+  "start_url": "/",
+  "icons": [
+    { "src": "noro-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "noro-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

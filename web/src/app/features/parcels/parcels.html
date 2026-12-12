@@ -69,30 +69,36 @@
   <ng-template #details>
     <section class="details atar-stack" aria-label="Detalji parcele" aria-live="polite">
       <dl class="atar-stack">
-        <div><dt>Praćenje</dt><dd>
-          @if (current.pausedBy) {
-            <span class="atar-badge" data-tone="warning">Pauzirano</span>
-            @if (current.pausedBy === 'plan') {
-              <span class="atar-caption">Ne staje u paket. Praćenje se nastavlja samo kad paket to dozvoli, ili kad pauziraš neku drugu parcelu.</span>
+        <div class="monitoring">
+          <dt>Praćenje</dt>
+          <dd>
+            @if (current.pausedBy) {
+              <span class="atar-badge" data-tone="warning">Pauzirano</span>
+            } @else {
+              <span class="atar-badge" data-tone="success">Aktivno</span>
             }
-          } @else {
-            <span class="atar-badge" data-tone="success">Aktivno</span>
+          </dd>
+          @if (current.pausedBy === 'plan') {
+            <dd class="atar-caption">Ne staje u paket. Ako pauziraš drugu parcelu i oslobodiš dovoljno mesta, možeš da nastaviš praćenje ove parcele.</dd>
           }
           @if (current.limited) {
-            <span class="atar-caption">Mala ili uska parcela: vide se samo promene na celoj parceli.</span>
+            <dd class="atar-caption">Mala ili uska parcela. Vide se samo promene na celoj parceli.</dd>
           }
-        </dd></div>
+        </div>
         @if (current.place) {
           <div><dt>Mesto</dt><dd>{{ current.place }}</dd></div>
         }
         <div><dt>Tip zemljišta</dt><dd>{{ current.type }}</dd></div>
         <div><dt>Površina</dt><dd>{{ current.area | hectares }}</dd></div>
       </dl>
-      <button type="button" class="atar-button" data-variant="ghost" [attr.aria-disabled]="switching()"
-        (click)="setMonitoring(current)">{{ current.pausedBy ? 'Nastavi praćenje' : 'Pauziraj praćenje' }}</button>
+      <button type="button" class="atar-button action" data-variant="ghost" [attr.aria-disabled]="switching()"
+        (click)="setMonitoring(current)">
+        <atar-icon [name]="current.pausedBy ? 'play' : 'pause'" />
+        {{ current.pausedBy ? 'Nastavi praćenje' : 'Pauziraj praćenje' }}
+      </button>
       @if (mapReady() && !draft()) {
         @if (editable()) {
-          <button type="button" class="atar-button edit" data-variant="ghost" (click)="edit()">
+          <button type="button" class="atar-button action" data-variant="ghost" (click)="edit()">
             <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>
             Uredi granicu
           </button>

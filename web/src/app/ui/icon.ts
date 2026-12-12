@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 
 const paths = {
+  pause: 'M5.5 3.5v9m5-9v9',
+  play: 'M4.5 3l8 5-8 5z',
   search: 'M11.5 6.75a4.75 4.75 0 1 1-9.5 0 4.75 4.75 0 0 1 9.5 0ZM10.25 10.25 14 14',
   checkedCircle: 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM5 8l2 2 4-4',
   warning: 'M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM8 5v3.5M8 11h.01',

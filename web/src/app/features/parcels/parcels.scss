@@ -52,8 +52,13 @@ a { text-decoration: none; }
 .details { padding: var(--atar-gap-panel) var(--atar-gap-stack); font: var(--atar-label); }
 dl { margin: 0 0 var(--atar-gap-inline); gap: var(--atar-gap-control); }
 /* Retka radnja: tiho dugme ispod svojstava, ne glavni element panela. */
-.edit { align-self: start; gap: var(--atar-gap-inline); margin-inline-start: calc(-1 * var(--atar-gap-inline)); }
+.action { align-self: start; gap: var(--atar-gap-inline); margin-inline-start: calc(-1 * var(--atar-gap-inline)); }
 dd { margin-inline-start: auto; }
+.monitoring {
+  flex-wrap: wrap;
+  row-gap: var(--atar-gap-inline);
+  .atar-caption { flex-basis: 100%; }
+}
 .notice {
   display: grid;
   grid-template-columns: auto 1fr auto;
