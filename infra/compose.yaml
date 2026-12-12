@@ -30,6 +30,11 @@ services:
       - "${S3_CONSOLE_PORT:-9001}:9001"
     volumes:
       - s3data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   titiler:
     image: ghcr.io/developmentseed/titiler:2.4.1
@@ -44,7 +49,13 @@ services:
     ports:
       - "${TITILER_PORT:-8081}:8000"
     depends_on:
-      - s3
+      s3:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8000/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   # API u razvoju: Go iz kontejnera, kod iz ../api. Pokretanje: make api
   api:
