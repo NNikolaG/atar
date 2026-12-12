@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { AuthApi } from '../../core/auth/auth-api';
 import { FieldFeedback } from '../../ui/field-feedback';
+import { Icon } from '../../ui/icon';
 import { PasswordField } from '../../ui/password-field';
 import { fieldErrors, focusFirstError } from './account-form';
 
@@ -12,21 +13,21 @@ const empty = { email: '', password: '' };
 /** Promena emaila: nova adresa važi tek kad korisnik otvori link koji stiže na nju. */
 @Component({
   selector: 'noro-email-form',
-  imports: [FormField, FormRoot, FieldFeedback, PasswordField],
+  imports: [FormField, FormRoot, FieldFeedback, Icon, PasswordField],
   template: `
     <header>
       <h2 id="email-change-title">Promena emaila</h2>
-      <p>Na novu adresu šaljemo link. Adresa se menja kad ga otvoriš.</p>
+      <p>Dok ne potvrdiš novu adresu, za prijavu koristiš trenutnu.</p>
     </header>
     <form [formRoot]="form" aria-labelledby="email-change-title">
       <div class="noro-field">
         <label for="new-email">Novi email</label>
-        <input id="new-email" class="noro-input" type="email" autocomplete="email" spellcheck="false"
+        <input id="new-email" class="noro-input" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false"
           [formField]="form.email" #address="noroField">
         <span class="noro-field-error" [id]="address.errorId">{{ address.message() }}</span>
       </div>
       <div class="noro-field">
-        <label for="email-change-password">Lozinka</label>
+        <label for="email-change-password">Trenutna lozinka</label>
         <noro-password-field>
           <input id="email-change-password" class="noro-input" type="password" autocomplete="current-password"
             [formField]="form.password" #password="noroField">
@@ -38,13 +39,27 @@ const empty = { email: '', password: '' };
           {{ form().submitting() ? 'Slanje…' : 'Promeni email' }}
         </button>
       </div>
-      <p class="hint" role="status">
-        @if (sentTo(); as address) { Poslali smo link na {{ address }}. Adresa se menja kad ga otvoriš. }
+      <p class="hint" role="status" aria-atomic="true">
+        @if (sentTo(); as address) {
+          <noro-icon name="checkedCircle" />
+          <span>Poslali smo link na <strong><bdi>{{ address }}</bdi></strong>. Adresa se menja kad ga otvoriš.</span>
+        }
       </p>
     </form>
   `,
   styleUrl: './settings.scss',
-  styles: '[role="status"]:empty { display: none; } [role="status"] { margin: 0; overflow-wrap: anywhere; }',
+  styles: `
+    [role="status"] {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--noro-gap-inline);
+      margin: 0;
+      overflow-wrap: anywhere;
+      &:empty { position: absolute; }
+    }
+    noro-icon { color: var(--noro-success); }
+    strong { color: var(--noro-text); }
+  `,
 })
 export class EmailForm {
   private readonly api = inject(AuthApi);

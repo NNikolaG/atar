@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Posle zahteva za promenu emaila u podešavanjima je istaknuta adresa na koju je poslat link za potvrdu.
+
 - Prvu parcelu možeš da uvezeš direktno sa praznog spiska. Pre čuvanja proveri granice i ime. Tu su i uputstvo kako da dobiješ datoteku i link za ponovnu potvrdu emaila.
 - Dugme „Trajno obriši nalog” ima crveni tekst i okvir. Čitač ekrana uz dugme čita posledice brisanja.
 
