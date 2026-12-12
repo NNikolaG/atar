@@ -4,10 +4,6 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ## [Neobjavljeno]
 
-### Dodato
-
-- Odgovor na upozorenje: u brzom pregledu možeš da ga označiš kao tačno, lažnu uzbunu ili svoju seču. Odgovor može da se promeni, a broj uz „Upozorenja” se odmah smanji.
-
 ### Izmenjeno
 
 - Strelicama možeš da pregledaš upozorenja jedno po jedno. Povratak sa mape prikazuje red na kome si stao. Za upozorenja pre izmene granice izostavljeni su skica i procenat promene.
@@ -41,6 +37,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 - Izabrani redovi u listama i navigaciji imaju neutralnu pozadinu, bez leve linije, zaobljenih uglova i podebljanja, pa se tekst ne pomera pri izboru.
 
 ### Dodato
+
+- Odgovor na upozorenje: u brzom pregledu možeš da ga označiš kao tačno, lažnu uzbunu ili svoju seču. Odgovor može da se promeni, a broj uz „Upozorenja” se odmah smanji.
 
 - Ekran „Nalog” (meni „Atar” ili paleta komandi): izmena imena, stanje potvrde emaila, promena lozinke uz odjavu sa ostalih uređaja i lista uređaja na kojima je nalog prijavljen (pregledač i sistem, npr. „Chrome na macOS-u”), sa odjavom pojedinačnog ili svih ostalih.
 
