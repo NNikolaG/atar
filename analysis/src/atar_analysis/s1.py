@@ -73,7 +73,10 @@ def s1_request_body(geom, res: int, start: date, end: date, orbit: str) -> dict:
     ]
     body["aggregation"]["evalscript"] = EVALSCRIPT
     body["calculations"] = {
-        "db": {"statistics": {"default": {"percentiles": {"k": list(PERCENTILES)}}}}
+        "db": {
+            "statistics": {"default": {"percentiles": {"k": list(PERCENTILES)}}},
+            "histograms": {"default": {"binWidth": 0.5, "lowEdge": -35.0, "highEdge": 5.0}},
+        }
     }
     return body
 

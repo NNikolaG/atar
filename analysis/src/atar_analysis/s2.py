@@ -39,7 +39,9 @@ UTM_34N = 32634
 CRS_URL = f"http://www.opengis.net/def/crs/EPSG/0/{UTM_34N}"
 RESOLUTIONS_M = (10, 20, 30, 60, 120)
 MAX_BBOX_PIXELS = 128 * 128
-PERCENTILES = (10, 25, 50, 75, 90)
+# p2 i p5 su dodati posle prvog preuzimanja: u kešu starijih slučajeva ih nema (NaN).
+# Niski percentili hvataju promenu na manjem delu parcele (`atar_analysis.parcels`).
+PERCENTILES = (2, 5, 10, 25, 50, 75, 90)
 BASELINE_YEARS = 2  # osnovica: isto doba godine u prethodnim godinama
 STABLE_RANGE = (date(2023, 1, 1), date(2025, 12, 31))  # mirne šume: tri godine bez promene
 
@@ -115,7 +117,11 @@ def request_body(geom: BaseGeometry, res: int, start: date, end: date) -> dict:
             "resy": res,
         },
         "calculations": {
-            "index": {"statistics": {"default": {"percentiles": {"k": list(PERCENTILES)}}}},
+            "index": {
+                "statistics": {"default": {"percentiles": {"k": list(PERCENTILES)}}},
+                # Za procenu površine promene; čuva se samo u sirovom odgovoru, ne košta.
+                "histograms": {"default": {"binWidth": 0.02, "lowEdge": -1.0, "highEdge": 1.0}},
+            },
             "scl": {"histograms": {"default": {"bins": list(range(13))}}},
         },
     }

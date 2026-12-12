@@ -22,6 +22,8 @@ class Sample:
     index: str  # "ndvi", "nbr", "vv", "vh"
     mean: float  # NaN kad nema validnih piksela
     std: float
+    p2: float  # NaN u kešu preuzetom pre nego što su dodati (vidi `s2.PERCENTILES`)
+    p5: float
     p10: float
     p25: float
     p50: float

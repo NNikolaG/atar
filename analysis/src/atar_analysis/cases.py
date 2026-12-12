@@ -55,6 +55,10 @@ class Case:
     area_ha: float | None = None
     place: str = ""
     notes: str = ""
+    # Parcela napravljena oko drugog slučaja (`atar_analysis.parcels`): id tog slučaja
+    # i udeo parcele koji zauzima njegova promena.
+    parent: str = ""
+    change_fraction: float | None = None
 
     @property
     def ready(self) -> bool:
@@ -83,6 +87,8 @@ def case_from_feature(feature: dict) -> Case:
         area_ha=p.get("area_ha"),
         place=p.get("place", ""),
         notes=p.get("notes", ""),
+        parent=p.get("parent", ""),
+        change_fraction=p.get("change_fraction"),
     )
 
 
