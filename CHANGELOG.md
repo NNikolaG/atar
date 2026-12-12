@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Paleta komandi osvežava parcele i upozorenja uz očuvan kadar mape, datum i otvoren pregled. Pri grešci ostaju vidljivi poslednji podaci i radnja za novi pokušaj.
+
 - U spisku parcela strelice pomeraju fokus, a meni uz red otvara detalje ili upozorenja za tu parcelu. Širina oba panela uz mapu podešava se mišem, dodirom ili tastaturom i pamti u pregledaču.
 
 - Bočna navigacija vraća na tri nedavno gledane parcele i njihove datume. Strelica uz upozorenje prikazuje skicu promene i udeo zahvaćene površine. Pri povratku sa mape ostaju otvoren pregled i fokus na redu.

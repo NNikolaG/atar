@@ -40,7 +40,7 @@
     </div>
   </div>
   <nav aria-label="Glavna navigacija">
-    @for (link of links; track link.value) {
+    @for (link of links(); track link.value) {
       <a class="atar-list-item" [routerLink]="workspace.destination(link.value)" routerLinkActive="active"
         ariaCurrentWhenActive="page" (click)="drawer.close()">
         <svg viewBox="0 0 16 16" class="atar-icon" aria-hidden="true"><path [attr.d]="link.path"/></svg>
@@ -48,10 +48,10 @@
       </a>
     }
   </nav>
-  @if (workspace.recent().length) {
+  @if (recent().length) {
     <nav aria-label="Nedavne parcele">
       <div class="recent-heading atar-caption">Nedavne parcele</div>
-      @for (item of workspace.recent(); track item.id) {
+      @for (item of recent(); track item.id) {
         <a class="atar-list-item" routerLink="/app/parcels" [queryParams]="{id: item.id, day: item.day}"
           (click)="drawer.close()">
           <svg class="atar-icon" viewBox="0 0 100 100" aria-hidden="true">

@@ -10,7 +10,7 @@ import { isModifierShortcut, modifierLabel } from '../../ui/shortcut';
 import { Tooltip } from '../../ui/tooltip/tooltip';
 import { Auth } from '../auth/auth';
 import { AuthApi } from '../auth/auth-api';
-import { alerts, parcels } from '../preview-data';
+import { ParcelsStore } from '../parcels/parcels-store';
 import { Theme } from '../theme';
 import { Workspace } from './workspace';
 import { PageToolbar } from './page-toolbar';
@@ -22,7 +22,7 @@ const logoutIcon = 'M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6';
 
 @Component({
   selector: 'atar-shell',
-  providers: [Workspace],
+  providers: [Workspace, ParcelsStore],
   imports: [
     Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
     Menu, MenuItem, MenuTrigger, CommandPalette, Tooltip,
@@ -49,22 +49,24 @@ export class Shell {
   protected readonly logoutIcon = logoutIcon;
   protected readonly accountIcon = accountIcon;
   protected readonly collapsed = signal(true);
+  private readonly store = inject(ParcelsStore);
+  protected readonly recent = computed(() => this.workspace.recent().flatMap(({ id, day }) => {
+    const parcel = this.store.find(id);
+    return parcel ? [{ id, day, name: parcel.name, outline: parcel.outline }] : [];
+  }));
   /** Broj stoji samo tamo gde nešto čeka korisnika (upozorenja), kao inbox; ukupan broj parcela je šum. */
-  protected readonly links = [
+  protected readonly links = computed(() => [
     { value: '/app/parcels', label: 'Parcele', count: null, path: 'M2 4 7 2l7 3-2 8-7 1-3-4Z M2 10l6-3-1-5m1 5 4 6' },
-    { value: '/app/alerts', label: 'Upozorenja', count: alerts.length, path: 'M3 7a5 5 0 0 1 10 0v2l1 3H2l1-3Zm4 7h2' },
-  ];
-  private readonly destinations: readonly Command[] = [
-    ...this.links.map(({ value, label, path }) => ({ value, label, icon: path, group: 'Navigacija' })),
-    { value: '/', label: 'Dizajn sistem', icon: catalogIcon, group: 'Navigacija' },
-    ...parcels.map(parcel => ({
-      value: '/app/parcels?id=' + parcel.id, label: parcel.name,
-      detail: parcel.type + ' · ' + parcel.place, icon: this.links[0].path, group: 'Parcele',
-    })),
-  ];
-  /** Tema se ne bira stalno, pa nema mesto u zaglavlju: dostupna je iz menija radnog prostora i iz komandi. */
+    { value: '/app/alerts', label: 'Upozorenja', count: this.store.alerts.items().length, path: 'M3 7a5 5 0 0 1 10 0v2l1 3H2l1-3Zm4 7h2' },
+  ]);
   protected readonly commands = computed<readonly Command[]>(() => [
-    ...this.destinations,
+    ...this.links().map(({ value, label, path }) => ({ value, label, icon: path, group: 'Navigacija' })),
+    { value: '/', label: 'Dizajn sistem', icon: catalogIcon, group: 'Navigacija' },
+    ...this.store.all().map(parcel => ({
+      value: '/app/parcels?id=' + parcel.id, label: parcel.name,
+      detail: parcel.type + ' · ' + parcel.place, icon: this.links()[0].path, group: 'Parcele',
+    })),
+    { value: 'refresh', label: 'Osveži parcele i upozorenja', group: 'Radni prostor' },
     ...this.theme.options
       .filter(option => option.value !== this.theme.value())
       .map(option => ({ value: option.value, label: 'Tema: ' + option.label, icon: themeIcon, group: 'Podešavanja' })),
@@ -74,7 +76,9 @@ export class Shell {
 
   protected choose(value: string | undefined) {
     if (!value) return;
-    if (value === 'logout') {
+    if (value === 'refresh') {
+      this.store.reload();
+    } else if (value === 'logout') {
       void this.auth.logout().catch(() => undefined);
     } else if (value.startsWith('/')) {
       this.drawer().nativeElement.close();

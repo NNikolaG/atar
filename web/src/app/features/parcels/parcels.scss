@@ -1,6 +1,6 @@
 :host {
   display: grid;
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
   block-size: 100%;
   min-block-size: var(--atar-map-min-height);
@@ -30,7 +30,9 @@ h1 {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.content { display: flex; min-block-size: 0; }
+atar-collection-status { grid-row: 1; }
+.atar-empty { grid-row: 2; align-self: center; }
+.content { grid-row: 2; display: flex; min-block-size: 0; }
 .stage {
   flex: 1;
   min-inline-size: 0;

@@ -9,14 +9,14 @@ import { ParcelList } from './parcel-list';
 import { PanelResizer } from '../../ui/panel-resizer';
 import { panelDefault, panelMaximum, panelMinimum, panelWidth } from './panel-width';
 import { Icon } from '../../ui/icon';
-import { alerts } from '../../core/preview-data';
+import { ParcelsStore } from '../../core/parcels/parcels-store';
+import { CollectionStatus } from '../../ui/collection-status';
 import { Workspace } from '../../core/shell/workspace';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
 import { HectaresPipe } from '../../ui/hectares';
 import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryDraft } from './boundary';
 import { BoundaryEditor } from './boundary-editor';
-import { ParcelPreview } from './parcel-preview';
 import { ParcelTimeline } from './parcel-timeline';
 
 type Panel = 'list' | 'details';
@@ -24,7 +24,7 @@ type Panel = 'list' | 'details';
 @Component({
   selector: 'atar-parcels',
   imports: [
-    ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
+    CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
     ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent,
   ],
   templateUrl: './parcels.html',
@@ -35,12 +35,15 @@ export class Parcels {
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
   private readonly closeSheet = viewChild.required<ElementRef<HTMLButtonElement>>('closeSheet');
-  protected readonly parcels = inject(ParcelPreview).parcels;
+  protected readonly store = inject(ParcelsStore);
+  protected readonly parcels = this.store.all;
+  protected readonly data = this.store.parcels;
+  protected readonly alerts = this.store.alerts;
   protected readonly mapReady = signal(false);
-  protected readonly draft = linkedSignal<string, BoundaryDraft | null>({
-    source: () => this.selected().id, computation: () => null,
+  protected readonly draft = linkedSignal<string | undefined, BoundaryDraft | null>({
+    source: computed(() => this.selected()?.id), computation: () => null,
   });
-  protected readonly edited = computed(() => this.selected().boundary !== this.alert()?.parcel.boundary);
+  protected readonly edited = computed(() => this.store.edited(this.selected()?.id ?? ''));
   protected readonly compact = signal(false);
   protected readonly initial = panelDefault;
   protected readonly minimum = panelMinimum;
@@ -57,14 +60,21 @@ export class Parcels {
     return index < 0 ? this.days.length - 1 : index;
   });
   protected readonly day = computed(() => this.days[this.index()]);
-  protected readonly visibleAlerts = computed(() => alerts.filter(a => a.day <= this.day()));
+  protected readonly visibleAlerts = computed(() => this.alerts.items().filter(a => a.day <= this.day()));
   protected readonly changeIds = computed(() => this.visibleAlerts().map(a => a.parcel.id));
   protected readonly query = this.workspace.search;
-  protected readonly selected = computed(() => this.parcels().find(p => p.id === this.params()?.get('id')) ?? this.parcels()[0]);
-  protected readonly alert = computed(() => this.visibleAlerts().find(a => a.parcel.id === this.selected().id));
+  protected readonly selected = computed(() => this.store.find(this.params()?.get('id')) ?? this.parcels().at(0));
+  protected readonly alert = computed(() => this.visibleAlerts().find(a => a.parcel.id === this.selected()?.id));
 
   constructor() {
-    effect(() => this.workspace.remember(this.selected(), this.day()));
+    effect(() => {
+      const current = this.selected();
+      if (current) this.workspace.remember(current, this.day());
+      else {
+        this.mapReady.set(false);
+        this.panel.set(null);
+      }
+    });
     const host = inject(ElementRef<HTMLElement>).nativeElement;
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
@@ -74,7 +84,7 @@ export class Parcels {
         const compact = width < 62;
         // Mapi ostaje najmanje 26 rem i kada su oba panela otvorena.
         this.limit.set(Math.max(panelDefault, Math.min(panelMaximum, Math.floor((width - 26) / 2))));
-        if (!compact && this.compact()) this.sheet().nativeElement.close();
+        if (!compact && this.compact() && this.panel()) this.sheet().nativeElement.close();
         this.compact.set(compact);
       });
       observer.observe(host);
@@ -87,7 +97,7 @@ export class Parcels {
       await this.router.navigate(['/app/alerts'], { queryParams: { parcel: id } });
       return;
     }
-    if (this.selected().id !== id) {
+    if (this.selected()?.id !== id) {
       await this.router.navigate([], { queryParams: { id }, queryParamsHandling: 'merge' });
     }
     if (this.compact()) {
@@ -110,7 +120,8 @@ export class Parcels {
 
   protected edit() {
     if (this.sheet().nativeElement.open) this.sheet().nativeElement.close();
-    this.draft.set(new BoundaryDraft(this.selected().boundary));
+    const current = this.selected();
+    if (current) this.draft.set(new BoundaryDraft(current.boundary));
   }
 
   protected chooseVertex(index: number) {
@@ -120,8 +131,8 @@ export class Parcels {
   protected confirm() {
     const result = this.draft()?.result();
     if (!result) return;
-    const id = this.selected().id;
-    this.parcels.update(items => items.map(item => item.id === id ? { ...item, ...result, change: undefined } : item));
+    const id = this.selected()?.id;
+    if (id) this.store.editBoundary(id, result);
     this.draft.set(null);
   }
 

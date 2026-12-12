@@ -1,7 +1,7 @@
 import type { Point } from '../../ui/parcel-map/map-data';
 
 /**
- * Parcela kako je vide ekrani. Oblik iz API-ja (kad ugovor dobije /parcels) prevodi ParcelsApi,
+ * Parcela kako je vide ekrani. Oblik iz API-ja prevodi ParcelsApi,
  * pa promena ugovora ne dira komponente.
  */
 export interface Parcel {

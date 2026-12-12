@@ -9,11 +9,7 @@ export interface AlertFilter {
   readonly parcel?: string | null;
 }
 
-/**
- * Izvor parcela i upozorenja. Ugovor još nema /parcels ni /alerts, pa vraća probne podatke
- * (core/preview-data.ts). Kad ugovor stigne, ovde dolazi HttpClient i prevod u Parcel/ParcelAlert;
- * ekrani i ParcelsStore ostaju isti.
- */
+/** Privremeni izvor do povezivanja HTTP odgovora sa modelima ekrana. */
 @Service()
 export class ParcelsApi {
   list(): Observable<readonly Parcel[]> {

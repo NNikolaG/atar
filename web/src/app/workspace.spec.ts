@@ -4,13 +4,19 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { of, Subject, throwError } from 'rxjs';
+
+import type { Parcel, ParcelAlert } from './core/parcels/parcel';
+import { ParcelsApi } from './core/parcels/parcels-api';
+import { alerts, parcels } from './core/preview-data';
+import { ParcelsStore } from './core/parcels/parcels-store';
 import { Workspace } from './core/shell/workspace';
 import { PageToolbar } from './core/shell/page-toolbar';
 import { Alerts } from './features/alerts/alerts';
 import { Parcels } from './features/parcels/parcels';
 
 @Component({
-  providers: [Workspace],
+  providers: [Workspace, ParcelsStore],
   imports: [NgTemplateOutlet, RouterOutlet],
   template: '<ng-container [ngTemplateOutlet]="toolbar.template()" /><router-outlet />',
 })
@@ -31,6 +37,74 @@ describe('Workspace navigation', () => {
         { path: 'parcels', component: Parcels },
       ] }])],
     });
+  });
+
+  it('waits for parcels, retries a failed load and handles an empty result', async () => {
+    const request = new Subject<readonly Parcel[]>();
+    const list = vi.spyOn(TestBed.inject(ParcelsApi), 'list')
+      .mockReturnValueOnce(request).mockReturnValueOnce(of([]));
+    const harness = await RouterTestingHarness.create('/app/parcels');
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('.atar-skeleton')).toBeTruthy();
+    expect(root.querySelector('atar-parcel-map')).toBeNull();
+    request.error(new Error('offline'));
+    await harness.fixture.whenStable();
+    expect(root.querySelector('[role=alert]')?.textContent).toContain('Parcele nisu učitane');
+    root.querySelector<HTMLButtonElement>('atar-collection-status button')!.click();
+    await harness.fixture.whenStable();
+    expect(list).toHaveBeenCalledTimes(2);
+    expect(root.textContent).toContain('Još nema parcela');
+    expect(root.querySelector('atar-parcel-map')).toBeNull();
+  });
+
+  it('keeps the same map, local edits and date after a failed refresh and recovery', async () => {
+    const list = vi.spyOn(TestBed.inject(ParcelsApi), 'list');
+    const harness = await RouterTestingHarness.create('/app/parcels?id=forest&day=15');
+    const root = harness.routeNativeElement!;
+    const map = root.querySelector('atar-parcel-map');
+    const store = harness.routeDebugElement!.injector.get(ParcelsStore);
+    store.editBoundary('forest', { ...parcels[1], area: 10 });
+    list.mockReturnValueOnce(throwError(() => new Error('offline')));
+    store.reload();
+    await harness.fixture.whenStable();
+    expect(root.querySelector('[role=alert]')?.textContent).toContain('prethodne parcele');
+    expect(root.querySelector('atar-parcel-map')).toBe(map);
+    store.reload();
+    await harness.fixture.whenStable();
+    expect(root.querySelector('[role=alert]')).toBeNull();
+    expect(root.querySelector('atar-parcel-map')).toBe(map);
+    expect(root.querySelector('output')?.textContent).toContain('15. oktobar');
+    expect(store.find('forest')?.area).toBe(10);
+  });
+
+  it('distinguishes pending alerts from empty results and preserves the preview across retries', async () => {
+    const request = new Subject<readonly ParcelAlert[]>();
+    const load = vi.spyOn(TestBed.inject(ParcelsApi), 'alerts').mockReturnValueOnce(request);
+    const harness = await RouterTestingHarness.create('/app/parcels?id=meadow');
+    const root = harness.routeNativeElement!;
+    expect(root.textContent).toContain('Učitavanje upozorenja');
+    expect(root.textContent).not.toContain('Nema zabeleženih');
+    await harness.navigateByUrl('/app/alerts?parcel=meadow');
+    expect(load).toHaveBeenCalledTimes(1);
+    request.next(alerts.map(item => ({ ...item, parcel: { ...item.parcel } })));
+    request.complete();
+    await harness.fixture.whenStable();
+    expect(root.querySelectorAll('atar-alerts li')).toHaveLength(1);
+    root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
+    harness.detectChanges();
+    const preview = root.querySelector('atar-alert-preview');
+    expect(preview).toBeTruthy();
+    const store = harness.routeDebugElement!.injector.get(ParcelsStore);
+    load.mockReturnValueOnce(throwError(() => new Error('offline')));
+    store.alerts.reload();
+    await harness.fixture.whenStable();
+    expect(root.querySelector('atar-alert-preview')).toBe(preview);
+    expect(root.querySelector('[role=alert]')?.textContent).toContain('prethodna upozorenja');
+    root.querySelector<HTMLButtonElement>('atar-collection-status button')!.click();
+    await harness.fixture.whenStable();
+    expect(root.querySelector('atar-alert-preview')).toBe(preview);
+    await harness.navigateByUrl('/app/alerts?parcel=field');
+    expect(root.textContent).toContain('Nema upozorenja za izabranu parcelu');
   });
 
   it('moves focus within filtered results without changing the selected parcel', async () => {

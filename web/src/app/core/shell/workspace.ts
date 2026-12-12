@@ -4,8 +4,6 @@ import { NavigationEnd, Router } from '@angular/router';
 
 interface RecentParcel {
   id: string;
-  name: string;
-  outline: string;
   day: number;
 }
 
@@ -24,9 +22,9 @@ export class Workspace {
   readonly preview = signal<string | null>(null);
   readonly recent = signal<readonly RecentParcel[]>([]);
 
-  remember({ id, name, outline }: Omit<RecentParcel, 'day'>, day: number) {
+  remember({ id }: Omit<RecentParcel, 'day'>, day: number) {
     this.recent.update(items => [
-      { id, name, outline, day }, ...items.filter(item => item.id !== id).slice(0, 2),
+      { id, day }, ...items.filter(item => item.id !== id).slice(0, 2),
     ]);
   }
 

@@ -45,6 +45,7 @@ export class ParcelMap {
 
   constructor() {
     afterNextRender(() => void this.initialize());
+    const selectedId = computed(() => this.selected().id);
     effect(() => {
       const map = this.map;
       if (!this.ready() || !map) return;
@@ -53,6 +54,10 @@ export class ParcelMap {
       void map.getSource<GeoJSONSource>('points')?.setData(mapPoints(this.parcels()));
       map.setFilter('active', ['all', ['==', 'kind', 'parcel'], ['==', 'id', selected.id]]);
       void map.getSource<GeoJSONSource>('grid')?.setData(grid(selected.center));
+    });
+    effect(() => {
+      if (!this.ready()) return;
+      selectedId();
       // fitBounds sinhrono emituje move. Oznake mesta ne smeju ponovo da centriraju mapu.
       untracked(() => this.fit(false));
     });

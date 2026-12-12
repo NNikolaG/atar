@@ -228,6 +228,12 @@ Bočni panel koristi `dialog.atar-dialog.atar-drawer`, naslov povezan pomoću `a
 - `.atar-alert` ostaje uz sadržaj. Vrednosti `data-tone` su `info`, `success`, `warning` i `error`. Naslov prenosi stanje bez oslanjanja na boju. Za prazan rezultat `.atar-empty` navodi razlog i dostupnu akciju.
 - `.atar-spinner` je dekorativan uz tekst radnje. Svaki taster prečice koristi poseban `kbd.atar-kbd`. Linijske ikonice koriste `svg.atar-icon`, koordinatni sistem 16 × 16 i debljinu poteza `--atar-icon-stroke`.
 
+## Učitavanje podataka u radnom prostoru
+
+Pri prvom učitavanju `atar-collection-status` prikazuje tekst sa `role="status"` i statične redove `.atar-skeleton`. U detaljima parcele staje u jedan red sa indikatorom rada. Prazno stanje se prikazuje tek nakon uspešnog odgovora. Ako filter ne daje rezultate, korisniku ponudi da ga ukloni.
+
+Tokom osvežavanja ostaju vidljivi poslednji podaci. Greška se najavljuje uz pogođeni sadržaj i nudi „Pokušaj ponovo“. Radnja ponavlja samo taj zahtev. Komanda „Osveži parcele i upozorenja“ u paleti osvežava oba spiska i čuva kadar mape dok je izabrana ista parcela.
+
 ## Provera stanja
 
 Na `/components/states` proveriti sve tri varijante dugmeta, polja za unos, grešku, nedostupnost, režim čitanja i izbor stavke. U svetloj i tamnoj temi proveriti prelazak pokazivačem, pritisak i fokus tastaturom. Složene kontrole proveriti na sopstvenim stranicama, uključujući otvaranje, zatvaranje, granice vrednosti i povratak fokusa.

@@ -1,8 +1,7 @@
 import type { Point } from '../ui/parcel-map/map-data';
 import type { Parcel, ParcelAlert } from './parcels/parcel';
 
-// Probne parcele i upozorenja dok ugovor nema /parcels i /alerts. Kad ekrani pređu na
-// ParcelsStore i ParcelsApi, čita ih samo ParcelsApi.
+// Probni podaci za ParcelsApi.
 
 function parcel(id: string, name: string, type: string, area: number, place: string,
                 center: Point, vertices: Point[], change?: Point[]): Parcel {
