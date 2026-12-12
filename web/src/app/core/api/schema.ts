@@ -83,7 +83,7 @@ export interface paths {
         /**
          * Novi par tokena za postojeću sesiju
          * @description Veb: telo je `{"client": {"type": "web"}}`, a token za osvežavanje šalje pregledač u kolačiću
-         *     (uz `X-Atar-Client: web`). Mobilne aplikacije šalju `refresh_token` u telu.
+         *     (uz `X-Noro-Client: web`). Mobilne aplikacije šalju `refresh_token` u telu.
          *
          *     Stari token za osvežavanje posle ovoga više ne važi. Pozovi ovo samo jednom kad više
          *     zahteva istovremeno dobije 401 (vidi opis na vrhu).
@@ -193,7 +193,14 @@ export interface paths {
         get: operations["getMe"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Brisanje naloga
+         * @description Trajno briše nalog sa svim parcelama, upozorenjima, sesijama i pretplatama, odmah i bez
+         *     mogućnosti povratka. Traži trenutnu lozinku; pogrešna lozinka je greška validacije na
+         *     `password`. Svi uređaji su odmah odjavljeni, a veb dobija obrisane kolačiće. Na adresu
+         *     naloga stiže potvrda da je nalog obrisan. Ista adresa posle može da otvori nov nalog.
+         */
+        delete: operations["deleteMe"];
         options?: never;
         head?: never;
         /**
@@ -868,7 +875,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description Veb zahtev sa kolačićem bez `X-Atar-Client: web` */
+        /** @description Veb zahtev sa kolačićem bez `X-Noro-Client: web` */
         CsrfHeaderMissing: {
             headers: {
                 [name: string]: unknown;
@@ -877,7 +884,7 @@ export interface components {
                 /**
                  * @example {
                  *       "type": "/problems/csrf-header-missing",
-                 *       "title": "Nedostaje zaglavlje X-Atar-Client",
+                 *       "title": "Nedostaje zaglavlje X-Noro-Client",
                  *       "status": 403
                  *     }
                  */
@@ -900,7 +907,7 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description Paket ne dozvoljava još parcela ili površine (ili veb zahtev bez `X-Atar-Client`) */
+        /** @description Paket ne dozvoljava još parcela ili površine (ili veb zahtev bez `X-Noro-Client`) */
         PlanLimitExceeded: {
             headers: {
                 [name: string]: unknown;
@@ -957,11 +964,11 @@ export interface components {
     requestBodies: never;
     headers: {
         /**
-         * @description Samo za `client.type = web`: `__Host-atar_access` (15 minuta) i `__Host-atar_refresh`
+         * @description Samo za `client.type = web`: `__Host-noro_access` (15 minuta) i `__Host-noro_refresh`
          *     (do isteka sesije), oba `Path=/; Secure; HttpOnly; SameSite=Strict`.
          */
         SetAuthCookies: string;
-        /** @description Samo za veb: brisanje `__Host-atar_access` i `__Host-atar_refresh`. */
+        /** @description Samo za veb: brisanje `__Host-noro_access` i `__Host-noro_refresh`. */
         ClearCookies: string;
         /** @description Posle koliko sekundi sme novi pokušaj */
         RetryAfter: number;
@@ -1039,7 +1046,7 @@ export interface operations {
             query?: never;
             header?: {
                 /** @description Obavezno za veb (`web`), kad se token šalje kolačićem */
-                "X-Atar-Client"?: components["parameters"]["ClientHeader"];
+                "X-Noro-Client"?: components["parameters"]["ClientHeader"];
             };
             path?: never;
             cookie?: never;
@@ -1155,7 +1162,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "token": "atar_pr_q8Zt0nV3yH6bKc1sW4fR9mXe2LpJ7aUd5gTo0iNw3Ek",
+                 *       "token": "noro_pr_q8Zt0nV3yH6bKc1sW4fR9mXe2LpJ7aUd5gTo0iNw3Ek",
                  *       "password": "nova šuma kod potoka"
                  *     }
                  */
@@ -1189,7 +1196,7 @@ export interface operations {
             content: {
                 /**
                  * @example {
-                 *       "token": "atar_ev_Hn4cX1rT8wQ2zL6pM0vB9sK3dF7gJ5yA1eU2oI8uR4t"
+                 *       "token": "noro_ev_Hn4cX1rT8wQ2zL6pM0vB9sK3dF7gJ5yA1eU2oI8uR4t"
                  *     }
                  */
                 "application/json": {
@@ -1230,6 +1237,40 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["CsrfHeaderMissing"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    deleteMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "password": "šuma kod potoka"
+                 *     }
+                 */
+                "application/json": {
+                    password: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Nalog obrisan */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["TooManyRequests"];
             default: components["responses"]["Problem"];
         };
     };

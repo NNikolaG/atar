@@ -37,7 +37,7 @@ export interface Registration extends Credentials {
 const client = { type: 'web' } as const;
 
 /**
- * Rute prijave i naloga. Zaglavlje X-Atar-Client i osvežavanje sesije dodaje apiInterceptor,
+ * Rute prijave i naloga. Zaglavlje X-Noro-Client i osvežavanje sesije dodaje apiInterceptor,
  * a greške i poruke uspeha prikazuje problemInterceptor.
  */
 @Service()

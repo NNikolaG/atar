@@ -42,7 +42,7 @@ describe('apiInterceptor', () => {
 
     for (const url of ['/api/v1/parcels', '/api/v1/alerts']) {
       const request = backend.expectOne(url);
-      expect(request.request.headers.get('X-Atar-Client')).toBe('web');
+      expect(request.request.headers.get('X-Noro-Client')).toBe('web');
       request.flush(unauthenticated, { status: 401, statusText: 'Unauthorized' });
     }
     await settle();
