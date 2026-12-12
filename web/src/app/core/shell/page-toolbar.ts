@@ -10,7 +10,7 @@ export class PageToolbar {
  * Sadržaj ovog šablona se prikazuje u zaglavlju aplikacije, pored dugmeta za navigaciju,
  * pa stranica nema svoj drugi red sa alatima (kao kod Linear-a i Notion-a).
  */
-@Directive({ selector: 'ng-template[atarPageToolbar]' })
+@Directive({ selector: 'ng-template[noroPageToolbar]' })
 export class PageToolbarContent {
   constructor() {
     const toolbar = inject(PageToolbar);

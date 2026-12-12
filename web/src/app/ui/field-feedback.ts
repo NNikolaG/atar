@@ -8,13 +8,13 @@ let nextId = 0;
  * pokuša slanje, postavlja `aria-invalid` i vezuje poruku (i uputstvo) preko `aria-describedby`.
  *
  * ```html
- * <input class="atar-input" [formField]="form.email" #email="atarField">
- * <span class="atar-field-error" [id]="email.errorId">{{ email.message() }}</span>
+ * <input class="noro-input" [formField]="form.email" #email="noroField">
+ * <span class="noro-field-error" [id]="email.errorId">{{ email.message() }}</span>
  * ```
  */
 @Directive({
   selector: 'input[formField], textarea[formField], select[formField]',
-  exportAs: 'atarField',
+  exportAs: 'noroField',
   host: {
     '[attr.aria-invalid]': 'shown()',
     '[attr.aria-describedby]': 'describedBy()',
@@ -22,9 +22,9 @@ let nextId = 0;
 })
 export class FieldFeedback {
   private readonly field = inject(FormField);
-  readonly errorId = `atar-field-error-${nextId++}`;
+  readonly errorId = `noro-field-error-${nextId++}`;
   /** Id stalnog uputstva uz polje (npr. pravila za lozinku). */
-  readonly hint = input<string | null>(null, { alias: 'atarFieldHint' });
+  readonly hint = input<string | null>(null, { alias: 'noroFieldHint' });
 
   protected readonly shown = computed(() => {
     const state = this.field.state();

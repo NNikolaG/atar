@@ -24,7 +24,7 @@ const sampleChanges = [
 ] as const;
 
 @Component({
-  selector: 'atar-change-filter',
+  selector: 'noro-change-filter',
   imports: [DataTable, DateRange, FormField, MultiSelect, Select],
   templateUrl: './change-filter.html',
   styleUrl: './change-filter.scss',

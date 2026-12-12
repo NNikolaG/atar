@@ -8,7 +8,7 @@ import { bounds, grid, mapData, mapPoints, type MapParcel, type Point } from './
 import { mapStyle } from './map-style';
 
 @Component({
-  selector: 'atar-parcel-map',
+  selector: 'noro-parcel-map',
   imports: [Tooltip],
   templateUrl: './parcel-map.html',
   styleUrl: './parcel-map.scss',
@@ -182,7 +182,7 @@ export class ParcelMap {
       ['active', 'line-color', 'action'], ['change', 'fill-color', 'warning'],
       ['pins', 'circle-color', 'action'], ['pins', 'circle-stroke-color', 'surface'],
     ] as const) {
-      container.style.color = 'var(--atar-' + token + ')';
+      container.style.color = 'var(--noro-' + token + ')';
       map.setPaintProperty(layer, property, getComputedStyle(container).color);
     }
     container.style.removeProperty('color');

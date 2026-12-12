@@ -1,30 +1,30 @@
 :host > button, .search, [ngOption] {
   display: flex;
   align-items: center;
-  gap: var(--atar-gap-inline);
+  gap: var(--noro-gap-inline);
 }
 
 
 dialog {
-  --atar-dialog-width: var(--atar-command-width);
+  --noro-dialog-width: var(--noro-command-width);
   padding: 0;
-  margin-block-start: min(16dvh, var(--atar-command-width));
+  margin-block-start: min(16dvh, var(--noro-command-width));
   max-block-size: 80dvh;
-  box-shadow: var(--atar-popup-shadow);
-  border-color: var(--atar-divider);
+  box-shadow: var(--noro-popup-shadow);
+  border-color: var(--noro-divider);
   overscroll-behavior: contain;
   @media (prefers-reduced-motion: no-preference) {
     &[open] {
-      transition: opacity var(--atar-motion-feedback), transform var(--atar-motion-feedback);
-      @starting-style { opacity: 0; transform: translateY(calc(-1 * var(--atar-gap-tight))); }
+      transition: opacity var(--noro-motion-feedback), transform var(--noro-motion-feedback);
+      @starting-style { opacity: 0; transform: translateY(calc(-1 * var(--noro-gap-tight))); }
     }
   }
 }
 
 .search {
-  border-block-end: 1px solid var(--atar-hairline);
-  > atar-icon { margin-inline-start: var(--atar-gap-inline); color: var(--atar-metadata); }
-  padding: var(--atar-gap-inline);
+  border-block-end: 1px solid var(--noro-hairline);
+  > noro-icon { margin-inline-start: var(--noro-gap-inline); color: var(--noro-metadata); }
+  padding: var(--noro-gap-inline);
 }
 
 input {
@@ -33,43 +33,43 @@ input {
   border: 0;
   background: transparent;
   color: inherit;
-  font: var(--atar-body);
-  padding: var(--atar-gap-tight) 0;
-  border-radius: var(--atar-control-radius);
-  &::placeholder { color: var(--atar-text-muted); }
+  font: var(--noro-body);
+  padding: var(--noro-gap-tight) 0;
+  border-radius: var(--noro-control-radius);
+  &::placeholder { color: var(--noro-text-muted); }
   /* Jedino polje u modalnom dijalogu: fokus pokazuju kursor i aktivna stavka, kao u paleti komandi. */
   &:focus-visible { outline: none; }
 }
 
-.search button { padding-inline: var(--atar-gap-tight); }
+.search button { padding-inline: var(--noro-gap-tight); }
 :host > button kbd { background: transparent; box-shadow: none; }
 
 [ngListbox]:not(:empty) {
-  padding: var(--atar-gap-tight);
+  padding: var(--noro-gap-tight);
   max-block-size: 55dvh;
   overflow: auto;
   overscroll-behavior: contain;
-  scroll-padding: var(--atar-gap-tight);
+  scroll-padding: var(--noro-gap-tight);
 }
 
 .group {
-  padding: var(--atar-gap-inline) var(--atar-gap-control) var(--atar-gap-tight);
-  color: var(--atar-text-muted);
-  font: var(--atar-caption);
-  [role='group']:first-child > & { padding-block-start: var(--atar-gap-tight); }
+  padding: var(--noro-gap-inline) var(--noro-gap-control) var(--noro-gap-tight);
+  color: var(--noro-text-muted);
+  font: var(--noro-caption);
+  [role='group']:first-child > & { padding-block-start: var(--noro-gap-tight); }
 }
 
 [ngOption] {
-  padding: var(--atar-gap-tight) var(--atar-gap-control);
-  min-block-size: var(--atar-control-height);
-  font: var(--atar-label);
-  border-radius: var(--atar-control-radius);
+  padding: var(--noro-gap-tight) var(--noro-gap-control);
+  min-block-size: var(--noro-control-height);
+  font: var(--noro-label);
+  border-radius: var(--noro-control-radius);
   cursor: pointer;
-  &:not(:has(svg)) { padding-inline-start: calc(var(--atar-gap-control) + var(--atar-icon-size) + var(--atar-gap-inline)); }
+  &:not(:has(svg)) { padding-inline-start: calc(var(--noro-gap-control) + var(--noro-icon-size) + var(--noro-gap-inline)); }
 
-  svg, small { color: var(--atar-metadata); }
+  svg, small { color: var(--noro-metadata); }
   small {
-    font: var(--atar-caption);
+    font: var(--noro-caption);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -87,24 +87,24 @@ input {
   kbd { visibility: hidden; background: transparent; border: 0; box-shadow: none; }
   @media (pointer: coarse) { kbd { display: none; } }
   &[data-active='true'] {
-    background: var(--atar-row-selected);
+    background: var(--noro-row-selected);
     kbd { visibility: visible; }
   }
   @media (hover: hover) and (pointer: fine) {
-    &:hover { background: var(--atar-hover); }
+    &:hover { background: var(--noro-hover); }
   }
 }
 
 p {
   margin: 0;
-  color: var(--atar-text-muted);
-  font: var(--atar-label);
-  &:not(:empty) { padding: var(--atar-gap-stack); }
+  color: var(--noro-text-muted);
+  font: var(--noro-label);
+  &:not(:empty) { padding: var(--noro-gap-stack); }
 }
 
 @media (max-width: 35rem) {
   :host > button {
-    inline-size: var(--atar-control-height);
+    inline-size: var(--noro-control-height);
     padding: 0;
     justify-content: center;
 

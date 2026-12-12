@@ -8,7 +8,7 @@ import { Icon } from '../../ui/icon';
 import { searchMatcher } from '../../ui/normalize-search';
 
 @Component({
-  selector: 'atar-parcel-list',
+  selector: 'noro-parcel-list',
   imports: [ActionMenu, HectaresPipe, Icon, RouterLink],
   templateUrl: './parcel-list.html',
   styleUrl: './parcel-list.scss',

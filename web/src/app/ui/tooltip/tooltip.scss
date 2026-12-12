@@ -1,18 +1,18 @@
 [role='tooltip'] {
-  margin-block: var(--atar-gap-tight);
-  padding: var(--atar-gap-tight) var(--atar-gap-inline);
-  max-inline-size: calc(100vw - 2 * var(--atar-gap-stack));
+  margin-block: var(--noro-gap-tight);
+  padding: var(--noro-gap-tight) var(--noro-gap-inline);
+  max-inline-size: calc(100vw - 2 * var(--noro-gap-stack));
   overflow-wrap: anywhere;
-  border-radius: var(--atar-control-radius);
-  background: var(--atar-tooltip-surface);
-  color: var(--atar-tooltip-text);
-  box-shadow: var(--atar-popup-shadow);
-  font: var(--atar-label);
+  border-radius: var(--noro-control-radius);
+  background: var(--noro-tooltip-surface);
+  color: var(--noro-tooltip-text);
+  box-shadow: var(--noro-popup-shadow);
+  font: var(--noro-label);
 }
 
 [role='tooltip'] kbd {
-  margin-inline-start: var(--atar-gap-inline);
-  color: color-mix(in srgb, var(--atar-tooltip-text) 64%, transparent);
+  margin-inline-start: var(--noro-gap-inline);
+  color: color-mix(in srgb, var(--noro-tooltip-text) 64%, transparent);
   font: inherit;
   font-variant-numeric: tabular-nums;
 }

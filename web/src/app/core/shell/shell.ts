@@ -23,7 +23,7 @@ const accountIcon = 'M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2.5 14.5a5.5 5.5 0 0 1 11
 const logoutIcon = 'M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6';
 
 @Component({
-  selector: 'atar-shell',
+  selector: 'noro-shell',
   providers: [Workspace, ParcelsStore, PlanStore],
   imports: [
     Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,

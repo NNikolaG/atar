@@ -9,22 +9,22 @@ export interface MenuAction {
 
 @Component({
   imports: [Menu, MenuItem, MenuTrigger, Tooltip],
-  selector: 'atar-action-menu',
+  selector: 'noro-action-menu',
   styleUrl: './action-menu.scss',
   template: `
-    <button type="button" class="atar-button" data-variant="ghost" data-icon-only
+    <button type="button" class="noro-button" data-variant="ghost" data-icon-only
       (pointerdown)="point.set(null)" (keydown)="point.set(null)"
       (keydown.shift.f10)="$event.preventDefault(); trigger.open()"
-      ngMenuTrigger #trigger="ngMenuTrigger" [menu]="menu" [atarTooltip]="label()">
+      ngMenuTrigger #trigger="ngMenuTrigger" [menu]="menu" [noroTooltip]="label()">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <circle cx="3" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="13" cy="8" r="1.25"/>
       </svg>
     </button>
-    <div ngMenu #menu="ngMenu" class="atar-menu" [class.context]="point()"
+    <div ngMenu #menu="ngMenu" class="noro-menu" [class.context]="point()"
       [style.--context-x.px]="point()?.x" [style.--context-y.px]="point()?.y"
       [attr.aria-label]="label()" (itemSelected)="$event && selected.emit($event)">
       @for (action of actions(); track action.value) {
-        <div ngMenuItem class="atar-menu-item" [value]="action.value" [searchTerm]="action.label">{{ action.label }}</div>
+        <div ngMenuItem class="noro-menu-item" [value]="action.value" [searchTerm]="action.label">{{ action.label }}</div>
       }
     </div>
   `,

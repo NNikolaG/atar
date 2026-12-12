@@ -8,7 +8,7 @@ import { frame, outerRings } from '../../core/parcels/sketch';
 const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSignificantDigits: 2 });
 
 @Component({
-  selector: 'atar-alert-preview',
+  selector: 'noro-alert-preview',
   imports: [HectaresPipe],
   template: `
     @let parcel = item().parcel;
@@ -20,15 +20,15 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
     }
     <div>
       <div>{{ parcel.name }}@if (parcel.place) { · {{ parcel.place }} }</div>
-      <div class="atar-caption">{{ parcel.type }} · {{ parcel.area | hectares }}</div>
+      <div class="noro-caption">{{ parcel.type }} · {{ parcel.area | hectares }}</div>
       @if (stale()) {
         <div class="share">Upozorenje se odnosi na prethodnu granicu.</div>
       } @else if (share(); as value) {
         <div class="share">Promena na {{ value }} parcele</div>
       }
-      <fieldset class="atar-radio-group" [disabled]="saving()">
+      <fieldset class="noro-radio-group" [disabled]="saving()">
         <legend>Da li je upozorenje tačno?</legend>
-        <div class="atar-segments">
+        <div class="noro-segments">
           @for (option of answers; track option.value) {
             <label>
               <input #option type="radio" [name]="'feedback-' + item().id" [value]="option.value"
@@ -44,31 +44,31 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
     :host {
       display: flex;
       align-items: center;
-      gap: var(--atar-gap-stack);
-      padding: var(--atar-gap-inline) var(--atar-gap-control) var(--atar-gap-stack);
-      font: var(--atar-label);
+      gap: var(--noro-gap-stack);
+      padding: var(--noro-gap-inline) var(--noro-gap-control) var(--noro-gap-stack);
+      font: var(--noro-label);
       overflow-wrap: anywhere;
     }
     svg {
       width: 6rem;
       flex: none;
-      stroke: var(--atar-metadata);
-      fill: var(--atar-row-selected);
+      stroke: var(--noro-metadata);
+      fill: var(--noro-row-selected);
       stroke-width: 1.5;
       stroke-linejoin: round;
     }
     @container (max-width: 30rem) {
-      :host { display: grid; grid-template-columns: auto 1fr; gap: var(--atar-gap-inline) var(--atar-gap-stack); }
+      :host { display: grid; grid-template-columns: auto 1fr; gap: var(--noro-gap-inline) var(--noro-gap-stack); }
       :host > div { display: contents; }
       svg { grid-row: 1 / span 3; }
       :host > div > div { grid-column: 2; }
       :host:not(:has(svg)) > div > div, fieldset { grid-column: 1 / -1; }
     }
-    .atar-segments label { flex: auto; }
-    .change { stroke: var(--atar-warning); fill: var(--atar-warning); }
+    .noro-segments label { flex: auto; }
+    .change { stroke: var(--noro-warning); fill: var(--noro-warning); }
     :host > div { flex: 1; min-inline-size: 0; }
-    .share { margin-block-start: var(--atar-gap-inline); }
-    fieldset { margin-block-start: var(--atar-gap-stack); }
+    .share { margin-block-start: var(--noro-gap-inline); }
+    fieldset { margin-block-start: var(--noro-gap-stack); }
   `,
 })
 export class AlertPreview {

@@ -1,7 +1,7 @@
 <div class="search">
-  <label class="atar-field">
+  <label class="noro-field">
     Pretraži tokene
-    <input type="search" class="atar-input" [formField]="search" (input)="clearFeedback()" placeholder="Naziv, uloga ili grupa">
+    <input type="search" class="noro-input" [formField]="search" (input)="clearFeedback()" placeholder="Naziv, uloga ili grupa">
   </label>
   <output>{{ count() ? 'Broj rezultata: ' + count() : 'Nema rezultata. Promeni pojam za pretragu.' }}</output>
 </div>
@@ -20,10 +20,10 @@
           }
           <span>{{ sample.label }}</span>
           <code>{{ sample.token }}</code>
-          <button type="button" class="atar-button" data-variant="ghost" data-icon-only
-            [atarTooltip]="'Kopiraj var(' + sample.token + ')'"
+          <button type="button" class="noro-button" data-variant="ghost" data-icon-only
+            [noroTooltip]="'Kopiraj var(' + sample.token + ')'"
             (click)="copy(sample.token)">
-            <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
               @if (copied() === sample.token) {
                 <path class="check" d="M2.5 8.5 6 12 13.5 4"/>
               } @else {

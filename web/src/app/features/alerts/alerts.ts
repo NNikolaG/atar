@@ -15,20 +15,20 @@ import { HectaresPipe } from '../../ui/hectares';
 import { DayPipe } from '../../ui/day';
 
 @Component({
-  selector: 'atar-alerts',
+  selector: 'noro-alerts',
   imports: [CollectionStatus, AlertPreview, Tooltip, Select, Icon, RouterLink, HectaresPipe, DayPipe, PageToolbarContent],
   template: `
-    <ng-template atarPageToolbar>
+    <ng-template noroPageToolbar>
       <h1>Upozorenja</h1>
-      <atar-select class="compact" label="Parcela" [options]="options()"
+      <noro-select class="compact" label="Parcela" [options]="options()"
         [value]="filter() ?? 'all'" (valueChange)="filterBy($event)" />
     </ng-template>
     @if (!parcels.ready() || parcels.error()) {
-      <atar-collection-status [state]="parcels" loadingMessage="Učitavanje parcela…"
+      <noro-collection-status [state]="parcels" loadingMessage="Učitavanje parcela…"
         errorMessage="Parcele nisu učitane." staleMessage="Parcele nisu osvežene." />
     }
     @if (parcels.ready()) {
-      <atar-collection-status [state]="alerts" loadingMessage="Učitavanje upozorenja…"
+      <noro-collection-status [state]="alerts" loadingMessage="Učitavanje upozorenja…"
         errorMessage="Upozorenja nisu učitana." staleMessage="Osvežavanje nije uspelo. Prikazana su prethodna upozorenja." />
     }
     @if (parcels.ready() && alerts.ready()) {
@@ -36,35 +36,35 @@ import { DayPipe } from '../../ui/day';
         @for (item of items(); track item.id; let index = $index) {
           @let open = preview() === item.id;
           <li #entry (keydown)="navigate($event, index)" [class.open]="open" (focusin)="workspace.lastAlert.set(item.id)">
-            <a #row class="atar-list-item" [state]="{sourceAlert: item.id}" routerLink="/app/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
+            <a #row class="noro-list-item" [state]="{sourceAlert: item.id}" routerLink="/app/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
               @let status = item.feedback ? 'Odgovoreno' : 'Bez odgovora';
               <span class="status" [class.answered]="item.feedback" role="img" [attr.aria-label]="status" [title]="status">
-                <atar-icon [name]="item.feedback ? 'checkedCircle' : 'warning'" />
+                <noro-icon [name]="item.feedback ? 'checkedCircle' : 'warning'" />
               </span>
               <span class="title">{{ item.title }}</span>
               <span class="meta">@if (!filter()) { {{ item.parcel.name }} · }{{ item.location }}</span>
               <span class="area">{{ item.area | hectares }}</span>
               <span class="day">{{ item.date | day:'short' }}</span>
             </a>
-            <button class="atar-button" data-variant="ghost" data-icon-only type="button"
-              [atarTooltip]="(open ? 'Zatvori pregled' : 'Brzi pregled') + ' · ' + item.parcel.name"
+            <button class="noro-button" data-variant="ghost" data-icon-only type="button"
+              [noroTooltip]="(open ? 'Zatvori pregled' : 'Brzi pregled') + ' · ' + item.parcel.name"
               [attr.aria-expanded]="open" [attr.aria-controls]="open ? 'preview-' + item.id : null"
               (click)="expand(index, !open)">
-              <atar-icon name="next" />
+              <noro-icon name="next" />
             </button>
             @if (open) {
-              <atar-alert-preview [id]="'preview-' + item.id" [item]="item" />
+              <noro-alert-preview [id]="'preview-' + item.id" [item]="item" />
             }
           </li>
         } @empty {
           <li class="empty">
-            <div class="atar-empty">
+            <div class="noro-empty">
               @if (filter()) {
                 <strong role="status">Nema upozorenja za izabranu parcelu.</strong>
-                <button type="button" class="atar-button" (click)="filterBy('all')">Prikaži sve parcele</button>
+                <button type="button" class="noro-button" (click)="filterBy('all')">Prikaži sve parcele</button>
               } @else {
                 <strong role="status">Nema zabeleženih upozorenja.</strong>
-                <a class="atar-button" [routerLink]="workspace.map()">Otvori mapu</a>
+                <a class="noro-button" [routerLink]="workspace.map()">Otvori mapu</a>
               }
             </div>
           </li>
@@ -73,45 +73,45 @@ import { DayPipe } from '../../ui/day';
     }
   `,
   styles: `
-    h1 { margin: 0; font: var(--atar-panel-title); }
+    h1 { margin: 0; font: var(--noro-panel-title); }
     :host { display: block; container-type: inline-size; }
-    atar-select { margin-inline-start: var(--atar-gap-inline); }
+    noro-select { margin-inline-start: var(--noro-gap-inline); }
     ul {
       display: grid;
       grid-template-columns: auto auto 1fr auto auto auto;
-      column-gap: var(--atar-gap-control);
+      column-gap: var(--noro-gap-control);
       margin: 0;
       padding: 0;
       list-style: none;
     }
-    li, a.atar-list-item {
+    li, a.noro-list-item {
       display: grid;
       grid-column: 1 / -1;
       grid-template-columns: subgrid;
       column-gap: inherit;
     }
-    li + li { border-block-start: 1px solid var(--atar-hairline); }
-    li, a, button { scroll-margin-block-start: calc(var(--atar-header-height) + var(--atar-gap-inline)); }
+    li + li { border-block-start: 1px solid var(--noro-hairline); }
+    li, a, button { scroll-margin-block-start: calc(var(--noro-header-height) + var(--noro-gap-inline)); }
     li { align-items: center; }
-    li.open { background: var(--atar-row-selected); }
+    li.open { background: var(--noro-row-selected); }
     .title, .meta { overflow-wrap: anywhere; }
-    button { color: var(--atar-metadata); }
-    button[aria-expanded="true"] atar-icon { transform: rotate(90deg); }
-    atar-alert-preview { grid-column: 1 / -1; }
-    a.atar-list-item {
+    button { color: var(--noro-metadata); }
+    button[aria-expanded="true"] noro-icon { transform: rotate(90deg); }
+    noro-alert-preview { grid-column: 1 / -1; }
+    a.noro-list-item {
       grid-column: 1 / -2;
       text-decoration: none;
-      padding-block: var(--atar-gap-control);
-      row-gap: var(--atar-gap-tight);
+      padding-block: var(--noro-gap-control);
+      row-gap: var(--noro-gap-tight);
     }
-    .status { display: flex; color: var(--atar-warning); }
-    .answered { color: var(--atar-metadata); }
-    .meta, .area, .day { color: var(--atar-metadata); font: var(--atar-caption); }
+    .status { display: flex; color: var(--noro-warning); }
+    .answered { color: var(--noro-metadata); }
+    .meta, .area, .day { color: var(--noro-metadata); font: var(--noro-caption); }
     .area, .day { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .day { padding-inline-start: var(--atar-gap-control); }
+    .day { padding-inline-start: var(--noro-gap-control); }
     li.empty { display: block; }
     @container (max-width: 40rem) {
-      ul { grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--atar-gap-tight); }
+      ul { grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: var(--noro-gap-tight); }
       .meta { grid-area: 2 / 2; }
       .area { grid-area: 2 / 3; }
       .day { padding: 0; }
@@ -167,7 +167,7 @@ export class Alerts {
   protected navigate(event: KeyboardEvent, index: number) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     // Strelice u pregledu pripadaju njegovim kontrolama (izbor odgovora); Escape i dalje zatvara pregled.
-    if (event.key !== 'Escape' && (event.target as Element).closest('atar-alert-preview')) return;
+    if (event.key !== 'Escape' && (event.target as Element).closest('noro-alert-preview')) return;
     const last = this.items().length - 1;
     const open = this.preview() === this.items()[index].id;
     let target = index;

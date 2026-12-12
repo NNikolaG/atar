@@ -2,17 +2,17 @@ nav {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--atar-gap-control);
-  padding-block-start: var(--atar-gap-inline);
-  border-block-start: 1px solid var(--atar-divider);
-  color: var(--atar-text-muted);
-  font: var(--atar-label);
+  gap: var(--noro-gap-control);
+  padding-block-start: var(--noro-gap-inline);
+  border-block-start: 1px solid var(--noro-divider);
+  color: var(--noro-text-muted);
+  font: var(--noro-label);
   font-variant-numeric: tabular-nums;
 }
 
-progress { margin-block-start: var(--atar-gap-tight); }
+progress { margin-block-start: var(--noro-gap-tight); }
 button[aria-disabled='true'] {
   cursor: default;
-  color: var(--atar-outline);
-  border-color: var(--atar-divider);
+  color: var(--noro-outline);
+  border-color: var(--noro-divider);
 }

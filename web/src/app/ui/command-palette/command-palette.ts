@@ -35,7 +35,7 @@ export function groupCommands(commands: readonly Command[]): CommandGroup[] {
 }
 
 @Component({
-  selector: 'atar-command-palette',
+  selector: 'noro-command-palette',
   imports: [Icon, Combobox, ComboboxPopup, ComboboxWidget, Listbox, Option],
   templateUrl: './command-palette.html',
   styleUrl: './command-palette.scss',

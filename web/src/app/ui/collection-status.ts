@@ -8,20 +8,20 @@ interface LoadState {
 }
 
 @Component({
-  selector: 'atar-collection-status',
+  selector: 'noro-collection-status',
   template: `
     @if (state().error()) {
-      <div class="atar-inline atar-caption">
+      <div class="noro-inline noro-caption">
         <span role="alert">{{ state().ready() ? staleMessage() : errorMessage() }}</span>
-        <button type="button" class="atar-button" data-variant="ghost" (click)="state().reload()">Pokušaj ponovo</button>
+        <button type="button" class="noro-button" data-variant="ghost" (click)="state().reload()">Pokušaj ponovo</button>
       </div>
     } @else if (state().loading()) {
-      <div class="atar-caption" role="status">
-        @if (state().ready() || compact()) { <span class="atar-spinner" aria-hidden="true"></span> }
+      <div class="noro-caption" role="status">
+        @if (state().ready() || compact()) { <span class="noro-spinner" aria-hidden="true"></span> }
         {{ state().ready() ? 'Osvežavanje…' : loadingMessage() }}
         @if (!state().ready() && !compact()) {
           @for (row of [1, 2, 3]; track row) {
-            <span class="atar-skeleton" aria-hidden="true"></span>
+            <span class="noro-skeleton" aria-hidden="true"></span>
           }
         }
       </div>
@@ -30,11 +30,11 @@ interface LoadState {
   styles: `
     :host { display: block; }
     :host:empty { display: none; }
-    div { padding: var(--atar-gap-inline); }
-    .atar-inline { flex-wrap: wrap; }
-    .atar-spinner { vertical-align: middle; }
-    .atar-skeleton { block-size: var(--atar-control-height); inline-size: 72%; }
-    .atar-skeleton:last-child { inline-size: 46%; }
+    div { padding: var(--noro-gap-inline); }
+    .noro-inline { flex-wrap: wrap; }
+    .noro-spinner { vertical-align: middle; }
+    .noro-skeleton { block-size: var(--noro-control-height); inline-size: 72%; }
+    .noro-skeleton:last-child { inline-size: 46%; }
   `,
 })
 export class CollectionStatus {

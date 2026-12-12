@@ -1,22 +1,22 @@
 import { Component, input, model, signal } from '@angular/core';
 
 @Component({
-  selector: 'atar-file-picker',
+  selector: 'noro-file-picker',
   template: `
-    <label class="atar-stack" [class.over]="over() && !disabled()"
+    <label class="noro-stack" [class.over]="over() && !disabled()"
       (dragover)="$event.preventDefault(); over.set(true)" (dragleave)="over.set(false)"
       (drop)="drop($event)">
       {{ label() }}
-      <span class="atar-caption">Prevuci fajl ili ga izaberi sa uređaja. Dozvoljeni formati {{ accept() }}</span>
+      <span class="noro-caption">Prevuci fajl ili ga izaberi sa uređaja. Dozvoljeni formati {{ accept() }}</span>
       <input type="file" [accept]="accept()" [disabled]="disabled()" #picker
         (change)="choose(picker.files); picker.value = ''">
     </label>
     <div role="status">
-      @if (error()) { <span class="atar-field-error">{{ error() }}</span> }
+      @if (error()) { <span class="noro-field-error">{{ error() }}</span> }
       @if (file(); as selected) {
-        <div class="atar-inline">
+        <div class="noro-inline">
           {{ selected.name }}
-          <button type="button" class="atar-button" [disabled]="disabled()"
+          <button type="button" class="noro-button" [disabled]="disabled()"
             (click)="file.set(null); picker.focus()">Ukloni</button>
         </div>
       }
@@ -25,20 +25,20 @@ import { Component, input, model, signal } from '@angular/core';
   styles: `
     label {
       position: relative;
-      padding: var(--atar-gap-panel);
-      gap: var(--atar-gap-tight);
-      border: 1px dashed var(--atar-outline);
-      border-radius: var(--atar-panel-radius);
-      font: var(--atar-label);
-      background: var(--atar-canvas);
+      padding: var(--noro-gap-panel);
+      gap: var(--noro-gap-tight);
+      border: 1px dashed var(--noro-outline);
+      border-radius: var(--noro-panel-radius);
+      font: var(--noro-label);
+      background: var(--noro-canvas);
     }
-    label.over { background: var(--atar-selected); border-color: var(--atar-action); }
-    label:focus-within { outline: var(--atar-focus-width) solid var(--atar-focus); }
+    label.over { background: var(--noro-selected); border-color: var(--noro-action); }
+    label:focus-within { outline: var(--noro-focus-width) solid var(--noro-focus); }
     label:has(:disabled) { opacity: .55; }
     input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
     input:enabled { cursor: pointer; }
     [role=status] { overflow-wrap: anywhere; }
-    [role=status]:not(:empty) { margin-block-start: var(--atar-gap-inline); }
+    [role=status]:not(:empty) { margin-block-start: var(--noro-gap-inline); }
   `,
 })
 export class FilePicker {

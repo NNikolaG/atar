@@ -1,16 +1,16 @@
-<button type="button" class="atar-button" aria-haspopup="dialog" data-variant="ghost" [attr.aria-label]="'Komande ' + shortcutLabel" aria-keyshortcuts="Control+k Meta+k"
+<button type="button" class="noro-button" aria-haspopup="dialog" data-variant="ghost" [attr.aria-label]="'Komande ' + shortcutLabel" aria-keyshortcuts="Control+k Meta+k"
   (click)="open()">
-  <atar-icon name="search" />
+  <noro-icon name="search" />
   <span>Komande</span>
-  <kbd class="atar-kbd" aria-hidden="true">{{ shortcutLabel }}</kbd>
+  <kbd class="noro-kbd" aria-hidden="true">{{ shortcutLabel }}</kbd>
 </button>
-<dialog closedby="any" #dialog class="atar-dialog" aria-label="Komande">
+<dialog closedby="any" #dialog class="noro-dialog" aria-label="Komande">
   <div class="search">
-    <atar-icon name="search" />
+    <noro-icon name="search" />
     <input (keydown.escape)="dialog.close()" ngCombobox #search="ngCombobox" [alwaysExpanded]="true" [(value)]="query"
       aria-label="Pretraži komande" placeholder="Pretraži komande" autocomplete="off">
-    <button type="button" class="atar-button" data-variant="ghost" aria-label="Zatvori komande" aria-keyshortcuts="Escape"
-      (click)="dialog.close()"><atar-icon name="close" /></button>
+    <button type="button" class="noro-button" data-variant="ghost" aria-label="Zatvori komande" aria-keyshortcuts="Escape"
+      (click)="dialog.close()"><noro-icon name="close" /></button>
   </div>
   <ng-template ngComboboxPopup [combobox]="search">
     <div ngListbox ngComboboxWidget #list="ngListbox" aria-label="Dostupne komande"
@@ -22,11 +22,11 @@
           @for (command of group.commands; track command.value) {
             <div ngOption [value]="command.value" [label]="command.label">
               @if (command.icon) {
-                <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="command.icon"/></svg>
+                <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="command.icon"/></svg>
               }
               <span>{{ command.label }}</span>
               @if (command.detail) { <small>{{ command.detail }}</small> }
-              <kbd class="atar-kbd" aria-hidden="true">↵</kbd>
+              <kbd class="noro-kbd" aria-hidden="true">↵</kbd>
             </div>
           }
         </div>

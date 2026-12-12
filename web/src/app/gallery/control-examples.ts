@@ -4,15 +4,15 @@ import { Avatar } from '../ui/avatar/avatar';
 import { FilePicker } from '../ui/file-picker/file-picker';
 
 @Component({
-  selector: 'atar-control-examples',
+  selector: 'noro-control-examples',
   imports: [Avatar, FilePicker],
   templateUrl: './control-examples.html',
   styles: `
-    :host { display: grid; gap: var(--atar-gap-stack); grid-template-columns: minmax(0, 1fr); }
-    .atar-field, atar-file-picker { max-inline-size: var(--atar-dialog-width); }
+    :host { display: grid; gap: var(--noro-gap-stack); grid-template-columns: minmax(0, 1fr); }
+    .noro-field, noro-file-picker { max-inline-size: var(--noro-dialog-width); }
     :host > button { justify-self: start; }
-    output { color: var(--atar-text-muted); font-variant-numeric: tabular-nums; }
-    .atar-button .atar-spinner { margin-inline-end: var(--atar-gap-tight); }
+    output { color: var(--noro-text-muted); font-variant-numeric: tabular-nums; }
+    .noro-button .noro-spinner { margin-inline-end: var(--noro-gap-tight); }
   `,
 })
 export class ControlExamples {

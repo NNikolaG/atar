@@ -1,18 +1,18 @@
 :host { min-inline-size: 0; }
 
-.atar-field button, .actions {
+.noro-field button, .actions {
   display: flex;
   align-items: center;
-  gap: var(--atar-gap-inline);
+  gap: var(--noro-gap-inline);
 }
 
-.atar-field button {
+.noro-field button {
   text-align: start;
   font-variant-numeric: tabular-nums;
 }
 
-svg { color: var(--atar-text-muted); }
-form { display: grid; gap: var(--atar-gap-stack); }
+svg { color: var(--noro-text-muted); }
+form { display: grid; gap: var(--noro-gap-stack); }
 p { margin: 0; }
 .actions { flex-wrap: wrap; justify-content: end; }
 .actions button:first-child { margin-inline-end: auto; }

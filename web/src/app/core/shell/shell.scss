@@ -1,29 +1,29 @@
 :host {
   display: grid;
-  grid-template-columns: var(--atar-sidebar-width) minmax(0, 1fr);
+  grid-template-columns: var(--noro-sidebar-width) minmax(0, 1fr);
   min-block-size: 100dvh;
 }
 aside, dialog[open] {
   display: flex;
   flex-direction: column;
-  gap: var(--atar-gap-panel);
-  background: var(--atar-canvas);
-  padding: var(--atar-gap-control);
+  gap: var(--noro-gap-panel);
+  background: var(--noro-canvas);
+  padding: var(--noro-gap-control);
   block-size: 100dvh;
   overflow: auto;
-  border-inline-end: 1px solid var(--atar-divider);
+  border-inline-end: 1px solid var(--noro-divider);
 }
 aside { position: sticky; top: 0; z-index: 2; }
-dialog.atar-dialog {
+dialog.noro-dialog {
   margin: 0;
   border-radius: 0;
-  inline-size: var(--atar-sidebar-width);
+  inline-size: var(--noro-sidebar-width);
   max-block-size: 100dvh;
 }
 .close {
   position: absolute;
-  inset-block-start: var(--atar-gap-control);
-  inset-inline-end: var(--atar-gap-control);
+  inset-block-start: var(--noro-gap-control);
+  inset-inline-end: var(--noro-gap-control);
   z-index: 1;
 }
 a { text-decoration: none; }
@@ -33,17 +33,17 @@ a { text-decoration: none; }
 .brand {
   inline-size: auto;
   max-inline-size: 100%;
-  border-radius: var(--atar-control-radius);
-  font: var(--atar-panel-title);
-  .chevron { margin-inline-start: var(--atar-gap-tight); }
-  &[aria-expanded='true'] { background: var(--atar-pressed); }
+  border-radius: var(--noro-control-radius);
+  font: var(--noro-panel-title);
+  .chevron { margin-inline-start: var(--noro-gap-tight); }
+  &[aria-expanded='true'] { background: var(--noro-pressed); }
 }
 
 [ngMenu] {
   position: absolute;
   z-index: 1;
   inset-inline-start: 0;
-  inset-block-start: calc(100% + var(--atar-gap-tight));
+  inset-block-start: calc(100% + var(--noro-gap-tight));
 }
 @supports (anchor-scope: --brand) and (position-try-fallbacks: flip-block) {
   .workspace-menu { anchor-scope: --brand; }
@@ -54,63 +54,63 @@ a { text-decoration: none; }
     position-anchor: --brand;
     inset-block-start: anchor(bottom);
     inset-inline-start: anchor(start);
-    margin-block: var(--atar-gap-tight);
+    margin-block: var(--noro-gap-tight);
     position-try-fallbacks: flip-block;
   }
 }
 
-nav a:not([aria-current]):not(:hover) { color: var(--atar-text-muted); }
-nav a svg, .chevron { color: var(--atar-metadata); }
-.recent-heading { padding: var(--atar-gap-tight) var(--atar-gap-inline); }
+nav a:not([aria-current]):not(:hover) { color: var(--noro-text-muted); }
+nav a svg, .chevron { color: var(--noro-metadata); }
+.recent-heading { padding: var(--noro-gap-tight) var(--noro-gap-inline); }
 .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .date { white-space: nowrap; }
-nav span:not(.name) { margin-inline-start: auto; font: var(--atar-code); color: var(--atar-text-muted); }
+nav span:not(.name) { margin-inline-start: auto; font: var(--noro-code); color: var(--noro-text-muted); }
 footer {
   display: grid;
   justify-items: start;
-  gap: var(--atar-gap-stack);
+  gap: var(--noro-gap-stack);
   margin-block-start: auto;
-  padding-inline: var(--atar-gap-inline);
+  padding-inline: var(--noro-gap-inline);
 }
 .plan {
   display: grid;
-  gap: var(--atar-gap-tight);
-  font: var(--atar-label);
+  gap: var(--noro-gap-tight);
+  font: var(--noro-label);
   overflow-wrap: anywhere;
 }
 .sources {
   margin: 0;
-  color: var(--atar-text-muted);
+  color: var(--noro-text-muted);
 }
 .verify {
   display: grid;
   justify-items: start;
-  gap: var(--atar-gap-tight);
+  gap: var(--noro-gap-tight);
   margin: 0;
-  color: var(--atar-text-muted);
-  font: var(--atar-caption);
+  color: var(--noro-text-muted);
+  font: var(--noro-caption);
   overflow-wrap: anywhere;
-  button { margin-inline-start: calc(-1 * var(--atar-control-padding)); color: var(--atar-action); }
+  button { margin-inline-start: calc(-1 * var(--noro-control-padding)); color: var(--noro-action); }
 }
 .account { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.workspace { background: var(--atar-surface); }
+.workspace { background: var(--noro-surface); }
 header {
   display: flex;
   align-items: center;
-  gap: var(--atar-gap-inline);
+  gap: var(--noro-gap-inline);
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
-  background: var(--atar-surface);
-  min-block-size: var(--atar-header-height);
-  border-block-end: 1px solid var(--atar-hairline);
-  padding: var(--atar-gap-inline) var(--atar-gap-control);
+  background: var(--noro-surface);
+  min-block-size: var(--noro-header-height);
+  border-block-end: 1px solid var(--noro-hairline);
+  padding: var(--noro-gap-inline) var(--noro-gap-control);
 }
-atar-command-palette { margin-inline-start: auto; }
+noro-command-palette { margin-inline-start: auto; }
 .mobile { display: none; }
 main {
-  padding: var(--atar-gap-panel);
-  max-inline-size: var(--atar-workspace-width);
+  padding: var(--noro-gap-panel);
+  max-inline-size: var(--noro-workspace-width);
   margin-inline: auto;
   &:focus { outline: none; }
 }
@@ -122,13 +122,13 @@ main {
   :host { grid-template-columns: minmax(0, 1fr); }
   aside, button.desktop { display: none; }
   .mobile { display: inline-grid; }
-  main { padding: var(--atar-gap-stack); }
+  main { padding: var(--noro-gap-stack); }
 }
 @media (max-width: 24rem) {
-  header { gap: var(--atar-gap-tight); padding-inline: var(--atar-gap-inline); }
+  header { gap: var(--noro-gap-tight); padding-inline: var(--noro-gap-inline); }
 }
 
-.workspace:has(atar-parcels) {
+.workspace:has(noro-parcels) {
   display: grid;
   block-size: 100dvh;
   grid-template-rows: auto minmax(0, 1fr);
@@ -143,9 +143,9 @@ main {
 
 @media (prefers-reduced-motion: no-preference) {
   dialog[open] {
-    transition: transform var(--atar-motion-panel);
-    @starting-style { transform: translateX(calc(-1 * var(--atar-gap-panel))); }
+    transition: transform var(--noro-motion-panel);
+    @starting-style { transform: translateX(calc(-1 * var(--noro-gap-panel))); }
   }
-  .chevron { transition: transform var(--atar-motion-feedback); }
+  .chevron { transition: transform var(--noro-motion-feedback); }
   .brand[aria-expanded='true'] .chevron { transform: rotate(180deg); }
 }

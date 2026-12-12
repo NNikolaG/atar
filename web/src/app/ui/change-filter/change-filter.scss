@@ -1,24 +1,24 @@
 :host {
   display: grid;
   min-inline-size: 0;
-  gap: var(--atar-gap-inline);
+  gap: var(--noro-gap-inline);
 }
 
 .filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: var(--atar-gap-control);
+  gap: var(--noro-gap-control);
   align-items: end;
 }
 
 p {
   margin: 0;
-  color: var(--atar-text-muted);
-  font: var(--atar-label);
+  color: var(--noro-text-muted);
+  font: var(--noro-label);
 }
 
 // Zadrži prostor za tri reda primera i navigaciju da filter ostane na mestu pri dnu ekrana.
-atar-data-table {
-  font: var(--atar-label);
-  min-block-size: calc(2 * var(--atar-control-height) + var(--atar-gap-inline) + 3 * (1lh + 2 * var(--atar-gap-inline)) + 4px);
+noro-data-table {
+  font: var(--noro-label);
+  min-block-size: calc(2 * var(--noro-control-height) + var(--noro-gap-inline) + 3 * (1lh + 2 * var(--noro-gap-inline)) + 4px);
 }

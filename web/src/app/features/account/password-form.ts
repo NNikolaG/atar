@@ -11,36 +11,36 @@ import { passwordRules } from './password-rules';
 const empty = { current_password: '', password: '', sign_out_other_sessions: true };
 
 @Component({
-  selector: 'atar-password-form',
+  selector: 'noro-password-form',
   imports: [FormField, FormRoot, FieldFeedback, PasswordField],
   template: `
     <header>
       <h2 id="password-title">Lozinka</h2>
     </header>
     <form [formRoot]="form" aria-labelledby="password-title">
-      <div class="atar-field">
+      <div class="noro-field">
         <label for="current-password">Trenutna lozinka</label>
-        <atar-password-field>
-          <input id="current-password" class="atar-input" type="password" autocomplete="current-password"
-            [formField]="form.current_password" #current="atarField">
-        </atar-password-field>
-        <span class="atar-field-error" [id]="current.errorId">{{ current.message() }}</span>
+        <noro-password-field>
+          <input id="current-password" class="noro-input" type="password" autocomplete="current-password"
+            [formField]="form.current_password" #current="noroField">
+        </noro-password-field>
+        <span class="noro-field-error" [id]="current.errorId">{{ current.message() }}</span>
       </div>
-      <div class="atar-field">
+      <div class="noro-field">
         <label for="new-password">Nova lozinka</label>
-        <atar-password-field>
-          <input id="new-password" class="atar-input" type="password" autocomplete="new-password"
-            [formField]="form.password" #password="atarField" atarFieldHint="new-password-hint">
-        </atar-password-field>
-        <span class="atar-field-error" [id]="password.errorId">{{ password.message() }}</span>
+        <noro-password-field>
+          <input id="new-password" class="noro-input" type="password" autocomplete="new-password"
+            [formField]="form.password" #password="noroField" noroFieldHint="new-password-hint">
+        </noro-password-field>
+        <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
         <span class="hint" id="new-password-hint">Bar 8 znakova. Može i rečenica, sa razmacima.</span>
       </div>
-      <label class="atar-check">
+      <label class="noro-check">
         <input type="checkbox" [formField]="form.sign_out_other_sessions">
         Odjavi me sa ostalih uređaja
       </label>
       <div class="actions">
-        <button class="atar-button" type="submit" [attr.aria-disabled]="form().submitting()">
+        <button class="noro-button" type="submit" [attr.aria-disabled]="form().submitting()">
           {{ form().submitting() ? 'Čuvanje…' : 'Promeni lozinku' }}
         </button>
       </div>

@@ -13,7 +13,7 @@ import { Toast } from '../ui/toast/toast';
 @Component({
   imports: [CommandPalette, NgTemplateOutlet, RouterLink, RouterOutlet, Select, Toast],
   providers: [ParcelExample],
-  selector: 'atar-gallery',
+  selector: 'noro-gallery',
   styleUrl: './gallery.scss',
   templateUrl: './gallery.html',
 })

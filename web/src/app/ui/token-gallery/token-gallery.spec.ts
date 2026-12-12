@@ -21,13 +21,13 @@ describe('TokenGallery', () => {
     const { root, filter } = setup();
     const total = root.querySelectorAll('li').length;
     filter('POMOCNI');
-    expect(root.querySelector('code')?.textContent).toBe('--atar-text-muted');
+    expect(root.querySelector('code')?.textContent).toBe('--noro-text-muted');
     filter('Radijusi');
     expect(Array.from(root.querySelectorAll('code'), el => el.textContent)).toEqual([
-      '--atar-control-radius', '--atar-pill-radius', '--atar-panel-radius',
+      '--noro-control-radius', '--noro-pill-radius', '--noro-panel-radius',
     ]);
-    filter('var(--atar-focus)');
-    expect(root.querySelector('code')?.textContent).toBe('--atar-focus');
+    filter('var(--noro-focus)');
+    expect(root.querySelector('code')?.textContent).toBe('--noro-focus');
     filter('xyz');
     expect(root.querySelector('output')?.textContent).toContain('Nema rezultata');
     filter('');
@@ -46,8 +46,8 @@ describe('TokenGallery', () => {
     await Promise.resolve();
     finish();
     await fixture.whenStable();
-    expect(writeText).toHaveBeenLastCalledWith('var(--atar-surface)');
-    expect(root.querySelector('[role="status"]')?.textContent).toContain('var(--atar-surface)');
+    expect(writeText).toHaveBeenLastCalledWith('var(--noro-surface)');
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('var(--noro-surface)');
   });
 
   it('offers manual copying on denial and clears the message on search', async () => {
@@ -55,7 +55,7 @@ describe('TokenGallery', () => {
     const { root, fixture, filter } = setup();
     root.querySelector('button')!.click();
     await fixture.whenStable();
-    expect(root.querySelector('.fallback code')?.textContent).toBe('var(--atar-canvas)');
+    expect(root.querySelector('.fallback code')?.textContent).toBe('var(--noro-canvas)');
     filter('canvas');
     expect(root.querySelector('.fallback')).toBeNull();
   });

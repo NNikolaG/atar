@@ -1,6 +1,6 @@
-.atar-popover {
-  --atar-popover-width: var(--atar-menu-width);
-  padding: var(--atar-gap-tight);
+.noro-popover {
+  --noro-popover-width: var(--noro-menu-width);
+  padding: var(--noro-gap-tight);
 }
 
 [ngListbox] {
@@ -12,8 +12,8 @@
   &:focus-visible { outline: none; }
 }
 
-.atar-button {
-  margin-block-start: var(--atar-gap-tight);
+.noro-button {
+  margin-block-start: var(--noro-gap-tight);
   inline-size: 100%;
   text-align: start;
 }

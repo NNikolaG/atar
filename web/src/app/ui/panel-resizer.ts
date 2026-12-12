@@ -2,7 +2,7 @@ import { Component, computed, input, output } from '@angular/core';
 
 /** Širina u rem jedinicama. Roditelj određuje raspoloživi prostor i čuva izbor. */
 @Component({
-  selector: 'atar-panel-resizer',
+  selector: 'noro-panel-resizer',
   template: `
     <div class="handle" #handle tabindex="0" role="separator" aria-orientation="vertical"
       [attr.aria-label]="label()" [attr.aria-controls]="controls()"
@@ -12,9 +12,9 @@ import { Component, computed, input, output } from '@angular/core';
       (pointerdown)="start($event, handle)" (pointermove)="move($event, handle)">
     </div>
     <div class="steps">
-      <button type="button" class="atar-button" data-icon-only data-variant="ghost"
+      <button type="button" class="noro-button" data-icon-only data-variant="ghost"
         [attr.aria-label]="'Suzi · ' + label()" [disabled]="width() <= min()" (click)="set(width() - 1)">−</button>
-      <button type="button" class="atar-button" data-icon-only data-variant="ghost"
+      <button type="button" class="noro-button" data-icon-only data-variant="ghost"
         [attr.aria-label]="'Proširi · ' + label()" [disabled]="width() >= max()" (click)="set(width() + 1)">+</button>
     </div>
   `,
@@ -27,8 +27,8 @@ import { Component, computed, input, output } from '@angular/core';
     }
     .handle {
       inset-block: 0;
-      inline-size: var(--atar-gap-control);
-      @media (pointer: coarse) { inline-size: var(--atar-target-size); }
+      inline-size: var(--noro-gap-control);
+      @media (pointer: coarse) { inline-size: var(--noro-target-size); }
       touch-action: none;
       cursor: col-resize;
       display: grid;
@@ -36,34 +36,34 @@ import { Component, computed, input, output } from '@angular/core';
       &::before {
         content: '';
         inline-size: 1px;
-        background: var(--atar-divider);
+        background: var(--noro-divider);
       }
       &::after {
         content: '';
         position: absolute;
         top: 50%;
         transform: translateY(-50%);
-        inline-size: var(--atar-gap-tight);
-        block-size: var(--atar-target-size);
-        background: var(--atar-outline);
-        border-radius: var(--atar-pill-radius);
+        inline-size: var(--noro-gap-tight);
+        block-size: var(--noro-target-size);
+        background: var(--noro-outline);
+        border-radius: var(--noro-pill-radius);
       }
     }
     .steps {
-      top: calc(50% + var(--atar-gap-panel));
+      top: calc(50% + var(--noro-gap-panel));
       display: grid;
-      background: var(--atar-surface);
-      border: 1px solid var(--atar-divider);
-      border-radius: var(--atar-control-radius);
-      box-shadow: var(--atar-segment-shadow);
+      background: var(--noro-surface);
+      border: 1px solid var(--noro-divider);
+      border-radius: var(--noro-control-radius);
+      box-shadow: var(--noro-segment-shadow);
       &::before {
         content: '';
         position: absolute;
-        inset: calc(-1 * var(--atar-gap-panel)) 0 100%;
+        inset: calc(-1 * var(--noro-gap-panel)) 0 100%;
       }
     }
     :host(:not(:hover):not(:focus-within)) .steps, .handle:active + .steps { visibility: hidden; }
-    :host(:is(:hover, :focus-within)) .handle::after { background: var(--atar-action); }
+    :host(:is(:hover, :focus-within)) .handle::after { background: var(--noro-action); }
   `,
 })
 export class PanelResizer {

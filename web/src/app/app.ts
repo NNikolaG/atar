@@ -5,9 +5,9 @@ import { Notices } from './core/notices';
 import { Toast } from './ui/toast/toast';
 
 @Component({
-  selector: 'atar-root',
+  selector: 'noro-root',
   imports: [RouterOutlet, Toast],
-  template: '<router-outlet /><atar-toast />',
+  template: '<router-outlet /><noro-toast />',
 })
 export class App {
   private readonly toast = viewChild.required(Toast);

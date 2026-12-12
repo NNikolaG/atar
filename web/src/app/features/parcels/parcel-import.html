@@ -1,29 +1,29 @@
-<ng-template atarPageToolbar>
-  <div class="atar-inline">
-    <a class="atar-button" data-variant="ghost" data-icon-only [routerLink]="back()"
-      aria-label="Nazad na parcele" title="Nazad na parcele"><atar-icon name="back" /></a>
+<ng-template noroPageToolbar>
+  <div class="noro-inline">
+    <a class="noro-button" data-variant="ghost" data-icon-only [routerLink]="back()"
+      aria-label="Nazad na parcele" title="Nazad na parcele"><noro-icon name="back" /></a>
     <h1>Uvoz parcela</h1>
   </div>
 </ng-template>
 
-<div class="page atar-stack">
+<div class="page noro-stack">
   @if (!preview.hasValue()) {
     <header>
       <h2>Izaberi datoteku sa granicama</h2>
-      <p class="atar-caption">KML, KMZ, GeoJSON ili zipovan shapefile, na primer od geometra. Pre čuvanja možeš da proveriš granice na mapi i izabereš koje parcele želiš da uvezeš.</p>
+      <p class="noro-caption">KML, KMZ, GeoJSON ili zipovan shapefile, na primer od geometra. Pre čuvanja možeš da proveriš granice na mapi i izabereš koje parcele želiš da uvezeš.</p>
     </header>
-    <atar-file-picker label="Datoteka sa granicama" accept=".kml, .kmz, .geojson, .json, .zip"
+    <noro-file-picker label="Datoteka sa granicama" accept=".kml, .kmz, .geojson, .json, .zip"
       [disabled]="preview.isLoading()" [(file)]="file" />
     @if (preview.isLoading()) {
       <p role="status">Čitanje datoteke…</p>
     } @else if (fileError(); as message) {
-      <p class="atar-field-error" role="alert">{{ message }}</p>
+      <p class="noro-field-error" role="alert">{{ message }}</p>
     }
   } @else {
-    <form [formRoot]="form" class="atar-stack" aria-labelledby="import-title">
+    <form [formRoot]="form" class="noro-stack" aria-labelledby="import-title">
       <header>
         <h2 id="import-title">{{ file()?.name }}</h2>
-        <p class="atar-caption">
+        <p class="noro-caption">
           Granica u datoteci: {{ boundaries().length }}.
           @if (skipped()) { Preskočeno je tačaka i linija: {{ skipped() }}. }
           @if (mapped().length) {
@@ -33,7 +33,7 @@
           }
           @if (plan.error()) {
             Preostali kapacitet paketa nije učitan.
-            <button type="button" class="atar-button" data-variant="ghost" (click)="plan.reload()">Pokušaj ponovo</button>
+            <button type="button" class="noro-button" data-variant="ghost" (click)="plan.reload()">Pokušaj ponovo</button>
           } @else {
             {{ room() }}
           }
@@ -44,60 +44,60 @@
           @let boundary = boundaries()[index];
           @let title = row.name().value() || 'Parcela ' + (index + 1);
           <li>
-            <label class="atar-check">
+            <label class="noro-check">
               <input type="checkbox" class="pick" [formField]="row.selected" [attr.aria-label]="'Sačuvaj ' + title">
             </label>
             <button class="sketch" type="button" [disabled]="!!boundary.problem" aria-haspopup="dialog"
               [attr.aria-label]="'Prikaži na mapi: ' + title" (click)="inspecting.set(index); panel.showModal()">
               <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="boundary.outline" /></svg>
             </button>
-            <div class="atar-field name">
+            <div class="noro-field name">
               <label [for]="'import-name-' + index">Ime parcele</label>
-              <input [id]="'import-name-' + index" class="atar-input" [formField]="row.name" #name="atarField">
-              <span class="atar-field-error" [id]="name.errorId">{{ name.message() }}</span>
+              <input [id]="'import-name-' + index" class="noro-input" [formField]="row.name" #name="noroField">
+              <span class="noro-field-error" [id]="name.errorId">{{ name.message() }}</span>
             </div>
-            <atar-select class="type" label="Vrsta zemljišta" [options]="landTypes" [formField]="row.landType" />
+            <noro-select class="type" label="Vrsta zemljišta" [options]="landTypes" [formField]="row.landType" />
             <span class="area">@if (!boundary.problem) { {{ boundary.area | hectares }} }</span>
             @if (saved().has(index)) {
-              <span class="note atar-badge" data-tone="success">Sačuvano</span>
+              <span class="note noro-badge" data-tone="success">Sačuvano</span>
             } @else if (boundary.problem) {
-              <span class="note atar-field-error">{{ boundary.problem }}</span>
+              <span class="note noro-field-error">{{ boundary.problem }}</span>
             } @else if (failures().get(index); as message) {
-              <span class="note atar-field-error" role="alert">{{ message }}</span>
+              <span class="note noro-field-error" role="alert">{{ message }}</span>
             } @else if (overPlan().has(index)) {
-              <span class="note atar-field-error">Ne staje u paket</span>
+              <span class="note noro-field-error">Ne staje u paket</span>
             }
           </li>
         }
       </ul>
       @if (overPlan().size) {
-        <p class="atar-field-error" role="status" id="import-over-plan">
+        <p class="noro-field-error" role="status" id="import-over-plan">
           Izabrane parcele ne staju u paket. Isključi one označene sa „Ne staje u paket”.
         </p>
       }
-      <div class="actions atar-inline">
+      <div class="actions noro-inline">
         @if (mapped().length) {
-          <button class="atar-button" data-variant="primary" type="submit"
+          <button class="noro-button" data-variant="primary" type="submit"
             [attr.aria-disabled]="form().submitting() || !chosen() || overPlan().size > 0"
             [attr.aria-describedby]="overPlan().size ? 'import-over-plan' : null">
             {{ form().submitting() ? 'Čuvanje…' : chosen() === 1 ? 'Sačuvaj 1 parcelu' : 'Sačuvaj parcele: ' + chosen() }}
           </button>
         }
-        <button class="atar-button" data-variant="ghost" type="button" [disabled]="form().submitting()"
+        <button class="noro-button" data-variant="ghost" type="button" [disabled]="form().submitting()"
           (click)="restart()">Druga datoteka</button>
       </div>
     </form>
   }
 </div>
 
-<dialog #panel class="atar-dialog" closedby="any" aria-labelledby="map-title" (close)="inspecting.set(null)">
-  <div class="atar-inline">
+<dialog #panel class="noro-dialog" closedby="any" aria-labelledby="map-title" (close)="inspecting.set(null)">
+  <div class="noro-inline">
     <h2 id="map-title" aria-live="polite">{{ current()?.name }}</h2>
     @if (current(); as view) { <span class="area">{{ view.area | hectares }}</span> }
-    <button class="atar-button" type="button" data-variant="ghost" data-icon-only
-      aria-label="Zatvori pregled" (click)="panel.close()"><atar-icon name="close" /></button>
+    <button class="noro-button" type="button" data-variant="ghost" data-icon-only
+      aria-label="Zatvori pregled" (click)="panel.close()"><noro-icon name="close" /></button>
   </div>
   @if (current(); as view) {
-    <atar-parcel-map [parcels]="mapped()" [selected]="view.parcel" (picked)="pick($event)" />
+    <noro-parcel-map [parcels]="mapped()" [selected]="view.parcel" (picked)="pick($event)" />
   }
 </dialog>

@@ -1,20 +1,20 @@
 import { Component, input, model } from '@angular/core';
 
 @Component({
-  selector: 'atar-pagination',
+  selector: 'noro-pagination',
   template: `
     <nav [attr.aria-label]="label()">
-      <button type="button" class="atar-button" data-icon-only aria-label="Prethodna stranica"
+      <button type="button" class="noro-button" data-icon-only aria-label="Prethodna stranica"
         [attr.aria-disabled]="page() <= 1" (click)="move(-1)">
-        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
       </button>
       <div role="status" aria-atomic="true">
         Stranica {{ page() }} od {{ pages() }}
-        <progress class="atar-progress" [value]="page()" [max]="pages()" aria-label="Položaj u rezultatima"></progress>
+        <progress class="noro-progress" [value]="page()" [max]="pages()" aria-label="Položaj u rezultatima"></progress>
       </div>
-      <button type="button" class="atar-button" data-icon-only aria-label="Sledeća stranica"
+      <button type="button" class="noro-button" data-icon-only aria-label="Sledeća stranica"
         [attr.aria-disabled]="page() >= pages()" (click)="move(1)">
-        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
       </button>
     </nav>
   `,

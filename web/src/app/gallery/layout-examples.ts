@@ -4,14 +4,14 @@ import { Component, input, signal } from '@angular/core';
 import { SplitPanel } from '../ui/split-panel/split-panel';
 
 @Component({
-  selector: 'atar-layout-examples',
+  selector: 'noro-layout-examples',
   imports: [SplitPanel, Toolbar, ToolbarWidget],
   templateUrl: './layout-examples.html',
   styles: `
-    :host { display: grid; gap: var(--atar-gap-stack); grid-template-columns: minmax(0, 1fr); }
-    .atar-list-item span { margin-inline-start: auto; }
-    .entry { padding: var(--atar-gap-control); }
-    output { font-variant-numeric: tabular-nums; color: var(--atar-text-muted); }
+    :host { display: grid; gap: var(--noro-gap-stack); grid-template-columns: minmax(0, 1fr); }
+    .noro-list-item span { margin-inline-start: auto; }
+    .entry { padding: var(--noro-gap-control); }
+    output { font-variant-numeric: tabular-nums; color: var(--noro-text-muted); }
   `,
 })
 export class LayoutExamples {

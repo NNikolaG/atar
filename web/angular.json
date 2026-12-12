@@ -15,7 +15,7 @@
       },
       "root": "",
       "sourceRoot": "src",
-      "prefix": "atar",
+      "prefix": "noro",
       "architect": {
         "build": {
           "builder": "@angular/build:application",

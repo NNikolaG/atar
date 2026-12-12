@@ -5,8 +5,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html {
-  &:has(atar-shell) { scroll-padding-block-start: calc(var(--atar-header-height) + var(--atar-gap-inline)); }
-  scrollbar-color: var(--atar-divider) transparent;
+  &:has(noro-shell) { scroll-padding-block-start: calc(var(--noro-header-height) + var(--noro-gap-inline)); }
+  scrollbar-color: var(--noro-divider) transparent;
   scrollbar-width: thin;
   -webkit-text-size-adjust: 100%;
 }
@@ -19,12 +19,12 @@ body {
   font-optical-sizing: auto;
   /* Inter: l sa repom i I sa serifima, da se nazivi i oznake ne mešaju. */
   font-feature-settings: 'cv05', 'cv08';
-  background: var(--atar-canvas);
-  color: var(--atar-text);
-  font: var(--atar-body);
+  background: var(--noro-canvas);
+  color: var(--noro-text);
+  font: var(--noro-body);
 }
-::selection { background: var(--atar-selection); }
+::selection { background: var(--noro-selection); }
 :focus-visible {
-  outline: var(--atar-focus-width) solid var(--atar-focus);
-  outline-offset: var(--atar-focus-width);
+  outline: var(--noro-focus-width) solid var(--noro-focus);
+  outline-offset: var(--noro-focus-width);
 }

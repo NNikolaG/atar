@@ -2,22 +2,22 @@
   <h2 id="example">Primer praćenja parcele</h2>
   <form novalidate (submit)="$event.preventDefault(); apply(nameField, notify.checked)"
     (input)="applied.set('')" (reset)="resetParcel()">
-    <div class="atar-field">
+    <div class="noro-field">
       <label for="parcel-name">Naziv parcele</label>
-      <input class="atar-input" #nameField id="parcel-name" required pattern=".*\S.*" name="parcel"
+      <input class="noro-input" #nameField id="parcel-name" required pattern=".*\S.*" name="parcel"
         autocomplete="off" [attr.aria-invalid]="parcelError() ? 'true' : 'false'"
         [attr.aria-describedby]="parcelError() ? 'parcel-error' : null"
         (blur)="validateParcel(nameField)" (input)="parcelError() && validateParcel(nameField)">
-      <span id="parcel-error" class="atar-field-error" aria-live="polite">{{ parcelError() }}</span>
+      <span id="parcel-error" class="noro-field-error" aria-live="polite">{{ parcelError() }}</span>
     </div>
-    <label class="atar-check"><input #notify type="checkbox" name="notify"> Obavesti me o promenama</label>
+    <label class="noro-check"><input #notify type="checkbox" name="notify"> Obavesti me o promenama</label>
     <div class="actions">
-      <button class="atar-button" data-variant="primary" type="submit">Primeni</button>
-      <button class="atar-button" type="reset">Poništi</button>
+      <button class="noro-button" data-variant="primary" type="submit">Primeni</button>
+      <button class="noro-button" type="reset">Poništi</button>
     </div>
     <output aria-live="polite">{{ applied() }}</output>
   </form>
-  <div ngAccordionGroup class="atar-accordion" [multiExpandable]="false">
+  <div ngAccordionGroup class="noro-accordion" [multiExpandable]="false">
     @for (item of help; track item.title) {
       <h3>
         <button type="button" ngAccordionTrigger [panel]="panel">{{ item.title }}</button>
@@ -32,34 +32,34 @@
   <div>
     <h2 id="parcel-title">Gornja livada</h2>
     <div class="badges">
-      <span class="atar-badge" [attr.data-tone]="parcel.paused() ? null : 'success'">
+      <span class="noro-badge" [attr.data-tone]="parcel.paused() ? null : 'success'">
         {{ parcel.paused() ? 'Praćenje pauzirano' : 'Praćenje aktivno' }}
       </span>
-      @if (parcel.pinned()) { <span class="atar-badge">U omiljenim</span> }
+      @if (parcel.pinned()) { <span class="noro-badge">U omiljenim</span> }
     </div>
   </div>
-  <atar-action-menu #parcelMenu label="Akcije za Gornju livadu" [actions]="parcel.parcelActions()" (selected)="handleAction($event)" />
+  <noro-action-menu #parcelMenu label="Akcije za Gornju livadu" [actions]="parcel.parcelActions()" (selected)="handleAction($event)" />
 </section>
 <section aria-labelledby="layer-title">
   <h2 id="layer-title">Sloj karte</h2>
   <output aria-live="polite">{{ layer() === 'satellite' ? 'Satelitski snimak' : 'Granice parcela' }}</output>
   <div class="actions">
-    <button class="atar-button" type="button" aria-haspopup="dialog"
+    <button class="noro-button" type="button" aria-haspopup="dialog"
       (click)="openLayerDialog(layerDialog)">Promeni sloj</button>
   </div>
-  <dialog #layerDialog class="atar-dialog" aria-labelledby="dialog-title">
+  <dialog #layerDialog class="noro-dialog" aria-labelledby="dialog-title">
     <form method="dialog" (submit)="$event.preventDefault(); layer.set(draftLayer.value); layerDialog.close()">
       <h2 id="dialog-title">Promeni sloj karte</h2>
-      <fieldset class="atar-radio-group">
+      <fieldset class="noro-radio-group">
         <legend>Prikaz karte</legend>
-        <div class="atar-segments">
+        <div class="noro-segments">
           <label><input [formControl]="draftLayer" type="radio" name="layer" value="satellite"> Satelitski snimak</label>
           <label><input [formControl]="draftLayer" type="radio" name="layer" value="boundaries"> Granice parcela</label>
         </div>
       </fieldset>
       <div class="actions">
-        <button type="button" class="atar-button" (click)="layerDialog.close()">Otkaži</button>
-        <button type="submit" class="atar-button" data-variant="primary">Primeni sloj</button>
+        <button type="button" class="noro-button" (click)="layerDialog.close()">Otkaži</button>
+        <button type="submit" class="noro-button" data-variant="primary">Primeni sloj</button>
       </div>
     </form>
   </dialog>
@@ -67,13 +67,13 @@
 <section aria-labelledby="changes-title" id="changes">
   <div class="section-title">
     <h2 id="changes-title">Promene na parceli</h2>
-    <button type="button" class="atar-button" data-variant="ghost" data-icon-only
+    <button type="button" class="noro-button" data-variant="ghost" data-icon-only
       aria-label="Pomoć za filtere" popovertarget="filter-help">
-      <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
         <circle cx="8" cy="8" r="6.5"/><path d="M8 7v5M8 4v1.5"/>
       </svg>
     </button>
-    <div id="filter-help" popover="auto" class="atar-popover" role="note">
+    <div id="filter-help" popover="auto" class="noro-popover" role="note">
       <strong>Filtriranje promena</strong>
       <p>Izaberi vrstu promene i jednu ili više lokacija. Prazan izbor uključuje sve lokacije.</p>
       <p>Izaberi jedan dan ili period. Oba granična datuma ulaze u rezultate.</p>
@@ -81,9 +81,9 @@
     </div>
   </div>
   @defer (on viewport) {
-    <atar-change-filter />
+    <noro-change-filter />
   } @placeholder {
     <p>Učitavanje promena…</p>
   }
 </section>
-<atar-toast />
+<noro-toast />

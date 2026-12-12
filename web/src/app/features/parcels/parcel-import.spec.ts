@@ -68,7 +68,7 @@ describe('ParcelImport', () => {
     const choose = async (file: File) => {
       const event = new Event('drop', { cancelable: true });
       Object.defineProperty(event, 'dataTransfer', { value: { files: [file] } });
-      root.querySelector('atar-file-picker label')!.dispatchEvent(event);
+      root.querySelector('noro-file-picker label')!.dispatchEvent(event);
       await harness.fixture.whenStable();
     };
     const rows = () => Array.from(root.querySelectorAll('li'));
@@ -89,7 +89,7 @@ describe('ParcelImport', () => {
     await choose(file);
     expect(read).toHaveBeenLastCalledWith(file);
     expect(root.textContent).toContain('Preskočeno je tačaka i linija: 1');
-    const names = rows().map(row => row.querySelector<HTMLInputElement>('input.atar-input')!);
+    const names = rows().map(row => row.querySelector<HTMLInputElement>('input.noro-input')!);
     expect(names.map(input => input.value)).toEqual(['Bukova šuma', 'Parcela 2', 'Pariz']);
     // Granica koju API ne prihvata stoji sa porukom, ali ne može da se izabere.
     const third = rows()[2].querySelector<HTMLInputElement>('input[type=checkbox]')!;
@@ -125,10 +125,10 @@ describe('ParcelImport', () => {
     sketches[0].click();
     await harness.fixture.whenStable();
     expect(root.querySelector('dialog[open] #map-title')?.textContent).toContain('Bukova šuma');
-    expect(root.querySelector('atar-parcel-map')).toBeTruthy();
+    expect(root.querySelector('noro-parcel-map')).toBeTruthy();
     root.querySelector<HTMLButtonElement>('dialog button')!.click();
     await harness.fixture.whenStable();
-    expect(root.querySelector('atar-parcel-map')).toBeNull();
+    expect(root.querySelector('noro-parcel-map')).toBeNull();
     expect(pick.checked).toBe(false);
     expect(root.querySelector('button[type=submit]')?.textContent).toContain('Sačuvaj 1 parcelu');
   });

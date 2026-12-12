@@ -8,7 +8,7 @@ import { PasswordField } from '../../ui/password-field';
 import { fieldErrors, focusFirstError } from './account-form';
 
 @Component({
-  selector: 'atar-login',
+  selector: 'noro-login',
   imports: [FormField, FormRoot, FieldFeedback, PasswordField, RouterLink],
   templateUrl: './login.html',
   styleUrl: './account.scss',

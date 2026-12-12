@@ -1,7 +1,7 @@
-<label class="atar-field">
+<label class="noro-field">
   Datum promene
-  <button type="button" class="atar-button" aria-haspopup="dialog" (click)="open(dialog)">
-    <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+  <button type="button" class="noro-button" aria-haspopup="dialog" (click)="open(dialog)">
+    <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
       <rect x="2" y="3" width="12" height="11" rx="2"/>
       <path d="M2 6h12M5 1v4m6-4v4"/>
     </svg>
@@ -9,33 +9,33 @@
   </button>
 </label>
 
-<dialog #dialog class="atar-dialog" aria-label="Datum promene">
+<dialog #dialog class="noro-dialog" aria-label="Datum promene">
   <form (submit)="$event.preventDefault(); apply(dialog)">
-    <fieldset class="atar-radio-group">
+    <fieldset class="noro-radio-group">
       <legend>Datum promene</legend>
-      <div class="atar-segments">
+      <div class="noro-segments">
         <label><input type="radio" [formField]="fields.mode" value="day">Jedan dan</label>
         <label><input type="radio" [formField]="fields.mode" value="range">Period</label>
       </div>
     </fieldset>
-    <label class="atar-field">
+    <label class="noro-field">
       {{ range() ? 'Od datuma' : 'Datum' }}
-      <input class="atar-input" type="date" [formField]="fields.start">
+      <input class="noro-input" type="date" [formField]="fields.start">
     </label>
     @if (range()) {
-      <label class="atar-field">
+      <label class="noro-field">
         Do datuma
-        <input class="atar-input" type="date" [formField]="fields.end"
+        <input class="noro-input" type="date" [formField]="fields.end"
           [attr.aria-invalid]="reversed()" [attr.aria-describedby]="reversed() ? errorId : null">
       </label>
       @if (reversed()) {
-        <p [id]="errorId" class="atar-field-error" role="alert">Krajnji datum mora biti isti ili kasniji od početnog.</p>
+        <p [id]="errorId" class="noro-field-error" role="alert">Krajnji datum mora biti isti ili kasniji od početnog.</p>
       }
     }
     <div class="actions">
-      <button type="button" class="atar-button" data-variant="ghost" (click)="value.set(null); dialog.close()">Svi datumi</button>
-      <button type="button" class="atar-button" (click)="dialog.close()">Otkaži</button>
-      <button type="submit" class="atar-button" data-variant="primary" [disabled]="reversed() || fields().invalid()">Primeni</button>
+      <button type="button" class="noro-button" data-variant="ghost" (click)="value.set(null); dialog.close()">Svi datumi</button>
+      <button type="button" class="noro-button" (click)="dialog.close()">Otkaži</button>
+      <button type="submit" class="noro-button" data-variant="primary" [disabled]="reversed() || fields().invalid()">Primeni</button>
     </div>
   </form>
 </dialog>

@@ -1,7 +1,7 @@
 import { Component, computed, input, model } from '@angular/core';
 
 @Component({
-  selector: 'atar-split-panel',
+  selector: 'noro-split-panel',
   template: `
     <div class="panes" #panes [style.--share]="share() + '%'">
       <div><ng-content select="[startPane]" /></div>
@@ -21,31 +21,31 @@ import { Component, computed, input, model } from '@angular/core';
       grid-template-columns: minmax(0, var(--share)) minmax(0, 1fr);
       overflow-wrap: anywhere;
     }
-    .panes > :not(.handle) { overflow: auto; padding: var(--atar-gap-control); }
+    .panes > :not(.handle) { overflow: auto; padding: var(--noro-gap-control); }
     .handle {
       grid-column: 2;
       grid-row: 1;
       z-index: 1;
-      inline-size: var(--atar-target-size);
+      inline-size: var(--noro-target-size);
       transform: translateX(-50%);
       cursor: col-resize;
       touch-action: none;
       display: grid;
       justify-items: center;
-      &:focus-visible { outline-offset: calc(-1 * var(--atar-focus-width)); }
+      &:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }
       &::before, &::after {
         content: '';
         grid-area: 1 / 1;
         inline-size: 1px;
-        background: var(--atar-outline);
+        background: var(--noro-outline);
       }
       &::after {
         align-self: center;
-        inline-size: var(--atar-gap-tight);
-        block-size: var(--atar-target-size);
-        border-radius: var(--atar-pill-radius);
+        inline-size: var(--noro-gap-tight);
+        block-size: var(--noro-target-size);
+        border-radius: var(--noro-pill-radius);
       }
-      &:is(:hover, :focus-visible, :active)::after { background: var(--atar-action); }
+      &:is(:hover, :focus-visible, :active)::after { background: var(--noro-action); }
     }
     .panes > :last-child { grid-area: 1 / 2; }
     .panes > :first-child { grid-area: 1 / 1; }

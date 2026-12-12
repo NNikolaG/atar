@@ -27,7 +27,7 @@ import { ApiError, problemMessage } from '../../core/http/problem';
 type Panel = 'list' | 'details';
 
 @Component({
-  selector: 'atar-parcels',
+  selector: 'noro-parcels',
   imports: [
     CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
     ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
@@ -52,8 +52,8 @@ export class Parcels {
   protected readonly initial = panelDefault;
   protected readonly minimum = panelMinimum;
   protected readonly limit = signal(panelMaximum);
-  protected readonly listWidth = panelWidth('atar-parcel-list-width', this.limit);
-  protected readonly detailsWidth = panelWidth('atar-parcel-details-width', this.limit);
+  protected readonly listWidth = panelWidth('noro-parcel-list-width', this.limit);
+  protected readonly detailsWidth = panelWidth('noro-parcel-details-width', this.limit);
   protected readonly panel = signal<Panel | null>(null);
   protected readonly workspace = inject(Workspace);
   protected readonly showList = this.workspace.showList;

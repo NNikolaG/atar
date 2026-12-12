@@ -9,7 +9,7 @@ export interface Notice {
 
 /**
  * Jedno mesto za poruke celoj aplikaciji. Puni ga uglavnom problemInterceptor (greške API-ja i
- * poruke uspeha zadate uz zahtev), a prikazuje jedan `atar-toast` u korenu aplikacije.
+ * poruke uspeha zadate uz zahtev), a prikazuje jedan `noro-toast` u korenu aplikacije.
  */
 @Service()
 export class Notices {

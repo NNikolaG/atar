@@ -4,15 +4,15 @@ Interfejs za praćenje parcela koristi kompaktne redove, neutralne površine i j
 
 ## Okvir aplikacije
 
-Znak aplikacije Noro čine dva povezana prstena na dijagonali, po jedan za svako „o” u nazivu. Uz naziv se koristi `.atar-mark` iz `public/noro.svg`, u boji `--atar-action` i veličini `--atar-mark-size`. Uz vidljiv naziv znak je dekorativan. Za karticu pregledača koristi se deblji beli znak na indigo podlozi iz `public/favicon.svg`. Rezervni ICO sadrži veličine od 16 do 256 px. Za početni ekran telefona znak ima dodatnu marginu da ga sistemska maska ne odseče. PNG za Apple ima 180 px, a manifest navodi 192 i 512 px.
+Znak aplikacije Noro čine dva povezana prstena na dijagonali, po jedan za svako „o” u nazivu. Uz naziv se koristi `.noro-mark` iz `public/noro.svg`, u boji `--noro-action` i veličini `--noro-mark-size`. Uz vidljiv naziv znak je dekorativan. Za karticu pregledača koristi se deblji beli znak na indigo podlozi iz `public/favicon.svg`. Rezervni ICO sadrži veličine od 16 do 256 px. Za početni ekran telefona znak ima dodatnu marginu da ga sistemska maska ne odseče. PNG za Apple ima 180 px, a manifest navodi 192 i 512 px.
 
 Zaglavlje i pretraga parcela ostaju vidljivi dok se sadržaj pomera. Pri kretanju tastaturom fokusirani red mora ceo stati ispod pretrage. Na računaru se meni uz red otkriva pokazivačem ili fokusom, a na dodir je uvek vidljiv. Ponovni pritisak na ⌘K ili Ctrl K zatvara paletu i vraća fokus. Držanje tastera ne ponavlja radnju.
 
 Ruta `/app` otvara `/app/parcels`. Okvir u `core/shell` ostaje prikazan dok Angular Router menja sadržaj između parcela i upozorenja. Na većem ekranu dugme u zaglavlju ili prečica ⌘\ (Ctrl \) skriva i prikazuje navigaciju. Do širine 52 rem ista prečica otvara navigaciju u nativnom dijalogu.
 
-Zaglavlje ima jedan red, kao kod Linear-a i Notion-a. Stranica u njega ubacuje svoje kontrole kroz `ng-template atarPageToolbar` (`core/shell/page-toolbar.ts`), pa nema drugi red sa alatima. Desno su komande. Ono što se retko menja ne stoji u zaglavlju: tema i dizajn sistem su u meniju radnog prostora (dugme „Noro” na vrhu navigacije) i u paleti komandi. Oznaka probnih podataka je u dnu navigacije.
+Zaglavlje ima jedan red, kao kod Linear-a i Notion-a. Stranica u njega ubacuje svoje kontrole kroz `ng-template noroPageToolbar` (`core/shell/page-toolbar.ts`), pa nema drugi red sa alatima. Desno su komande. Ono što se retko menja ne stoji u zaglavlju: tema i dizajn sistem su u meniju radnog prostora (dugme „Noro” na vrhu navigacije) i u paleti komandi. Oznaka probnih podataka je u dnu navigacije.
 
-Pravilo protiv šuma: podatak se prikazuje jednom, na mestu gde se koristi. Naziv parcele je u zaglavlju, pa ga panel detalja ne ponavlja; na uskom ekranu ga nosi naslov dijaloga. Broj uz stavku navigacije stoji samo kad nešto čeka korisnika (upozorenja), ne kao ukupan broj. Retke radnje („Uredi granicu”) su tiha dugmad, ne glavni element panela. Vremenska traka nema opisni tekst ni strelice; strelice se pojavljuju na niskom ekranu ili kada nema prostora za sve oznake ispod klizača. Upozorenja su lista redova u kojoj je ceo red link, a filter po parceli je kompaktni Angular Aria birač uz naslov. Raspored redova zavisi od širine liste, uključujući prostor koji zauzima otvorena navigacija. Izabrana tema se čuva u `localStorage` pod ključem `atar-theme`. Skript u `index.html` je primenjuje pre prvog crtanja, da stranica ne trepne.
+Pravilo protiv šuma: podatak se prikazuje jednom, na mestu gde se koristi. Naziv parcele je u zaglavlju, pa ga panel detalja ne ponavlja; na uskom ekranu ga nosi naslov dijaloga. Broj uz stavku navigacije stoji samo kad nešto čeka korisnika (upozorenja), ne kao ukupan broj. Retke radnje („Uredi granicu”) su tiha dugmad, ne glavni element panela. Vremenska traka nema opisni tekst ni strelice; strelice se pojavljuju na niskom ekranu ili kada nema prostora za sve oznake ispod klizača. Upozorenja su lista redova u kojoj je ceo red link, a filter po parceli je kompaktni Angular Aria birač uz naslov. Raspored redova zavisi od širine liste, uključujući prostor koji zauzima otvorena navigacija. Izabrana tema se čuva u `localStorage` pod ključem `noro-theme`. Skript u `index.html` je primenjuje pre prvog crtanja, da stranica ne trepne.
 
 Na `/app/parcels?id=forest` parametar `id` bira parcelu. Pretraga privremeno sužava prikaz, a promena parcele poništava pretragu. Spisak i paleta koriste istu pretragu po rečima. Link iz detalja vodi na `/app/alerts?parcel=forest`. Bez parametra prikazana su sva upozorenja. Paleta komandi nudi stranice i pojedinačne parcele. Dugme „Komande” prikazuje prečicu za platformu (⌘K na Apple uređajima, Ctrl K na ostalim), a na dodirnim ekranima je skriva. Površine se prikazuju kroz `HectaresPipe` iz `ui/hectares.ts`: decimalni zarez, nedeljiv razmak pred „ha” i četiri decimale ispod 0,1 ha. Pretraga parcela ima ikonu, a Escape je prazni pre nego što zatvori dijalog.
 
@@ -24,7 +24,7 @@ Bočna navigacija i komande „Parcele” i „Upozorenja” vraćaju poslednji 
 
 U spisku parcela strelica nadole iz pretrage fokusira prvi rezultat. Strelice pomeraju fokus bez promene mape, a strelica nagore sa prvog reda vraća fokus u pretragu. Home i End vode na krajeve spiska. Enter otvara parcelu. Desni klik, Shift + F10 na linku i dugme sa tri tačke otvaraju isti Angular Aria meni. Detalji zadržavaju izabrani datum. Radnja za upozorenja otvara spisak filtriran po toj parceli.
 
-Na širokom ekranu svaki panel ima svoj `atar-panel-resizer`. Pomeranje razdelnika, dugmad − i + i strelice levo/desno menjaju širinu. Home i End biraju najmanju i najveću širinu, Enter i dvoklik vraćaju početnu. Širine se pamte u lokalnom skladištu pregledača. Privremeno sužavanje prozora ograničava panele tako da mapi ostane bar 26 rem, bez prepisivanja izbora. Ispod 62 rem širine radnog prostora koriste se dijalozi.
+Na širokom ekranu svaki panel ima svoj `noro-panel-resizer`. Pomeranje razdelnika, dugmad − i + i strelice levo/desno menjaju širinu. Home i End biraju najmanju i najveću širinu, Enter i dvoklik vraćaju početnu. Širine se pamte u lokalnom skladištu pregledača. Privremeno sužavanje prozora ograničava panele tako da mapi ostane bar 26 rem, bez prepisivanja izbora. Ispod 62 rem širine radnog prostora koriste se dijalozi.
 
 „Nedavne parcele” prikazuju do tri različite parcele redom poslednje posete. Datum uz svaku vodi na poslednji snimak koji je korisnik gledao. Menjanje datuma ažurira isti red. Istorija ostaje samo u okviru prijavljenog radnog prostora.
 
@@ -34,13 +34,13 @@ Kada korisnik otvori mapu iz upozorenja, strelica u zaglavlju vodi nazad na isti
 
 ### Hijerarhija u radnom prostoru
 
-U zaglavlju strelica razdvaja spisak parcela i naziv izabrane parcele kada ima prostora. Prečica za komande je deo dugmeta. U spiskovima naziv zadržava osnovnu boju teksta. Za mesto, površinu i datum služi `--atar-metadata`, a za tanke linije između redova `--atar-hairline`. Fokus ostaje zaseban i koristi `--atar-focus`.
+U zaglavlju strelica razdvaja spisak parcela i naziv izabrane parcele kada ima prostora. Prečica za komande je deo dugmeta. U spiskovima naziv zadržava osnovnu boju teksta. Za mesto, površinu i datum služi `--noro-metadata`, a za tanke linije između redova `--noro-hairline`. Fokus ostaje zaseban i koristi `--noro-focus`.
 
 Upozorenje je link u jednom redu. Uzvičnik u boji upozorenja označava da se čeka odgovor. Posle čuvanja odgovora zamenjuje ga neutralna kvačica u krugu. Na uskim ekranima mesto i površina prelaze u drugi red. U detaljima parcele ista ikona označava vezu do filtriranog spiska.
 
 Paleta komandi prikazuje tip zemljišta i mesto uz naziv parcele. Pretraga traži sve unete reči u nazivu i dopunskim podacima, bez obzira na redosled i dijakritike. Enter bira aktivan rezultat. Otvoren dijalog blokira prečicu za navigaciju u pozadini. Klik izvan palete ili mobilnog panela zatvara ga, kao i Escape.
 
-Za zajedničke ikone koristi se `atar-icon` iz `ui/icon.ts` sa putanjama u koordinatnom sistemu 16 × 16. Ikone su dekorativne, a pristupačan naziv nosi kontrola. Otvaranje palete koristi `--atar-motion-feedback`, a mobilni paneli `--atar-motion-panel`. Uz smanjeno kretanje prikazuju se odmah.
+Za zajedničke ikone koristi se `noro-icon` iz `ui/icon.ts` sa putanjama u koordinatnom sistemu 16 × 16. Ikone su dekorativne, a pristupačan naziv nosi kontrola. Otvaranje palete koristi `--noro-motion-feedback`, a mobilni paneli `--noro-motion-panel`. Uz smanjeno kretanje prikazuju se odmah.
 
 ## Mapa parcela
 
@@ -50,7 +50,7 @@ Komanda „Slojevi” otvara nativni `details`. Escape sklapa kontrole i vraća 
 
 Vremenska traka koristi nativni klizač, dugmad za susedne datume i direktan izbor dana. Na krajevima opsega dugmad zadržavaju fokus. Izabrani dan je uključen u pregled. Mapa i detalji prikazuju probne promene do tog datuma. Vremenska traka ne menja uličnu podlogu. Link iz upozorenja otvara parcelu na dan promene (npr. `/app/parcels?id=meadow&day=18`). Bez važećeg dana bira se poslednji probni datum. Klizač menja parametar `day` bez dodavanja unosa u istoriju. Izbor druge parcele na mapi ili u spisku čuva datum. Ikona upozorenja uz površinu označava promene zabeležene do tog dana.
 
-`atar-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima skup `parcels` i izbor `selected`, a događaj `picked` vraća identifikator parcele. Spisak je dostupan i tastaturom. Izbor u spisku ili preko URL-a centrira mapu. Pretraga sužava spisak, dok pregled svih parcela obuhvata ceo skup.
+`noro-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima skup `parcels` i izbor `selected`, a događaj `picked` vraća identifikator parcele. Spisak je dostupan i tastaturom. Izbor u spisku ili preko URL-a centrira mapu. Pretraga sužava spisak, dok pregled svih parcela obuhvata ceo skup.
 
 Geometrija u `core/preview-data.ts` koristi izmišljene poligone sa geografskim koordinatama u blizini Kolašina i Mojkovca. Dno navigacije označava probne podatke. Zone promena su primeri, bez veze sa stvarnim upozorenjima ili vlasništvom.
 
@@ -82,7 +82,7 @@ Kratki šabloni pripadaju dekoratoru `@Component` u istom fajlu kao klasa. Duži
 | --- | --- | --- |
 | Referentne vrednosti | `src/styles/tokens/_reference.scss` | Paleta, ritam razmaka, radijusi, tipografija i trajanje. Broj u nazivu razmaka označava broj jedinica od 0,25 rem. Font je Inter Variable sa optičkom veličinom (`@fontsource-variable/inter`, lokalno, bez spoljnih zahteva); browser preuzima samo skupove znakova koje stranica koristi. Varijante `cv05` i `cv08` razlikuju l, I i 1. |
 | Semantičke uloge | `src/styles/tokens/_semantic.scss` | Površina, tekst, granica kontrole, akcija, greška i fokus. Ista uloga prati sistemsku temu. |
-| Ugovor kontrola | `--atar-control-*`, lokalni `--atar-button-*` | Deljena visina, unutrašnji razmak i radijus. Varijanta dugmeta menja mapiranje interaktivnih boja. |
+| Ugovor kontrola | `--noro-control-*`, lokalni `--noro-button-*` | Deljena visina, unutrašnji razmak i radijus. Varijanta dugmeta menja mapiranje interaktivnih boja. |
 
 Za novu komponentu prvo izaberi postojeću ulogu. Ako značenje može nezavisno da se promeni u drugoj temi, uvedi semantički token i proveri obe teme. Sirove boje pripadaju referentnoj paleti. Nazivi uloga čine javni ugovor. Pri preimenovanju zadrži stari naziv kao alias dok se potrošači ne prebace.
 
@@ -90,12 +90,12 @@ Za novu komponentu prvo izaberi postojeću ulogu. Ako značenje može nezavisno 
 
 | Element | Ugovor |
 | --- | --- |
-| `button.atar-button` | Navedi tip dugmeta. Primarna akcija dobija `data-variant="primary"`. Enter i razmak aktiviraju dugme. Atribut `disabled` isključuje aktiviranje i fokus. |
-| `button.atar-button[data-icon-only]` | Kvadratno dugme prati visinu kontrole. Ikona koristi `--atar-icon-size` i `aria-hidden="true"`. Obavezno imenuj radnju preko `aria-label`. Za sporedne radnje uz sadržaj koristi `data-variant="ghost"`. |
-| `input.atar-input` | Poveži polje sa vidljivom oznakom kroz `label.atar-field`. Koristi nativne uslove validacije. Kod aplikativne greške postavi `aria-invalid="true"` i poveži uputstvo za ispravku kroz `aria-describedby`. |
-| `atar-select` | Birač jedne vrednosti koristi Angular Aria combobox i listbox. Vidljiva oznaka imenuje kontrolu. Kontura ističe aktivnu stavku, a kvačica označava potvrđenu vrednost. Escape zatvara listu. |
-| `label.atar-check` | U oznaku smesti nativni checkbox i naziv izbora. Klik na tekst i razmak na fokusiranom okviru menjaju izbor. |
-| `details.atar-disclosure` | Prvo dete je `summary` sa nazivom sadržaja. Enter ili razmak otvaraju i zatvaraju detalje. |
+| `button.noro-button` | Navedi tip dugmeta. Primarna akcija dobija `data-variant="primary"`. Enter i razmak aktiviraju dugme. Atribut `disabled` isključuje aktiviranje i fokus. |
+| `button.noro-button[data-icon-only]` | Kvadratno dugme prati visinu kontrole. Ikona koristi `--noro-icon-size` i `aria-hidden="true"`. Obavezno imenuj radnju preko `aria-label`. Za sporedne radnje uz sadržaj koristi `data-variant="ghost"`. |
+| `input.noro-input` | Poveži polje sa vidljivom oznakom kroz `label.noro-field`. Koristi nativne uslove validacije. Kod aplikativne greške postavi `aria-invalid="true"` i poveži uputstvo za ispravku kroz `aria-describedby`. |
+| `noro-select` | Birač jedne vrednosti koristi Angular Aria combobox i listbox. Vidljiva oznaka imenuje kontrolu. Kontura ističe aktivnu stavku, a kvačica označava potvrđenu vrednost. Escape zatvara listu. |
+| `label.noro-check` | U oznaku smesti nativni checkbox i naziv izbora. Klik na tekst i razmak na fokusiranom okviru menjaju izbor. |
+| `details.noro-disclosure` | Prvo dete je `summary` sa nazivom sadržaja. Enter ili razmak otvaraju i zatvaraju detalje. |
 
 Sistemska tema bira kontrast površina. Fokus ima odvojenu konturu. Prelazi boje prate postavku smanjenog kretanja, a primarni grubi pokazivač povećava visinu kontrola na 2,75 rem. Pri izmeni proveri Tab i Shift+Tab, aktiviranje tastaturom, validaciju, čitljivost pri uvećanju i oba režima boja. Na početnom ekranu aplikacije primer koristi samo lokalno stanje.
 
@@ -103,9 +103,9 @@ Sistemska tema bira kontrast površina. Fokus ima odvojenu konturu. Prelazi boje
 
 Stranica „Tokeni” prikazuje uzorke po semantičkoj ulozi. Širina indigo trake odgovara razmaku u stvarnoj veličini. Uzorci teksta koriste ceo tipografski token, uključujući debljinu i visinu reda. Radijusi su prikazani na jednako velikim površinama radi poređenja.
 
-Pretraga prihvata naziv, CSS izraz, opis ili grupu. Velika slova i dijakritici ne utiču na rezultate. Prazna pretraga vraća sve grupe. Nazivi promenljivih koriste `--atar-code`, font jednake širine znakova.
+Pretraga prihvata naziv, CSS izraz, opis ili grupu. Velika slova i dijakritici ne utiču na rezultate. Prazna pretraga vraća sve grupe. Nazivi promenljivih koriste `--noro-code`, font jednake širine znakova.
 
-Dugme uz uzorak kopira izraz poput `var(--atar-surface)` koji prati temu. Fokus ostaje na dugmetu. Kvačica traje dve sekunde, a čitač ekrana dobija potvrdu kroz `role="status"`. Kada pregledač ne dozvoli kopiranje, ceo izraz je dostupan za ručno kopiranje do naredne pretrage ili pokušaja.
+Dugme uz uzorak kopira izraz poput `var(--noro-surface)` koji prati temu. Fokus ostaje na dugmetu. Kvačica traje dve sekunde, a čitač ekrana dobija potvrdu kroz `role="status"`. Kada pregledač ne dozvoli kopiranje, ceo izraz je dostupan za ručno kopiranje do naredne pretrage ili pokušaja.
 
 Izbor „Sistemska” prati promene izgleda operativnog sistema dok je stranica otvorena. „Svetla” i „Tamna” se pamte između poseta i uključuju nativne kontrole. Povratak na „Sistemska” odmah vraća sistemsku postavku. Pregled semantičkih boja koristi iste promenljive kao kontrole. Razdelnik odvaja grupe sadržaja, dok izraženija ivica označava interaktivno polje.
 
@@ -113,25 +113,25 @@ Pritisak pokazivačem blago smanjuje dugme do 97% veličine bez pomeranja okolni
 
 ## Izbor i potvrda
 
-Radio grupa koristi `fieldset.atar-radio-group` sa vidljivim nazivom u elementu `legend`. Opcije imaju zajednički atribut `name`. Tab ulazi na izabranu opciju, strelice menjaju izbor unutar grupe, a cela oznaka služi kao meta pokazivača.
+Radio grupa koristi `fieldset.noro-radio-group` sa vidljivim nazivom u elementu `legend`. Opcije imaju zajednički atribut `name`. Tab ulazi na izabranu opciju, strelice menjaju izbor unutar grupe, a cela oznaka služi kao meta pokazivača.
 
-Modalni dijalog koristi `dialog.atar-dialog`, naslov povezan preko `aria-labelledby` i `showModal()`. U primeru sloja karte fokus pri otvaranju dobija primenjena opcija. Izbor u dijalogu je privremen do potvrde. Escape i „Otkaži” odbacuju izmenu. Zatvaranje vraća fokus na „Promeni sloj”. Na uskom ekranu dijalog zadržava spoljašnju marginu, a višak sadržaja može da se skroluje.
+Modalni dijalog koristi `dialog.noro-dialog`, naslov povezan preko `aria-labelledby` i `showModal()`. U primeru sloja karte fokus pri otvaranju dobija primenjena opcija. Izbor u dijalogu je privremen do potvrde. Escape i „Otkaži” odbacuju izmenu. Zatvaranje vraća fokus na „Promeni sloj”. Na uskom ekranu dijalog zadržava spoljašnju marginu, a višak sadržaja može da se skroluje.
 
 ## Greška u polju
 
-Primer naziva parcele proverava nativne uslove `required` i `pattern` po izlasku iz polja i pri pokušaju primene. Poruka u elementu `.atar-field-error` kaže kako ispraviti unos. Polje dobija `aria-invalid="true"` i vezu sa porukom kroz `aria-describedby`. Pri neuspešnoj primeni fokus se vraća na polje. Ispravan unos odmah uklanja prikazanu grešku. „Poništi” vraća početno stanje.
+Primer naziva parcele proverava nativne uslove `required` i `pattern` po izlasku iz polja i pri pokušaju primene. Poruka u elementu `.noro-field-error` kaže kako ispraviti unos. Polje dobija `aria-invalid="true"` i vezu sa porukom kroz `aria-describedby`. Pri neuspešnoj primeni fokus se vraća na polje. Ispravan unos odmah uklanja prikazanu grešku. „Poništi” vraća početno stanje.
 
 ## Polja obrazaca (Signal Forms)
 
-Polje vezano kroz `[formField]` dobija direktivu `FieldFeedback` (`#x="atarField"`). Greška se prikazuje kad korisnik napusti polje ili pokuša slanje. Direktiva tada postavlja `aria-invalid`, a poruku iz `x.message()` vezuje kroz `aria-describedby` na element sa `x.errorId`. Stalno uputstvo uz polje se povezuje atributom `atarFieldHint`. Poruka stoji van elementa `label`, da ne postane deo imena polja. Pri neuspešnom slanju fokus prelazi na prvo polje sa greškom, i kad grešku vrati API.
+Polje vezano kroz `[formField]` dobija direktivu `FieldFeedback` (`#x="noroField"`). Greška se prikazuje kad korisnik napusti polje ili pokuša slanje. Direktiva tada postavlja `aria-invalid`, a poruku iz `x.message()` vezuje kroz `aria-describedby` na element sa `x.errorId`. Stalno uputstvo uz polje se povezuje atributom `noroFieldHint`. Poruka stoji van elementa `label`, da ne postane deo imena polja. Pri neuspešnom slanju fokus prelazi na prvo polje sa greškom, i kad grešku vrati API.
 
-Polje za lozinku se umotava u `atar-password-field`, koji dodaje dugme `[atarPasswordReveal]` unutar okvira polja. Polje sa `[formField]`, `id` i `autocomplete` ostaje u šablonu obrasca. Dugme privremeno prikazuje lozinku. Naziv „Prikaži lozinku” se ne menja, a stanje objavljuje `aria-pressed`.
+Polje za lozinku se umotava u `noro-password-field`, koji dodaje dugme `[noroPasswordReveal]` unutar okvira polja. Polje sa `[formField]`, `id` i `autocomplete` ostaje u šablonu obrasca. Dugme privremeno prikazuje lozinku. Naziv „Prikaži lozinku” se ne menja, a stanje objavljuje `aria-pressed`.
 
-Ekran naloga (`/app/account`) je jedna kolona širine `--atar-settings-width`. Odeljci (Profil, Lozinka, Uređaji) imaju naslov, po potrebi kratak opis i sadržaj, a deli ih tanka linija. Svaki odeljak ima svoje dugme za čuvanje.
+Ekran naloga (`/app/account`) je jedna kolona širine `--noro-settings-width`. Odeljci (Profil, Lozinka, Uređaji) imaju naslov, po potrebi kratak opis i sadržaj, a deli ih tanka linija. Svaki odeljak ima svoje dugme za čuvanje.
 
 ## Filtriranje liste
 
-„Vrsta promene” primenjuje izbor odmah. Fokus ostaje na biraču, pa korisnik može strelicama da prođe kroz više opcija. Angular Signal Forms povezuje vrednost komponente `atar-select` sa prikazanom listom. Ista statusna poruka (`role="status"`) čitaču ekrana najavljuje broj rezultata ili da je lista prazna. Izbor „Sve vrste” uklanja ograničenje vrste i zadržava izbor lokacija. Primer koristi lokalne podatke.
+„Vrsta promene” primenjuje izbor odmah. Fokus ostaje na biraču, pa korisnik može strelicama da prođe kroz više opcija. Angular Signal Forms povezuje vrednost komponente `noro-select` sa prikazanom listom. Ista statusna poruka (`role="status"`) čitaču ekrana najavljuje broj rezultata ili da je lista prazna. Izbor „Sve vrste” uklanja ograničenje vrste i zadržava izbor lokacija. Primer koristi lokalne podatke.
 
 ## Kartice
 
@@ -139,110 +139,110 @@ Grupa koristi Angular Aria direktive `ngTabs`, `ngTabList`, `ngTab` i `ngTabPane
 
 ## Meni akcija
 
-`atar-action-menu` prima pristupačan naziv kroz `label` i niz komandi kroz `actions`. Svaka komanda ima jedinstven, neprazan `value` i vidljiv `label`. Događaj `selected` vraća identifikator komande. Roditelj upravlja stanjem i tekstom sledeće radnje.
+`noro-action-menu` prima pristupačan naziv kroz `label` i niz komandi kroz `actions`. Svaka komanda ima jedinstven, neprazan `value` i vidljiv `label`. Događaj `selected` vraća identifikator komande. Roditelj upravlja stanjem i tekstom sledeće radnje.
 
 Angular Aria povezuje `ngMenuTrigger`, `ngMenu` i `ngMenuItem`. Enter otvara meni, strelice pomeraju fokus, a Enter potvrđuje komandu. Escape zatvara meni i vraća fokus na okidač. Klik van menija ga zatvara. U pregledačima sa podrškom za CSS pozicioniranje uz sidro meni može promeniti stranu uz ivicu ekrana.
 
 ## Nazivi dugmadi sa ikonicom
 
-`button[atarTooltip]` koristi isti kratak tekst za pristupačno ime i vizuelni opis. Opcioni `atarTooltipShortcut` prikazuje prečicu prigušeno uz opis; čitači ekrana je dobijaju preko `aria-keyshortcuts` na dugmetu. Fokus tastature prikazuje opis odmah. Pokazivač ga prikazuje posle 400 ms, a prelazak na susednu ikonicu u roku od 300 ms preskače čekanje. Pokazivač može preći na sam opis. Escape ga zatvara bez pomeranja fokusa. Na dodir dugme odmah izvršava radnju.
+`button[noroTooltip]` koristi isti kratak tekst za pristupačno ime i vizuelni opis. Opcioni `noroTooltipShortcut` prikazuje prečicu prigušeno uz opis; čitači ekrana je dobijaju preko `aria-keyshortcuts` na dugmetu. Fokus tastature prikazuje opis odmah. Pokazivač ga prikazuje posle 400 ms, a prelazak na susednu ikonicu u roku od 300 ms preskače čekanje. Pokazivač može preći na sam opis. Escape ga zatvara bez pomeranja fokusa. Na dodir dugme odmah izvršava radnju.
 
-Za kontrast opisa služe `--atar-tooltip-surface` i `--atar-tooltip-text`. Meni i opis koriste zajedničku senku `--atar-popup-shadow`. Širinu menija određuje `--atar-menu-width`. Izgled menija daju globalne klase `.atar-menu`, `.atar-menu-item`, `.atar-menu-label` i `.atar-menu-separator`, a položaj određuje komponenta koja ga otvara. Stavka izbora (`role="menuitemradio"`) nosi `aria-checked`, a kvačica stoji desno da nazivi ostanu poravnati.
+Za kontrast opisa služe `--noro-tooltip-surface` i `--noro-tooltip-text`. Meni i opis koriste zajedničku senku `--noro-popup-shadow`. Širinu menija određuje `--noro-menu-width`. Izgled menija daju globalne klase `.noro-menu`, `.noro-menu-item`, `.noro-menu-label` i `.noro-menu-separator`, a položaj određuje komponenta koja ga otvara. Stavka izbora (`role="menuitemradio"`) nosi `aria-checked`, a kvačica stoji desno da nazivi ostanu poravnati.
 
 ## Prekidač i prikaz učitavanja
 
-Za postavku koja važi odmah koristi se nativni `input type="checkbox" role="switch"` unutar `label.atar-check`. Oznaka ostaje ista u oba stanja. Razmak ili klik na oznaku menja vrednost. Za izbor koji čeka potvrdu obrasca ostaje običan potvrdni okvir. U režimu nametnutih boja pregledač iscrtava nativnu kontrolu.
+Za postavku koja važi odmah koristi se nativni `input type="checkbox" role="switch"` unutar `label.noro-check`. Oznaka ostaje ista u oba stanja. Razmak ili klik na oznaku menja vrednost. Za izbor koji čeka potvrdu obrasca ostaje običan potvrdni okvir. U režimu nametnutih boja pregledač iscrtava nativnu kontrolu.
 
-„Prikaži učitavanje” je lokalni primer povezan sa Angular Signal Forms. Statičke trake `.atar-skeleton` zauzimaju visinu reda teksta. Omotač ima `aria-hidden="true"`, a zasebna poruka sa `role="status"` najavljuje učitavanje i zatim broj rezultata. Filter ostaje dostupan.
+„Prikaži učitavanje” je lokalni primer povezan sa Angular Signal Forms. Statičke trake `.noro-skeleton` zauzimaju visinu reda teksta. Omotač ima `aria-hidden="true"`, a zasebna poruka sa `role="status"` najavljuje učitavanje i zatim broj rezultata. Filter ostaje dostupan.
 
 ## Oznake i potvrde
 
-Kratko stanje se prikazuje kroz `.atar-badge`. Podrazumevana oznaka je neutralna, a `data-tone="success"` koristi `--atar-success` i `--atar-success-surface`. Tekst prenosi značenje i bez boje. Nezavisna stanja imaju zasebne oznake.
+Kratko stanje se prikazuje kroz `.noro-badge`. Podrazumevana oznaka je neutralna, a `data-tone="success"` koristi `--noro-success` i `--noro-success-surface`. Tekst prenosi značenje i bez boje. Nezavisna stanja imaju zasebne oznake.
 
-Jedan `atar-toast` ostaje montiran unutar glavnog sadržaja. Poziv `show(poruka)` objavljuje potvrdu kroz `role="status"` bez preuzimanja fokusa. Nova potvrda zamenjuje prethodnu i pokreće novi rok od četiri sekunde. Rezultat radnje ostaje vidljiv na parceli. Greške i poruke koje traže odgovor ostaju uz odgovarajuću kontrolu. Poziv `show(poruka, 'error')` objavljuje grešku kroz `role="alert"`. Greška nema rok i zatvara se dugmetom „Zatvori poruku” ili novom porukom.
+Jedan `noro-toast` ostaje montiran unutar glavnog sadržaja. Poziv `show(poruka)` objavljuje potvrdu kroz `role="status"` bez preuzimanja fokusa. Nova potvrda zamenjuje prethodnu i pokreće novi rok od četiri sekunde. Rezultat radnje ostaje vidljiv na parceli. Greške i poruke koje traže odgovor ostaju uz odgovarajuću kontrolu. Poziv `show(poruka, 'error')` objavljuje grešku kroz `role="alert"`. Greška nema rok i zatvara se dugmetom „Zatvori poruku” ili novom porukom.
 
-U aplikaciji postoji jedan `atar-toast` u korenu (`App`), koji prikazuje servis `Notices`. Greške API-ja ne prikazuju komponente nego `problemInterceptor`: svaka greška postaje `ApiError` sa poljem `problem` (RFC 9457) i prikazuje se kao `title. detail`. Izuzeci su `validation-failed`, čije poruke stoje uz polja, i `unauthenticated`, koji rešava osvežavanje sesije. Potvrda uspeha se zadaje uz zahtev: `{ context: notify('…') }`. Zahtev u pozadini nosi `quietly()`.
+U aplikaciji postoji jedan `noro-toast` u korenu (`App`), koji prikazuje servis `Notices`. Greške API-ja ne prikazuju komponente nego `problemInterceptor`: svaka greška postaje `ApiError` sa poljem `problem` (RFC 9457) i prikazuje se kao `title. detail`. Izuzeci su `validation-failed`, čije poruke stoje uz polja, i `unauthenticated`, koji rešava osvežavanje sesije. Potvrda uspeha se zadaje uz zahtev: `{ context: notify('…') }`. Zahtev u pozadini nosi `quietly()`.
 
 ## Putanja
 
-`nav.atar-breadcrumbs` sadrži uređenu listu. Prethodni nivoi su linkovi, a poslednja stavka ima `aria-current="page"`. Razdelnici su dekorativni. U galeriji link „Noro” vodi na pregled, a poslednja stavka prati aktivnu rutu.
+`nav.noro-breadcrumbs` sadrži uređenu listu. Prethodni nivoi su linkovi, a poslednja stavka ima `aria-current="page"`. Razdelnici su dekorativni. U galeriji link „Noro” vodi na pregled, a poslednja stavka prati aktivnu rutu.
 
 ## Grupa sklopivih odeljaka
 
-Za povezane odeljke koristi se `.atar-accordion` sa Angular Aria direktivama `ngAccordionGroup`, `ngAccordionTrigger`, `ngAccordionPanel` i `ngAccordionContent`. Naslov sadrži dugme koje upravlja jednim panelom. Strelice pomeraju fokus, a Enter ili razmak otvaraju i zatvaraju sadržaj. U primeru može biti otvoren najviše jedan odeljak. Za pojedinačan odeljak ostaje dostupan `details.atar-disclosure`.
+Za povezane odeljke koristi se `.noro-accordion` sa Angular Aria direktivama `ngAccordionGroup`, `ngAccordionTrigger`, `ngAccordionPanel` i `ngAccordionContent`. Naslov sadrži dugme koje upravlja jednim panelom. Strelice pomeraju fokus, a Enter ili razmak otvaraju i zatvaraju sadržaj. U primeru može biti otvoren najviše jedan odeljak. Za pojedinačan odeljak ostaje dostupan `details.noro-disclosure`.
 
 ## Segmentirani izbor
 
-Za kratak izbor jedne vrednosti u okviru radio grupe koristi se `.atar-segments`. Svaki segment je oznaka sa nativnim radio poljem. Izabranu vrednost označava površina `--atar-segment-selected` na podlozi `--atar-segment-track`. Fokus tastature ima zasebnu konturu. U dijalogu sloja strelice menjaju privremeni izbor. „Primeni sloj” ga potvrđuje, a „Otkaži” i Escape zadržavaju prethodni sloj.
+Za kratak izbor jedne vrednosti u okviru radio grupe koristi se `.noro-segments`. Svaki segment je oznaka sa nativnim radio poljem. Izabranu vrednost označava površina `--noro-segment-selected` na podlozi `--noro-segment-track`. Fokus tastature ima zasebnu konturu. U dijalogu sloja strelice menjaju privremeni izbor. „Primeni sloj” ga potvrđuje, a „Otkaži” i Escape zadržavaju prethodni sloj.
 
 ## Paleta komandi
 
-Jedna instanca `atar-command-palette` u zaglavlju prima `commands` sa jedinstvenim vrednostima `value` i vidljivim nazivima `label`. Događaj `selected` vraća vrednost izabrane komande. Roditelj izvršava akciju.
+Jedna instanca `noro-command-palette` u zaglavlju prima `commands` sa jedinstvenim vrednostima `value` i vidljivim nazivima `label`. Događaj `selected` vraća vrednost izabrane komande. Roditelj izvršava akciju.
 
 Dugme „Komande”, Ctrl + K ili ⌘ + K otvaraju nativni dijalog. Prečica ne otvara dodatni dijalog preko postojećeg. Angular Aria povezuje polje za pretragu sa listom opcija. Pretraga koristi ista pravila kao galerija tokena, pa „pracenje” pronalazi „praćenje”. Strelice menjaju aktivnu stavku, Enter je izvršava, a Escape zatvara dijalog. Svako otvaranje počinje praznom pretragom i bez prethodnog izbora. Pri prelasku na drugu stranicu fokus prelazi na njen naslov.
 
 ## Pomoć uz kontrolu
 
-Za kratko objašnjenje koristi se nativni element sa atributom `popover="auto"` i klasom `.atar-popover`. Dugme ga povezuje preko `popovertarget` ili svojstva `popoverTargetElement`. Escape i klik van sadržaja zatvaraju pomoć. U pregledačima koji podržavaju CSS pozicioniranje uz sidro sadržaj se otvara uz dugme i menja stranu kada nema prostora. Ostali koriste podrazumevani položaj pregledača.
+Za kratko objašnjenje koristi se nativni element sa atributom `popover="auto"` i klasom `.noro-popover`. Dugme ga povezuje preko `popovertarget` ili svojstva `popoverTargetElement`. Escape i klik van sadržaja zatvaraju pomoć. U pregledačima koji podržavaju CSS pozicioniranje uz sidro sadržaj se otvara uz dugme i menja stranu kada nema prostora. Ostali koriste podrazumevani položaj pregledača.
 
 ## Kontekstni meni
 
-Desni klik na karticu parcele poziva `openContext(event)` na istoj instanci `atar-action-menu` koju koristi dugme sa tri tačke. Meni se pomera ka unutrašnjosti ekrana kada je pokazivač blizu ivice. Na fokusiranom dugmetu Shift + F10 otvara isti meni, a Escape vraća fokus na dugme. Na dodir su sve akcije dostupne preko dugmeta.
+Desni klik na karticu parcele poziva `openContext(event)` na istoj instanci `noro-action-menu` koju koristi dugme sa tri tačke. Meni se pomera ka unutrašnjosti ekrana kada je pokazivač blizu ivice. Na fokusiranom dugmetu Shift + F10 otvara isti meni, a Escape vraća fokus na dugme. Na dodir su sve akcije dostupne preko dugmeta.
 
 ## Višestruki izbor
 
-`atar-multi-select` za Angular Signal Forms prima `label`, `options`, `placeholder` i niz vrednosti `value`. U nativnom iskačućem panelu Angular Aria lista koristi `multi` i `selectionMode="explicit"`. Strelice pomeraju fokus, a razmak ili klik menjaju izbor bez zatvaranja. Kvačica označava izabranu opciju. „Očisti izbor” prazni niz i vraća fokus u listu.
+`noro-multi-select` za Angular Signal Forms prima `label`, `options`, `placeholder` i niz vrednosti `value`. U nativnom iskačućem panelu Angular Aria lista koristi `multi` i `selectionMode="explicit"`. Strelice pomeraju fokus, a razmak ili klik menjaju izbor bez zatvaranja. Kvačica označava izabranu opciju. „Očisti izbor” prazni niz i vraća fokus u listu.
 
 U primeru lokacija prazan niz uključuje sve lokacije. Izabrane lokacije se međusobno kombinuju uslovom „ili”, a sa vrstom promene uslovom „i”.
 
 ## Tabela promena
 
-`atar-data-table` prima pristupačan naziv `label`, redove `rows`, kolone `columns` i stanje `loading`. Svaka kolona ima naslov `label` i funkciju `text` za tekst ćelije. Koristi se nativna tabela sa dugmadima u naslovima kolona. Prvi izbor sortira rastuće po srpskoj latinici, a ponovni izbor menja smer. Samo aktivna kolona nosi `aria-sort`. Sortiranje čuva izvorni niz i ostaje aktivno pri promeni filtera.
+`noro-data-table` prima pristupačan naziv `label`, redove `rows`, kolone `columns` i stanje `loading`. Svaka kolona ima naslov `label` i funkciju `text` za tekst ćelije. Koristi se nativna tabela sa dugmadima u naslovima kolona. Prvi izbor sortira rastuće po srpskoj latinici, a ponovni izbor menja smer. Samo aktivna kolona nosi `aria-sort`. Sortiranje čuva izvorni niz i ostaje aktivno pri promeni filtera.
 
 Tokom učitavanja ostaju zaglavlja i privremeni redovi skriveni od čitača ekrana. Tabela dobija `aria-busy`. Roditeljski prikaz objavljuje broj promena ili poruku za prazan rezultat.
 
 ## Datum i period
 
-Za pojedinačan datum koristi se `input.atar-input[type="date"]` sa vidljivom oznakom. Pregledač određuje izgled kalendara i format unosa. Angular Signal Forms čuva kalendarski datum kao tekst u formatu `YYYY-MM-DD`, bez konverzije vremenske zone.
+Za pojedinačan datum koristi se `input.noro-input[type="date"]` sa vidljivom oznakom. Pregledač određuje izgled kalendara i format unosa. Angular Signal Forms čuva kalendarski datum kao tekst u formatu `YYYY-MM-DD`, bez konverzije vremenske zone.
 
-`atar-date-range` koristi nativni dijalog. Model `value` sadrži `start` i `end`. Oba datuma ulaze u rezultate. Za jedan dan imaju istu vrednost, a `null` uklanja ograničenje. „Primeni” je dostupno kada su obavezna polja popunjena i kraj nije pre početka. „Otkaži” i Escape odbacuju privremeni unos. „Svi datumi” uklanja samo filter datuma.
+`noro-date-range` koristi nativni dijalog. Model `value` sadrži `start` i `end`. Oba datuma ulaze u rezultate. Za jedan dan imaju istu vrednost, a `null` uklanja ograničenje. „Primeni” je dostupno kada su obavezna polja popunjena i kraj nije pre početka. „Otkaži” i Escape odbacuju privremeni unos. „Svi datumi” uklanja samo filter datuma.
 
 ## Stranice tabele
 
-`atar-data-table` podrazumevano prikazuje sve redove. Pozitivan ceo broj u `pageSize` uključuje podelu na stranice. Tabela prvo sortira sve filtrirane redove, zatim prikazuje izabranu stranicu. Kolona može imati `sortKey` kada se ključ razlikuje od prikazanog teksta. Datumi koriste ISO vrednost za sortiranje i format dan.mesec.godina za prikaz.
+`noro-data-table` podrazumevano prikazuje sve redove. Pozitivan ceo broj u `pageSize` uključuje podelu na stranice. Tabela prvo sortira sve filtrirane redove, zatim prikazuje izabranu stranicu. Kolona može imati `sortKey` kada se ključ razlikuje od prikazanog teksta. Datumi koriste ISO vrednost za sortiranje i format dan.mesec.godina za prikaz.
 
-`atar-pagination` prima pristupačan naziv `label`, broj stranica `pages` i dvosmerno povezanu stranicu `page`, počevši od 1. Na granici dugme zadržava fokus, objavljuje nedostupnost preko `aria-disabled` i zanemaruje aktiviranje. Promena redova, redosleda ili veličine stranice vraća prikaz na početak. Kada rezultati stanu na jednu stranicu, navigacija se ne prikazuje.
+`noro-pagination` prima pristupačan naziv `label`, broj stranica `pages` i dvosmerno povezanu stranicu `page`, počevši od 1. Na granici dugme zadržava fokus, objavljuje nedostupnost preko `aria-disabled` i zanemaruje aktiviranje. Promena redova, redosleda ili veličine stranice vraća prikaz na početak. Kada rezultati stanu na jednu stranicu, navigacija se ne prikazuje.
 
 ## Napredak
 
-Nativni `progress.atar-progress` ima pristupačan naziv. Za položaj u rezultatima `value` je trenutna stranica, a `max` ukupan broj stranica. Za učitavanje nepoznatog trajanja izostavlja se `value`. U režimu smanjenog kretanja traka miruje, a tekst „Učitavanje promena…” ostaje vidljiv. Boje određuju `--atar-progress-track` i `--atar-progress-fill`.
+Nativni `progress.noro-progress` ima pristupačan naziv. Za položaj u rezultatima `value` je trenutna stranica, a `max` ukupan broj stranica. Za učitavanje nepoznatog trajanja izostavlja se `value`. U režimu smanjenog kretanja traka miruje, a tekst „Učitavanje promena…” ostaje vidljiv. Boje određuju `--noro-progress-track` i `--noro-progress-fill`.
 
 ## Raspored i gustina
 
-Zajedničke klase su u `src/styles/_primitives.scss`. Za niz po vertikali koristi se `.atar-stack`, a za grupu koja se prelama u sledeći red `.atar-inline`. Površina `.atar-surface` definiše podlogu i ivicu. Panel `.atar-panel` dodaje unutrašnji razmak. Za zbijenu listu unutar panela postavi `data-density="compact"`. Naslov panela koristi `--atar-panel-title`, a pomoćni tekst `--atar-caption`.
+Zajedničke klase su u `src/styles/_primitives.scss`. Za niz po vertikali koristi se `.noro-stack`, a za grupu koja se prelama u sledeći red `.noro-inline`. Površina `.noro-surface` definiše podlogu i ivicu. Panel `.noro-panel` dodaje unutrašnji razmak. Za zbijenu listu unutar panela postavi `data-density="compact"`. Naslov panela koristi `--noro-panel-title`, a pomoćni tekst `--noro-caption`.
 
-Vodoravni razdelnik je `hr.atar-separator`. Uspravni ima ulogu `separator` i `aria-orientation="vertical"`. Oblast `.atar-scroll` ima pristupačan naziv i fokus za pomeranje tastaturom. Dugme `.atar-list-item` koristi `aria-pressed` za izbor koji se može poništiti. Aktivna veza koristi `aria-current="page"`. Izabrani red ima neutralnu podlogu `--atar-row-selected` bez promene težine teksta. Redovi imaju ravne uglove, bez bočne trake i senke. Fokus tastature zadržava zaseban obris. Pritisak traje dok se drži dugme, a fokus je nezavisan od izbora.
+Vodoravni razdelnik je `hr.noro-separator`. Uspravni ima ulogu `separator` i `aria-orientation="vertical"`. Oblast `.noro-scroll` ima pristupačan naziv i fokus za pomeranje tastaturom. Dugme `.noro-list-item` koristi `aria-pressed` za izbor koji se može poništiti. Aktivna veza koristi `aria-current="page"`. Izabrani red ima neutralnu podlogu `--noro-row-selected` bez promene težine teksta. Redovi imaju ravne uglove, bez bočne trake i senke. Fokus tastature zadržava zaseban obris. Pritisak traje dok se drži dugme, a fokus je nezavisan od izbora.
 
-Grupa `.atar-button-group` sa nazivom i ulogom `group` zadržava svako dugme u redosledu tastera Tab. Za jednu stanicu u redosledu koristi se `.atar-toolbar` sa Angular Aria direktivama `ngToolbar` i `ngToolbarWidget`. Strelice menjaju fokus.
+Grupa `.noro-button-group` sa nazivom i ulogom `group` zadržava svako dugme u redosledu tastera Tab. Za jednu stanicu u redosledu koristi se `.noro-toolbar` sa Angular Aria direktivama `ngToolbar` i `ngToolbarWidget`. Strelice menjaju fokus.
 
 ## Podeljeni prikaz i detalji
 
-`atar-split-panel` prima `label` i projektovani sadržaj sa atributima `startPane` i `endPane`. Model `position` predstavlja procenat širine prvog dela od 20 do 80. Podrazumevana vrednost je 50. Strelice menjaju širinu za pet procentnih poena. Home i End biraju granice. Uz prevlačenje ponuditi i dugmad za promenu odnosa jednim klikom.
+`noro-split-panel` prima `label` i projektovani sadržaj sa atributima `startPane` i `endPane`. Model `position` predstavlja procenat širine prvog dela od 20 do 80. Podrazumevana vrednost je 50. Strelice menjaju širinu za pet procentnih poena. Home i End biraju granice. Uz prevlačenje ponuditi i dugmad za promenu odnosa jednim klikom.
 
-Bočni panel koristi `dialog.atar-dialog.atar-drawer`, naslov povezan pomoću `aria-labelledby`, poziv `showModal()` i vidljivo dugme za zatvaranje. Escape vraća fokus pokretaču. Senka `--atar-popup-shadow` razdvaja izdignutu površinu od sadržaja. Ulazak panela i rotacija indikatora rada uključuju se samo kada korisnik dozvoljava kretanje.
+Bočni panel koristi `dialog.noro-dialog.noro-drawer`, naslov povezan pomoću `aria-labelledby`, poziv `showModal()` i vidljivo dugme za zatvaranje. Escape vraća fokus pokretaču. Senka `--noro-popup-shadow` razdvaja izdignutu površinu od sadržaja. Ulazak panela i rotacija indikatora rada uključuju se samo kada korisnik dozvoljava kretanje.
 
 ## Unos i povratne informacije
 
-- `textarea.atar-input` dozvoljava promenu visine. Za brojčanu skalu koristi se `input.atar-slider[type="range"]` sa oznakom, granicama i korakom. Kada je bitna jedinica, prikazuje se uz vrednost i u `aria-valuetext`. Popunjeni deo staze prati `--atar-slider-value` (udeo od 0 do 1) koji postavlja potrošač, npr. `[style.--atar-slider-value]="value() / 100"`. Oznake ispod klizača poravnavaju se sa središtem ručice, ne sa krajevima staze.
-- `atar-file-picker` prima `label`, `disabled` i `accept` kao niz ekstenzija sa tačkom razdvojenih zarezima. Model `file` vraća jedan lokalni fajl ili `null`. Nevažeći izbor briše prethodni. Provera ekstenzije služi za povratnu informaciju. Čitanje, provera sadržaja i slanje pripadaju funkcionalnosti uvoza.
-- `.atar-chip` sadrži naziv filtera i dugme sa nazivom koji uključuje filter. Nakon uklanjanja fokus prelazi na sledeće ili prethodno dugme, a na kraju na akciju za vraćanje filtera.
-- `atar-avatar` prima `name` i opcionu adresu slike `src`. Ako slika nedostaje ili ne može da se učita, prikazuje inicijale.
-- `.atar-alert` ostaje uz sadržaj. Vrednosti `data-tone` su `info`, `success`, `warning` i `error`. Naslov prenosi stanje bez oslanjanja na boju. Za prazan rezultat `.atar-empty` navodi razlog i dostupnu akciju.
-- `.atar-spinner` je dekorativan uz tekst radnje. Svaki taster prečice koristi poseban `kbd.atar-kbd`. Linijske ikonice koriste `svg.atar-icon`, koordinatni sistem 16 × 16 i debljinu poteza `--atar-icon-stroke`.
+- `textarea.noro-input` dozvoljava promenu visine. Za brojčanu skalu koristi se `input.noro-slider[type="range"]` sa oznakom, granicama i korakom. Kada je bitna jedinica, prikazuje se uz vrednost i u `aria-valuetext`. Popunjeni deo staze prati `--noro-slider-value` (udeo od 0 do 1) koji postavlja potrošač, npr. `[style.--noro-slider-value]="value() / 100"`. Oznake ispod klizača poravnavaju se sa središtem ručice, ne sa krajevima staze.
+- `noro-file-picker` prima `label`, `disabled` i `accept` kao niz ekstenzija sa tačkom razdvojenih zarezima. Model `file` vraća jedan lokalni fajl ili `null`. Nevažeći izbor briše prethodni. Provera ekstenzije služi za povratnu informaciju. Čitanje, provera sadržaja i slanje pripadaju funkcionalnosti uvoza.
+- `.noro-chip` sadrži naziv filtera i dugme sa nazivom koji uključuje filter. Nakon uklanjanja fokus prelazi na sledeće ili prethodno dugme, a na kraju na akciju za vraćanje filtera.
+- `noro-avatar` prima `name` i opcionu adresu slike `src`. Ako slika nedostaje ili ne može da se učita, prikazuje inicijale.
+- `.noro-alert` ostaje uz sadržaj. Vrednosti `data-tone` su `info`, `success`, `warning` i `error`. Naslov prenosi stanje bez oslanjanja na boju. Za prazan rezultat `.noro-empty` navodi razlog i dostupnu akciju.
+- `.noro-spinner` je dekorativan uz tekst radnje. Svaki taster prečice koristi poseban `kbd.noro-kbd`. Linijske ikonice koriste `svg.noro-icon`, koordinatni sistem 16 × 16 i debljinu poteza `--noro-icon-stroke`.
 
 ## Učitavanje podataka u radnom prostoru
 
-Pri prvom učitavanju `atar-collection-status` prikazuje tekst sa `role="status"` i statične redove `.atar-skeleton`. U detaljima parcele staje u jedan red sa indikatorom rada. Prazno stanje se prikazuje tek nakon uspešnog odgovora. Ako filter ne daje rezultate, korisniku ponudi da ga ukloni.
+Pri prvom učitavanju `noro-collection-status` prikazuje tekst sa `role="status"` i statične redove `.noro-skeleton`. U detaljima parcele staje u jedan red sa indikatorom rada. Prazno stanje se prikazuje tek nakon uspešnog odgovora. Ako filter ne daje rezultate, korisniku ponudi da ga ukloni.
 
 Tokom osvežavanja ostaju vidljivi poslednji podaci. Greška se najavljuje uz pogođeni sadržaj i nudi „Pokušaj ponovo“. Radnja ponavlja samo taj zahtev. Komanda „Osveži parcele i upozorenja“ u paleti osvežava oba spiska i čuva kadar mape dok je izabrana ista parcela.
 

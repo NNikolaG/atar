@@ -3,67 +3,67 @@ import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, i
 import { DayPipe, dayTicks } from '../../ui/day';
 
 @Component({
-  selector: 'atar-parcel-timeline',
+  selector: 'noro-parcel-timeline',
   imports: [DayPipe],
   template: `
     <div class="timeline" role="group" aria-label="Vremenska traka">
-      <div class="atar-inline">
-        <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <div class="noro-inline">
+        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
           <rect x="2" y="3" width="12" height="11" rx="2"/><path d="M5 1v4m6-4v4M2 7h12"/>
         </svg>
         <output>{{ days()[index()] | day }}</output>
       </div>
       <div class="track" [class.dense]="dense()">
-        <button class="atar-button step" type="button" data-icon-only data-variant="ghost"
+        <button class="noro-button step" type="button" data-icon-only data-variant="ghost"
           aria-label="Prethodni datum" [attr.aria-disabled]="index() === 0" (click)="step(-1)">
-          <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
+          <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
         </button>
         <div>
-          <input type="range" class="atar-slider" #slider aria-label="Datum pregleda"
-            min="0" [max]="days().length - 1" [value]="index()" [style.--atar-slider-value]="index() / (days().length - 1)"
+          <input type="range" class="noro-slider" #slider aria-label="Datum pregleda"
+            min="0" [max]="days().length - 1" [value]="index()" [style.--noro-slider-value]="index() / (days().length - 1)"
             [attr.aria-valuetext]="days()[index()] | day" (input)="index.set(slider.valueAsNumber)">
-          <div class="dates atar-caption">
+          <div class="dates noro-caption">
             @for (day of days(); track day) {
               <button type="button" [style.--position]="$index / ($count - 1)" [attr.aria-pressed]="$index === index()" [attr.aria-label]="day | day"
                 (click)="index.set($index)">{{ ticks()[$index] }}</button>
             }
           </div>
         </div>
-        <button class="atar-button step" type="button" data-icon-only data-variant="ghost"
+        <button class="noro-button step" type="button" data-icon-only data-variant="ghost"
           aria-label="Sledeći datum" [attr.aria-disabled]="index() === days().length - 1" (click)="step(1)">
-          <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+          <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
         </button>
       </div>
     </div>
   `,
   styles: `
-    :host { container-type: inline-size; border-block-start: 1px solid var(--atar-divider); }
-    .timeline { padding: var(--atar-gap-control) var(--atar-gap-stack); font: var(--atar-label); }
+    :host { container-type: inline-size; border-block-start: 1px solid var(--noro-divider); }
+    .timeline { padding: var(--noro-gap-control) var(--noro-gap-stack); font: var(--noro-label); }
     .track {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       align-items: start;
-      gap: var(--atar-gap-inline);
-      margin-block-start: var(--atar-gap-tight);
+      gap: var(--noro-gap-inline);
+      margin-block-start: var(--noro-gap-tight);
     }
     output { font-variant-numeric: tabular-nums; }
-    .dates { position: relative; block-size: var(--atar-target-size); }
+    .dates { position: relative; block-size: var(--noro-target-size); }
     .dates button {
       position: absolute;
-      inset-inline-start: calc(var(--atar-slider-thumb) / 2 + (100% - var(--atar-slider-thumb)) * var(--position));
+      inset-inline-start: calc(var(--noro-slider-thumb) / 2 + (100% - var(--noro-slider-thumb)) * var(--position));
       translate: -50% 0;
       background: transparent;
       border: 0;
-      border-radius: var(--atar-control-radius);
+      border-radius: var(--noro-control-radius);
       padding: 0;
       font: inherit;
       font-variant-numeric: tabular-nums;
-      inline-size: calc(var(--atar-target-size) + 2 * var(--atar-gap-inline));
-      block-size: var(--atar-target-size);
-      color: var(--atar-text-muted);
+      inline-size: calc(var(--noro-target-size) + 2 * var(--noro-gap-inline));
+      block-size: var(--noro-target-size);
+      color: var(--noro-text-muted);
       cursor: pointer;
-      @media (hover: hover) and (pointer: fine) { &:hover { background: var(--atar-hover); color: var(--atar-text); } }
-      &[aria-pressed=true] { background: var(--atar-selected); color: var(--atar-action); font-weight: 600; }
+      @media (hover: hover) and (pointer: fine) { &:hover { background: var(--noro-hover); color: var(--noro-text); } }
+      &[aria-pressed=true] { background: var(--noro-selected); color: var(--noro-action); font-weight: 600; }
     }
     button[aria-disabled=true] { opacity: .45; cursor: default; }
     /* Datumi ispod klizača se biraju direktno; strelice trebaju samo kad datumi ne stanu. */
@@ -74,10 +74,10 @@ import { DayPipe, dayTicks } from '../../ui/day';
       .dates { display: none; }
     }
     @media (max-height: 32rem) {
-      .timeline { display: flex; align-items: center; gap: var(--atar-gap-inline); padding: var(--atar-gap-tight); }
+      .timeline { display: flex; align-items: center; gap: var(--noro-gap-inline); padding: var(--noro-gap-tight); }
       .track { flex: 1; margin: 0; grid-template-columns: auto minmax(0, 1fr) auto; }
       .step { display: inline-grid; }
-      .dates, .atar-inline svg { display: none; }
+      .dates, .noro-inline svg { display: none; }
     }
   `,
 })

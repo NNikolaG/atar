@@ -15,7 +15,7 @@ type MapLayer = 'satellite' | 'boundaries';
     AccordionContent, AccordionGroup, AccordionPanel, AccordionTrigger,
     ActionMenu, ReactiveFormsModule, ChangeFilter, Toast,
   ],
-  selector: 'atar-overview',
+  selector: 'noro-overview',
   styleUrl: './overview.scss',
   templateUrl: './overview.html',
 })

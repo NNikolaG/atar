@@ -1,6 +1,6 @@
 <div class="field">
   <label [for]="triggerId">{{ label() }}</label>
-  <button type="button" class="atar-select" ngCombobox #trigger="ngCombobox"
+  <button type="button" class="noro-select" ngCombobox #trigger="ngCombobox"
     [id]="triggerId" [disabled]="disabled()" [softDisabled]="false" [(expanded)]="expanded"
     [attr.aria-label]="label()" (blur)="touch.emit()">
     <span>{{ selected()?.label ?? 'Izaberite' }}</span>

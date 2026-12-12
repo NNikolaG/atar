@@ -4,7 +4,7 @@ const modes = ['system', 'light', 'dark'] as const;
 export type ThemeMode = (typeof modes)[number];
 
 /** Isti ključ čita skript u index.html pre pokretanja aplikacije. */
-const storageKey = 'atar-theme';
+const storageKey = 'noro-theme';
 
 const labels: Record<ThemeMode, string> = { system: 'Sistemska', light: 'Svetla', dark: 'Tamna' };
 

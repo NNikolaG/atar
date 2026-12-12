@@ -1,88 +1,88 @@
-<ng-template atarPageToolbar><div class="bar">
+<ng-template noroPageToolbar><div class="bar">
   @if (workspace.sourceAlert()) {
-    <a class="atar-button" data-variant="ghost" data-icon-only [routerLink]="workspace.inbox()"
+    <a class="noro-button" data-variant="ghost" data-icon-only [routerLink]="workspace.inbox()"
       aria-label="Nazad na upozorenja" title="Nazad na upozorenja">
-      <atar-icon name="back" />
+      <noro-icon name="back" />
     </a>
   }
   @if (selected(); as parcel) {
-    <button class="atar-button" type="button" data-variant="ghost" (click)="toggle('list')" aria-label="Parcele"
+    <button class="noro-button" type="button" data-variant="ghost" (click)="toggle('list')" aria-label="Parcele"
       [attr.aria-haspopup]="compact() ? 'dialog' : null" [attr.aria-expanded]="compact() ? null : showList()"
       [attr.aria-controls]="compact() || !showList() ? null : 'parcel-list'">
-      <atar-icon name="list" /> <span>Parcele</span>
+      <noro-icon name="list" /> <span>Parcele</span>
     </button>
-    <atar-icon name="next" class="breadcrumb" />
+    <noro-icon name="next" class="breadcrumb" />
     <h1 [title]="parcel.name">{{ parcel.name }}</h1>
-    <button class="atar-button" type="button" data-variant="ghost" aria-label="Detalji parcele"
+    <button class="noro-button" type="button" data-variant="ghost" aria-label="Detalji parcele"
       [attr.aria-haspopup]="compact() ? 'dialog' : null" [attr.aria-expanded]="compact() ? null : showDetails()"
       [attr.aria-controls]="compact() || !showDetails() ? null : 'parcel-details'" (click)="toggle('details')">
-      <atar-icon name="rightPanel" /> <span>Detalji</span>
+      <noro-icon name="rightPanel" /> <span>Detalji</span>
     </button>
   } @else {
     <h1>Parcele</h1>
   }
 </div></ng-template>
-<atar-collection-status [state]="data" loadingMessage="Učitavanje parcela…"
+<noro-collection-status [state]="data" loadingMessage="Učitavanje parcela…"
   errorMessage="Parcele nisu učitane." staleMessage="Osvežavanje nije uspelo. Prikazane su prethodne parcele." />
 @if (selected(); as current) {
   <div class="content">
     @if (!compact() && showList()) {
       <div id="parcel-list" class="side" [style.inline-size.rem]="listWidth.value()"><ng-container [ngTemplateOutlet]="list" /></div>
-      <atar-panel-resizer label="Spisak parcela" controls="parcel-list"
+      <noro-panel-resizer label="Spisak parcela" controls="parcel-list"
         [width]="listWidth.value()" [min]="minimum" [max]="limit()" [initial]="initial"
         (resize)="listWidth.change($event)" />
     }
     <div class="stage">
-      <atar-parcel-map [parcels]="mapParcels()" [selected]="current" [changeIds]="changeIds()" (picked)="pick($event)"
+      <noro-parcel-map [parcels]="mapParcels()" [selected]="current" [changeIds]="changeIds()" (picked)="pick($event)"
         [draft]="draft()?.points() ?? null" [activeVertex]="draft()?.active() ?? null"
         (placed)="draft()?.place($event)" (vertex)="chooseVertex($event)" (available)="mapReady.set(true)" />
       @if (draft(); as edit) {
-        <atar-boundary-editor [draft]="edit" (confirmed)="confirm()" (cancelled)="draft.set(null)" />
+        <noro-boundary-editor [draft]="edit" (confirmed)="confirm()" (cancelled)="draft.set(null)" />
       } @else {
         @if (days().length > 1) {
-          <atar-parcel-timeline [days]="days()" [index]="index()" (indexChange)="selectDate($event)" />
+          <noro-parcel-timeline [days]="days()" [index]="index()" (indexChange)="selectDate($event)" />
         }
       }
     </div>
     @if (!compact() && showDetails()) {
-      <atar-panel-resizer label="Detalji parcele" controls="parcel-details" [end]="true"
+      <noro-panel-resizer label="Detalji parcele" controls="parcel-details" [end]="true"
         [width]="detailsWidth.value()" [min]="minimum" [max]="limit()" [initial]="initial"
         (resize)="detailsWidth.change($event)" />
       <div id="parcel-details" class="side" [style.inline-size.rem]="detailsWidth.value()"><ng-container [ngTemplateOutlet]="details" /></div>
     }
   </div>
 
-  <dialog closedby="any" class="atar-dialog" #sheet [attr.aria-label]="panel() === 'list' ? 'Parcele' : current.name"
+  <dialog closedby="any" class="noro-dialog" #sheet [attr.aria-label]="panel() === 'list' ? 'Parcele' : current.name"
     (close)="panel.set(null)">
-    <div class="sheet-heading atar-inline">
+    <div class="sheet-heading noro-inline">
       <strong>{{ panel() === 'list' ? 'Parcele' : current.name }}</strong>
-      <button #closeSheet type="button" class="atar-button" data-variant="ghost" (click)="sheet.close()">Zatvori</button>
+      <button #closeSheet type="button" class="noro-button" data-variant="ghost" (click)="sheet.close()">Zatvori</button>
     </div>
     @if (panel()) { <ng-container [ngTemplateOutlet]="panel() === 'list' ? list : details" /> }
   </dialog>
 
   <ng-template #list>
-    <atar-parcel-list [parcels]="parcels()" [selected]="current" [changeIds]="changeIds()" [(query)]="query"
+    <noro-parcel-list [parcels]="parcels()" [selected]="current" [changeIds]="changeIds()" [(query)]="query"
       (picked)="sheet.open && sheet.close()" (action)="action($event.value, $event.id)" />
   </ng-template>
 
   <ng-template #details>
-    <section class="details atar-stack" aria-label="Detalji parcele" aria-live="polite">
-      <dl class="atar-stack">
+    <section class="details noro-stack" aria-label="Detalji parcele" aria-live="polite">
+      <dl class="noro-stack">
         <div class="monitoring">
           <dt>Praćenje</dt>
           <dd>
             @if (current.pausedBy) {
-              <span class="atar-badge" data-tone="warning">Pauzirano</span>
+              <span class="noro-badge" data-tone="warning">Pauzirano</span>
             } @else {
-              <span class="atar-badge" data-tone="success">Aktivno</span>
+              <span class="noro-badge" data-tone="success">Aktivno</span>
             }
           </dd>
           @if (current.pausedBy === 'plan') {
-            <dd class="atar-caption">Ne staje u paket. Ako pauziraš drugu parcelu i oslobodiš dovoljno mesta, možeš da nastaviš praćenje ove parcele.</dd>
+            <dd class="noro-caption">Ne staje u paket. Ako pauziraš drugu parcelu i oslobodiš dovoljno mesta, možeš da nastaviš praćenje ove parcele.</dd>
           }
           @if (current.limited) {
-            <dd class="atar-caption">Mala ili uska parcela. Vide se samo promene na celoj parceli.</dd>
+            <dd class="noro-caption">Mala ili uska parcela. Vide se samo promene na celoj parceli.</dd>
           }
         </div>
         @if (current.place) {
@@ -91,45 +91,45 @@
         <div><dt>Tip zemljišta</dt><dd>{{ current.type }}</dd></div>
         <div><dt>Površina</dt><dd>{{ current.area | hectares }}</dd></div>
       </dl>
-      <button type="button" class="atar-button action" data-variant="ghost" [attr.aria-disabled]="switching()"
+      <button type="button" class="noro-button action" data-variant="ghost" [attr.aria-disabled]="switching()"
         (click)="setMonitoring(current)">
-        <atar-icon [name]="current.pausedBy ? 'play' : 'pause'" />
+        <noro-icon [name]="current.pausedBy ? 'play' : 'pause'" />
         {{ current.pausedBy ? 'Nastavi praćenje' : 'Pauziraj praćenje' }}
       </button>
       @if (mapReady() && !draft()) {
         @if (editable()) {
-          <button type="button" class="atar-button action" data-variant="ghost" (click)="edit()">
-            <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>
+          <button type="button" class="noro-button action" data-variant="ghost" (click)="edit()">
+            <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>
             Uredi granicu
           </button>
         } @else {
-          <p class="atar-caption">Granica ima više delova i za sada ne može da se menja na mapi.</p>
+          <p class="noro-caption">Granica ima više delova i za sada ne može da se menja na mapi.</p>
         }
       }
-      <hr class="atar-separator">
+      <hr class="noro-separator">
       @if (day(); as value) {
         <strong>Do {{ value | day:'until' }}</strong>
       }
-      <atar-collection-status [state]="alerts" [compact]="true" loadingMessage="Učitavanje upozorenja…"
+      <noro-collection-status [state]="alerts" [compact]="true" loadingMessage="Učitavanje upozorenja…"
         errorMessage="Upozorenja nisu učitana." staleMessage="Upozorenja nisu osvežena." />
       @if (alert(); as item) {
-        <a class="notice atar-list-item" routerLink="/app/alerts" [queryParams]="{parcel: current.id}">
-          <atar-icon name="warning" />
+        <a class="notice noro-list-item" routerLink="/app/alerts" [queryParams]="{parcel: current.id}">
+          <noro-icon name="warning" />
           <span>{{ item.title }}</span>
-          <atar-icon name="next" />
-          <span class="atar-caption">{{ item.location }} · {{ item.area | hectares }}</span>
-          <span class="atar-caption">{{ item.date | day }}</span>
-          @if (stale()) { <span class="atar-caption">Upozorenje se odnosi na prethodnu granicu.</span> }
+          <noro-icon name="next" />
+          <span class="noro-caption">{{ item.location }} · {{ item.area | hectares }}</span>
+          <span class="noro-caption">{{ item.date | day }}</span>
+          @if (stale()) { <span class="noro-caption">Upozorenje se odnosi na prethodnu granicu.</span> }
         </a>
       } @else if (alerts.ready()) {
-        <span class="atar-caption">Nema zabeleženih upozorenja.</span>
+        <span class="noro-caption">Nema zabeleženih upozorenja.</span>
       }
     </section>
   </ng-template>
 } @else if (data.ready()) {
-  <div class="atar-empty">
+  <div class="noro-empty">
     <strong role="status">Još nema parcela za praćenje.</strong>
-    <a class="atar-button" data-variant="primary" routerLink="/app/parcels/import">Uvezi iz datoteke</a>
-    <button type="button" class="atar-button" [disabled]="data.loading()" (click)="data.reload()">Osveži spisak</button>
+    <a class="noro-button" data-variant="primary" routerLink="/app/parcels/import">Uvezi iz datoteke</a>
+    <button type="button" class="noro-button" [disabled]="data.loading()" (click)="data.reload()">Osveži spisak</button>
   </div>
 }

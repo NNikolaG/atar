@@ -1,10 +1,10 @@
 <div class="filters">
-  <atar-select label="Vrsta promene" [formField]="filter" [options]="options" />
-  <atar-multi-select label="Lokacije" placeholder="Sve lokacije" [formField]="locations" [options]="locationOptions" />
-  <atar-date-range [(value)]="dates" />
+  <noro-select label="Vrsta promene" [formField]="filter" [options]="options" />
+  <noro-multi-select label="Lokacije" placeholder="Sve lokacije" [formField]="locations" [options]="locationOptions" />
+  <noro-date-range [(value)]="dates" />
 </div>
 
-<label class="atar-check">
+<label class="noro-check">
   <input type="checkbox" role="switch" [formField]="loading">
   Prikaži učitavanje
 </label>
@@ -20,6 +20,6 @@
 </p>
 
 @if (loading().value()) {
-  <progress class="atar-progress" aria-label="Učitavanje promena"></progress>
+  <progress class="noro-progress" aria-label="Učitavanje promena"></progress>
 }
-<atar-data-table [pageSize]="3" label="Promene na parceli" [columns]="columns" [rows]="results()" [loading]="loading().value()" />
+<noro-data-table [pageSize]="3" label="Promene na parceli" [columns]="columns" [rows]="results()" [loading]="loading().value()" />

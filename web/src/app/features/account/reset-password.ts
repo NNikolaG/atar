@@ -11,7 +11,7 @@ import { passwordRules } from './password-rules';
 
 /** Link iz emaila: `/reset-password?token=...`. Posle uspeha API gasi sve sesije, pa sledi prijava. */
 @Component({
-  selector: 'atar-reset-password',
+  selector: 'noro-reset-password',
   imports: [FormField, FormRoot, FieldFeedback, PasswordField, RouterLink],
   template: `
     <header>
@@ -20,21 +20,21 @@ import { passwordRules } from './password-rules';
     </header>
     @if (token) {
       <form [formRoot]="form">
-        <div class="atar-field">
+        <div class="noro-field">
           <label for="password">Nova lozinka</label>
-          <atar-password-field>
-            <input id="password" class="atar-input" type="password" autocomplete="new-password"
-              [formField]="form.password" #password="atarField" atarFieldHint="password-hint">
-          </atar-password-field>
-          <span class="atar-field-error" [id]="password.errorId">{{ password.message() }}</span>
+          <noro-password-field>
+            <input id="password" class="noro-input" type="password" autocomplete="new-password"
+              [formField]="form.password" #password="noroField" noroFieldHint="password-hint">
+          </noro-password-field>
+          <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
           <span class="hint" id="password-hint">Bar 8 znakova. Može i rečenica, sa razmacima.</span>
         </div>
         @if (linkError(); as message) {
-          <p class="atar-field-error" role="alert">
+          <p class="noro-field-error" role="alert">
             {{ message }} <a routerLink="/forgot-password">Novi link</a>
           </p>
         }
-        <button class="atar-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
+        <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
           {{ form().submitting() ? 'Čuvanje…' : 'Sačuvaj lozinku' }}
         </button>
       </form>

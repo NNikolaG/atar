@@ -1,11 +1,11 @@
 :host { position: relative; display: inline-flex; }
-button[aria-expanded='true'] { background: var(--atar-pressed); color: var(--atar-text); }
+button[aria-expanded='true'] { background: var(--noro-pressed); color: var(--noro-text); }
 
 [ngMenu] {
   position: absolute;
   z-index: 1;
   inset-inline-end: 0;
-  inset-block-start: calc(100% + var(--atar-gap-tight));
+  inset-block-start: calc(100% + var(--noro-gap-tight));
 }
 
 @supports (anchor-scope: --trigger) and (position-try-fallbacks: flip-block) {
@@ -16,7 +16,7 @@ button[aria-expanded='true'] { background: var(--atar-pressed); color: var(--ata
     position-anchor: --trigger;
     inset-block-start: anchor(bottom);
     inset-inline-end: anchor(end);
-    margin-block: var(--atar-gap-tight);
+    margin-block: var(--noro-gap-tight);
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 }
@@ -30,6 +30,6 @@ button[aria-expanded='true'] { background: var(--atar-pressed); color: var(--ata
   left: var(--context-x);
   top: var(--context-y);
   translate:
-    min(0px, 100dvw - var(--context-x) - 100% - var(--atar-gap-tight))
-    min(0px, 100dvh - var(--context-y) - 100% - var(--atar-gap-tight));
+    min(0px, 100dvw - var(--context-x) - 100% - var(--noro-gap-tight))
+    min(0px, 100dvh - var(--context-y) - 100% - var(--noro-gap-tight));
 }

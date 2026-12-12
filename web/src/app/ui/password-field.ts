@@ -8,18 +8,18 @@ import { PasswordReveal } from './password-reveal';
  * `id` i `autocomplete`), a komponenta mu dodaje dugme unutar okvira.
  *
  * ```html
- * <atar-password-field>
- *   <input id="password" class="atar-input" type="password" autocomplete="new-password" [formField]="form.password">
- * </atar-password-field>
+ * <noro-password-field>
+ *   <input id="password" class="noro-input" type="password" autocomplete="new-password" [formField]="form.password">
+ * </noro-password-field>
  * ```
  */
 @Component({
-  selector: 'atar-password-field',
+  selector: 'noro-password-field',
   imports: [PasswordReveal],
   template: `
     <ng-content select="input" />
-    <button class="atar-button" data-icon-only data-variant="ghost" [atarPasswordReveal]="input().nativeElement">
-      <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
+    <button class="noro-button" data-icon-only data-variant="ghost" [noroPasswordReveal]="input().nativeElement">
+      <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
         <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/>
       </svg>
     </button>
@@ -32,7 +32,7 @@ import { PasswordReveal } from './password-reveal';
       inset-inline-end: 0;
       min-block-size: 0;
       block-size: 100%;
-      &[aria-pressed='true'] { color: var(--atar-text); }
+      &[aria-pressed='true'] { color: var(--noro-text); }
     }
   `,
 })

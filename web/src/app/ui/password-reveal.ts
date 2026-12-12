@@ -6,11 +6,11 @@ import { Directive, input, signal } from '@angular/core';
  *
  * ```html
  * <input #password type="password" ...>
- * <button type="button" class="atar-button" data-variant="ghost" [atarPasswordReveal]="password"></button>
+ * <button type="button" class="noro-button" data-variant="ghost" [noroPasswordReveal]="password"></button>
  * ```
  */
 @Directive({
-  selector: 'button[atarPasswordReveal]',
+  selector: 'button[noroPasswordReveal]',
   host: {
     type: 'button',
     '[attr.aria-pressed]': 'visible()',
@@ -19,7 +19,7 @@ import { Directive, input, signal } from '@angular/core';
   },
 })
 export class PasswordReveal {
-  readonly input = input.required<HTMLInputElement>({ alias: 'atarPasswordReveal' });
+  readonly input = input.required<HTMLInputElement>({ alias: 'noroPasswordReveal' });
   readonly visible = signal(false);
 
   protected toggle() {

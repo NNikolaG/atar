@@ -49,7 +49,7 @@ export function planRoom({ name, parcelsLeft, areaLeft }: Plan): string {
 }
 
 @Component({
-  selector: 'atar-parcel-import',
+  selector: 'noro-parcel-import',
   imports: [Icon, ParcelMap, FilePicker, FormField, FormRoot, FieldFeedback, Select, HectaresPipe, RouterLink, PageToolbarContent],
   templateUrl: './parcel-import.html',
   styleUrl: './parcel-import.scss',

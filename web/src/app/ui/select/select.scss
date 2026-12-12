@@ -6,22 +6,22 @@
 
 .field {
   display: grid;
-  gap: var(--atar-gap-tight);
-  font: var(--atar-label);
+  gap: var(--noro-gap-tight);
+  font: var(--noro-label);
 }
 
-button.atar-select {
+button.noro-select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--atar-gap-stack);
+  gap: var(--noro-gap-stack);
   text-align: start;
 }
 
 .chevron {
   flex: none;
-  inline-size: var(--atar-gap-inline);
-  block-size: var(--atar-gap-inline);
+  inline-size: var(--noro-gap-inline);
+  block-size: var(--noro-gap-inline);
   border-inline-end: 1px solid currentColor;
   border-block-end: 1px solid currentColor;
   transform: translateY(-25%) rotate(45deg);
@@ -32,48 +32,48 @@ button.atar-select {
   max-block-size: 50dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--atar-gap-tight);
-  margin-block: var(--atar-gap-tight);
-  border: 1px solid var(--atar-outline);
-  border-radius: var(--atar-control-radius);
-  background: var(--atar-surface);
-  color: var(--atar-text);
-  font: var(--atar-label);
+  padding: var(--noro-gap-tight);
+  margin-block: var(--noro-gap-tight);
+  border: 1px solid var(--noro-outline);
+  border-radius: var(--noro-control-radius);
+  background: var(--noro-surface);
+  color: var(--noro-text);
+  font: var(--noro-label);
 }
 
 [ngOption] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--atar-gap-inline);
-  min-block-size: var(--atar-control-height);
-  padding: var(--atar-gap-tight) var(--atar-gap-inline);
-  border-radius: var(--atar-control-radius);
+  gap: var(--noro-gap-inline);
+  min-block-size: var(--noro-control-height);
+  padding: var(--noro-gap-tight) var(--noro-gap-inline);
+  border-radius: var(--noro-control-radius);
   cursor: pointer;
   overflow-wrap: anywhere;
 
   &[data-active='true'] {
-    outline: var(--atar-focus-width) solid var(--atar-focus);
-    outline-offset: calc(-1 * var(--atar-focus-width));
-    background: var(--atar-hover);
+    outline: var(--noro-focus-width) solid var(--noro-focus);
+    outline-offset: calc(-1 * var(--noro-focus-width));
+    background: var(--noro-hover);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    &:hover { background: var(--atar-hover); }
+    &:hover { background: var(--noro-hover); }
   }
 
   &[aria-selected='false'] .check { visibility: hidden; }
 }
 
-.check { color: var(--atar-action); }
+.check { color: var(--noro-action); }
 
 :host(.compact) .field {
   display: flex;
   align-items: center;
-  gap: var(--atar-gap-inline);
+  gap: var(--noro-gap-inline);
 
   @media (max-width: 35rem) {
     label { position: absolute; clip-path: inset(50%); }
-    button { gap: var(--atar-gap-inline); padding-inline: var(--atar-gap-inline); }
+    button { gap: var(--noro-gap-inline); padding-inline: var(--noro-gap-inline); }
   }
 }

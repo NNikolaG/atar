@@ -10,7 +10,7 @@ export interface SelectOption {
 }
 
 @Component({
-  selector: 'atar-select',
+  selector: 'noro-select',
   imports: [Combobox, ComboboxPopup, ComboboxWidget, Listbox, Option, CdkConnectedOverlay],
   templateUrl: './select.html',
   styleUrl: './select.scss',
@@ -24,7 +24,7 @@ export class Select implements FormValueControl<string> {
   readonly disabled = input(false);
   readonly touch = output<void>();
   protected readonly expanded = signal(false);
-  protected readonly triggerId = `atar-select-${Select.nextId++}`;
+  protected readonly triggerId = `noro-select-${Select.nextId++}`;
   protected readonly selected = computed(() => this.options().find(option => option.value === this.value()));
   protected readonly selectedValues = computed(() => this.selected() ? [this.value()] : []);
 

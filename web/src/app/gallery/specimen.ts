@@ -18,7 +18,7 @@ import { ControlExamples } from './control-examples';
 import { ParcelExample } from './parcel-example';
 
 @Component({
-  selector: 'atar-specimen',
+  selector: 'noro-specimen',
   imports: [
     AccordionContent, AccordionGroup, AccordionPanel, AccordionTrigger, ActionMenu,
     ChangeFilter, DateRange, MultiSelect, Pagination, RouterLink, Select, Tab, TabContent, TabList,

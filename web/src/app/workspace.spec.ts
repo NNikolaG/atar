@@ -56,16 +56,16 @@ describe('Workspace navigation', () => {
       .mockReturnValueOnce(request).mockReturnValueOnce(of([]));
     const harness = await RouterTestingHarness.create('/app/parcels');
     const root = harness.routeNativeElement!;
-    expect(root.querySelector('.atar-skeleton')).toBeTruthy();
-    expect(root.querySelector('atar-parcel-map')).toBeNull();
+    expect(root.querySelector('.noro-skeleton')).toBeTruthy();
+    expect(root.querySelector('noro-parcel-map')).toBeNull();
     request.error(new Error('offline'));
     await harness.fixture.whenStable();
     expect(root.querySelector('[role=alert]')?.textContent).toContain('Parcele nisu učitane');
-    root.querySelector<HTMLButtonElement>('atar-collection-status button')!.click();
+    root.querySelector<HTMLButtonElement>('noro-collection-status button')!.click();
     await harness.fixture.whenStable();
     expect(list).toHaveBeenCalledTimes(2);
     expect(root.textContent).toContain('Još nema parcela');
-    expect(root.querySelector('atar-parcel-map')).toBeNull();
+    expect(root.querySelector('noro-parcel-map')).toBeNull();
   });
 
   it('keeps the same map, a saved boundary and date after a failed refresh and recovery', async () => {
@@ -74,7 +74,7 @@ describe('Workspace navigation', () => {
     vi.spyOn(api, 'updateBoundary').mockReturnValueOnce(of({ ...sampleParcels[1], area: 10 }));
     const harness = await RouterTestingHarness.create(`/app/parcels?id=forest&day=${sampleDay(15)}`);
     const root = harness.routeNativeElement!;
-    const map = root.querySelector('atar-parcel-map');
+    const map = root.querySelector('noro-parcel-map');
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
     store.saveBoundary('forest', sampleParcels[1].boundary.coordinates[0][0] as Point[]).subscribe();
     expect(store.find('forest')?.area).toBe(10);
@@ -84,11 +84,11 @@ describe('Workspace navigation', () => {
     store.reload();
     await harness.fixture.whenStable();
     expect(root.querySelector('[role=alert]')?.textContent).toContain('prethodne parcele');
-    expect(root.querySelector('atar-parcel-map')).toBe(map);
+    expect(root.querySelector('noro-parcel-map')).toBe(map);
     store.reload();
     await harness.fixture.whenStable();
     expect(root.querySelector('[role=alert]')).toBeNull();
-    expect(root.querySelector('atar-parcel-map')).toBe(map);
+    expect(root.querySelector('noro-parcel-map')).toBe(map);
     expect(root.querySelector('output')?.textContent).toContain('15. oktobar');
     expect(store.find('forest')?.area).toBe(10);
   });
@@ -105,20 +105,20 @@ describe('Workspace navigation', () => {
     request.next(sampleAlerts);
     request.complete();
     await harness.fixture.whenStable();
-    expect(root.querySelectorAll('atar-alerts li')).toHaveLength(1);
-    root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
+    expect(root.querySelectorAll('noro-alerts li')).toHaveLength(1);
+    root.querySelector<HTMLButtonElement>('noro-alerts li button')!.click();
     harness.detectChanges();
-    const preview = root.querySelector('atar-alert-preview');
+    const preview = root.querySelector('noro-alert-preview');
     expect(preview).toBeTruthy();
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
     load.mockReturnValueOnce(throwError(() => new Error('offline')));
     store.alerts.reload();
     await harness.fixture.whenStable();
-    expect(root.querySelector('atar-alert-preview')).toBe(preview);
+    expect(root.querySelector('noro-alert-preview')).toBe(preview);
     expect(root.querySelector('[role=alert]')?.textContent).toContain('prethodna upozorenja');
-    root.querySelector<HTMLButtonElement>('atar-collection-status button')!.click();
+    root.querySelector<HTMLButtonElement>('noro-collection-status button')!.click();
     await harness.fixture.whenStable();
-    expect(root.querySelector('atar-alert-preview')).toBe(preview);
+    expect(root.querySelector('noro-alert-preview')).toBe(preview);
     await harness.navigateByUrl('/app/alerts?parcel=field');
     expect(root.textContent).toContain('Nema upozorenja za izabranu parcelu');
   });
@@ -126,7 +126,7 @@ describe('Workspace navigation', () => {
   it('moves an open preview with the keyboard and closes it without leaving the row', async () => {
     const harness = await RouterTestingHarness.create('/app/alerts');
     const root = harness.routeNativeElement!;
-    const rows = root.querySelectorAll<HTMLAnchorElement>('atar-alerts li a');
+    const rows = root.querySelectorAll<HTMLAnchorElement>('noro-alerts li a');
     const press = (key: string) => {
       document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
       harness.detectChanges();
@@ -138,7 +138,7 @@ describe('Workspace navigation', () => {
     expect(document.activeElement).toBe(rows[1]);
     expect(root.querySelector('#preview-east')).toBeTruthy();
     press('Escape');
-    expect(root.querySelector('atar-alert-preview')).toBeNull();
+    expect(root.querySelector('noro-alert-preview')).toBeNull();
     expect(document.activeElement).toBe(rows[1]);
   });
 
@@ -151,9 +151,9 @@ describe('Workspace navigation', () => {
     request.next(sampleParcels.map(parcel => ({ ...parcel, geometryUpdatedAt: '2099-01-01T00:00:00Z' })));
     request.complete();
     await harness.fixture.whenStable();
-    root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
+    root.querySelector<HTMLButtonElement>('noro-alerts li button')!.click();
     harness.detectChanges();
-    const preview = root.querySelector('atar-alert-preview')!;
+    const preview = root.querySelector('noro-alert-preview')!;
     expect(preview.textContent).toContain('prethodnu granicu');
     expect(preview.textContent).not.toContain('%');
     expect(preview.querySelector('svg')).toBeNull();
@@ -184,18 +184,18 @@ describe('Workspace navigation', () => {
     const harness = await RouterTestingHarness.create('/app/alerts?parcel=meadow');
     const workspace = harness.routeDebugElement!.injector.get(Workspace);
     const root = harness.routeNativeElement!;
-    root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
+    root.querySelector<HTMLButtonElement>('noro-alerts li button')!.click();
     harness.detectChanges();
-    expect(root.querySelector('atar-alert-preview')?.textContent).toContain('2,5%');
+    expect(root.querySelector('noro-alert-preview')?.textContent).toContain('2,5%');
     await TestBed.inject(Router).navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(18), { state: { sourceAlert: 'east' } });
     await harness.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(15));
     await harness.navigateByUrl('/app/parcels?id=forest');
     expect(workspace.recent().map(({id, day}) => [id, day])).toEqual([['forest', sampleDay(21)], ['meadow', sampleDay(15)]]);
     await harness.navigateByUrl(workspace.inbox().toString());
-    expect(root.querySelector('atar-alert-preview')).not.toBeNull();
-    expect(document.activeElement).toBe(root.querySelector('atar-alerts li a'));
+    expect(root.querySelector('noro-alert-preview')).not.toBeNull();
+    expect(document.activeElement).toBe(root.querySelector('noro-alerts li a'));
     await harness.navigateByUrl('/app/alerts');
-    expect(root.querySelector('atar-alert-preview')).toBeNull();
+    expect(root.querySelector('noro-alert-preview')).toBeNull();
     expect(workspace.lastAlert()).toBeNull();
   });
 
@@ -229,12 +229,12 @@ describe('Workspace navigation', () => {
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
     const save = vi.spyOn(TestBed.inject(ParcelsApi), 'setFeedback');
     await harness.fixture.whenStable();
-    const status = () => root.querySelector('atar-alerts a [role="img"]')?.getAttribute('aria-label');
+    const status = () => root.querySelector('noro-alerts a [role="img"]')?.getAttribute('aria-label');
     expect(status()).toBe('Bez odgovora');
     expect(store.unanswered()).toBe(2);
-    root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
+    root.querySelector<HTMLButtonElement>('noro-alerts li button')!.click();
     await harness.fixture.whenStable();
-    const option = (label: string) => Array.from(root.querySelectorAll('atar-alert-preview label'))
+    const option = (label: string) => Array.from(root.querySelectorAll('noro-alert-preview label'))
       .find(item => item.textContent?.trim() === label)!.querySelector('input')!;
     option('Lažna uzbuna').click();
     await harness.fixture.whenStable();

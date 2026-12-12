@@ -5,7 +5,7 @@
       <section>
         <h2>{{ group.title }}</h2>
         @for (item of group.pages; track item.path) {
-          <a class="atar-list-item" [routerLink]="'/' + item.path" [attr.aria-current]="page() === item ? 'page' : null"
+          <a class="noro-list-item" [routerLink]="'/' + item.path" [attr.aria-current]="page() === item ? 'page' : null"
             (click)="drawer.open && drawer.close()">
             {{ item.path ? item.title : 'Pregled' }}
           </a>
@@ -17,27 +17,27 @@
 
 <aside>
   <a class="brand" routerLink="/">
-    <i class="atar-mark" aria-hidden="true"></i>
+    <i class="noro-mark" aria-hidden="true"></i>
     Noro <span>Dizajn sistem</span>
   </a>
   <ng-container [ngTemplateOutlet]="links" />
 </aside>
 <dialog class="drawer" #drawer aria-label="Katalog">
-  <button class="atar-button" type="button" (click)="drawer.close()">Zatvori</button>
+  <button class="noro-button" type="button" (click)="drawer.close()">Zatvori</button>
   <ng-container [ngTemplateOutlet]="links" />
 </dialog>
 <div class="workspace">
   <header>
-    <button class="atar-button mobile" type="button" aria-haspopup="dialog"
+    <button class="noro-button mobile" type="button" aria-haspopup="dialog"
       (click)="drawer.showModal()">Katalog</button>
-    <nav class="atar-breadcrumbs" aria-label="Putanja">
+    <nav class="noro-breadcrumbs" aria-label="Putanja">
       <ol>
         <li><a routerLink="/">Noro</a></li>
         <li aria-current="page">{{ page().path ? page().title : 'Pregled' }}</li>
       </ol>
     </nav>
-    <atar-command-palette #palette [commands]="commands()" (selected)="runCommand($event)" />
-    <atar-select class="compact" label="Tema" [options]="theme.options" [value]="theme.value()" (valueChange)="theme.change($event)" />
+    <noro-command-palette #palette [commands]="commands()" (selected)="runCommand($event)" />
+    <noro-select class="compact" label="Tema" [options]="theme.options" [value]="theme.value()" (valueChange)="theme.change($event)" />
   </header>
   <main>
     <h1 #heading tabindex="-1">{{ page().title }}</h1>
@@ -45,5 +45,5 @@
     @if (page().selector) { <code>{{ page().selector }}</code> }
     <router-outlet [routerOutletData]="palette" />
   </main>
-  <atar-toast />
+  <noro-toast />
 </div>

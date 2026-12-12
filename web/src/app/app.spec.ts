@@ -63,14 +63,14 @@ describe('App', () => {
     await fixture.whenStable();
     expect(root.querySelector('h1')?.textContent).toBe('Dugme');
     expect(root.querySelectorAll('aside [aria-current="page"]')).toHaveLength(1);
-    expect(root.querySelectorAll('atar-specimen button')).toHaveLength(3);
-    root.querySelector<HTMLInputElement>('atar-specimen input[role="switch"]')!.click();
+    expect(root.querySelectorAll('noro-specimen button')).toHaveLength(3);
+    root.querySelector<HTMLInputElement>('noro-specimen input[role="switch"]')!.click();
     await fixture.whenStable();
-    expect(root.querySelectorAll('atar-specimen button:disabled')).toHaveLength(3);
+    expect(root.querySelectorAll('noro-specimen button:disabled')).toHaveLength(3);
     await router.navigateByUrl('/tokens');
     await fixture.whenStable();
-    expect(root.querySelector('atar-token-gallery')).toBeTruthy();
-    expect(root.querySelector('atar-specimen')).toBeNull();
+    expect(root.querySelector('noro-token-gallery')).toBeTruthy();
+    expect(root.querySelector('noro-specimen')).toBeNull();
   });
 
   it('opens parcels by URL and keeps the shell while switching to alerts', async () => {
@@ -81,7 +81,7 @@ describe('App', () => {
     await router.navigateByUrl('/app');
     await fixture.whenStable();
     expect(router.url).toBe('/app/parcels');
-    const shell = root.querySelector('atar-shell');
+    const shell = root.querySelector('noro-shell');
     expect(shell).toBeTruthy();
     const plan = root.querySelector('aside .plan')!;
     expect(plan.textContent).toContain('Čuvar');
@@ -91,15 +91,15 @@ describe('App', () => {
     search.value = 'livada';
     search.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(root.querySelectorAll('atar-parcels nav a')).toHaveLength(1);
+    expect(root.querySelectorAll('noro-parcels nav a')).toHaveLength(1);
     await router.navigateByUrl('/app/parcels?id=forest');
     await fixture.whenStable();
     expect(root.querySelector('header h1')?.textContent).toBe('Crni bor');
     await router.navigateByUrl('/app/alerts?parcel=forest');
     await fixture.whenStable();
-    expect(root.querySelector('atar-shell')).toBe(shell);
-    expect(root.querySelectorAll('atar-alerts li')).toHaveLength(1);
-    expect(root.querySelector('atar-alerts .title')?.textContent).toBe('Gubitak vegetacije');
+    expect(root.querySelector('noro-shell')).toBe(shell);
+    expect(root.querySelectorAll('noro-alerts li')).toHaveLength(1);
+    expect(root.querySelector('noro-alerts .title')?.textContent).toBe('Gubitak vegetacije');
   });
 
   it('updates alert visibility by day without replacing the map or losing the selection', async () => {
@@ -108,7 +108,7 @@ describe('App', () => {
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/app/parcels?id=meadow');
     await fixture.whenStable();
-    const map = root.querySelector('atar-parcel-map');
+    const map = root.querySelector('noro-parcel-map');
     const click = async (label: string) => {
       root.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click();
       await fixture.whenStable();
@@ -121,6 +121,6 @@ describe('App', () => {
     expect(root.querySelector('#parcel-details')).toBeNull();
     await click('Detalji parcele');
     expect(root.querySelector('h1')?.textContent).toBe('Gornja livada');
-    expect(root.querySelector('atar-parcel-map')).toBe(map);
+    expect(root.querySelector('noro-parcel-map')).toBe(map);
   });
 });

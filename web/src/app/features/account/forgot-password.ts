@@ -9,7 +9,7 @@ import { fieldErrors, focusFirstError } from './account-form';
 
 /** API uvek odgovara isto (i kad nalog ne postoji); poruku "Ako nalog postoji..." daje AuthApi. */
 @Component({
-  selector: 'atar-forgot-password',
+  selector: 'noro-forgot-password',
   imports: [FormField, FormRoot, FieldFeedback, RouterLink],
   template: `
     <header>
@@ -17,13 +17,13 @@ import { fieldErrors, focusFirstError } from './account-form';
       <p>Poslaćemo ti link za novu lozinku.</p>
     </header>
     <form [formRoot]="form">
-      <div class="atar-field">
+      <div class="noro-field">
         <label for="email">Email</label>
-        <input id="email" class="atar-input" type="email" autocomplete="email" inputmode="email" spellcheck="false"
-          [formField]="form.email" #email="atarField">
-        <span class="atar-field-error" [id]="email.errorId">{{ email.message() }}</span>
+        <input id="email" class="noro-input" type="email" autocomplete="email" inputmode="email" spellcheck="false"
+          [formField]="form.email" #email="noroField">
+        <span class="noro-field-error" [id]="email.errorId">{{ email.message() }}</span>
       </div>
-      <button class="atar-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
+      <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
         {{ form().submitting() ? 'Slanje…' : 'Pošalji link' }}
       </button>
     </form>

@@ -17,7 +17,7 @@
       @for (row of [1, 2, 3]; track row) {
         <tr aria-hidden="true">
           @for (column of columns(); track column) {
-            <td><span class="atar-skeleton"></span></td>
+            <td><span class="noro-skeleton"></span></td>
           }
         </tr>
       }
@@ -31,5 +31,5 @@
   </tbody>
 </table>
 @if (!loading() && pages() > 1) {
-  <atar-pagination [label]="label()" [pages]="pages()" [(page)]="page" />
+  <noro-pagination [label]="label()" [pages]="pages()" [(page)]="page" />
 }

@@ -20,7 +20,7 @@ src/
 │   │   └── api/       # generisani klijent iz ../contracts/openapi.yaml; ne menja se ručno
 │   ├── features/      # po jedan folder za funkcionalnost, lenje učitane rute
 │   │   └── <domen>/   # parcels, alerts, account (identity), billing, reports ...
-│   └── ui/            # komponente dizajn sistema (atar-*), bez poslovne logike i bez poziva API-ja
+│   └── ui/            # komponente dizajn sistema (noro-*), bez poslovne logike i bez poziva API-ja
 ├── styles/
 │   ├── tokens/        # _reference.scss (sirove vrednosti), _semantic.scss (uloge, svetla i tamna tema)
 │   └── _controls.scss # osnovne kontrole dizajn sistema
@@ -33,7 +33,7 @@ Pravila:
 2. Folder po funkcionalnosti, ne po vrsti fajla (nema `components/`, `services/`, `models/`).
 3. Imena fajlova po style guide-u za v20+: `parcel-list.ts`, `parcel-list.html`, `parcel-list.scss`, `parcel-list.spec.ts`; servis `parcels-api.ts`. Bez sufiksa `.component`.
 4. `features/<domen>` uvozi iz `core/` i `ui/`; `ui/` ne uvozi ništa iz `features/` ni `core/`; feature ne uvozi drugi feature.
-5. Boje, razmaci, tipografija i trajanja samo kroz semantičke tokene (`var(--atar-...)`); `--atar-ref-*` se koristi samo u `styles/tokens/_semantic.scss`.
+5. Boje, razmaci, tipografija i trajanja samo kroz semantičke tokene (`var(--noro-...)`); `--noro-ref-*` se koristi samo u `styles/tokens/_semantic.scss`.
 6. Tekst za korisnika je na srpskom (latinica), `lang="sr-Latn"`.
 7. Mapa: MapLibre GL JS, omotan u `ui/` komponentu; parcele kao vektorske pločice iz API-ja, snimci iz TiTilera.
 

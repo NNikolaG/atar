@@ -3,24 +3,24 @@
   <p>Prati promene na svojim parcelama.</p>
 </header>
 <form [formRoot]="form">
-  <div class="atar-field">
+  <div class="noro-field">
     <label for="email">Email</label>
-    <input id="email" class="atar-input" type="email" autocomplete="username" inputmode="email" spellcheck="false"
-      [formField]="form.email" #email="atarField">
-    <span class="atar-field-error" [id]="email.errorId">{{ email.message() }}</span>
+    <input id="email" class="noro-input" type="email" autocomplete="username" inputmode="email" spellcheck="false"
+      [formField]="form.email" #email="noroField">
+    <span class="noro-field-error" [id]="email.errorId">{{ email.message() }}</span>
   </div>
-  <div class="atar-field">
+  <div class="noro-field">
     <div class="label-row">
       <label for="password">Lozinka</label>
       <a routerLink="/forgot-password">Zaboravljena lozinka?</a>
     </div>
-    <atar-password-field>
-      <input id="password" class="atar-input" type="password" autocomplete="current-password"
-        [formField]="form.password" #password="atarField">
-    </atar-password-field>
-    <span class="atar-field-error" [id]="password.errorId">{{ password.message() }}</span>
+    <noro-password-field>
+      <input id="password" class="noro-input" type="password" autocomplete="current-password"
+        [formField]="form.password" #password="noroField">
+    </noro-password-field>
+    <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
   </div>
-  <button class="atar-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
+  <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
     {{ form().submitting() ? 'Prijavljivanje…' : 'Prijavi se' }}
   </button>
 </form>

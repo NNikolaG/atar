@@ -12,12 +12,18 @@
   <!-- Izabrana tema pre prvog crtanja, da stranica ne trepne u pogrešnoj temi (core/theme.ts). -->
   <script>
     try {
-      const theme = localStorage.getItem('atar-theme');
+      // Tema sačuvana pre preimenovanja aplikacije prelazi pod novi ključ.
+      const old = localStorage.getItem('atar-theme');
+      if (old !== null) {
+        if (localStorage.getItem('noro-theme') === null) localStorage.setItem('noro-theme', old);
+        localStorage.removeItem('atar-theme');
+      }
+      const theme = localStorage.getItem('noro-theme');
       if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
     } catch {}
   </script>
 </head>
 <body>
-  <atar-root></atar-root>
+  <noro-root></noro-root>
 </body>
 </html>

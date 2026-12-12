@@ -16,8 +16,8 @@ const paths = {
 
 /** Dekorativna ikona. Pristupačan naziv pripada kontroli koja je sadrži. */
 @Component({
-  selector: 'atar-icon',
-  host: { class: 'atar-icon', 'aria-hidden': 'true' },
+  selector: 'noro-icon',
+  host: { class: 'noro-icon', 'aria-hidden': 'true' },
   template: '<svg viewBox="0 0 16 16" width="100%" height="100%"><path [attr.d]="paths[name()]"/></svg>',
   styles: ':host { display: inline-flex; }',
 })

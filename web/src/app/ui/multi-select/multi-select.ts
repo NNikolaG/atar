@@ -4,19 +4,19 @@ import type { FormValueControl } from '@angular/forms/signals';
 import type { SelectOption } from '../select/select';
 
 @Component({
-  selector: 'atar-multi-select',
+  selector: 'noro-multi-select',
   imports: [Listbox, Option],
   template: `
     <label class="field">
       {{ label() }}
-      <button #trigger type="button" class="atar-select" [disabled]="disabled()" aria-haspopup="listbox"
+      <button #trigger type="button" class="noro-select" [disabled]="disabled()" aria-haspopup="listbox"
         [attr.aria-label]="label() + ' ' + summary()"
         [popoverTargetElement]="panel">
         <span>{{ summary() }}</span>
         <span class="chevron" aria-hidden="true"></span>
       </button>
     </label>
-    <div #panel popover="auto" class="atar-popover"
+    <div #panel popover="auto" class="noro-popover"
       (focusout)="leave($event, panel, trigger)" (toggle)="!panel.matches(':popover-open') && touch.emit()">
       <div #list ngListbox multi selectionMode="explicit" focusMode="activedescendant" autofocus
         [(value)]="value" [disabled]="disabled()" [attr.aria-label]="label()">
@@ -26,7 +26,7 @@ import type { SelectOption } from '../select/select';
           </div>
         }
       </div>
-      <button type="button" class="atar-button" data-variant="ghost"
+      <button type="button" class="noro-button" data-variant="ghost"
         [disabled]="!value().length || disabled()" (click)="value.set([]); list.focus()">Očisti izbor</button>
     </div>
   `,

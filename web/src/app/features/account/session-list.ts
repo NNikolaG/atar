@@ -14,26 +14,26 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
 
 /** Aktivne sesije (najnovije prvo). Trenutna se odjavljuje iz menija naloga, ne odavde. */
 @Component({
-  selector: 'atar-session-list',
+  selector: 'noro-session-list',
   template: `
     <header>
       <h2 id="sessions-title">Uređaji</h2>
       <p>Uređaji na kojima si prijavljen. Odjavi one koje ne prepoznaješ.</p>
     </header>
     @if (sessions.error()) {
-      <p class="atar-caption">Lista uređaja nije učitana. <button type="button" class="link" (click)="reload()">Pokušaj ponovo</button></p>
+      <p class="noro-caption">Lista uređaja nije učitana. <button type="button" class="link" (click)="reload()">Pokušaj ponovo</button></p>
     } @else if (sessions.hasValue()) {
       <ul aria-labelledby="sessions-title">
         @for (session of rows(); track session.id) {
           <li>
-            <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="session.icon"/></svg>
+            <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="session.icon"/></svg>
             <span class="name">
               {{ session.name }}
-              @if (session.current) { <span class="atar-badge" data-tone="success">Ovaj uređaj</span> }
+              @if (session.current) { <span class="noro-badge" data-tone="success">Ovaj uređaj</span> }
             </span>
             <span class="meta">{{ session.current ? 'Aktivan sada' : 'Poslednja aktivnost ' + session.lastUsed }}</span>
             @if (!session.current) {
-              <button type="button" class="atar-button" data-variant="ghost" [attr.aria-label]="'Odjavi ' + session.name + ', ' + session.lastUsed"
+              <button type="button" class="noro-button" data-variant="ghost" [attr.aria-label]="'Odjavi ' + session.name + ', ' + session.lastUsed"
                 [attr.aria-disabled]="busy()" (click)="revoke(session.id)">Odjavi</button>
             }
           </li>
@@ -41,12 +41,12 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
       </ul>
       @if (others()) {
         <div class="actions">
-          <button type="button" class="atar-button" [attr.aria-disabled]="busy()" (click)="revokeOthers()">Odjavi sve ostale uređaje</button>
+          <button type="button" class="noro-button" [attr.aria-disabled]="busy()" (click)="revokeOthers()">Odjavi sve ostale uređaje</button>
         </div>
       }
     } @else {
-      <div class="atar-skeleton" aria-hidden="true"></div>
-      <span class="atar-caption" role="status">Učitavanje uređaja…</span>
+      <div class="noro-skeleton" aria-hidden="true"></div>
+      <span class="noro-caption" role="status">Učitavanje uređaja…</span>
     }
   `,
   styleUrl: './settings.scss',
@@ -56,19 +56,19 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
-      column-gap: var(--atar-gap-inline);
-      padding-block: var(--atar-gap-inline);
-      & + li { border-block-start: 1px solid var(--atar-divider); }
+      column-gap: var(--noro-gap-inline);
+      padding-block: var(--noro-gap-inline);
+      & + li { border-block-start: 1px solid var(--noro-divider); }
     }
-    svg { grid-row: span 2; color: var(--atar-text-muted); }
+    svg { grid-row: span 2; color: var(--noro-text-muted); }
     .name {
-      display: flex; align-items: center; gap: var(--atar-gap-inline); min-inline-size: 0;
-      font: var(--atar-label); overflow-wrap: anywhere;
+      display: flex; align-items: center; gap: var(--noro-gap-inline); min-inline-size: 0;
+      font: var(--noro-label); overflow-wrap: anywhere;
     }
-    .meta { grid-column: 2; color: var(--atar-text-muted); font: var(--atar-caption); }
+    .meta { grid-column: 2; color: var(--noro-text-muted); font: var(--noro-caption); }
     li > button { grid-column: 3; grid-row: 1 / span 2; }
-    .atar-skeleton { block-size: var(--atar-control-height); }
-    .atar-caption[role='status'] { position: absolute; clip-path: inset(50%); }
+    .noro-skeleton { block-size: var(--noro-control-height); }
+    .noro-caption[role='status'] { position: absolute; clip-path: inset(50%); }
   `,
 })
 export class SessionList {

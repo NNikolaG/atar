@@ -11,14 +11,14 @@ export function formatDate(value: string) {
 }
 
 @Component({
-  selector: 'atar-date-range',
+  selector: 'noro-date-range',
   imports: [FormField],
   templateUrl: './date-range.html',
   styleUrl: './date-range.scss',
 })
 export class DateRange {
   private static nextId = 0;
-  protected readonly errorId = `atar-date-order-${DateRange.nextId++}`;
+  protected readonly errorId = `noro-date-order-${DateRange.nextId++}`;
   readonly value = model<DateRangeValue | null>(null);
   private readonly injector = inject(Injector);
   private readonly draft = signal({ mode: 'day', start: '', end: '' });

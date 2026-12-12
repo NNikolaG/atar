@@ -9,7 +9,7 @@ export interface TableColumn<T> {
 }
 
 @Component({
-  selector: 'atar-data-table',
+  selector: 'noro-data-table',
   imports: [Pagination],
   templateUrl: './data-table.html',
   styleUrl: './data-table.scss',

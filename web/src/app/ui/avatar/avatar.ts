@@ -2,7 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, input, linkedSignal } from '@angular/core';
 
 @Component({
-  selector: 'atar-avatar',
+  selector: 'noro-avatar',
   imports: [NgOptimizedImage],
   host: { role: 'img', '[attr.aria-label]': 'name()' },
   template: `
@@ -17,14 +17,14 @@ import { Component, computed, input, linkedSignal } from '@angular/core';
       position: relative;
       display: inline-grid;
       place-items: center;
-      inline-size: var(--atar-control-height);
+      inline-size: var(--noro-control-height);
       aspect-ratio: 1;
       flex: none;
       overflow: hidden;
-      border-radius: var(--atar-pill-radius);
-      background: var(--atar-selected);
-      color: var(--atar-action);
-      font: var(--atar-badge);
+      border-radius: var(--noro-pill-radius);
+      background: var(--noro-selected);
+      color: var(--noro-action);
+      font: var(--noro-badge);
     }
     img { object-fit: cover; }
   `,

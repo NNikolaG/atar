@@ -1,9 +1,9 @@
-.atar-mark {
+.noro-mark {
   display: inline-block;
   flex: none;
-  inline-size: var(--atar-mark-size);
-  block-size: var(--atar-mark-size);
-  background: var(--atar-action);
+  inline-size: var(--noro-mark-size);
+  block-size: var(--noro-mark-size);
+  background: var(--noro-action);
   mask: url('/noro.svg') center / contain no-repeat;
   @media (forced-colors: active) {
     forced-color-adjust: none;
@@ -11,289 +11,289 @@
   }
 }
 
-.atar-stack {
+.noro-stack {
   display: flex;
   flex-direction: column;
-  gap: var(--atar-gap-stack);
+  gap: var(--noro-gap-stack);
   min-inline-size: 0;
 }
 
-.atar-inline, .atar-toolbar {
+.noro-inline, .noro-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--atar-gap-inline);
+  gap: var(--noro-gap-inline);
 }
 
-.atar-toolbar {
-  gap: var(--atar-gap-tight);
-  padding: var(--atar-gap-tight);
-  background: var(--atar-surface);
-  border: 1px solid var(--atar-divider);
-  border-radius: var(--atar-panel-radius);
+.noro-toolbar {
+  gap: var(--noro-gap-tight);
+  padding: var(--noro-gap-tight);
+  background: var(--noro-surface);
+  border: 1px solid var(--noro-divider);
+  border-radius: var(--noro-panel-radius);
 }
 
-.atar-button-group {
+.noro-button-group {
   display: inline-flex;
-  > .atar-button {
+  > .noro-button {
     &:not(:first-child) { margin-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; }
     &:not(:last-child) { border-start-end-radius: 0; border-end-end-radius: 0; }
     &:focus-visible { z-index: 1; }
   }
 }
 
-.atar-surface, .atar-panel {
-  background: var(--atar-surface);
-  color: var(--atar-text);
-  border: 1px solid var(--atar-divider);
-  border-radius: var(--atar-panel-radius);
+.noro-surface, .noro-panel {
+  background: var(--noro-surface);
+  color: var(--noro-text);
+  border: 1px solid var(--noro-divider);
+  border-radius: var(--noro-panel-radius);
   min-inline-size: 0;
 }
 
-.atar-panel { padding: var(--atar-gap-stack); }
-.atar-panel-title { margin: 0; font: var(--atar-panel-title); }
-.atar-caption { color: var(--atar-text-muted); font: var(--atar-caption); }
+.noro-panel { padding: var(--noro-gap-stack); }
+.noro-panel-title { margin: 0; font: var(--noro-panel-title); }
+.noro-caption { color: var(--noro-text-muted); font: var(--noro-caption); }
 
-.atar-scroll {
+.noro-scroll {
   overflow: auto;
   overscroll-behavior: contain;
-  max-block-size: var(--atar-scroll-limit);
+  max-block-size: var(--noro-scroll-limit);
   scrollbar-gutter: stable;
-  padding: var(--atar-gap-tight);
+  padding: var(--noro-gap-tight);
 }
 
-.atar-separator {
+.noro-separator {
   margin: 0;
   border: 0;
-  border-block-start: 1px solid var(--atar-divider);
+  border-block-start: 1px solid var(--noro-divider);
   &[aria-orientation='vertical'] {
     border: 0;
-    border-inline-start: 1px solid var(--atar-divider);
-    block-size: var(--atar-icon-size);
+    border-inline-start: 1px solid var(--noro-divider);
+    block-size: var(--noro-icon-size);
   }
 }
 
-.atar-list-item {
+.noro-list-item {
   display: flex;
   align-items: center;
   text-align: start;
-  gap: var(--atar-gap-inline);
+  gap: var(--noro-gap-inline);
   inline-size: 100%;
-  min-block-size: var(--atar-control-height);
-  padding: var(--atar-gap-tight) var(--atar-gap-inline);
+  min-block-size: var(--noro-control-height);
+  padding: var(--noro-gap-tight) var(--noro-gap-inline);
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: var(--atar-text);
-  font: var(--atar-label);
+  color: var(--noro-text);
+  font: var(--noro-label);
   cursor: pointer;
 
   @media (hover: hover) and (pointer: fine) {
-    &:where(:enabled, :any-link):hover { background: var(--atar-hover); }
+    &:where(:enabled, :any-link):hover { background: var(--noro-hover); }
   }
   &:is([aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
     /* Bez promene debljine: tekst ne sme da se pomeri pri izboru. */
-    background: var(--atar-row-selected);
+    background: var(--noro-row-selected);
   }
-  &:where(:enabled, :any-link):active { background: var(--atar-pressed); }
+  &:where(:enabled, :any-link):active { background: var(--noro-pressed); }
   &:disabled { opacity: .55; cursor: default; }
 }
 
-.atar-panel[data-density='compact'] {
-  padding: var(--atar-gap-inline);
-  gap: var(--atar-gap-inline);
-  .atar-list-item { min-block-size: var(--atar-compact-height); }
+.noro-panel[data-density='compact'] {
+  padding: var(--noro-gap-inline);
+  gap: var(--noro-gap-inline);
+  .noro-list-item { min-block-size: var(--noro-compact-height); }
 }
 
-.atar-dialog.atar-drawer {
+.noro-dialog.noro-drawer {
   margin: 0 0 0 auto;
   block-size: 100dvh;
   max-block-size: 100dvh;
   max-inline-size: 100%;
   border-radius: 0;
   border: 0;
-  border-inline-start: 1px solid var(--atar-divider);
-  box-shadow: var(--atar-popup-shadow);
+  border-inline-start: 1px solid var(--noro-divider);
+  box-shadow: var(--noro-popup-shadow);
 
   @media (prefers-reduced-motion: no-preference) {
-    &[open] { animation: atar-slide-in var(--atar-motion-panel); }
+    &[open] { animation: noro-slide-in var(--noro-motion-panel); }
   }
 }
-html:has(dialog.atar-drawer[open]) { overflow: hidden; }
-@keyframes atar-slide-in { from { transform: translateX(100%); } }
+html:has(dialog.noro-drawer[open]) { overflow: hidden; }
+@keyframes noro-slide-in { from { transform: translateX(100%); } }
 
-.atar-icon {
-  inline-size: var(--atar-icon-size);
-  block-size: var(--atar-icon-size);
+.noro-icon {
+  inline-size: var(--noro-icon-size);
+  block-size: var(--noro-icon-size);
   flex: none;
   stroke: currentColor;
-  stroke-width: var(--atar-icon-stroke);
+  stroke-width: var(--noro-icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
 }
 
-.atar-kbd, .atar-chip {
+.noro-kbd, .noro-chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--atar-gap-tight);
-  padding-inline: var(--atar-gap-tight);
-  background: var(--atar-canvas);
-  color: var(--atar-text-muted);
-  border: 1px solid var(--atar-divider);
-  border-radius: var(--atar-control-radius);
-  font: var(--atar-code);
+  gap: var(--noro-gap-tight);
+  padding-inline: var(--noro-gap-tight);
+  background: var(--noro-canvas);
+  color: var(--noro-text-muted);
+  border: 1px solid var(--noro-divider);
+  border-radius: var(--noro-control-radius);
+  font: var(--noro-code);
 }
 
-.atar-kbd { box-shadow: var(--atar-segment-shadow); }
-.atar-chip {
-  padding-inline: var(--atar-gap-inline) 0;
-  color: var(--atar-text);
-  font: var(--atar-badge);
-  .atar-button[data-icon-only] {
-    inline-size: var(--atar-target-size);
-    min-block-size: var(--atar-target-size);
+.noro-kbd { box-shadow: var(--noro-segment-shadow); }
+.noro-chip {
+  padding-inline: var(--noro-gap-inline) 0;
+  color: var(--noro-text);
+  font: var(--noro-badge);
+  .noro-button[data-icon-only] {
+    inline-size: var(--noro-target-size);
+    min-block-size: var(--noro-target-size);
   }
 }
 
-.atar-alert {
-  --tone: var(--atar-action);
-  &[data-tone='warning'] { --tone: var(--atar-warning); }
-  &[data-tone='error'] { --tone: var(--atar-error); }
-  &[data-tone='success'] { --tone: var(--atar-success); }
+.noro-alert {
+  --tone: var(--noro-action);
+  &[data-tone='warning'] { --tone: var(--noro-warning); }
+  &[data-tone='error'] { --tone: var(--noro-error); }
+  &[data-tone='success'] { --tone: var(--noro-success); }
   display: grid;
-  gap: var(--atar-gap-tight);
-  padding: var(--atar-gap-control);
-  border-radius: var(--atar-control-radius);
-  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--atar-surface));
-  background: color-mix(in srgb, var(--tone) 6%, var(--atar-surface));
-  color: var(--atar-text);
-  font: var(--atar-label);
+  gap: var(--noro-gap-tight);
+  padding: var(--noro-gap-control);
+  border-radius: var(--noro-control-radius);
+  border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--noro-surface));
+  background: color-mix(in srgb, var(--tone) 6%, var(--noro-surface));
+  color: var(--noro-text);
+  font: var(--noro-label);
   strong { color: var(--tone); }
 }
 
-.atar-empty {
+.noro-empty {
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: var(--atar-gap-inline);
-  padding: var(--atar-gap-panel);
-  .atar-button { margin-block-start: var(--atar-gap-inline); }
+  gap: var(--noro-gap-inline);
+  padding: var(--noro-gap-panel);
+  .noro-button { margin-block-start: var(--noro-gap-inline); }
 }
 
-.atar-spinner {
+.noro-spinner {
   display: inline-block;
-  inline-size: var(--atar-icon-size);
-  block-size: var(--atar-icon-size);
+  inline-size: var(--noro-icon-size);
+  block-size: var(--noro-icon-size);
   vertical-align: middle;
-  border-radius: var(--atar-pill-radius);
-  border: var(--atar-focus-width) solid currentColor;
+  border-radius: var(--noro-pill-radius);
+  border: var(--noro-focus-width) solid currentColor;
   border-inline-end-color: transparent;
   @media (prefers-reduced-motion: no-preference) {
-    animation: atar-spin var(--atar-motion-spin) infinite;
+    animation: noro-spin var(--noro-motion-spin) infinite;
   }
 }
-@keyframes atar-spin { to { transform: rotate(1turn); } }
+@keyframes noro-spin { to { transform: rotate(1turn); } }
 
-textarea.atar-input { resize: vertical; min-block-size: calc(2 * var(--atar-control-height)); }
-/* Udeo popune (0–1) postavlja potrošač kroz --atar-slider-value; Firefox ga crta sam. */
-.atar-slider {
-  --thumb: var(--atar-slider-thumb);
-  --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--atar-slider-value, 0));
+textarea.noro-input { resize: vertical; min-block-size: calc(2 * var(--noro-control-height)); }
+/* Udeo popune (0–1) postavlja potrošač kroz --noro-slider-value; Firefox ga crta sam. */
+.noro-slider {
+  --thumb: var(--noro-slider-thumb);
+  --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--noro-slider-value, 0));
   appearance: none;
   margin: 0;
   inline-size: 100%;
   min-inline-size: 0;
-  block-size: var(--atar-control-height);
+  block-size: var(--noro-control-height);
   background: transparent;
   cursor: pointer;
 
   &::-webkit-slider-runnable-track {
-    block-size: var(--atar-progress-height);
-    border-radius: var(--atar-pill-radius);
+    block-size: var(--noro-progress-height);
+    border-radius: var(--noro-pill-radius);
     background:
-      linear-gradient(var(--atar-progress-fill) 0 0) 0 / var(--fill) 100% no-repeat,
-      var(--atar-progress-track);
+      linear-gradient(var(--noro-progress-fill) 0 0) 0 / var(--fill) 100% no-repeat,
+      var(--noro-progress-track);
   }
   &::-moz-range-track {
-    block-size: var(--atar-progress-height);
-    border-radius: var(--atar-pill-radius);
-    background: var(--atar-progress-track);
+    block-size: var(--noro-progress-height);
+    border-radius: var(--noro-pill-radius);
+    background: var(--noro-progress-track);
   }
   &::-moz-range-progress {
-    block-size: var(--atar-progress-height);
-    border-radius: var(--atar-pill-radius);
-    background: var(--atar-progress-fill);
+    block-size: var(--noro-progress-height);
+    border-radius: var(--noro-pill-radius);
+    background: var(--noro-progress-fill);
   }
   &::-webkit-slider-thumb {
     appearance: none;
     inline-size: var(--thumb);
     block-size: var(--thumb);
-    margin-block-start: calc((var(--atar-progress-height) - var(--thumb)) / 2);
-    border: var(--atar-focus-width) solid var(--atar-action);
-    border-radius: var(--atar-pill-radius);
-    background: var(--atar-surface);
-    box-shadow: var(--atar-segment-shadow);
-    transition: scale var(--atar-motion-feedback);
+    margin-block-start: calc((var(--noro-progress-height) - var(--thumb)) / 2);
+    border: var(--noro-focus-width) solid var(--noro-action);
+    border-radius: var(--noro-pill-radius);
+    background: var(--noro-surface);
+    box-shadow: var(--noro-segment-shadow);
+    transition: scale var(--noro-motion-feedback);
   }
   &::-moz-range-thumb {
     box-sizing: border-box;
     inline-size: var(--thumb);
     block-size: var(--thumb);
-    border: var(--atar-focus-width) solid var(--atar-action);
-    border-radius: var(--atar-pill-radius);
-    background: var(--atar-surface);
-    box-shadow: var(--atar-segment-shadow);
-    transition: scale var(--atar-motion-feedback);
+    border: var(--noro-focus-width) solid var(--noro-action);
+    border-radius: var(--noro-pill-radius);
+    background: var(--noro-surface);
+    box-shadow: var(--noro-segment-shadow);
+    transition: scale var(--noro-motion-feedback);
   }
   &:enabled:active::-webkit-slider-thumb { scale: 1.15; }
   &:enabled:active::-moz-range-thumb { scale: 1.15; }
 
   &:focus-visible { outline: none; }
-  &:focus-visible::-webkit-slider-thumb { outline: var(--atar-focus-width) solid var(--atar-focus); outline-offset: var(--atar-focus-width); }
-  &:focus-visible::-moz-range-thumb { outline: var(--atar-focus-width) solid var(--atar-focus); outline-offset: var(--atar-focus-width); }
+  &:focus-visible::-webkit-slider-thumb { outline: var(--noro-focus-width) solid var(--noro-focus); outline-offset: var(--noro-focus-width); }
+  &:focus-visible::-moz-range-thumb { outline: var(--noro-focus-width) solid var(--noro-focus); outline-offset: var(--noro-focus-width); }
   &:disabled { cursor: default; }
 }
 
 /* Iskačući meni (Angular Aria ngMenu): izgled; položaj određuje komponenta koja ga otvara. */
-.atar-menu {
-  inline-size: min(var(--atar-menu-width), 100vw - 2 * var(--atar-gap-section));
+.noro-menu {
+  inline-size: min(var(--noro-menu-width), 100vw - 2 * var(--noro-gap-section));
   max-block-size: 50dvh;
   overflow-y: auto;
-  padding: var(--atar-gap-tight);
-  background: var(--atar-surface);
-  color: var(--atar-text);
-  border: 1px solid var(--atar-divider);
-  border-radius: var(--atar-panel-radius);
-  box-shadow: var(--atar-popup-shadow);
-  font: var(--atar-label);
+  padding: var(--noro-gap-tight);
+  background: var(--noro-surface);
+  color: var(--noro-text);
+  border: 1px solid var(--noro-divider);
+  border-radius: var(--noro-panel-radius);
+  box-shadow: var(--noro-popup-shadow);
+  font: var(--noro-label);
 
   &[data-visible='false'] { display: none; }
 }
-.atar-menu-item {
+.noro-menu-item {
   display: flex;
   align-items: center;
-  gap: var(--atar-gap-inline);
-  min-block-size: var(--atar-control-height);
-  padding: var(--atar-gap-tight) var(--atar-gap-inline);
-  border-radius: var(--atar-control-radius);
+  gap: var(--noro-gap-inline);
+  min-block-size: var(--noro-control-height);
+  padding: var(--noro-gap-tight) var(--noro-gap-inline);
+  border-radius: var(--noro-control-radius);
   overflow-wrap: anywhere;
   cursor: pointer;
 
-  > svg { flex: none; inline-size: var(--atar-icon-size); block-size: var(--atar-icon-size); color: var(--atar-text-muted); }
+  > svg { flex: none; inline-size: var(--noro-icon-size); block-size: var(--noro-icon-size); color: var(--noro-text-muted); }
   /* Oznaka izbora stoji desno, a ne levo: nazivi ostaju poravnati bez obzira na izbor. */
-  &[aria-checked] > svg:last-child { margin-inline-start: auto; color: var(--atar-action); }
+  &[aria-checked] > svg:last-child { margin-inline-start: auto; color: var(--noro-action); }
   &[aria-checked='false'] > svg:last-child { visibility: hidden; }
-  &[data-active='true'] { background: var(--atar-hover); }
-  &:focus-visible { outline-offset: calc(-1 * var(--atar-focus-width)); }
-  &:active { background: var(--atar-pressed); }
+  &[data-active='true'] { background: var(--noro-hover); }
+  &:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }
+  &:active { background: var(--noro-pressed); }
 }
-.atar-menu-label {
-  padding: var(--atar-gap-tight) var(--atar-gap-inline);
-  color: var(--atar-text-muted);
-  font: var(--atar-caption);
+.noro-menu-label {
+  padding: var(--noro-gap-tight) var(--noro-gap-inline);
+  color: var(--noro-text-muted);
+  font: var(--noro-caption);
 }
-.atar-menu-separator {
-  margin: var(--atar-gap-tight) calc(-1 * var(--atar-gap-tight));
-  border-block-start: 1px solid var(--atar-divider);
+.noro-menu-separator {
+  margin: var(--noro-gap-tight) calc(-1 * var(--noro-gap-tight));
+  border-block-start: 1px solid var(--noro-divider);
 }

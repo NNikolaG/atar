@@ -11,7 +11,7 @@ import { hasProblem } from '../../core/http/problem';
  * drugom uređaju; poruku "Email je potvrđen" daje AuthApi.
  */
 @Component({
-  selector: 'atar-verify-email',
+  selector: 'noro-verify-email',
   imports: [RouterLink],
   template: `
     <header>
@@ -26,7 +26,7 @@ import { hasProblem } from '../../core/http/problem';
     </header>
     @if (state() === 'invalid') {
       @if (auth.signedIn()) {
-        <button class="atar-button" data-variant="primary" type="button" (click)="resend()">Pošalji novi link</button>
+        <button class="noro-button" data-variant="primary" type="button" (click)="resend()">Pošalji novi link</button>
       } @else {
         <p class="alt"><a routerLink="/login">Prijavi se</a> i zatraži novi link.</p>
       }

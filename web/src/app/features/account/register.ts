@@ -9,7 +9,7 @@ import { fieldErrors, focusFirstError } from './account-form';
 import { passwordRules } from './password-rules';
 
 @Component({
-  selector: 'atar-register',
+  selector: 'noro-register',
   imports: [FormField, FormRoot, FieldFeedback, PasswordField, RouterLink],
   templateUrl: './register.html',
   styleUrl: './account.scss',

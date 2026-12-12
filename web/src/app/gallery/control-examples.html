@@ -1,93 +1,93 @@
 @switch (id()) {
   @case ('avatar') {
     @for (name of ['Ana Petrović', 'Đorđe Matić', 'Mila']; track name) {
-      <div class="atar-inline"><atar-avatar [name]="name" /> {{ name }}</div>
+      <div class="noro-inline"><noro-avatar [name]="name" /> {{ name }}</div>
     }
   }
   @case ('chip') {
-    <div class="atar-inline" #group>
+    <div class="noro-inline" #group>
       @for (name of filters(); track name) {
-        <span class="atar-chip">{{ name }}
-          <button type="button" class="atar-button" data-icon-only data-variant="ghost" [disabled]="disabled()"
+        <span class="noro-chip">{{ name }}
+          <button type="button" class="noro-button" data-icon-only data-variant="ghost" [disabled]="disabled()"
             [attr.aria-label]="'Ukloni filter ' + name" (click)="remove(name, group, reset)">
-            <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6"/></svg>
+            <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6"/></svg>
           </button>
         </span>
-      } @empty { <span class="atar-caption">Nema aktivnih filtera.</span> }
+      } @empty { <span class="noro-caption">Nema aktivnih filtera.</span> }
     </div>
-    <button type="button" class="atar-button" #reset [disabled]="disabled()" (click)="filters.set(options)">Vrati filtere</button>
+    <button type="button" class="noro-button" #reset [disabled]="disabled()" (click)="filters.set(options)">Vrati filtere</button>
   }
   @case ('textarea') {
-    <label class="atar-field">Beleška sa terena
-      <textarea class="atar-input" #note rows="4" maxlength="240" [disabled]="disabled()"
+    <label class="noro-field">Beleška sa terena
+      <textarea class="noro-input" #note rows="4" maxlength="240" [disabled]="disabled()"
         placeholder="Šta se promenilo na parceli?" (input)="length.set(note.value.length)"></textarea>
     </label>
-    <span class="atar-caption">{{ length() }} / 240</span>
+    <span class="noro-caption">{{ length() }} / 240</span>
   }
   @case ('slider') {
-    <label class="atar-field">Osetljivost praćenja
-      <input class="atar-slider" type="range" #range min="0" max="100" step="5" [disabled]="disabled()"
-        [value]="value()" [style.--atar-slider-value]="value() / 100" [attr.aria-valuetext]="value() + '%'" (input)="value.set(range.valueAsNumber)">
+    <label class="noro-field">Osetljivost praćenja
+      <input class="noro-slider" type="range" #range min="0" max="100" step="5" [disabled]="disabled()"
+        [value]="value()" [style.--noro-slider-value]="value() / 100" [attr.aria-valuetext]="value() + '%'" (input)="value.set(range.valueAsNumber)">
     </label>
     <output>{{ value() }}%</output>
   }
   @case ('file-picker') {
-    <atar-file-picker label="Granice parcele" accept=".kml, .kmz, .geojson, .zip" [disabled]="disabled()" />
+    <noro-file-picker label="Granice parcele" accept=".kml, .kmz, .geojson, .zip" [disabled]="disabled()" />
   }
   @case ('spinner') {
-    <div class="atar-inline">
-      <button type="button" class="atar-button" data-variant="primary" [disabled]="busy()" (click)="busy.set(true)">
-        @if (busy()) { <span class="atar-spinner" aria-hidden="true"></span> }
+    <div class="noro-inline">
+      <button type="button" class="noro-button" data-variant="primary" [disabled]="busy()" (click)="busy.set(true)">
+        @if (busy()) { <span class="noro-spinner" aria-hidden="true"></span> }
         {{ busy() ? 'Čuvanje…' : 'Sačuvaj' }}
       </button>
-      <label class="atar-check"><input type="checkbox" role="switch" [checked]="busy()" (change)="busy.set(!busy())">Prikaži čuvanje</label>
+      <label class="noro-check"><input type="checkbox" role="switch" [checked]="busy()" (change)="busy.set(!busy())">Prikaži čuvanje</label>
     </div>
   }
   @case ('alert') {
     @for (alert of alerts; track alert.tone) {
-      <div class="atar-alert" [attr.data-tone]="alert.tone"><strong>{{ alert.title }}</strong>{{ alert.text }}</div>
+      <div class="noro-alert" [attr.data-tone]="alert.tone"><strong>{{ alert.title }}</strong>{{ alert.text }}</div>
     }
   }
   @case ('empty') {
-    <div class="atar-empty">
-      <h3 class="atar-panel-title">{{ empty() ? 'Nema promena za ovaj period' : 'Severni obod' }}</h3>
-      <span class="atar-caption">{{ empty() ? 'Proširi period da vidiš ranije promene.' : '3. oktobar · 0,24 ha' }}</span>
-      <button type="button" class="atar-button" (click)="empty.set(!empty())">{{ empty() ? 'Prikaži sve datume' : 'Vrati period' }}</button>
+    <div class="noro-empty">
+      <h3 class="noro-panel-title">{{ empty() ? 'Nema promena za ovaj period' : 'Severni obod' }}</h3>
+      <span class="noro-caption">{{ empty() ? 'Proširi period da vidiš ranije promene.' : '3. oktobar · 0,24 ha' }}</span>
+      <button type="button" class="noro-button" (click)="empty.set(!empty())">{{ empty() ? 'Prikaži sve datume' : 'Vrati period' }}</button>
     </div>
   }
   @case ('kbd') {
-    <div class="atar-inline">Komande <kbd class="atar-kbd">Ctrl</kbd> + <kbd class="atar-kbd">K</kbd></div>
-    <div class="atar-inline">Komande na Macu <kbd class="atar-kbd">⌘</kbd> + <kbd class="atar-kbd">K</kbd></div>
-    <div class="atar-inline">Zatvaranje <kbd class="atar-kbd">Esc</kbd></div>
+    <div class="noro-inline">Komande <kbd class="noro-kbd">Ctrl</kbd> + <kbd class="noro-kbd">K</kbd></div>
+    <div class="noro-inline">Komande na Macu <kbd class="noro-kbd">⌘</kbd> + <kbd class="noro-kbd">K</kbd></div>
+    <div class="noro-inline">Zatvaranje <kbd class="noro-kbd">Esc</kbd></div>
   }
   @case ('drawer') {
-    <button type="button" class="atar-button" aria-haspopup="dialog" (click)="drawer.showModal()">Detalji parcele</button>
-    <dialog #drawer class="atar-dialog atar-drawer" aria-labelledby="drawer-name">
-      <div class="atar-stack">
-        <h2 id="drawer-name" class="atar-panel-title">Gornja livada</h2>
-        <span class="atar-caption">Livada · 4,8 ha</span>
-        <hr class="atar-separator">
-        <div class="atar-alert" data-tone="success"><strong>Praćenje je aktivno</strong>Poslednja provera 21. oktobra.</div>
-        <button type="button" class="atar-button" (click)="drawer.close()">Zatvori</button>
+    <button type="button" class="noro-button" aria-haspopup="dialog" (click)="drawer.showModal()">Detalji parcele</button>
+    <dialog #drawer class="noro-dialog noro-drawer" aria-labelledby="drawer-name">
+      <div class="noro-stack">
+        <h2 id="drawer-name" class="noro-panel-title">Gornja livada</h2>
+        <span class="noro-caption">Livada · 4,8 ha</span>
+        <hr class="noro-separator">
+        <div class="noro-alert" data-tone="success"><strong>Praćenje je aktivno</strong>Poslednja provera 21. oktobra.</div>
+        <button type="button" class="noro-button" (click)="drawer.close()">Zatvori</button>
       </div>
     </dialog>
   }
   @case ('states') {
     @for (variant of ['primary', 'default', 'ghost']; track variant) {
-      <div class="atar-inline">
-        <button type="button" class="atar-button" [attr.data-variant]="variant" (click)="count.update(increment)">Isprobaj</button>
-        <button type="button" class="atar-button" [attr.data-variant]="variant" disabled>Nedostupno</button>
+      <div class="noro-inline">
+        <button type="button" class="noro-button" [attr.data-variant]="variant" (click)="count.update(increment)">Isprobaj</button>
+        <button type="button" class="noro-button" [attr.data-variant]="variant" disabled>Nedostupno</button>
       </div>
     }
     <output>Broj aktiviranja · {{ count() }}</output>
-    <hr class="atar-separator">
-    <label class="atar-field">Unos<input class="atar-input" placeholder="Naziv parcele"></label>
-    <label class="atar-field">Samo za čitanje<input class="atar-input" value="Gornja livada" readonly></label>
-    <label class="atar-field">Nedostupno<input class="atar-input" value="Gornja livada" disabled></label>
-    <label class="atar-field">Greška<input class="atar-input" required aria-describedby="problem" #field [attr.aria-invalid]="invalid()" (input)="invalid.set(!field.value.trim())">
-      <span class="atar-field-error" id="problem">{{ invalid() ? 'Unesi naziv parcele.' : '' }}</span>
+    <hr class="noro-separator">
+    <label class="noro-field">Unos<input class="noro-input" placeholder="Naziv parcele"></label>
+    <label class="noro-field">Samo za čitanje<input class="noro-input" value="Gornja livada" readonly></label>
+    <label class="noro-field">Nedostupno<input class="noro-input" value="Gornja livada" disabled></label>
+    <label class="noro-field">Greška<input class="noro-input" required aria-describedby="problem" #field [attr.aria-invalid]="invalid()" (input)="invalid.set(!field.value.trim())">
+      <span class="noro-field-error" id="problem">{{ invalid() ? 'Unesi naziv parcele.' : '' }}</span>
     </label>
-    <button type="button" class="atar-list-item" [attr.aria-pressed]="busy()" (click)="busy.set(!busy())">
+    <button type="button" class="noro-list-item" [attr.aria-pressed]="busy()" (click)="busy.set(!busy())">
       {{ busy() ? 'Izabrano' : 'Nije izabrano' }}
     </button>
   }

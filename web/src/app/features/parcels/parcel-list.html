@@ -1,6 +1,6 @@
 <div class="search">
-  <atar-icon name="search" />
-  <input type="search" class="atar-input" aria-label="Pretraži parcele" placeholder="Naziv, mesto ili tip"
+  <noro-icon name="search" />
+  <input type="search" class="noro-input" aria-label="Pretraži parcele" placeholder="Naziv, mesto ili tip"
     autocomplete="off" spellcheck="false" #search [value]="query()" (input)="query.set(search.value)"
     (keydown.escape)="clearSearch($event)" (keydown)="fromSearch($event, search)">
 </div>
@@ -8,25 +8,25 @@
   @for (parcel of results(); track parcel.id) {
     <div class="parcel-row" (contextmenu)="menu.openContext($event)">
       <a #row (keydown)="focusRow($event, $index, search)" (keydown.shift.f10)="menu.openContext($event)"
-          class="atar-list-item" [routerLink]="[]" [queryParams]="{id: parcel.id}" queryParamsHandling="merge" (click)="picked.emit()"
+          class="noro-list-item" [routerLink]="[]" [queryParams]="{id: parcel.id}" queryParamsHandling="merge" (click)="picked.emit()"
         [attr.aria-current]="parcel === selected() ? 'page' : null">
         <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="parcel.outline"/></svg>
-        <div>{{ parcel.name }}<span class="atar-caption">{{ parcel.type }}@if (parcel.place) { · {{ parcel.place }} }</span></div>
-        <span class="area atar-inline">
+        <div>{{ parcel.name }}<span class="noro-caption">{{ parcel.type }}@if (parcel.place) { · {{ parcel.place }} }</span></div>
+        <span class="area noro-inline">
           @if (changeIds().includes(parcel.id)) {
-            <span role="img" aria-label="Ima upozorenja" title="Ima upozorenja"><atar-icon name="warning" /></span>
+            <span role="img" aria-label="Ima upozorenja" title="Ima upozorenja"><noro-icon name="warning" /></span>
           }
           {{ parcel.area | hectares }}
         </span>
       </a>
-      <atar-action-menu #menu [label]="'Radnje · ' + parcel.name" [actions]="actions"
+      <noro-action-menu #menu [label]="'Radnje · ' + parcel.name" [actions]="actions"
         (selected)="action.emit({ value: $event, id: parcel.id })" />
     </div>
   } @empty {
-    <div class="atar-empty">
-      <div class="atar-panel-title" role="status">Nema rezultata.</div>
-      <button type="button" class="atar-button" (click)="query.set(''); search.focus()">Očisti pretragu</button>
+    <div class="noro-empty">
+      <div class="noro-panel-title" role="status">Nema rezultata.</div>
+      <button type="button" class="noro-button" (click)="query.set(''); search.focus()">Očisti pretragu</button>
     </div>
   }
 </nav>
-<a class="atar-button import" data-variant="ghost" routerLink="/app/parcels/import">Uvezi iz datoteke</a>
+<a class="noro-button import" data-variant="ghost" routerLink="/app/parcels/import">Uvezi iz datoteke</a>
