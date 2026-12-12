@@ -1,0 +1,51 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { map, type Observable } from 'rxjs';
+
+import type { components } from '../api/schema';
+import { apiBase } from '../http/problem';
+
+/** Paket korisnika i koliko u njega još staje; null je bez ograničenja. */
+export interface Plan {
+  readonly name: string;
+  readonly parcelsLeft: number | null;
+  /** Hektari. */
+  readonly areaLeft: number | null;
+  /** ISO vreme kad paket prestaje da važi; null kad nema kraja. */
+  readonly endsAt: string | null;
+}
+
+const left = (limit: number | null, used: number) => limit === null ? null : Math.max(0, limit - used);
+
+/** Ograničenja paketa se ne pišu u kod: paketi se menjaju u bazi, bez novog izdanja veba. */
+@Service()
+export class PlanApi {
+  private readonly http = inject(HttpClient);
+
+  plan(): Observable<Plan> {
+    return this.http.get<components['schemas']['PlanStatus']>(`${apiBase}/me/plan`).pipe(map(status => ({
+      name: status.plan.name,
+      parcelsLeft: left(status.limits.parcels, status.usage.parcels),
+      areaLeft: left(status.limits.area_ha, status.usage.area_ha),
+      endsAt: status.ends_at,
+    })));
+  }
+}
+
+/**
+ * Koje od izabranih površina (redom) ne staju u ostatak paketa. API proverava isto i odbija
+ * parcelu koja ne staje, pa se ovim samo unapred pokazuje šta neće proći.
+ */
+export function overflow(plan: Plan, areas: readonly number[]): ReadonlySet<number> {
+  const over = new Set<number>();
+  let parcels = 0;
+  let area = 0;
+  areas.forEach((size, index) => {
+    const fits = (plan.parcelsLeft === null || parcels + 1 <= plan.parcelsLeft)
+      && (plan.areaLeft === null || area + size <= plan.areaLeft + 1e-9);
+    if (!fits) { over.add(index); return; }
+    parcels += 1;
+    area += size;
+  });
+  return over;
+}

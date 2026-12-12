@@ -289,6 +289,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Paket korisnika, njegova ograničenja i potrošnja
+         * @description Klijenti ograničenja paketa ne pišu u kod, nego ih čitaju odavde, pa se paketi menjaju
+         *     bez nove verzije aplikacija. `null` u `limits` znači bez ograničenja. U potrošnju ulaze
+         *     samo parcele pod nadzorom (`monitoring_status = active`).
+         *
+         *     Novu parcelu ili veću granicu koja ne staje u paket API odbija sa 403
+         *     `/problems/plan-limit-exceeded`. Korisnik koji je preko paketa (npr. posle isteka
+         *     pretplate) i dalje može da preimenuje, smanji ili obriše parcelu.
+         */
+        get: operations["getMyPlan"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/parcels": {
         parameters: {
             query?: never;
@@ -511,6 +537,35 @@ export interface components {
             /** @description Obavezno za ios i android; veb ga ne šalje (ide u kolačiću) */
             refresh_token?: string;
         };
+        PlanStatus: {
+            plan: {
+                /**
+                 * @description Stalni kod paketa (`free`, `cuvar`, `imanje`); mogu se dodati novi
+                 * @example cuvar
+                 */
+                code: string;
+                /**
+                 * @description Naziv za prikaz
+                 * @example Čuvar
+                 */
+                name: string;
+            };
+            limits: {
+                /** @description Najviše parcela pod nadzorom; `null` je bez ograničenja */
+                parcels: number | null;
+                /** @description Najviše hektara ukupno pod nadzorom; `null` je bez ograničenja */
+                area_ha: number | null;
+            };
+            usage: {
+                parcels: number;
+                area_ha: number;
+            };
+            /**
+             * Format: date-time
+             * @description Kad paket prestaje da važi; `null` za besplatan paket i pretplatu bez kraja
+             */
+            ends_at: string | null;
+        };
         User: {
             id: components["schemas"]["PublicId"];
             name: string;
@@ -630,7 +685,12 @@ export interface components {
             area_ha: number;
             /** @description Tačka sigurno unutar parcele, za oznaku i centriranje mape */
             center: components["schemas"]["Point"];
-            /** @description Opština; null dok je API ne izvede iz granica opština (tada se ne prikazuje) */
+            /**
+             * @description Opština ili grad, latinicom (npr. „Čajetina”, „Novi Sad”), iz granica opština
+             *     OpenStreetMap-a; null van Srbije (tada se ne prikazuje). Klijent koji prikazuje
+             *     mesto navodi izvor podataka: „© OpenStreetMap” sa linkom na
+             *     https://www.openstreetmap.org/copyright (odluka 0011).
+             */
             place: string | null;
             /**
              * @description paused kad paket ne pokriva parcelu (dolazi sa naplatom)
@@ -833,7 +893,7 @@ export interface components {
                  *       "type": "/problems/plan-limit-exceeded",
                  *       "title": "Paket je popunjen",
                  *       "status": 403,
-                 *       "detail": "Besplatan paket pokriva jednu parcelu do 10 ha."
+                 *       "detail": "Paket Besplatno pokriva najviše 1 parcelu."
                  *     }
                  */
                 "application/problem+json": components["schemas"]["Problem"];
@@ -1323,6 +1383,46 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["CsrfHeaderMissing"];
             404: components["responses"]["NotFound"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getMyPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paket i potrošnja */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "plan": {
+                     *         "code": "free",
+                     *         "name": "Besplatno"
+                     *       },
+                     *       "limits": {
+                     *         "parcels": 1,
+                     *         "area_ha": 10
+                     *       },
+                     *       "usage": {
+                     *         "parcels": 1,
+                     *         "area_ha": 7.25
+                     *       },
+                     *       "ends_at": null
+                     *     }
+                     */
+                    "application/json": components["schemas"]["PlanStatus"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
             default: components["responses"]["Problem"];
         };
     };

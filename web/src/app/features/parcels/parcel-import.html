@@ -31,6 +31,7 @@
           } @else {
             Nema granica za uvoz. Izaberi drugu datoteku.
           }
+          {{ room() }}
         </p>
       </header>
       <ul>
@@ -58,14 +59,22 @@
               <span class="note atar-field-error">{{ boundary.problem }}</span>
             } @else if (failures().get(index); as message) {
               <span class="note atar-field-error" role="alert">{{ message }}</span>
+            } @else if (overPlan().has(index)) {
+              <span class="note atar-field-error">Ne staje u paket</span>
             }
           </li>
         }
       </ul>
+      @if (overPlan().size) {
+        <p class="atar-field-error" role="status" id="import-over-plan">
+          Izabrane parcele ne staju u paket. Isključi one označene sa „Ne staje u paket”.
+        </p>
+      }
       <div class="actions atar-inline">
         @if (mapped().length) {
           <button class="atar-button" data-variant="primary" type="submit"
-            [attr.aria-disabled]="form().submitting() || !chosen()">
+            [attr.aria-disabled]="form().submitting() || !chosen() || overPlan().size > 0"
+            [attr.aria-describedby]="overPlan().size ? 'import-over-plan' : null">
             {{ form().submitting() ? 'Čuvanje…' : chosen() === 1 ? 'Sačuvaj 1 parcelu' : 'Sačuvaj parcele: ' + chosen() }}
           </button>
         }

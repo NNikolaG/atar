@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { of, throwError } from 'rxjs';
 
+import { type Plan, PlanApi } from '../../core/billing/plan-api';
 import { ApiError } from '../../core/http/problem';
 import type { ImportedBoundary, NewParcel, ParcelImport as Preview } from '../../core/parcels/parcel';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
@@ -42,11 +43,13 @@ const validation = (errors: Record<string, string[]>) =>
 
 describe('ParcelImport', () => {
   let create: ReturnType<typeof vi.fn<(parcel: NewParcel) => ReturnType<ParcelsApi['create']>>>;
+  let plan: Plan;
   let read: ReturnType<typeof vi.fn<(file: File) => ReturnType<ParcelsApi['previewImport']>>>;
 
   beforeEach(() => {
     create = vi.fn((parcel: NewParcel) => of({ ...sampleParcels[0], id: 'id-' + parcel.name, name: parcel.name }));
     read = vi.fn(() => of(preview));
+    plan = { name: 'Imanje', parcelsLeft: null, areaLeft: null, endsAt: null };
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'app', component: TestShell, children: [
         { path: 'parcels/import', component: ParcelImport },
@@ -54,7 +57,7 @@ describe('ParcelImport', () => {
       ] }]), {
         provide: ParcelsApi,
         useValue: { list: () => of(sampleParcels), alerts: () => of([]), create, previewImport: read } satisfies Partial<ParcelsApi>,
-      }],
+      }, { provide: PlanApi, useValue: { plan: () => of(plan) } satisfies Partial<PlanApi> }],
     });
   });
 
@@ -156,5 +159,22 @@ describe('ParcelImport', () => {
     await save();
     expect(create).toHaveBeenCalledTimes(1);
     expect(TestBed.inject(Router).url).toBe('/app/parcels/import');
+  });
+
+  it('shows what still fits the plan and saves only once the choice fits', async () => {
+    plan = { name: 'Čuvar', parcelsLeft: 2, areaLeft: 5, endsAt: null };
+    const { harness, root, choose, rows, save } = await open();
+    await choose(new File(['{}'], 'granice.geojson'));
+    expect(root.querySelector('header')?.textContent).toContain('U paket Čuvar staje još 2 parcele do 5\u00a0ha.');
+    // 4,2 ha + 2,5 ha prelazi 5 ha: druga granica ne staje, pa se ništa ne šalje.
+    expect(rows()[1].textContent).toContain('Ne staje u paket');
+    await save();
+    expect(create).not.toHaveBeenCalled();
+
+    rows()[1].querySelector<HTMLInputElement>('.pick')!.click();
+    await harness.fixture.whenStable();
+    expect(rows()[1].textContent).not.toContain('Ne staje u paket');
+    await save();
+    expect(create.mock.calls.map(([parcel]) => parcel.name)).toEqual(['Bukova šuma']);
   });
 });

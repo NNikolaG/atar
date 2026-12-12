@@ -4,6 +4,7 @@ import { applyEach, disabled, form, FormField, FormRoot, maxLength, required } f
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
+import { overflow, type Plan, PlanApi } from '../../core/billing/plan-api';
 import { ApiError } from '../../core/http/problem';
 import { type LandType, landTypes } from '../../core/parcels/parcel';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
@@ -15,7 +16,7 @@ import { bounds, type MapParcel } from '../../ui/parcel-map/map-data';
 import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { FieldFeedback } from '../../ui/field-feedback';
 import { FilePicker } from '../../ui/file-picker/file-picker';
-import { HectaresPipe } from '../../ui/hectares';
+import { formatHectares, HectaresPipe } from '../../ui/hectares';
 import { Select } from '../../ui/select/select';
 
 interface Row {
@@ -32,6 +33,20 @@ const landTypeOptions = Object.entries(landTypes).map(([value, label]) => ({ val
  * Uvoz granica iz datoteke (npr. od geometra): API pročita datoteku bez čuvanja, korisnik izabere
  * granice, da im ime i vrstu zemljišta, pa se svaka čuva kao nova parcela.
  */
+function parcelsWord(count: number) {
+  const last = count % 10;
+  const teen = count % 100 >= 11 && count % 100 <= 14;
+  return last === 1 && !teen ? 'parcela' : last >= 2 && last <= 4 && !teen ? 'parcele' : 'parcela';
+}
+
+/** „U paket Besplatno staje još 1 parcela do 10 ha.”; prazno kad paket nema ograničenja. */
+export function planRoom({ name, parcelsLeft, areaLeft }: Plan): string {
+  if (parcelsLeft === 0 || areaLeft === 0) return `Paket ${name} je popunjen.`;
+  const parcels = parcelsLeft === null ? '' : ` još ${parcelsLeft} ${parcelsWord(parcelsLeft)}`;
+  const area = areaLeft === null ? '' : `${parcels ? ' do' : ' još'} ${formatHectares(areaLeft)}`;
+  return parcels || area ? `U paket ${name} staje${parcels}${area}.` : '';
+}
+
 @Component({
   selector: 'atar-parcel-import',
   imports: [Icon, ParcelMap, FilePicker, FormField, FormRoot, FieldFeedback, Select, HectaresPipe, RouterLink, PageToolbarContent],
@@ -42,6 +57,7 @@ export class ParcelImport {
   private readonly api = inject(ParcelsApi);
   private readonly store = inject(ParcelsStore);
   private readonly router = inject(Router);
+  private readonly planApi = inject(PlanApi);
 
   protected readonly back = inject(Workspace).map;
   protected readonly landTypes = landTypeOptions;
@@ -108,6 +124,18 @@ export class ParcelImport {
 
   protected readonly chosen = computed(() => this.model().rows.filter(row => row.selected && !row.locked).length);
 
+  /** Paket se čita pri svakom otvaranju uvoza, jer se potrošnja menja sa svakom sačuvanom parcelom. */
+  protected readonly plan = rxResource({ stream: () => this.planApi.plan() });
+  protected readonly room = computed(() => this.plan.hasValue() ? planRoom(this.plan.value()) : '');
+
+  /** Izabrane granice (po redu u datoteci) koje ne staju u ostatak paketa. */
+  protected readonly overPlan = computed<ReadonlySet<number>>(() => {
+    if (!this.plan.hasValue()) return new Set();
+    const picked = this.model().rows.flatMap((row, index) => row.selected && !row.locked ? [index] : []);
+    const over = overflow(this.plan.value(), picked.map(index => this.boundaries()[index].area));
+    return new Set([...over].map(at => picked[at]));
+  });
+
   protected restart() {
     this.file.set(null);
     this.saved.set(new Set());
@@ -116,6 +144,7 @@ export class ParcelImport {
 
   /** Čuva izabrane granice jednu po jednu; posle prve parcele koja ne prođe zbog paketa staje. */
   private async save() {
+    if (this.overPlan().size) return undefined;
     const created: string[] = [];
     const failures = new Map<number, string>();
     for (const [index, row] of this.model().rows.entries()) {
@@ -138,6 +167,7 @@ export class ParcelImport {
       }
     }
     this.failures.set(failures);
+    if (created.length) this.plan.reload();
     if (created.length && !this.chosen()) {
       await this.router.navigate(['/app/parcels'], { queryParams: { id: created[0] } });
     }
