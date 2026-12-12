@@ -72,6 +72,10 @@ footer {
   margin-block-start: auto;
   padding-inline: var(--atar-gap-inline);
 }
+.sources {
+  margin: 0;
+  color: var(--atar-text-muted);
+}
 .verify {
   display: grid;
   justify-items: start;
