@@ -99,6 +99,8 @@ services:
 
   # Produkcijski image API-ja (api/Dockerfile), za proveru pred objavu: make release.
   # Isti image je server, radnik i migracija; podešavanja kao u produkciji (APP_ENV=production).
+  # Koristi posebnu bazu (atar_release, pravi je make release), da radnik ne bi preuzimao
+  # poslove razvojnog API-ja iz zajedničke tabele jobs i da migracije ne diraju razvojne podatke.
   api-release:
     build: &release-build
       context: ../api
@@ -112,7 +114,7 @@ services:
       APP_ENV: production
       APP_DEBUG: "false"
       APP_URL: http://localhost:${API_RELEASE_PORT:-8090}
-      DATABASE_URL: postgres://${POSTGRES_USER:-atar}:${POSTGRES_PASSWORD:-atar}@postgres:5432/${POSTGRES_DB:-atar}?sslmode=disable
+      DATABASE_URL: postgres://${POSTGRES_USER:-atar}:${POSTGRES_PASSWORD:-atar}@postgres:5432/atar_release?sslmode=disable
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: "8000"
     ports:

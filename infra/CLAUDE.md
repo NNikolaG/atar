@@ -7,7 +7,7 @@ Standard: [Compose specifikacija](https://compose-spec.io/). Komande se pokreću
 | `postgres` | `postgres/Dockerfile` (PostgreSQL 18 + PostGIS + pgmq + pg_cron) | 5432 | Polazi od višearhitekturnog `postgres:18`, jer `postgis/postgis` postoji samo za amd64 |
 | `api` | `golang:1.27-bookworm` (kod iz `../api`) | 8000 | Profil `api`; `make api`, `make migrate`, `make api-test` |
 | `worker` | `golang:1.27-bookworm` (kod iz `../api`) | - | Profil `api`; radnik reda (`queue:work`), diže ga `make api` |
-| `api-release`, `worker-release` | `../api/Dockerfile` (produkcijski image) | 8090 | Profil `release`; `make release` gradi image, pokreće migracije i oba servisa. Image nema shell, pa je healthcheck u obliku `CMD` |
+| `api-release`, `worker-release` | `../api/Dockerfile` (produkcijski image) | 8090 | Profil `release`; `make release` gradi image, pravi bazu `atar_release` ako je nema, pokreće migracije i oba servisa. Posebna baza drži red poslova i podatke odvojeno od razvoja. Image nema shell, pa je healthcheck u obliku `CMD` |
 | `s3` | `rustfs/rustfs` | 9000, konzola 9001 | Vidi `docs/odluke/0007-rustfs.md` |
 | `titiler` | `ghcr.io/developmentseed/titiler` | 8081 | Pločice iz COG-a sa S3 |
 
