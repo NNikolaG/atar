@@ -305,6 +305,9 @@ export interface paths {
          *     Novu parcelu ili veću granicu koja ne staje u paket API odbija sa 403
          *     `/problems/plan-limit-exceeded`. Korisnik koji je preko paketa (npr. posle isteka
          *     pretplate) i dalje može da preimenuje, smanji ili obriše parcelu.
+         *
+         *     Potvrda emaila (`verifyEmail`) jednom po nalogu daje probni period paketa koji ga nudi
+         *     (sada Čuvar, 30 dana); tada je `ends_at` kraj probnog perioda.
          */
         get: operations["getMyPlan"];
         put?: never;
