@@ -47,6 +47,10 @@ Granica ne sme da bude nacrtana sa Sentinel-2, jer bi ocena merila samu sebe: EM
 - `sampleCount` broji piksele okvira, a pikseli van poligona su u `noDataCount`; udeo validnih se računa prema broju piksela poligona.
 - SCL senka oblaka (3) i tamna površina (2) se ne maskiraju: prvi dan posle požara Gabrovnica je pola zgarišta bilo označeno kao senka. Prava senka oblaka ipak spušta NDVI, pa detektor gleda `scl_shadow`.
 
+## Detektor i ocena
+
+`atar_analysis.detector.detect(samples, Settings())` vraća upozorenja za jednu parcelu: pad NDVI ili NBR ispod osnovice iz istog doba prethodnih godina, potvrđen na dva snimka zaredom, samo u maju–septembru. `uv run python -m atar_analysis.evaluate` ga ocenjuje na svim slučajevima (pogođeno po razredu, kašnjenje, lažna upozorenja po godini nadzora). Brojevi i zašto su pragovi takvi: `RESULTS.md`. Ko menja podešavanja, ponovo pokreće ocenu i ažurira `RESULTS.md`.
+
 ## Pravila
 
 1. Satelitski podaci i rezultati ne idu u git (`data/`, `*.tif` su u `.gitignore`); u git idu samo kod, slučajevi i kratak izveštaj.
