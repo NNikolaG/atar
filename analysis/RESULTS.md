@@ -1,6 +1,6 @@
-# Faza 0: rezultat (Sentinel-2)
+# Faza 0: rezultat
 
-Stanje 12. 12. 2026. Ocenjen je samo optički detektor (Sentinel-2); radar (Sentinel-1) još nije preuzet. Ponavljanje: `uv run python -m atar_analysis.s2`, pa `uv run python -m atar_analysis.evaluate`.
+Stanje 12. 12. 2026. Ponavljanje: `uv run python -m atar_analysis.s2`, `uv run python -m atar_analysis.s1`, pa `uv run python -m atar_analysis.evaluate`.
 
 ## Na čemu je provereno
 
@@ -12,61 +12,90 @@ Stanje 12. 12. 2026. Ocenjen je samo optički detektor (Sentinel-2); radar (Sent
 | Gubitak šume 2018–2025, po 10 u razredu 0,1–0,3 ha, 0,3–1 ha, 1–5 ha, 5+ ha | 40 | Hansen Global Forest Change (Landsat), poznata samo godina |
 | Mirne šume bez gubitka 2001–2025 | 20 | Hansen |
 
-Za svaki slučaj je preuzeta serija Sentinel-2 snimaka, od dve godine pre događaja do godinu posle: NDVI i NBR po poligonu, sa udelom piksela bez oblaka (34.482 snimka, ~1.700 PU).
+Za svaki slučaj su preuzete serije od dve godine pre događaja do godinu posle:
+- **Sentinel-2:** medijana NDVI i NBR na parceli, sa udelom piksela bez oblaka. 34.482 snimka, ~1.700 PU.
+- **Sentinel-1:** VV i VH u dB, sa korekcijom terena, posebno za uzlazni i silazni prolaz. 45.829 snimaka, ~2.500 PU.
 
 ## Detektor
 
-`atar_analysis.detector.detect`, čista funkcija nad serijom merenja jedne parcele:
+`atar_analysis.detector.detect_parcel`, čista funkcija nad serijom merenja jedne parcele. Optika i radar rade odvojeno, svako sa svojim pravilima:
 
-1. Snimak se koristi ako je bar 80% piksela bez oblaka i snega.
-2. Osnovica za snimak je medijana istog indeksa iz prethodnih godina, ±30 dana od istog datuma (najmanje 3 snimka).
-3. Snimak je sumnjiv kad medijana NDVI ili NBR na parceli padne za 0,2 ili više ispod osnovice.
-4. Upozorenje ide kad su **dva upotrebljiva snimka zaredom** sumnjiva, i to samo u **maju–septembru**.
-5. Posle upozorenja nema novog dok se indeksi ne vrate blizu osnovice.
+| | Optika (Sentinel-2) | Radar (Sentinel-1) |
+| --- | --- | --- |
+| Snimak se koristi | Bar 80% piksela bez oblaka i snega | Uvek |
+| Osnovica | Medijana istog indeksa iz prethodnih godina, ±30 dana od istog datuma | Isto, posebno za uzlazni i silazni prolaz |
+| Sumnjiv snimak | NDVI ili NBR padne za 0,2 ili više | VH padne za 2,5 dB ili više |
+| Kada | Samo maj–septembar | Cele godine |
+| Upozorenje | Dva sumnjiva snimka zaredom | Tri sumnjiva snimka zaredom, iz oba prolaza |
+
+- Ako drugi senzor javi promenu u roku od pola godine, to je ista promena: ostaje jedno upozorenje sa prvim datumom i spiskom senzora koji su je videli.
+- Posle upozorenja osnovica počinje iznova. Stanje posle seče postaje nova normala, pa ista seča ne stiže ponovo sledeće zime.
 
 ## Rezultat
 
-| Grupa | Pogođeno | Napomena |
-| --- | --- | --- |
-| Požar | 36 / 36 | Medijana kašnjenja 4 dana od EMS snimka; 75% za ≤ 7 dana, najviše 12 |
-| Gubitak 5+ ha | 9 / 10 | Promašaj je viđen godinu ranije (vidi ispod) |
-| Gubitak 1–5 ha | 10 / 10 | |
-| Gubitak 0,3–1 ha | 8 / 10 | Jedan viđen godinu ranije, jedan stvarno promašen |
-| Gubitak 0,1–0,3 ha | 6 / 10 | Dva viđena godinu ranije, dva stvarno promašena |
-| Mirna šuma | 0 upozorenja u 38 godina nadzora | |
+| Grupa | Samo optika | Optika i radar | Napomena |
+| --- | --- | --- | --- |
+| Požar | 36 / 36 | 36 / 36 | Medijana kašnjenja 4 dana od EMS snimka, 75% za ≤ 7 dana, najviše 12; javlja ga optika |
+| Gubitak 5+ ha | 9 / 10 | 9 / 10 | |
+| Gubitak 1–5 ha | 10 / 10 | 10 / 10 | |
+| Gubitak 0,3–1 ha | 8 / 10 | 8 / 10 | |
+| Gubitak 0,1–0,3 ha | 6 / 10 | 7 / 10 | |
+| Mirna šuma, lažna upozorenja | 0 u 40 godina nadzora | 0 u 40 godina nadzora | |
 
-**Lažna upozorenja.** Na mirnim šumama nije bilo nijednog. U godinama pre gubitka na Hansen slučajevima bilo je 5 upozorenja u 36 godina nadzora. Četiri od njih su kasno leto godine pre Hansen godine, sa padom od 0,2 do 0,35 koji se ne vraća. To najverovatnije nisu greške: Hansen radi sa godišnjim Landsat kompozitom, pa seču s kraja leta upiše u sledeću godinu. Ako se ta četiri računaju kao pogoci, gubitak šume je 37 / 40, sa 3 stvarna promašaja (dva od 0,1–0,3 ha, jedan od 0,3–1 ha).
+**Radar donosi raniju zimsku seču.** Sa samo optikom 29 od 33 pogođena gubitka šume javljeno je u maju ili junu. Seča u Srbiji se uglavnom radi van vegetacije, pa bi ostale čekale proleće.
+- Sa radarom je 12 gubitaka javljeno između oktobra i aprila.
+- Za 11 slučajeva radar je stigao 52 do 166 dana pre optike (medijana 81 dan), a optika je istu promenu potvrdila u maju ili junu.
+- Sam radar slabo vidi požar: polovinu ili manje požarnih slučajeva, sa oko 19 dana kašnjenja. Zato požar ostaje na optici.
 
-**Seča zimi stiže tek u maju.** 29 od 33 pogođena gubitka šume javljeno je u maju ili junu. Seča u Srbiji se uglavnom radi van vegetacije, pa optičko upozorenje za zimsku seču kasni i do šest meseci.
+**Upozorenja pre prozora događaja** (9 u ~98 godina nadzora pre događaja). Uglavnom nisu greške:
+- **Pet je verovatno prava seča koju Hansen upiše u sledeću godinu**, jer radi sa godišnjim Landsat kompozitom:
+  - četiri iz kasnog leta prethodne godine, sa padom koji se ne vraća; za dve od njih radar i optika su videli istu promenu nezavisno;
+  - jedno samo radarsko iz decembra pred Hansen godinu.
+- **Tri su samo radarska upozorenja u decembru ili januaru**, koja optika kasnije nije potvrdila. Jedno je na zgarištu Deliblato iz decembra 2025, osam meseci pre požara. To su verovatno smrznuto tlo ili sneg, dakle lažna.
+- **Jedno je samo optičko**, iz juna godinu pre Hansen godine. Ista parcela ima i pravi pogodak godinu kasnije, pa je to možda proredna seča pre čiste.
+
+Lažni su dakle uglavnom zimski radarski snimci: 3 u ~100 godina nadzora, dok na mirnim šumama nema nijednog.
+
+**Strogo brojano**, sa upozorenjem u prozoru Hansen godine, gubitak šume je 34 / 40 (optika sama 33 / 40). Pet od šest promašenih ima upozorenje pre prozora, opisano gore; sa njima je 39 / 40. Stvarno promašen je jedan slučaj od 0,3–1 ha.
 
 ## Zašto ova podešavanja
 
-Isprobano je 64 kombinacije (prag 0,10–0,25; cela godina ili maj–septembar; isključivanje snimaka sa senkom; 2 ili 3 potvrde; srednja vrednost ili medijana):
+Za optiku je isprobano 64 kombinacije: prag 0,10–0,25; cela godina ili maj–septembar; isključivanje snimaka sa senkom; 2 ili 3 potvrde; srednja vrednost ili medijana.
 
 | Izbor | Lažnih po godini na mirnoj šumi | Šta se dobija |
 | --- | --- | --- |
-| Cela godina, prag 0,2 | 0,7 | Par malih seča više, ali skoro jedna lažna uzbuna godišnje po parceli, pa ni pogocima nema verovanja: listopadna šuma bez lišća, žutilo i sneg na ivicama izgledaju kao seča |
+| Cela godina, prag 0,2 | 0,7 | Par malih seča više, ali skoro jedna lažna uzbuna godišnje po parceli, pa ni pogocima nema verovanja. Listopadna šuma bez lišća, žutilo i sneg na ivicama izgledaju kao seča |
 | Maj–septembar, prag 0,15 | 0,05 | Jedna mala seča više, dva požarna prirasta manje, uz lažne uzbune |
 | **Maj–septembar, prag 0,2** | **0** | Izabrano |
 | Maj–septembar, prag 0,25 | 0 | Gubi male seče |
 | Van vegetacije poseban prag 0,4 | 0,05 | Samo 2 seče javljene u aprilu umesto u maju; ne isplati se |
 | Tri potvrde umesto dve | 0 | Požar kasni 9 dana umesto 4 |
 | Isključiti snimke sa senkom oblaka | isto | Ne pomaže: sveže zgarište Sentinel često označi kao senku |
-| Niži percentil (p25, p10) umesto medijane | 0,05–0,1 | Više lažnih; pogoci slični (malo više malih, manje od 1–5 ha) |
+| Niži percentil (p25, p10) umesto medijane | 0,05–0,1 | Više lažnih; pogoci slični |
 
-Jedan snimak nije dovoljan, kao što plan pretpostavlja: na Gabrovnici senka oblaka 6. 7. 2026. spusti NDVI sa 0,87 na 0,63, i bez druge potvrde to bi bila lažna uzbuna (test `tests/test_detector.py`).
+Jedan optički snimak nije dovoljan, kao što plan pretpostavlja. Na Gabrovnici je senka oblaka 6. 7. 2026. spustila NDVI sa 0,87 na 0,63, i bez druge potvrde to bi bila lažna uzbuna (test u `tests/test_detector.py`).
+
+Za radar je isprobano 30 kombinacija: VH prag 2–3,5 dB, uz VV ili bez njega, 2–4 potvrde, sam ili u istom nizu sa optikom.
+- **Šum mirne šume.** Na pojedinačnom snimku VH mirne šume odstupa leti do oko 1,3 dB, a zimi do 3 dB: 2% najnižih odstupanja, po mesecima. Seča spusti VH za 3–5 dB i drži ga dole.
+- **Dve potvrde nisu dovoljne.** Daju lažna upozorenja: 0,25 godišnje na mirnoj šumi, pri pragu 2 dB.
+- **Četiri potvrde kasne.** Gube polovinu zimskih pogodaka.
+- **VV ne pomaže.** Dodaje lažna upozorenja.
+- **Optika i radar idu odvojeno.** U istom nizu radarski pad pred požar prekida optičku potvrdu, pa se gube pogoci na požarima (31–33 od 36).
 
 ## Ograničenja
 
 1. **Poligon je tačno granica promene.** Prava parcela je veća od seče, a medijana padne tek kad je promenjeno više od pola parcele. Niži percentili hvataju delimičnu promenu, ali na ovim podacima daju više lažnih. Delimična seča na većoj parceli još nije proverena.
 2. **Pragovi su birani na istim slučajevima na kojima su ocenjeni.** Pri 96 slučajeva brojevi su procena, a ne garancija.
-3. **Mirnih šuma je malo:** 20 parcela, po dve godine nadzora. Njive i livade (košenje, žetva, oranje) nisu ni proverene.
-4. **Hansen daje samo godinu**, pa se kašnjenje za seču ne može izmeriti; vidi se samo da upozorenje stiže na početku sezone.
-5. Slučajevi iz vesti još nemaju granicu i nisu u oceni.
+3. **Mirnih šuma je malo:** 20 parcela, po dve godine nadzora, i to u godinama kad je radio samo jedan Sentinel-1 satelit (2024–2025). Njive i livade (košenje, žetva, oranje) nisu ni proverene.
+4. **Hansen daje samo godinu**, pa se kašnjenje za seču ne može izmeriti. Vidi se samo kada stiže upozorenje i da li ga drugi senzor potvrđuje.
+5. **API računa i piksele koje granica samo dodiruje.** Statistika uključuje 0–8% piksela van Hansen poligona i do 25% van razuđenih granica požara, pa se signal malo razblaži.
+6. Slučajevi iz vesti još nemaju granicu i nisu u oceni.
 
 ## Preporuka
 
-Optika sama ispunjava uslov faze 0 za požare i seče od 0,3 ha naviše u vegetaciji: većina poznatih promena je viđena, a lažnih upozorenja na mirnoj šumi nije bilo. Pre faze 1 ostaju dve provere:
+Uslov faze 0 je ispunjen za požare i seče od 0,3 ha naviše. Većina poznatih promena je viđena, a na mirnoj šumi nije bilo lažnih upozorenja. Optika i radar zajedno pokrivaju i zimu: kad radar vidi zimsku seču, javi je medijanom 81 dan pre optike.
 
-1. **Sentinel-1 radar** za oktobar–april, jer je tada glavna sezona seče, a optika ćuti do maja. Bez toga obećanje "za nekoliko dana umesto meseci" važi samo leti.
-2. **Parcela veća od promene:** isti slučajevi sa okolnom šumom (seča kao 10–50% parcele), da se vidi koliko male delimične seče se hvataju i koji percentil koristiti.
+Za fazu 1 to znači:
+1. **Upozorenje samo iz radara zimi** šalje se kao "moguća promena", a optika ga u proleće potvrdi ili obori. Lažni su uglavnom baš takvi zimski radarski signali.
+2. **Seča ispod 0,3 ha** je u prozoru viđena u 7 od 10 slučajeva, ostale ranije, ali sa najslabijim signalom. Korisniku zato ostaje "moguća promena, proverite na terenu", kao u planu.
+3. **Pre obećanja o malim sečama na velikoj parceli** treba proveriti parcelu veću od promene: iste slučajeve sa okolnom šumom, kad je seča 10–50% parcele. To je sledeći korak, za oko 1.000–2.000 PU Sentinel-2 i isto toliko radara.

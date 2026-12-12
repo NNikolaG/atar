@@ -1,7 +1,7 @@
 from datetime import date
 from pathlib import Path
 
-from atar_analysis.detector import Settings, detect
+from atar_analysis.detector import Settings, detect, detect_parcel
 from atar_analysis.sample import read_samples
 
 # Gabrovnica (EMSR914 AOI03): požar posle 26. 7. 2026, prvi snimak sa zgarištem 5. 8.
@@ -26,3 +26,18 @@ def test_without_confirmation_the_shadow_raises_a_false_alert():
     alerts = detect(gabrovnica(), Settings(confirmations=1))
 
     assert alerts[0].confirmed == date(2026, 7, 6)
+
+
+# Hansen gubitak 2020 (0,3–1 ha): seča zimi; radar je vidi u januaru, optika tek u junu.
+WINTER_CLEARING = Path(__file__).parent / "fixtures" / "samples-winter-clearing.csv"
+
+
+def test_radar_reports_a_winter_clearing_once_and_optics_confirm_it():
+    samples = read_samples(WINTER_CLEARING)
+    samples["acquired"] = samples["acquired"].dt.date
+
+    alerts = detect_parcel(samples)
+
+    assert len(alerts) == 1
+    assert alerts[0].confirmed == date(2020, 1, 19)
+    assert set(alerts[0].sensors) == {"s1-asc", "s1-desc", "s2"}

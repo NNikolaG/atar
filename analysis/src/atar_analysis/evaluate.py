@@ -13,17 +13,19 @@ Pokretanje: `uv run python -m atar_analysis.evaluate`
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pandas as pd
 
+from atar_analysis import s1, s2
 from atar_analysis.cases import Case, Expected, GeometrySource, load_cases
-from atar_analysis.detector import Alert, Settings, anomalies, detect
-from atar_analysis.s2 import SAMPLES
+from atar_analysis.detector import OPTICAL, RADAR, Alert, detect_parcel
 from atar_analysis.sample import read_samples
 
 GRACE_DAYS = {GeometrySource.EMS: 60, GeometrySource.HANSEN: 183}
+Detector = Callable[[pd.DataFrame], list[Alert]]
 SIZE_CLASSES = ((0.0, 0.3, "0,1–0,3 ha"), (0.3, 1.0, "0,3–1 ha"), (1.0, 5.0, "1–5 ha"))
 
 
@@ -49,12 +51,11 @@ def size_class(case: Case) -> str:
     return "5+ ha"
 
 
-def outcome(case: Case, samples: pd.DataFrame, settings: Settings) -> Outcome:
-    alerts = detect(samples, settings)
-    table = anomalies(samples, settings)
-    with_baseline = table.drop(columns="acquired").notna().any(axis=1)
-    first = table["acquired"][with_baseline].min()
-    last = table["acquired"].max()
+def outcome(case: Case, samples: pd.DataFrame, detector: Detector) -> Outcome:
+    alerts = detector(samples)
+    # Osnovica je iz prethodnih godina, pa prve godine serije upozorenja nema.
+    first = min(samples["acquired"]) + timedelta(days=365)
+    last = max(samples["acquired"])
     if case.expected == Expected.CHANGE:
         end = case.event_end + timedelta(days=GRACE_DAYS.get(case.geometry_source, 60))
         hit = next((a for a in alerts if case.event_start <= a.confirmed <= end), None)
@@ -63,13 +64,15 @@ def outcome(case: Case, samples: pd.DataFrame, settings: Settings) -> Outcome:
     else:
         hit, false = None, alerts
         watched_until = last
-    watched = max(0.0, (watched_until - first).days / 365.25) if isinstance(first, date) else 0.0
+    watched = max(0.0, (watched_until - first).days / 365.25)
     return Outcome(case, hit, len(false), watched)
 
 
-def evaluate(cases: list[Case], samples: pd.DataFrame, settings: Settings) -> list[Outcome]:
+def evaluate(
+    cases: list[Case], samples: pd.DataFrame, detector: Detector = detect_parcel
+) -> list[Outcome]:
     groups = dict(tuple(samples.groupby("case_id")))
-    return [outcome(c, groups[c.id], settings) for c in cases if c.id in groups]
+    return [outcome(c, groups[c.id], detector) for c in cases if c.id in groups]
 
 
 def summary(outcomes: list[Outcome]) -> pd.DataFrame:
@@ -96,13 +99,19 @@ def summary(outcomes: list[Outcome]) -> pd.DataFrame:
     )
 
 
+def load_samples() -> pd.DataFrame:
+    """Sva merenja: Sentinel-2 i, ako je preuzet, Sentinel-1."""
+    paths = [p for p in (s2.SAMPLES, s1.SAMPLES) if p.exists()]
+    samples = pd.concat([read_samples(p) for p in paths], ignore_index=True)
+    samples["acquired"] = samples["acquired"].dt.date
+    return samples
+
+
 def main() -> None:
     cases = [c for c in load_cases() if c.ready]
-    samples = read_samples(SAMPLES)
-    samples["acquired"] = samples["acquired"].dt.date
-    settings = Settings()
-    outcomes = evaluate(cases, samples, settings)
-    print(settings)
+    samples = load_samples()
+    outcomes = evaluate(cases, samples)
+    print(f"optika: {OPTICAL}\nradar: {RADAR}")
     print(summary(outcomes).to_string())
     for o in outcomes:
         if o.case.expected == Expected.CHANGE and o.hit is None:
