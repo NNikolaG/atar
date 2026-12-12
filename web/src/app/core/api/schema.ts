@@ -353,6 +353,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Izvoz svih podataka naloga
+         * @description Svi podaci naloga u jednom JSON fajlu (GDPR, pravo na uvid i prenosivost): nalog, paket,
+         *     prijavljeni uređaji, parcele sa granicama i upozorenja sa odgovorima. Oblici su isti kao u
+         *     ostalim odgovorima ovog ugovora. Odgovor nosi `Content-Disposition: attachment`, pa ga
+         *     pregledač čuva kao fajl. Najviše 10 izvoza na sat.
+         */
+        get: operations["exportMyData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/parcels": {
         parameters: {
             query?: never;
@@ -579,6 +602,18 @@ export interface components {
             client: components["schemas"]["Client"];
             /** @description Obavezno za ios i android; veb ga ne šalje (ide u kolačiću) */
             refresh_token?: string;
+        };
+        AccountExport: {
+            /** Format: date-time */
+            exported_at: string;
+            user: components["schemas"]["User"];
+            plan: components["schemas"]["PlanStatus"];
+            /** @description Aktivni prijavljeni uređaji, najnoviji prvo */
+            sessions: components["schemas"]["Session"][];
+            /** @description Sve parcele, i pauzirane, po imenu */
+            parcels: components["schemas"]["Parcel"][];
+            /** @description Sva upozorenja sa svih parcela, najnovija prvo */
+            alerts: components["schemas"]["Alert"][];
         };
         PlanStatus: {
             plan: {
@@ -1547,6 +1582,32 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["CsrfHeaderMissing"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    exportMyData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Podaci naloga */
+            200: {
+                headers: {
+                    /** @description `attachment; filename="noro-izvoz-YYYY-MM-DD.json"` */
+                    "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountExport"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            429: components["responses"]["TooManyRequests"];
             default: components["responses"]["Problem"];
         };
     };

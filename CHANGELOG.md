@@ -59,6 +59,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
+- U podešavanjima naloga možeš da preuzmeš sve svoje podatke (profil, paket, uređaje, parcele i upozorenja) kao JSON fajl.
+
 - Email naloga može da se promeni u podešavanjima naloga, uz lozinku. Link za potvrdu stiže na novu adresu, a adresa se menja tek kad ga otvoriš. Ako je adresu u međuvremenu zauzeo drugi nalog, ekran potvrde to kaže.
 
 - Nalog može da se obriše u podešavanjima naloga, uz lozinku. Brisanje se ne može opozvati: nestaju sve parcele i upozorenja, svi uređaji se odjavljuju, a potvrda stiže na email.

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, type HttpResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -11,6 +11,7 @@ type Schemas = components['schemas'];
 
 export type User = Readonly<Schemas['User']>;
 export type Session = Readonly<Schemas['Session']>;
+export type AccountExport = Readonly<Schemas['AccountExport']>;
 /** Veb nikad ne dobija `tokens`: tokeni su u HttpOnly kolačićima. */
 export type AuthSession = Readonly<Pick<Schemas['AuthSession'], 'user' | 'session'>>;
 
@@ -107,6 +108,14 @@ export class AuthApi {
   /** Adresa se menja tek kad korisnik otvori link poslat na novu adresu. */
   changeEmail(email: string, password: string): Observable<void> {
     return this.http.put<void>(`${apiBase}/me/email`, { email, password });
+  }
+
+  /**
+   * Svi podaci naloga; ime fajla je u zaglavlju Content-Disposition. Odgovor se čita kao JSON,
+   * ne kao blob, da greška (npr. 429) stigne kao problem sa porukom.
+   */
+  exportData(): Observable<HttpResponse<AccountExport>> {
+    return this.http.get<AccountExport>(`${apiBase}/me/export`, { observe: 'response' });
   }
 
   /** Brisanje naloga sa svim parcelama; API briše i kolačiće sesije. */
