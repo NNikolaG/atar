@@ -94,17 +94,13 @@ func ReadImport(ctx context.Context, f io.ReaderAt, size int64) (*ImportPreview,
 }
 
 // preview proverava granicu istim pravilima kao createParcel i čisti je istom funkcijom kao
-// okidač tabele, pa klijent vidi granicu i površinu kakve će dobiti posle čuvanja.
+// okidač tabele, pa klijent vidi granicu i površinu kakve će dobiti posle čuvanja. Površina
+// se meri i za granicu sa problemom.
 func preview(ctx context.Context, name string, g geo.MultiPolygon) (Imported, error) {
 	imp := Imported{Geometry: g}
 	if name != "" {
 		imp.Name = &name
 	}
-	if msg := boundaryProblem(g); msg != "" {
-		imp.Problem = &msg
-		return imp, nil
-	}
-
 	type cleaned struct {
 		Geometry *geo.MultiPolygon
 		AreaHa   float64
@@ -116,13 +112,18 @@ func preview(ctx context.Context, name string, g geo.MultiPolygon) (Imported, er
 	if err != nil {
 		return imp, err
 	}
+	msg := boundaryProblem(g)
 	if c.Geometry == nil {
-		msg := "Granica nema površinu."
-		imp.Problem = &msg
-		return imp, nil
+		if msg == "" {
+			msg = "Granica nema površinu."
+		}
+	} else {
+		imp.Geometry, imp.AreaHa = *c.Geometry, c.AreaHa
 	}
-	imp.Geometry, imp.AreaHa = *c.Geometry, c.AreaHa
-	if msg := areaProblem(c.AreaHa); msg != "" {
+	if msg == "" {
+		msg = areaProblem(c.AreaHa)
+	}
+	if msg != "" {
 		imp.Problem = &msg
 	}
 

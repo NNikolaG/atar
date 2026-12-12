@@ -153,8 +153,8 @@ func TestGeoJSONFeaturesAndBareGeometry(t *testing.T) {
 	if orchard := preview.Data[0]; orchard.Name == nil || *orchard.Name != "Voćnjak kod puta" || orchard.Problem != nil || orchard.AreaHa <= 0 {
 		t.Errorf("voćnjak: ime iz svojstva NAZIV i površina: %+v", orchard)
 	}
-	if far := preview.Data[1]; far.Problem == nil || !strings.Contains(*far.Problem, "van oblasti") {
-		t.Errorf("granica u Parizu mora doći sa porukom o oblasti: %+v", far)
+	if far := preview.Data[1]; far.Problem == nil || !strings.Contains(*far.Problem, "van oblasti") || far.AreaHa <= 0 {
+		t.Errorf("granica u Parizu mora doći sa porukom o oblasti i površinom: %+v", far)
 	}
 
 	bare, _ := json.Marshal(rectangle(19.84, 45.15, 0.002, 0.001))
