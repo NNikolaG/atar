@@ -2,6 +2,11 @@ import type { components } from '../api/schema';
 import type { Point } from '../../ui/parcel-map/map-data';
 
 export type LandType = components['schemas']['LandType'];
+/** Nazivi vrsta zemljišta za prikaz, redom kojim se nude. */
+export const landTypes: Readonly<Record<LandType, string>> = {
+  forest: 'Šuma', orchard: 'Voćnjak', field: 'Njiva', meadow: 'Livada', plot: 'Plac',
+};
+
 /** Odgovor korisnika: „tačno”, „lažna uzbuna” ili „moja seča”. */
 export type AlertFeedback = components['schemas']['AlertFeedback'];
 
@@ -52,4 +57,29 @@ export interface AlertRecord {
 
 export interface ParcelAlert extends AlertRecord {
   readonly parcel: Parcel;
+}
+
+/** Granica pročitana iz datoteke, pre čuvanja. */
+export interface ImportedBoundary {
+  /** Ime iz datoteke; null kad ga nema. */
+  readonly name: string | null;
+  /** Granica kako je API očistio; šalje se nepromenjena pri čuvanju. */
+  readonly geometry: components['schemas']['MultiPolygon'];
+  /** SVG putanja skice u okviru 0–100. */
+  readonly outline: string;
+  readonly area: number;
+  /** Zašto granica ne može da se sačuva; null kad može. */
+  readonly problem: string | null;
+}
+
+export interface ParcelImport {
+  readonly boundaries: readonly ImportedBoundary[];
+  /** Tačke i linije iz datoteke koje nisu granice. */
+  readonly skipped: number;
+}
+
+export interface NewParcel {
+  readonly name: string;
+  readonly landType: LandType;
+  readonly geometry: components['schemas']['MultiPolygon'];
 }

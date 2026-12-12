@@ -38,6 +38,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
+- Uvoz parcela iz KML, KMZ ili GeoJSON datoteke (npr. od geometra): pregled pronađenih granica sa površinom, izbor koje se čuvaju, ime i vrsta zemljišta za svaku. Granica koju Atar ne može da prati prikazuje razlog i ne nudi se za čuvanje. Uvoz se otvara iz spiska parcela, praznog spiska ili palete komandi.
+
 - Odgovor na upozorenje: u brzom pregledu možeš da ga označiš kao tačno, lažnu uzbunu ili svoju seču. Odgovor može da se promeni, a broj uz „Upozorenja” se odmah smanji.
 
 - Ekran „Nalog” (meni „Atar” ili paleta komandi): izmena imena, stanje potvrde emaila, promena lozinke uz odjavu sa ostalih uređaja i lista uređaja na kojima je nalog prijavljen (pregledač i sistem, npr. „Chrome na macOS-u”), sa odjavom pojedinačnog ili svih ostalih.

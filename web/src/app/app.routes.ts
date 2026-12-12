@@ -14,6 +14,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/parcels/parcels').then(m => m.Parcels),
       },
       {
+        path: 'parcels/import', title: 'Uvoz parcela · Atar',
+        loadComponent: () => import('./features/parcels/parcel-import').then(m => m.ParcelImport),
+      },
+      {
         path: 'alerts', title: 'Upozorenja · Atar',
         loadComponent: () => import('./features/alerts/alerts').then(m => m.Alerts),
       },

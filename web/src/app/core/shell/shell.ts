@@ -67,6 +67,7 @@ export class Shell {
       value: '/app/parcels?id=' + parcel.id, label: parcel.name,
       detail: [parcel.type, parcel.place].filter(Boolean).join(' · '), icon: this.links()[0].path, group: 'Parcele',
     })),
+    { value: '/app/parcels/import', label: 'Uvezi parcele iz datoteke (KML, KMZ, GeoJSON)', group: 'Radni prostor' },
     { value: 'refresh', label: 'Osveži parcele i upozorenja', group: 'Radni prostor' },
     ...this.theme.options
       .filter(option => option.value !== this.theme.value())

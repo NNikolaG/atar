@@ -321,6 +321,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/parcels/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Granice iz datoteke (KML, KMZ, GeoJSON), bez čuvanja
+         * @description Prvi korak uvoza: API pročita datoteku i vrati granice koje je našao, a ništa ne čuva.
+         *     Korisnik izabere koje želi, da im ime i vrstu zemljišta, a klijent svaku napravi sa
+         *     `createParcel`.
+         *
+         *     - KML i KMZ: svaki `Placemark` sa poligonom (i u `MultiGeometry`) je jedna granica, a
+         *       ime mu je `<name>`.
+         *     - GeoJSON: `FeatureCollection`, `Feature` ili sama geometrija; svaki `Feature` sa
+         *       `Polygon` ili `MultiPolygon` je jedna granica, a ime mu je svojstvo `name` ili `naziv`
+         *       (bez obzira na velika slova).
+         *     - Koordinate moraju biti WGS84 (geografska dužina i širina); visina se odbacuje.
+         *     - Tačke i linije se preskaču i broje u `skipped_count`.
+         *
+         *     Granica koja ne ispunjava pravila iz `createParcel` stiže sa porukom u `problem`; klijent
+         *     je prikaže i ne nudi je za čuvanje. Greška 422 na polju `file` znači da datoteka ne može
+         *     da se pročita: nije KML, KMZ ni GeoJSON, nije u WGS84, nema nijednu granicu ili ih ima
+         *     više od 200. Datoteka sme imati najviše 5 MB.
+         */
+        post: operations["previewParcelImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/parcels/{parcelId}": {
         parameters: {
             query?: never;
@@ -562,6 +597,20 @@ export interface components {
             name?: components["schemas"]["ParcelName"];
             land_type?: components["schemas"]["LandType"];
             geometry?: components["schemas"]["ParcelGeometryInput"];
+        };
+        ParcelImportPreview: {
+            data: components["schemas"]["ImportedParcel"][];
+            /** @description Objekti bez površine (tačke, linije) koji su preskočeni */
+            skipped_count: number;
+        };
+        ImportedParcel: {
+            /** @description Ime iz datoteke, skraćeno na 100 znakova; null kad ga nema */
+            name: string | null;
+            geometry: components["schemas"]["MultiPolygon"];
+            /** @description Površina u hektarima, kao `Parcel.area_ha` */
+            area_ha: number;
+            /** @description Zašto granica ne može da se sačuva (ista poruka kao greška 422 u `createParcel`); null kad može */
+            problem: string | null;
         };
         Parcel: {
             id: components["schemas"]["PublicId"];
@@ -1358,6 +1407,81 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["PlanLimitExceeded"];
+            422: components["responses"]["ValidationFailed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    previewParcelImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description KML, KMZ ili GeoJSON, do 5 MB
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Granice iz datoteke, redom kojim su u njoj */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "data": [
+                     *         {
+                     *           "name": "Šuma iznad potoka",
+                     *           "geometry": {
+                     *             "type": "MultiPolygon",
+                     *             "coordinates": [
+                     *               [
+                     *                 [
+                     *                   [
+                     *                     19.8421,
+                     *                     45.1502
+                     *                   ],
+                     *                   [
+                     *                     19.8425,
+                     *                     45.1468
+                     *                   ],
+                     *                   [
+                     *                     19.8476,
+                     *                     45.1471
+                     *                   ],
+                     *                   [
+                     *                     19.8473,
+                     *                     45.1504
+                     *                   ],
+                     *                   [
+                     *                     19.8421,
+                     *                     45.1502
+                     *                   ]
+                     *                 ]
+                     *               ]
+                     *             ]
+                     *           },
+                     *           "area_ha": 14.87,
+                     *           "problem": null
+                     *         }
+                     *       ],
+                     *       "skipped_count": 2
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ParcelImportPreview"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
             422: components["responses"]["ValidationFailed"];
             default: components["responses"]["Problem"];
         };

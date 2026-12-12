@@ -114,6 +114,7 @@
 } @else if (data.ready()) {
   <div class="atar-empty">
     <strong role="status">Još nema parcela za praćenje.</strong>
+    <a class="atar-button" data-variant="primary" routerLink="/app/parcels/import">Uvezi iz datoteke</a>
     <button type="button" class="atar-button" [disabled]="data.loading()" (click)="data.reload()">Osveži spisak</button>
   </div>
 }

@@ -5,7 +5,8 @@ import { EMPTY, expand, map, type Observable, reduce } from 'rxjs';
 import type { components } from '../api/schema';
 import { apiBase } from '../http/problem';
 import type { Point } from '../../ui/parcel-map/map-data';
-import type { AlertFeedback, AlertRecord, LandType, Parcel } from './parcel';
+import { landTypes } from './parcel';
+import type { AlertFeedback, AlertRecord, ImportedBoundary, NewParcel, Parcel, ParcelImport } from './parcel';
 import { sketch } from './sketch';
 
 type Schemas = components['schemas'];
@@ -14,10 +15,6 @@ interface Page<T> {
   readonly data: readonly T[];
   readonly meta: Schemas['PageMeta'];
 }
-
-const landTypes: Record<LandType, string> = {
-  forest: 'Šuma', orchard: 'Voćnjak', field: 'Njiva', meadow: 'Livada', plot: 'Plac',
-};
 
 const positions: Record<Schemas['Alert']['position'], string> = {
   north: 'Severni deo', north_east: 'Severoistočni deo', east: 'Istočni deo', south_east: 'Jugoistočni deo',
@@ -71,6 +68,16 @@ function toAlert(alert: Schemas['Alert']): AlertRecord {
   };
 }
 
+function toImported(item: Schemas['ImportedParcel']): ImportedBoundary {
+  return {
+    name: item.name,
+    geometry: item.geometry,
+    outline: sketch(outerRing(item.geometry).slice(0, -1)),
+    area: item.area_ha,
+    problem: item.problem,
+  };
+}
+
 /** Parcele i upozorenja korisnika. Jedino mesto koje zna oblik odgovora API-ja. */
 @Service()
 export class ParcelsApi {
@@ -83,6 +90,20 @@ export class ParcelsApi {
   /** Sva upozorenja svih parcela, najnovija prvo. */
   alerts(): Observable<readonly AlertRecord[]> {
     return this.all<Schemas['Alert']>(`${apiBase}/alerts`).pipe(map(items => items.map(toAlert)));
+  }
+
+  /** Nova parcela; API računa površinu i vraća celu parcelu. */
+  create(parcel: NewParcel): Observable<Parcel> {
+    const body: Schemas['CreateParcelRequest'] = { name: parcel.name, land_type: parcel.landType, geometry: parcel.geometry };
+    return this.http.post<Schemas['Parcel']>(`${apiBase}/parcels`, body).pipe(map(toParcel));
+  }
+
+  /** Granice iz KML, KMZ ili GeoJSON datoteke; ništa se ne čuva. */
+  previewImport(file: File): Observable<ParcelImport> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<Schemas['ParcelImportPreview']>(`${apiBase}/parcels/import`, body).pipe(
+      map(result => ({ boundaries: result.data.map(toImported), skipped: result.skipped_count })));
   }
 
   /** Nova granica; API je ispravlja i vraća celu parcelu sa novom površinom. */

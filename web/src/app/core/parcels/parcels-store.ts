@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { type Observable, tap } from 'rxjs';
 
 import type { Point } from '../../ui/parcel-map/map-data';
-import type { AlertFeedback, AlertRecord, Parcel, ParcelAlert } from './parcel';
+import type { AlertFeedback, AlertRecord, NewParcel, Parcel, ParcelAlert } from './parcel';
 import { ParcelsApi } from './parcels-api';
 
 // Greška pri osvežavanju ne sme da ukloni poslednji uspešan odgovor, čak ni prazan.
@@ -43,6 +43,12 @@ export class ParcelsStore {
 
   find(id: string | null | undefined): Parcel | undefined {
     return id ? this.byId().get(id) : undefined;
+  }
+
+  /** Pravi parcelu i dodaje je u spisak, koji ostaje poređan po imenu kao iz API-ja. */
+  create(parcel: NewParcel): Observable<Parcel> {
+    return this.api.create(parcel).pipe(tap(saved => this.parcels.last.update(items =>
+      [...items ?? [], saved].sort((a, b) => a.name.localeCompare(b.name, 'sr-Latn')))));
   }
 
   /** Čuva granicu i menja parcelu onom koju vrati API (sa očišćenom granicom i novom površinom). */
