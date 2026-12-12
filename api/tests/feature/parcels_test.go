@@ -287,35 +287,75 @@ func insertAlert(t *testing.T, client *laraveltest.Client, parcelID, observedTo 
 	return a.PublicID.String()
 }
 
-// Probni podaci za lokalnu proveru ekrana: parcele i upozorenja idu kroz isti kod kao API, a
-// postojeće parcele se ne brišu bez --fresh.
-func TestSampleParcelsCanBeCreatedForAnAccount(t *testing.T) {
+// Probni podaci za lokalnu proveru ekrana (make seed): parcele i upozorenja idu kroz isti kod
+// kao API i pokrivaju stanja koja ekrani prikazuju; postojeće parcele se ne brišu bez --fresh.
+func TestSampleParcelsCoverWhatScreensShow(t *testing.T) {
 	client := tests.New(t)
-	as := owner(client, "proba@example.com")
 
-	client.Command("dev:sample-parcels --email=Proba@Example.com").AssertSuccessful()
+	client.Command("dev:sample-parcels --email=Demo@Example.com --password=demo-lozinka-123").AssertSuccessful()
+	session := login(client, "demo@example.com", "demo-lozinka-123").AssertOK().JSON[authSession]()
+	if !session.User.EmailVerified {
+		t.Error("probni nalog mora imati potvrđen email, da mu stižu upozorenja")
+	}
+	as := client.NewBrowser().WithToken(session.Tokens.AccessToken)
+
 	type list struct {
 		Data []parcelBody `json:"data"`
 	}
 	parcels := as.GetJSON("/v1/parcels").AssertOK().JSON[list]().Data
-	if len(parcels) != 4 {
-		t.Errorf("očekivane 4 probne parcele, dobijeno %d", len(parcels))
+	if len(parcels) != 11 {
+		t.Fatalf("očekivano 11 probnih parcela, dobijeno %d", len(parcels))
 	}
-	alerts := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList]()
-	if len(alerts.Data) != 4 || alerts.Meta.UnansweredCount != 2 {
-		t.Errorf("očekivana 4 upozorenja, 2 bez odgovora: %+v", alerts.Meta)
-	}
+	var paused, limited, multi int
+	lands := map[string]bool{}
 	drawn := map[string]time.Time{}
 	for _, p := range parcels {
+		var parts [][][][2]float64
+		if err := json.Unmarshal(p.Geometry.Coordinates, &parts); err != nil {
+			t.Fatal(err)
+		}
+		if len(parts) > 1 {
+			multi++
+		}
+		if n := len(parts[0][0]) - 1; n < 6 || n > 20 {
+			t.Errorf("%s: granica ima %d temena, očekivano 6–20", p.Name, n)
+		}
+		if p.MonitoringStatus == "paused" {
+			paused++
+		}
+		if p.MonitoringLimited {
+			limited++
+		}
+		lands[p.LandType] = true
 		drawn[p.ID] = p.GeometryUpdatedAt
 	}
-	for _, a := range alerts.Data {
-		if !a.ObservedFrom.After(drawn[a.Parcel.ID]) {
-			t.Errorf("upozorenje %s posmatra period od %s, a granica je nacrtana %s; mora biti posle granice", a.ID, a.ObservedFrom, drawn[a.Parcel.ID])
-		}
+	if paused != 1 || limited == 0 || multi != 1 || len(lands) != 5 {
+		t.Errorf("očekivana jedna pauzirana, bar jedna ograničena, jedna od dva dela i svih 5 vrsta: %d, %d, %d, %v", paused, limited, multi, lands)
 	}
 
-	client.Command("dev:sample-parcels --email=proba@example.com").AssertFailed().AssertErrorOutputContains("--fresh")
-	client.Command("dev:sample-parcels --email=proba@example.com --fresh").AssertSuccessful()
-	client.AssertDatabaseCount("parcels", 4)
+	alerts := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList]()
+	if len(alerts.Data) != 8 || alerts.Meta.UnansweredCount != 3 {
+		t.Errorf("očekivano 8 upozorenja, 3 bez odgovora: %d, %+v", len(alerts.Data), alerts.Meta)
+	}
+	feedback := map[string]int{}
+	previousBoundary := 0
+	for _, a := range alerts.Data {
+		if a.Feedback != nil {
+			feedback[*a.Feedback]++
+		}
+		if a.ObservedFrom.Before(drawn[a.Parcel.ID]) {
+			previousBoundary++
+		}
+	}
+	if feedback["confirmed"] == 0 || feedback["false_alarm"] == 0 || feedback["own_activity"] == 0 {
+		t.Errorf("očekivani svi odgovori: %v", feedback)
+	}
+	if previousBoundary != 1 {
+		t.Errorf("tačno jedno upozorenje treba da se odnosi na prethodnu granicu, a ima ih %d", previousBoundary)
+	}
+
+	client.Command("dev:sample-parcels --email=demo@example.com").AssertFailed().AssertErrorOutputContains("--fresh")
+	client.Command("dev:sample-parcels --email=demo@example.com --fresh").AssertSuccessful()
+	client.AssertDatabaseCount("parcels", 11)
+	client.AssertDatabaseCount("users", 1)
 }

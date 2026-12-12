@@ -86,3 +86,14 @@ func placeOf(p parcelBody) string {
 
 	return *p.Place
 }
+
+// Preopterećen javni Overpass („at capacity”) posle tri pokušaja ustupa mesto drugom serveru.
+func TestMunicipalitiesImportFallsBackToAnotherOverpassServer(t *testing.T) {
+	client := tests.New(t)
+	overpass := httpclienttest.New(client).
+		Respond("overpass-api.de/*", httpclienttest.Text("Overpass API server is currently at capacity").WithStatus(504)).
+		Respond("overpass.kumi.systems/*", httpclienttest.JSON(overpassMunicipalities))
+
+	client.Command("municipalities:import").AssertSuccessful()
+	overpass.AssertSentCount(4)
+}

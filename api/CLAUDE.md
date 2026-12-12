@@ -15,16 +15,16 @@ make release     # produkcijski image lokalno: http://localhost:8090 i radnik
 
 Na Mac ne instaliraš ni Go ni Laravel CLI. Komande okvira idu kroz kontejner, npr. `docker compose -f infra/compose.yaml --profile api run --rm api go run . route:list`.
 
-Granice opština (mesto parcele) iz OpenStreetMap-a, jednom po okruženju i kad se granice promene; traje oko minut:
+Granice opština (mesto parcele) iz OpenStreetMap-a, jednom po okruženju i kad se granice promene; traje oko minut, a kad je javni Overpass preopterećen, prelazi na drugi server:
 
 ```
-docker compose -f infra/compose.yaml --profile api run --rm api go run . municipalities:import
+make municipalities
 ```
 
-Probne parcele i upozorenja za lokalnu proveru ekrana (nalog mora da postoji; `--fresh` prvo briše njegove parcele):
+Probni nalog sa parcelama i upozorenjima na stvarnim mestima (požar kod Kraljeva, gubici šume, lažne uzbune), za lokalnu proveru ekrana. Nalog je `SEED_EMAIL`/`SEED_PASSWORD` iz `infra/.env` (primer u `.env.example`); komanda ga pravi ako ne postoji, a njegove parcele uvek zamenjuje. Za drugi postojeći nalog: `dev:sample-parcels --email=... --fresh`.
 
 ```
-docker compose -f infra/compose.yaml --profile api exec api go run . dev:sample-parcels --email=petar@example.com
+make seed
 ```
 
 ## Pravila za ovaj folder

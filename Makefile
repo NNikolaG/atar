@@ -1,6 +1,6 @@
 COMPOSE = docker compose -f infra/compose.yaml --env-file $(if $(wildcard infra/.env),infra/.env,infra/.env.example)
 
-.PHONY: help up down logs migrate migrate-fresh migrate-new psql api api-image release api-test web web-install web-build
+.PHONY: help up down logs migrate migrate-fresh migrate-new seed municipalities psql api api-image release api-test web web-install web-build
 
 help:            ## Spisak komandi
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -19,6 +19,12 @@ migrate:         ## Primeni migracije iz api/database/migrations
 
 migrate-fresh:   ## Obriši lokalnu bazu i primeni sve migracije ispočetka
 	$(COMPOSE) --profile api run --rm api go run . migrate:fresh
+
+seed:            ## Probni nalog (SEED_EMAIL iz infra/.env) sa parcelama i upozorenjima; briše njegove parcele
+	$(COMPOSE) --profile api run --rm api go run . dev:sample-parcels --fresh
+
+municipalities:  ## Granice opština iz OpenStreetMap-a (mesto parcele); oko minut
+	$(COMPOSE) --profile api run --rm api go run . municipalities:import
 
 migrate-new:     ## Nova SQL migracija: make migrate-new name=create_parcels
 	@test -n "$(name)" || (echo "Upotreba: make migrate-new name=create_parcels"; exit 1)

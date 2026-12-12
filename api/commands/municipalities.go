@@ -19,7 +19,10 @@ import (
 )
 
 // overpassURL je javni Overpass API; za drugi server ili lokalnu kopiju postoji --url.
-const overpassURL = "https://overpass-api.de/api/interpreter"
+const (
+	overpassURL    = "https://overpass-api.de/api/interpreter"
+	overpassMirror = "https://overpass.kumi.systems/api/interpreter"
+)
 
 // municipalitiesQuery traži gradove (admin_level 7) i opštine (8) Srbije sa geometrijom puteva.
 const municipalitiesQuery = `[out:json][timeout:300];
@@ -152,17 +155,28 @@ func (c *ImportMunicipalities) download(ctx context.Context) ([]byte, error) {
 	if c.file != "" {
 		return os.ReadFile(c.file)
 	}
-	res, err := httpclient.Timeout(6*time.Minute).
-		Form(url.Values{"data": {municipalitiesQuery}}).
-		Post(ctx, c.url)
-	if err != nil {
-		return nil, err
+	// Javni Overpass često odbija upit kad je preopterećen; posle nekoliko pokušaja ide se
+	// na drugi javni server sa istim podacima.
+	servers := []string{c.url}
+	if c.url == overpassURL {
+		servers = append(servers, overpassMirror)
 	}
-	if err := res.EnsureSuccessful(); err != nil {
-		return nil, err
+	var errs []error
+	for _, server := range servers {
+		res, err := httpclient.Timeout(6*time.Minute).
+			Retry(3, 15*time.Second, 30*time.Second).
+			Form(url.Values{"data": {municipalitiesQuery}}).
+			Post(ctx, server)
+		if err == nil {
+			err = res.EnsureSuccessful()
+		}
+		if err == nil {
+			return []byte(res.Text()), nil
+		}
+		errs = append(errs, fmt.Errorf("%s: %w", server, err))
 	}
 
-	return []byte(res.Text()), nil
+	return nil, errors.Join(errs...)
 }
 
 // municipalityName je ime latinicom, bez „Opština”, „Gradska opština” i „Grad” ispred. Kad u

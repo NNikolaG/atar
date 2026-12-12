@@ -33,6 +33,8 @@ Folderi `ios/` i `android/` (faza 2) i `processing/` (sopstvena obrada) još ne 
 make up        # baza, S3, TiTiler
 make migrate   # primeni migracije iz api/database/migrations
 make psql      # konzola baze
+make municipalities  # granice opština iz OpenStreetMap-a (mesto parcele)
+make seed      # probni nalog (infra/.env) sa parcelama i upozorenjima
 make api       # API na http://localhost:8000
 make api-test  # testovi API-ja
 make release   # produkcijski image API-ja lokalno (http://localhost:8090)

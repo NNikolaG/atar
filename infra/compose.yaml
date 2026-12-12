@@ -70,6 +70,9 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-atar}:${POSTGRES_PASSWORD:-atar}@postgres:5432/${POSTGRES_DB:-atar}?sslmode=disable
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: "8000"
+      # Probni nalog za make seed (dev:sample-parcels).
+      SEED_EMAIL: ${SEED_EMAIL:-}
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
     ports:
       - "${API_PORT:-8000}:8000"
     healthcheck:
