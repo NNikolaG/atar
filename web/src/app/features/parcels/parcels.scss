@@ -43,51 +43,7 @@ h1 {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-#parcel-list { border-inline-end: 1px solid var(--atar-divider); }
-#parcel-details { border-inline-start: 1px solid var(--atar-divider); }
-.search {
-  display: grid;
-  align-items: center;
-  > * { grid-area: 1 / 1; }
-  padding: var(--atar-gap-control) var(--atar-gap-inline);
-  atar-icon {
-    z-index: 1;
-    margin-inline-start: var(--atar-gap-inline);
-    color: var(--atar-text-muted);
-    pointer-events: none;
-  }
-  input.atar-input {
-    border-color: var(--atar-hairline);
-    background: var(--atar-canvas);
-    &::placeholder { color: var(--atar-metadata); }
-    &:hover { border-color: var(--atar-outline); }
-    padding-inline-start: calc(var(--atar-gap-inline) * 2 + var(--atar-icon-size));
-  }
-}
-nav { display: grid; padding-inline: var(--atar-gap-inline); }
 a { text-decoration: none; }
-nav .atar-list-item {
-  padding: var(--atar-gap-inline);
-  &:not([aria-current]) svg, .area, .atar-caption { color: var(--atar-metadata); }
-  svg {
-    inline-size: var(--atar-compact-height);
-    flex: none;
-    stroke: currentColor;
-    fill: color-mix(in srgb, currentColor 12%, transparent);
-    stroke-linejoin: round;
-    path { vector-effect: non-scaling-stroke; stroke-width: var(--atar-icon-stroke); }
-  }
-  .atar-caption { display: block; }
-  .area {
-    flex-wrap: nowrap;
-    gap: var(--atar-gap-tight);
-    font: var(--atar-caption);
-    margin-inline-start: auto;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-    span { display: flex; color: var(--atar-warning); }
-  }
-}
 .details { padding: var(--atar-gap-panel) var(--atar-gap-stack); font: var(--atar-label); }
 dl { margin: 0 0 var(--atar-gap-inline); gap: var(--atar-gap-control); }
 /* Retka radnja: tiho dugme ispod svojstava, ne glavni element panela. */

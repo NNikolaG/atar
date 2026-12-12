@@ -33,6 +33,27 @@ describe('Workspace navigation', () => {
     });
   });
 
+  it('moves focus within filtered results without changing the selected parcel', async () => {
+    const harness = await RouterTestingHarness.create('/app/parcels?id=forest&day=18');
+    const root = harness.routeNativeElement!;
+    const search = root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'kolasin';
+    search.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    const rows = root.querySelectorAll('#parcel-list nav a');
+    expect(rows.length).toBe(2);
+    const press = (key: string) => document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    search.focus();
+    press('ArrowDown');
+    expect(document.activeElement).toBe(rows[0]);
+    press('End');
+    expect(document.activeElement).toBe(rows[1]);
+    press('Home');
+    press('ArrowUp');
+    expect(document.activeElement).toBe(search);
+    expect(TestBed.inject(Router).url).toBe('/app/parcels?id=forest&day=18');
+  });
+
   it('remembers the preview and last date per parcel while the inbox filter stays the same', async () => {
     const harness = await RouterTestingHarness.create('/app/alerts?parcel=meadow');
     const workspace = harness.routeDebugElement!.injector.get(Workspace);

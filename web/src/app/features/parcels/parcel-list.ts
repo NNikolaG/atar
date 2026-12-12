@@ -1,0 +1,56 @@
+import { Component, computed, ElementRef, input, model, output, viewChildren } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import type { Parcel } from '../../core/parcels/parcel';
+import { ActionMenu } from '../../ui/action-menu/action-menu';
+import { HectaresPipe } from '../../ui/hectares';
+import { Icon } from '../../ui/icon';
+import { searchMatcher } from '../../ui/normalize-search';
+
+@Component({
+  selector: 'atar-parcel-list',
+  imports: [ActionMenu, HectaresPipe, Icon, RouterLink],
+  templateUrl: './parcel-list.html',
+  styleUrl: './parcel-list.scss',
+})
+export class ParcelList {
+  readonly parcels = input.required<readonly Parcel[]>();
+  readonly selected = input.required<Parcel>();
+  readonly changeIds = input.required<readonly string[]>();
+  readonly query = model.required<string>();
+  readonly picked = output<void>();
+  readonly action = output<{ value: string; id: string }>();
+
+  private readonly rows = viewChildren<ElementRef<HTMLAnchorElement>>('row');
+  protected readonly actions = [
+    { value: 'details', label: 'Prikaži detalje' },
+    { value: 'alerts', label: 'Upozorenja za parcelu' },
+  ];
+  protected readonly results = computed(() => {
+    const matches = searchMatcher(this.query());
+    return this.parcels().filter(p => matches([p.name, p.place, p.type].join(' ')));
+  });
+
+  protected fromSearch(event: KeyboardEvent, search: HTMLInputElement) {
+    if (event.key === 'ArrowDown') this.focusRow(event, -1, search);
+  }
+
+  protected focusRow(event: KeyboardEvent, index: number, search: HTMLInputElement) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const rows = this.rows();
+    const targets: Record<string, number> = {
+      ArrowUp: index - 1, ArrowDown: Math.min(index + 1, rows.length - 1), Home: 0, End: rows.length - 1,
+    };
+    if (!Object.hasOwn(targets, event.key) || !rows.length) return;
+    event.preventDefault();
+    const target = targets[event.key];
+    if (target < 0) search.focus();
+    else rows[target].nativeElement.focus();
+  }
+
+  protected clearSearch(event: Event) {
+    if (!this.query()) return;
+    event.preventDefault();
+    this.query.set('');
+  }
+}

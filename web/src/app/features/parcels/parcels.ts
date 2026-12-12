@@ -5,12 +5,14 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { ParcelList } from './parcel-list';
+import { PanelResizer } from '../../ui/panel-resizer';
+import { panelDefault, panelMaximum, panelMinimum, panelWidth } from './panel-width';
 import { Icon } from '../../ui/icon';
 import { alerts } from '../../core/preview-data';
 import { Workspace } from '../../core/shell/workspace';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
 import { HectaresPipe } from '../../ui/hectares';
-import { searchMatcher } from '../../ui/normalize-search';
 import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryDraft } from './boundary';
 import { BoundaryEditor } from './boundary-editor';
@@ -21,7 +23,10 @@ type Panel = 'list' | 'details';
 
 @Component({
   selector: 'atar-parcels',
-  imports: [Icon, NgTemplateOutlet, RouterLink, ParcelMap, ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent],
+  imports: [
+    ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
+    ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent,
+  ],
   templateUrl: './parcels.html',
   styleUrl: './parcels.scss',
 })
@@ -29,6 +34,7 @@ export class Parcels {
   private readonly router = inject(Router);
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
+  private readonly closeSheet = viewChild.required<ElementRef<HTMLButtonElement>>('closeSheet');
   protected readonly parcels = inject(ParcelPreview).parcels;
   protected readonly mapReady = signal(false);
   protected readonly draft = linkedSignal<string, BoundaryDraft | null>({
@@ -36,6 +42,11 @@ export class Parcels {
   });
   protected readonly edited = computed(() => this.selected().boundary !== this.alert()?.parcel.boundary);
   protected readonly compact = signal(false);
+  protected readonly initial = panelDefault;
+  protected readonly minimum = panelMinimum;
+  protected readonly limit = signal(panelMaximum);
+  protected readonly listWidth = panelWidth('atar-parcel-list-width', this.limit);
+  protected readonly detailsWidth = panelWidth('atar-parcel-details-width', this.limit);
   protected readonly panel = signal<Panel | null>(null);
   protected readonly workspace = inject(Workspace);
   protected readonly showList = this.workspace.showList;
@@ -49,10 +60,6 @@ export class Parcels {
   protected readonly visibleAlerts = computed(() => alerts.filter(a => a.day <= this.day()));
   protected readonly changeIds = computed(() => this.visibleAlerts().map(a => a.parcel.id));
   protected readonly query = this.workspace.search;
-  protected readonly results = computed(() => {
-    const matches = searchMatcher(this.query());
-    return this.parcels().filter(p => matches([p.name, p.place, p.type].join(' ')));
-  });
   protected readonly selected = computed(() => this.parcels().find(p => p.id === this.params()?.get('id')) ?? this.parcels()[0]);
   protected readonly alert = computed(() => this.visibleAlerts().find(a => a.parcel.id === this.selected().id));
 
@@ -63,13 +70,32 @@ export class Parcels {
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(([entry]) => {
-        const compact = entry.contentRect.width < 62 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const width = entry.contentRect.width / parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const compact = width < 62;
+        // Mapi ostaje najmanje 26 rem i kada su oba panela otvorena.
+        this.limit.set(Math.max(panelDefault, Math.min(panelMaximum, Math.floor((width - 26) / 2))));
         if (!compact && this.compact()) this.sheet().nativeElement.close();
         this.compact.set(compact);
       });
       observer.observe(host);
       destroyRef.onDestroy(() => observer.disconnect());
     });
+  }
+
+  protected async action(value: string, id: string) {
+    if (value === 'alerts') {
+      await this.router.navigate(['/app/alerts'], { queryParams: { parcel: id } });
+      return;
+    }
+    if (this.selected().id !== id) {
+      await this.router.navigate([], { queryParams: { id }, queryParamsHandling: 'merge' });
+    }
+    if (this.compact()) {
+      this.panel.set('details');
+      this.closeSheet().nativeElement.focus();
+    } else {
+      this.showDetails.set(true);
+    }
   }
 
   protected toggle(panel: Panel) {
@@ -97,12 +123,6 @@ export class Parcels {
     const id = this.selected().id;
     this.parcels.update(items => items.map(item => item.id === id ? { ...item, ...result, change: undefined } : item));
     this.draft.set(null);
-  }
-
-  protected clearSearch(event: Event) {
-    if (!this.query()) return;
-    event.preventDefault();
-    this.query.set('');
   }
 
   protected selectDate(index: number) {

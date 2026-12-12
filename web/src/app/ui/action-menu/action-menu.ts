@@ -37,10 +37,11 @@ export class ActionMenu {
   readonly actions = input.required<readonly MenuAction[]>();
   readonly selected = output<string>();
 
-  openContext(event: MouseEvent) {
-    if (event.shiftKey && event.button === 2) return;
+  openContext(event: Event) {
+    const pointer = event instanceof MouseEvent && event.button === 2;
+    if (pointer && event.shiftKey) return;
     event.preventDefault();
-    this.point.set(event.button === 2 ? { x: event.clientX, y: event.clientY } : null);
+    this.point.set(pointer ? { x: event.clientX, y: event.clientY } : null);
     this.trigger().open();
   }
 }

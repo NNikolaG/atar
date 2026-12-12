@@ -21,7 +21,10 @@
 </div></ng-template>
 <div class="content">
   @if (!compact() && showList()) {
-    <div id="parcel-list" class="side"><ng-container [ngTemplateOutlet]="list" /></div>
+    <div id="parcel-list" class="side" [style.inline-size.rem]="listWidth.value()"><ng-container [ngTemplateOutlet]="list" /></div>
+    <atar-panel-resizer label="Spisak parcela" controls="parcel-list"
+      [width]="listWidth.value()" [min]="minimum" [max]="limit()" [initial]="initial"
+      (resize)="listWidth.change($event)" />
   }
   <div class="stage">
     <atar-parcel-map [parcels]="parcels()" [selected]="current" [changeIds]="changeIds()" (picked)="pick($event)"
@@ -34,7 +37,10 @@
     }
   </div>
   @if (!compact() && showDetails()) {
-    <div id="parcel-details" class="side"><ng-container [ngTemplateOutlet]="details" /></div>
+    <atar-panel-resizer label="Detalji parcele" controls="parcel-details" [end]="true"
+      [width]="detailsWidth.value()" [min]="minimum" [max]="limit()" [initial]="initial"
+      (resize)="detailsWidth.change($event)" />
+    <div id="parcel-details" class="side" [style.inline-size.rem]="detailsWidth.value()"><ng-container [ngTemplateOutlet]="details" /></div>
   }
 </div>
 
@@ -42,38 +48,14 @@
   (close)="panel.set(null)">
   <div class="sheet-heading atar-inline">
     <strong>{{ panel() === 'list' ? 'Parcele' : current.name }}</strong>
-    <button type="button" class="atar-button" data-variant="ghost" (click)="sheet.close()">Zatvori</button>
+    <button #closeSheet type="button" class="atar-button" data-variant="ghost" (click)="sheet.close()">Zatvori</button>
   </div>
   @if (panel()) { <ng-container [ngTemplateOutlet]="panel() === 'list' ? list : details" /> }
 </dialog>
 
 <ng-template #list>
-  <div class="search">
-    <atar-icon name="search" />
-    <input type="search" class="atar-input" aria-label="Pretraži parcele" placeholder="Naziv, mesto ili tip"
-      autocomplete="off" spellcheck="false" #search [value]="query()" (input)="query.set(search.value)"
-      (keydown.escape)="clearSearch($event)">
-  </div>
-  <nav aria-label="Izbor parcele">
-    @for (parcel of results(); track parcel.id) {
-      <a class="atar-list-item" [routerLink]="[]" [queryParams]="{id: parcel.id}" queryParamsHandling="merge" (click)="sheet.open && sheet.close()"
-        [attr.aria-current]="parcel === current ? 'page' : null">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="parcel.outline"/></svg>
-        <div>{{ parcel.name }}<span class="atar-caption">{{ parcel.type }} · {{ parcel.place }}</span></div>
-        <span class="area atar-inline">
-          @if (changeIds().includes(parcel.id)) {
-            <span role="img" aria-label="Ima upozorenja" title="Ima upozorenja"><atar-icon name="warning" /></span>
-          }
-          {{ parcel.area | hectares }}
-        </span>
-      </a>
-    } @empty {
-      <div class="atar-empty">
-        <div class="atar-panel-title" role="status">Nema rezultata.</div>
-        <button type="button" class="atar-button" (click)="query.set(''); search.focus()">Očisti pretragu</button>
-      </div>
-    }
-  </nav>
+  <atar-parcel-list [parcels]="parcels()" [selected]="current" [changeIds]="changeIds()" [(query)]="query"
+    (picked)="sheet.open && sheet.close()" (action)="action($event.value, $event.id)" />
 </ng-template>
 
 <ng-template #details>
