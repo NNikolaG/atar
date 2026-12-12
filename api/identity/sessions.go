@@ -108,7 +108,7 @@ func AuthenticateToken(ctx context.Context, accessToken string) (*models.User, *
 		WhereEq("access_token_hash", hashToken(accessToken)).
 		WhereGt("access_expires_at", now).
 		First(ctx)
-	if isNotFound(err) {
+	if db.IsNotFound(err) {
 		return nil, nil, ErrUnauthenticated
 	}
 	if err != nil {
@@ -136,7 +136,7 @@ func Refresh(ctx context.Context, refreshToken string, client Client) (*Issued, 
 	issued, err := db.TransactionValue(ctx, func(ctx context.Context) (*Issued, error) {
 		now := date.Now(ctx)
 		session, err := active(ctx).WhereEq("refresh_token_hash", h).LockForUpdate().First(ctx)
-		if isNotFound(err) {
+		if db.IsNotFound(err) {
 			return nil, errNotCurrent
 		}
 		if err != nil {
@@ -187,7 +187,7 @@ func refreshReuse(ctx context.Context, h []byte) error {
 			WhereEq("previous_refresh_token_hash", h).
 			LockForUpdate().
 			First(ctx)
-		if isNotFound(err) {
+		if db.IsNotFound(err) {
 			outcome = ErrInvalidRefresh
 			return nil
 		}
@@ -233,7 +233,7 @@ func RevokeSession(ctx context.Context, user *models.User, publicID string) (*mo
 		return nil, ErrSessionNotFound
 	}
 	session, err := active(ctx).WhereEq("user_id", user.ID).WhereEq("public_id", id).First(ctx)
-	if isNotFound(err) {
+	if db.IsNotFound(err) {
 		return nil, ErrSessionNotFound
 	}
 	if err != nil {
@@ -243,8 +243,13 @@ func RevokeSession(ctx context.Context, user *models.User, publicID string) (*mo
 	return &session, revoke(ctx, &session, revokedByUser)
 }
 
-// RevokeOtherSessions opoziva sve sesije korisnika osim date (nil: sve).
-func RevokeOtherSessions(ctx context.Context, userID int64, keep *models.UserSession, reason string) error {
+// RevokeOtherSessions: korisnik odjavljuje sve druge uređaje.
+func RevokeOtherSessions(ctx context.Context, userID int64, current *models.UserSession) error {
+	return revokeOtherSessions(ctx, userID, current, revokedByUser)
+}
+
+// revokeOtherSessions opoziva sve sesije korisnika osim date (nil: sve).
+func revokeOtherSessions(ctx context.Context, userID int64, keep *models.UserSession, reason string) error {
 	q := model.Query[models.UserSession]().WhereEq("user_id", userID).WhereNull("revoked_at")
 	if keep != nil {
 		q = q.WhereNe("id", keep.ID)
@@ -257,10 +262,4 @@ func RevokeOtherSessions(ctx context.Context, userID int64, keep *models.UserSes
 // IsCurrent kaže da li je sesija ona iz koje je stigao zahtev.
 func IsCurrent(session, current *models.UserSession) bool {
 	return current != nil && bytes.Equal(session.PublicID[:], current.PublicID[:])
-}
-
-func isNotFound(err error) bool {
-	var nf *db.NotFoundError
-
-	return errors.As(err, &nf)
 }

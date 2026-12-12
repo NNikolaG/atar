@@ -34,6 +34,7 @@ func Store(r *web.Request) *web.Response {
 		if err := identity.RequireWebHeader(r); err != nil {
 			return web.Fail(err)
 		}
+		form.Client.DeviceName = identity.WebDeviceName(r.Header.Get("User-Agent"))
 	}
 
 	issued, err := identity.Login(r, r.IP(), form.Email, form.Password, form.Client)

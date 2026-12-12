@@ -2,7 +2,11 @@ module app
 
 go 1.27
 
-require go.laravel.com v0.3.0
+require (
+	github.com/mileusna/useragent v1.3.5
+	go.laravel.com v0.3.0
+	golang.org/x/crypto v0.59.0
+)
 
 require (
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
@@ -31,7 +35,6 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	go.opentelemetry.io/proto/otlp v1.11.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/net v0.62.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect

@@ -33,6 +33,7 @@ const (
 	emailVerificationTTL = 48 * time.Hour
 	purposePasswordReset = "password_reset"
 	purposeEmailVerify   = "email_verification"
+	emailTaken           = "Ovaj email već ima nalog."
 )
 
 // NormalizeEmail: email se čuva i poredi malim slovima (kolona ima check).
@@ -55,7 +56,7 @@ func Register(ctx context.Context, cfg Config, ip, name, email, password string,
 		return nil, err
 	}
 	if taken {
-		return nil, invalid("email", "Ovaj email već ima nalog.")
+		return nil, invalid("email", emailTaken)
 	}
 
 	hashed, err := HashPassword(password)
@@ -74,6 +75,11 @@ func Register(ctx context.Context, cfg Config, ip, name, email, password string,
 
 		return startSession(ctx, user, client)
 	})
+	// Dve istovremene registracije istog emaila prođu proveru iznad; drugu zaustavlja
+	// jedinstveni indeks na users.email.
+	if db.IsUniqueViolation(err) {
+		return nil, invalid("email", emailTaken)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -82,18 +88,27 @@ func Register(ctx context.Context, cfg Config, ip, name, email, password string,
 }
 
 // Login proverava lozinku i pravi sesiju. Nepostojeći nalog i pogrešna lozinka daju
-// istu grešku i traju isto (ASVS 6.3.8); 5 neuspeha u minuti po emailu i IP adresi.
+// istu grešku i traju isto (ASVS 6.3.8). Ograničenja (ASVS 6.3.1): 5 neuspeha u minuti
+// po emailu i IP adresi, i 20 na sat po emailu, da napad sa mnogo adresa ne pogađa
+// lozinku jednog naloga bez kraja.
 func Login(ctx context.Context, ip, email, password string, client Client) (*Issued, error) {
 	email = NormalizeEmail(email)
-	key := "login:" + email + "|" + ip
-	limitPerMinute := rate.PerMinute(5)
-	if _, err := rate.Check(ctx, key, limitPerMinute); err != nil {
-		return nil, err
+	limits := []struct {
+		key   string
+		limit rate.Limit
+	}{
+		{"login:" + email + "|" + ip, rate.PerMinute(5)},
+		{"login-email:" + email, rate.PerHour(20)},
+	}
+	for _, l := range limits {
+		if _, err := rate.Check(ctx, l.key, l.limit); err != nil {
+			return nil, err
+		}
 	}
 
 	user, err := model.Query[models.User]().WhereEq("email", email).First(ctx)
 	found := err == nil
-	if err != nil && !isNotFound(err) {
+	if err != nil && !db.IsNotFound(err) {
 		return nil, err
 	}
 	hash := dummyHash
@@ -101,13 +116,17 @@ func Login(ctx context.Context, ip, email, password string, client Client) (*Iss
 		hash = user.Password
 	}
 	if !CheckPassword(password, hash) || !found {
-		if err := rate.Hit(ctx, key, limitPerMinute); err != nil {
-			return nil, err
+		for _, l := range limits {
+			if err := rate.Hit(ctx, l.key, l.limit); err != nil {
+				return nil, err
+			}
 		}
 
 		return nil, ErrInvalidCredentials
 	}
-	_ = rate.Clear(ctx, key)
+	for _, l := range limits {
+		_ = rate.Clear(ctx, l.key)
+	}
 
 	return startSession(ctx, user, client)
 }
@@ -139,8 +158,12 @@ func ChangePassword(ctx context.Context, user *models.User, current *models.User
 		if err := model.Update(ctx, user, db.Values{"password": hashed}); err != nil {
 			return err
 		}
+		// Link za reset poslat pre promene više ne sme da važi (OWASP Forgot Password).
+		if _, err := model.Query[models.UserToken]().WhereEq("user_id", user.ID).WhereEq("purpose", purposePasswordReset).Delete(ctx); err != nil {
+			return err
+		}
 		if signOutOthers {
-			return RevokeOtherSessions(ctx, user.ID, current, revokedPasswordChanged)
+			return revokeOtherSessions(ctx, user.ID, current, revokedPasswordChanged)
 		}
 
 		return nil
@@ -181,7 +204,7 @@ func (SendPasswordResetLink) JobOptions() queue.Options {
 
 func (j SendPasswordResetLink) Handle(ctx context.Context) error {
 	user, err := model.Query[models.User]().WhereEq("email", j.Email).First(ctx)
-	if isNotFound(err) {
+	if db.IsNotFound(err) {
 		return nil
 	}
 	if err != nil {
@@ -228,7 +251,7 @@ func ResetPassword(ctx context.Context, ip, token, password string) error {
 			return err
 		}
 
-		return RevokeOtherSessions(ctx, user.ID, nil, revokedPasswordReset)
+		return revokeOtherSessions(ctx, user.ID, nil, revokedPasswordReset)
 	})
 }
 
@@ -309,7 +332,7 @@ func useUserToken(ctx context.Context, token, purpose string) (*models.UserToken
 		WhereGt("expires_at", date.Now(ctx)).
 		LockForUpdate().
 		First(ctx)
-	if isNotFound(err) {
+	if db.IsNotFound(err) {
 		return nil, nil, invalidToken()
 	}
 	if err != nil {

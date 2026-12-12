@@ -242,3 +242,7 @@ Nijedan test ne zove pravi CDSE, Paddle ni FIRMS; pravi pozivi idu samo kroz ru�
 5. Red poslova. Rešeno odlukom [0010](odluke/0010-red-poslova.md): ugrađeni `database` drajver umesto sopstvenog pgmq drajvera. Mejlovi prijave idu kroz red, a test `TestThePasswordResetLinkIsSentByTheQueueWorker` provlači posao kroz tabelu `jobs` i radnika.
 6. Docker image (`go build`) za `linux/arm64` i `linux/amd64`. Urađeno: `api/Dockerfile` gradi statički binarni fajl (~37 MB image, distroless, korisnik nonroot, bez shell-a) za obe arhitekture bez emulacije (`make api-image`). Isti image je server, radnik (`queue:work`) i migracija (`migrate --force`); zdravlje proverava komanda `app health`. `make release` ga pokreće lokalno sa produkcijskim podešavanjima na portu 8090. U `make up` ne ulazi, jer se u razvoju API pokreće iz koda (`make api`).
 7. Generisanje `contract/` iz OpenAPI-ja (oapi-codegen) i test odgovora protiv ugovora.
+
+## Pre prve produkcije
+
+1. **Adresa reverse proxy-ja.** API sada ne veruje zaglavlju `X-Forwarded-For`, i to je ispravno dok ga niko ne postavlja. Iza proxy-ja bi `r.IP()` za sve korisnike vratio adresu proxy-ja, pa bi se ograničenja po IP adresi (registracija 10 na sat, zaboravljena lozinka 20 na sat) delila na ceo sajt. Kad bude poznato gde se API hostuje, adresu ili mrežu proxy-ja treba upisati u `Middleware` opciju u `bootstrap/app.go` (`m.Proxies`, dokumentacija okvira: „Trusting proxies"), čitanu iz `.env`.

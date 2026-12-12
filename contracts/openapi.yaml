@@ -158,8 +158,9 @@ paths:
       summary: Prijava emailom i lozinkom
       description: |
         Pogrešan email i pogrešna lozinka daju istu grešku (`invalid-credentials`), da se ne bi
-        otkrilo koji nalozi postoje. Posle 5 neuspešnih pokušaja u minuti za isti email i IP adresu
-        API vraća 429 sa `Retry-After`; nalog se ne zaključava.
+        otkrilo koji nalozi postoje. Posle 5 neuspešnih pokušaja u minuti za isti email i IP adresu,
+        ili 20 na sat za isti email sa bilo koje adrese, API vraća 429 sa `Retry-After`. Uspešna
+        prijava briše brojače; nalog se ne zaključava.
       security: []
       requestBody:
         required: true

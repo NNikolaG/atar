@@ -17,7 +17,7 @@ Datum: 12. 12. 2026.
 4. **Trajanje sesije:** odjava posle 60 dana neaktivnosti, ponovna prijava najkasnije posle godinu dana (odluka vlasnika proizvoda; aplikacija se otvara retko).
 5. **Lozinke:** najmanje 8, najviše 128 znakova (ASVS 6.2.1, 6.2.9), bez pravila sastava (6.2.5), odbijaju se najčešće lozinke i lozinke od imena, emaila ili reči „atar" (6.2.4, 6.2.11). Heš je argon2id (OWASP), jer bcrypt iz okvira čita samo 72 bajta, a 64 ćirilična znaka su 128 bajtova.
 6. **Bez otkrivanja naloga** gde je izvodljivo: prijava vraća istu grešku za nepostojeći nalog i pogrešnu lozinku, uz isto vreme odgovora; „zaboravljena lozinka" uvek odgovara isto. Registracija javlja da je email zauzet (ASVS to traži tek na L3).
-7. **Ograničenje pokušaja:** prijava 5 neuspešnih u minuti po emailu i IP adresi, plus ograničenja po IP adresi za registraciju i zaboravljenu lozinku (ASVS 6.3.1), bez zaključavanja naloga.
+7. **Ograničenje pokušaja:** prijava 5 neuspešnih u minuti po emailu i IP adresi i 20 na sat po emailu sa bilo koje adrese (napad sa mnogo adresa na jedan nalog), plus ograničenja po IP adresi za registraciju i zaboravljenu lozinku (ASVS 6.3.1), bez zaključavanja naloga. Brojači broje samo neuspehe, pa veb i telefon istog korisnika sa iste adrese ne smetaju jedan drugom dok se lozinka ne promaši.
 8. **Reset lozinke i potvrda emaila** su naši (`user_tokens`): token se koristi jednom, reset važi 30 minuta, potvrda 48 sati. Reset gasi sve sesije (ASVS 7.4.3). Linkovi vode na veb aplikaciju (`WEB_URL`).
 9. **Email se ne mora potvrditi** da bi nalog radio; upozorenja na email kreću tek posle potvrde, a aplikacija podseća (odluka vlasnika proizvoda).
 

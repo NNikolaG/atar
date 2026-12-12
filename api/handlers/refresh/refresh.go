@@ -1,6 +1,7 @@
 package refresh
 
 import (
+	"errors"
 	"net/http"
 
 	"go.laravel.com/validation"
@@ -41,7 +42,7 @@ func Store(r *web.Request) *web.Response {
 	issued, err := identity.Refresh(r, token, form.Client)
 	if err != nil {
 		res := web.Fail(err)
-		if form.Client.Type == identity.ClientWeb && err == identity.ErrInvalidRefresh {
+		if form.Client.Type == identity.ClientWeb && errors.Is(err, identity.ErrInvalidRefresh) {
 			res = cfg.WithoutAuthCookies(res)
 		}
 		return res
