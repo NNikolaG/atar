@@ -183,3 +183,40 @@ func (s Status) limitsText() string {
 
 	return "neograničeno"
 }
+
+// View je PlanStatus iz ugovora.
+type View struct {
+	Plan   PlanRef    `json:"plan"`
+	Limits Limits     `json:"limits"`
+	Usage  Usage      `json:"usage"`
+	EndsAt *time.Time `json:"ends_at"`
+}
+
+type PlanRef struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
+type Limits struct {
+	Parcels *int     `json:"parcels"`
+	AreaHa  *float64 `json:"area_ha"`
+}
+
+type Usage struct {
+	Parcels int     `json:"parcels"`
+	AreaHa  float64 `json:"area_ha"`
+}
+
+func NewView(s Status) View {
+	v := View{
+		Plan:   PlanRef{Code: s.PlanCode, Name: s.PlanName},
+		Limits: Limits{Parcels: s.MaxParcels, AreaHa: s.MaxAreaHa},
+		Usage:  Usage{Parcels: s.Parcels, AreaHa: s.AreaHa},
+	}
+	if s.EndsAt != nil {
+		t := s.EndsAt.UTC()
+		v.EndsAt = &t
+	}
+
+	return v
+}

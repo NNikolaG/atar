@@ -8,6 +8,7 @@ import (
 	"app/handlers/alerts"
 	"app/handlers/emailchange"
 	"app/handlers/emailverification"
+	"app/handlers/export"
 	"app/handlers/health"
 	"app/handlers/login"
 	"app/handlers/logout"
@@ -46,6 +47,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Delete("/me/sessions", othersessions.Destroy)
 		route.Delete("/me/sessions/{sessionId}", sessions.Destroy)
 		route.Get("/me/plan", plan.Show)
+		route.Get("/me/export", export.Show)
 
 		route.Get("/parcels", parcels.Index)
 		route.Post("/parcels", parcels.Store)

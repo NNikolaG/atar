@@ -676,6 +676,37 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /me/export:
+    get:
+      tags: [identity]
+      operationId: exportMyData
+      summary: Izvoz svih podataka naloga
+      description: |
+        Svi podaci naloga u jednom JSON fajlu (GDPR, pravo na uvid i prenosivost): nalog, paket,
+        prijavljeni uređaji, parcele sa granicama i upozorenja sa odgovorima. Oblici su isti kao u
+        ostalim odgovorima ovog ugovora. Odgovor nosi `Content-Disposition: attachment`, pa ga
+        pregledač čuva kao fajl. Najviše 10 izvoza na sat.
+      responses:
+        '200':
+          description: Podaci naloga
+          headers:
+            Content-Disposition:
+              description: '`attachment; filename="noro-izvoz-YYYY-MM-DD.json"`'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountExport'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
   /parcels:
     get:
       tags: [parcels]
@@ -1308,6 +1339,32 @@ components:
           type: string
           description: Obavezno za ios i android; veb ga ne šalje (ide u kolačiću)
 
+    AccountExport:
+      type: object
+      required: [exported_at, user, plan, sessions, parcels, alerts]
+      properties:
+        exported_at:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/User'
+        plan:
+          $ref: '#/components/schemas/PlanStatus'
+        sessions:
+          description: Aktivni prijavljeni uređaji, najnoviji prvo
+          type: array
+          items:
+            $ref: '#/components/schemas/Session'
+        parcels:
+          description: Sve parcele, i pauzirane, po imenu
+          type: array
+          items:
+            $ref: '#/components/schemas/Parcel'
+        alerts:
+          description: Sva upozorenja sa svih parcela, najnovija prvo
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
     PlanStatus:
       type: object
       required: [plan, limits, usage, ends_at]
