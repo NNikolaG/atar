@@ -65,8 +65,7 @@ func (c Config) WithoutAuthCookies(res *web.Response) *web.Response {
 
 // RequireWebHeader proverava CSRF zaglavlje za veb klijenta.
 func RequireWebHeader(r *web.Request) error {
-	// Staro zaglavlje važi dok veb ne pređe na novo ime (preimenovanje u Noro); posle se briše.
-	if r.Header.Get(ClientHeader) != ClientWeb && r.Header.Get("X-Atar-Client") != ClientWeb {
+	if r.Header.Get(ClientHeader) != ClientWeb {
 		return ErrCSRFHeaderMissing
 	}
 
