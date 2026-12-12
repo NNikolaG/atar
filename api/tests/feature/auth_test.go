@@ -225,7 +225,7 @@ func TestWeakPasswordsAreRejectedInSerbian(t *testing.T) {
 	for password, want := range map[string]string{
 		"kratka":            "Lozinka mora imati bar 8 znakova.",
 		"password1":         "Lozinka je među najčešćim lozinkama. Izaberi drugu.",
-		"mojatarlozinka":    "Lozinka ne sme da sadrži reč „atar”.",
+		"mojNorolozinka":    "Lozinka ne sme da sadrži reč „noro”.",
 		"jovan@example.com": "Lozinka ne sme da bude isto što i ime ili email.",
 	} {
 		res := client.WithHeader("X-Atar-Client", "web").PostJSON("/v1/auth/register", map[string]any{

@@ -1,6 +1,6 @@
 # Bezbednost
 
-Ako nađeš ranjivost u Ataru, prijavi je privatno, a ne kroz javni issue.
+Ako nađeš ranjivost u aplikaciji Noro, prijavi je privatno, a ne kroz javni issue.
 
 1. Otvori karticu **Security** ovog repozitorijuma.
 2. Izaberi **Report a vulnerability** i opiši problem: šta si uradio, šta se desilo i koje podatke to otkriva.

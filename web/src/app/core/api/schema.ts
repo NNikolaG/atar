@@ -36,7 +36,7 @@ export interface paths {
          *     kreću tek posle potvrde; link za potvrdu se šalje automatski.
          *
          *     Pravila za lozinku: 8 do 128 znakova, bilo kakvi znakovi (i ćirilica, i razmaci). Odbija se
-         *     lozinka sa liste najčešćih, lozinka jednaka imenu ili emailu i lozinka koja sadrži "atar".
+         *     lozinka sa liste najčešćih, lozinka jednaka imenu ili emailu i lozinka koja sadrži "noro".
          *     Klijent ne treba da traži veliko slovo, broj ili znak.
          *
          *     Ograničenje: 10 registracija na sat po IP adresi.
@@ -516,7 +516,7 @@ export interface components {
         UserName: string;
         /**
          * @description 8 do 128 znakova (broje se znakovi, ne bajtovi), bilo koji znakovi. Odbija se lozinka sa
-         *     liste najčešćih, jednaka imenu ili emailu, ili sa rečju "atar".
+         *     liste najčešćih, jednaka imenu ili emailu, ili sa rečju "noro".
          */
         NewPassword: string;
         RegisterRequest: {

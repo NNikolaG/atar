@@ -1,6 +1,6 @@
-# Atar
+# Noro
 
-Atar prati zemljište iz satelita: vlasnik nacrta ili učita parcelu, a aplikacija mu javi kad se na njoj nešto promeni (seča, krčenje, požar, kasnije šteta i pomeranje tla). Ime dolazi od reči atar, sve zemlje jednog sela.
+Noro je aplikacija za nadzor imanja. Vlasnik nacrta ili uveze granicu parcele, a Noro mu javlja kada na satelitskim snimcima uoči promenu poput seče, krčenja ili požara. U planu su i upozorenja sa kamera i senzora.
 
 Sve je u ovom repou, podeljeno po folderima:
 

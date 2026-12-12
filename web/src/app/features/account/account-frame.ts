@@ -9,7 +9,7 @@ import { RouterOutlet } from '@angular/router';
     <main>
       <p class="brand">
         <i class="atar-mark" aria-hidden="true"></i>
-        Atar
+        Noro
       </p>
       <router-outlet />
     </main>

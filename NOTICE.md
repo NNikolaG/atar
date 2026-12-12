@@ -1,6 +1,6 @@
 # Podaci i atribucije
 
-Atar koristi podatke trećih strana. Svaki izvor ima svoje uslove, a aplikacija i izveštaji moraju da prikažu atribuciju navedenu ovde.
+Noro koristi podatke trećih strana. Svaki izvor ima svoje uslove, a aplikacija i izveštaji moraju da prikažu atribuciju navedenu ovde.
 
 | Izvor | Šta koristimo | Licenca i uslovi | Atribucija koja se prikazuje |
 | --- | --- | --- | --- |

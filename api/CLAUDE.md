@@ -1,4 +1,4 @@
-# api/: Atar API (Laravel for Go)
+# api/: Noro API (Laravel for Go)
 
 Samo API, bez frontenda. Veb klijent je u `../web`, a mobilni u `../ios` i `../android`; svi rade preko ugovora `../contracts/openapi.yaml`. Slojevi, domeni i izvori podataka: `../docs/api-arhitektura.md`.
 

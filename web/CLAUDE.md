@@ -1,4 +1,4 @@
-# web/: Atar veb aplikacija
+# web/: Noro veb aplikacija
 
 Angular 22, bez SSR-a, SCSS, Vitest. Standard: [Angular style guide](https://angular.dev/style-guide). Opšta pravila repoa su u `../CLAUDE.md`, domeni u `../docs/arhitektura.md`. Design language (tokeni, kontrole, ponašanje) je u `DESIGN.md` i ima prednost u svim vizuelnim pitanjima.
 

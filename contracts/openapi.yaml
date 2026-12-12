@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
-  title: Atar API
+  title: Noro API
   version: 0.3.0
   license:
     name: Vlasnički, sva prava zadržana
-    url: https://github.com/NNikolaG/atar/blob/main/LICENSE
+    url: https://github.com/NNikolaG/noro/blob/main/LICENSE
   description: |
     Ugovor API-ja za veb, iOS i Android. Pravila su u contracts/CLAUDE.md i docs/arhitektura.md.
 
@@ -118,7 +118,7 @@ paths:
         kreću tek posle potvrde; link za potvrdu se šalje automatski.
 
         Pravila za lozinku: 8 do 128 znakova, bilo kakvi znakovi (i ćirilica, i razmaci). Odbija se
-        lozinka sa liste najčešćih, lozinka jednaka imenu ili emailu i lozinka koja sadrži "atar".
+        lozinka sa liste najčešćih, lozinka jednaka imenu ili emailu i lozinka koja sadrži "noro".
         Klijent ne treba da traži veliko slovo, broj ili znak.
 
         Ograničenje: 10 registracija na sat po IP adresi.
@@ -1179,7 +1179,7 @@ components:
       maxLength: 128
       description: |
         8 do 128 znakova (broje se znakovi, ne bajtovi), bilo koji znakovi. Odbija se lozinka sa
-        liste najčešćih, jednaka imenu ili emailu, ili sa rečju "atar".
+        liste najčešćih, jednaka imenu ili emailu, ili sa rečju "noro".
 
     RegisterRequest:
       type: object

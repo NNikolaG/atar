@@ -1,6 +1,6 @@
-# Atar: uputstvo za agente
+# Noro: uputstvo za agente
 
-Atar prati parcele iz satelita i javlja vlasniku kad se na njima nešto promeni (seča, krčenje, požar). Proizvod i redosled rada: `docs/plan-proizvoda.md`. Tehnička arhitektura, domeni i pravila: `docs/arhitektura.md`; slojevi API-ja i izvori podataka: `docs/api-arhitektura.md`. Donete odluke: `docs/odluke/`.
+Noro prati parcele iz satelita i javlja vlasniku kad se na njima nešto promeni (seča, krčenje, požar). Proizvod i redosled rada: `docs/plan-proizvoda.md`. Tehnička arhitektura, domeni i pravila: `docs/arhitektura.md`; slojevi API-ja i izvori podataka: `docs/api-arhitektura.md`. Donete odluke: `docs/odluke/`.
 
 Pre rada u nekom folderu pročitaj njegov `CLAUDE.md`. Svaki folder je zaseban projekat sa svojim alatima.
 

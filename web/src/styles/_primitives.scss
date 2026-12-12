@@ -4,7 +4,7 @@
   inline-size: var(--atar-mark-size);
   block-size: var(--atar-mark-size);
   background: var(--atar-action);
-  mask: url('/atar.svg') center / contain no-repeat;
+  mask: url('/noro.svg') center / contain no-repeat;
   @media (forced-colors: active) {
     forced-color-adjust: none;
     background: CanvasText;

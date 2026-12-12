@@ -1,6 +1,6 @@
 # Doprinos
 
-Atar je zasad projekat jednog developera i ne prima spoljne izmene koda (pull requestove).
+Noro je zasad projekat jednog developera i ne prima spoljne izmene koda (pull requestove).
 
 Dobrodošli su:
 

@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Atar se sada zove Noro. Novi naziv i znak su u aplikaciji i na kartici pregledača, a mejlovi za potvrdu adrese i promenu lozinke nose ime Noro. Nova lozinka ne sme da sadrži reč „noro”.
+
 - U spisku upozorenja kvačica označava sačuvan odgovor, a uzvičnik upozorenje bez odgovora. Godine na vremenskoj traci imaju šire dugme. Kada oznake ne staju, uz klizač se pojavljuju strelice.
 
 - Parcela iz više delova i zona promene iz više delova crtaju se cele na mapi, u spisku i u brzom pregledu, a ne samo prvi deo. Granica iz više delova se za sada ne menja na mapi, da se ostali delovi ne izgube. Mesto parcele ima navod izvora (© OpenStreetMap) u bočnoj navigaciji.
@@ -18,7 +20,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 - Parcele i upozorenja stižu sa servera umesto probnih podataka. Promenjena granica parcele se čuva, a površina se računa ponovo. Ako granica nije prihvaćena, poruka objašnjava zašto, a izmena ostaje otvorena. Vremenska traka prelazi preko dana upozorenja. Broj uz „Upozorenja” pokazuje samo ona na koja još nisi odgovorio. Detalji parcele pokazuju i pauzirano ili ograničeno praćenje.
 
-- Atar ima novi znak i ikonu kartice pregledača. Zaglavlje i pretraga parcela ostaju vidljivi pri skrolovanju. Ista prečica otvara i zatvara paletu komandi.
+- Zaglavlje i pretraga parcela ostaju vidljivi pri skrolovanju. Ista prečica otvara i zatvara paletu komandi.
 
 - Paleta komandi osvežava parcele i upozorenja uz očuvan kadar mape, datum i otvoren pregled. Pri grešci ostaju vidljivi poslednji podaci i radnja za novi pokušaj.
 
@@ -36,7 +38,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 - Manje ponavljanja na ekranu: naziv parcele se ne ponavlja u detaljima, „Praćenje” je jedno od svojstava, „Uredi granicu” je tiho dugme, a vremenska traka nema dodatni opis i strelice. Navigacija prikazuje broj samo uz upozorenja. Upozorenja su pregledna lista u kojoj ceo red otvara parcelu, a filter po parceli je oznaka u zaglavlju koja se uklanja jednim klikom.
 
-- Aplikacija ima jedno zaglavlje umesto dva reda alata: dugmad stranice (Parcele, naziv, Detalji) stoje u njemu, uz komande. Izbor teme i link ka dizajn sistemu premešteni su u meni „Atar” na vrhu navigacije i u paletu komandi, a oznaka probnih podataka u dno navigacije. Navigacija se otvara i zatvara prečicom ⌘\ ili Ctrl \. Izabrana tema se pamti i posle osvežavanja stranice.
+- Aplikacija ima jedno zaglavlje umesto dva reda alata: dugmad stranice (Parcele, naziv, Detalji) stoje u njemu, uz komande. Izbor teme i link ka dizajn sistemu premešteni su u meni „Noro” na vrhu navigacije i u paletu komandi, a oznaka probnih podataka u dno navigacije. Navigacija se otvara i zatvara prečicom ⌘\ ili Ctrl \. Izabrana tema se pamti i posle osvežavanja stranice.
 
 - Interfejs koristi font Inter, učitan iz same aplikacije. Slova l, I i broj 1 se jasno razlikuju.
 
@@ -50,13 +52,13 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 - Nalog ima paket. Besplatan paket pokriva jednu parcelu do 10 ha, a Čuvar i Imanje više hektara. Parcela koja ne staje u paket se ne čuva, a poruka kaže šta paket pokriva. Kad pretplata istekne, parcele ostaju: mogu da se preimenuju, smanje i obrišu. Potvrda emaila daje 30 dana paketa Čuvar na probu.
 
-- Uvoz parcela iz KML, KMZ, GeoJSON datoteke ili zipovanog shapefile-a (npr. od geometra): pregled pronađenih granica sa površinom, izbor koje se čuvaju, ime i vrsta zemljišta za svaku. Granica koju Atar ne može da prati prikazuje razlog i ne nudi se za čuvanje. Uvoz se otvara iz spiska parcela, praznog spiska ili palete komandi.
+- Uvoz parcela iz KML, KMZ, GeoJSON datoteke ili zipovanog shapefile-a (npr. od geometra): pregled pronađenih granica sa površinom, izbor koje se čuvaju, ime i vrsta zemljišta za svaku. Granica koju Noro ne može da prati prikazuje razlog i ne nudi se za čuvanje. Uvoz se otvara iz spiska parcela, praznog spiska ili palete komandi.
 
 - Odgovor na upozorenje: u brzom pregledu možeš da ga označiš kao tačno, lažnu uzbunu ili svoju seču. Odgovor može da se promeni, a broj uz „Upozorenja” se odmah smanji.
 
-- Ekran „Nalog” (meni „Atar” ili paleta komandi): izmena imena, stanje potvrde emaila, promena lozinke uz odjavu sa ostalih uređaja i lista uređaja na kojima je nalog prijavljen (pregledač i sistem, npr. „Chrome na macOS-u”), sa odjavom pojedinačnog ili svih ostalih.
+- Ekran „Nalog” (meni „Noro” ili paleta komandi): izmena imena, stanje potvrde emaila, promena lozinke uz odjavu sa ostalih uređaja i lista uređaja na kojima je nalog prijavljen (pregledač i sistem, npr. „Chrome na macOS-u”), sa odjavom pojedinačnog ili svih ostalih.
 
-- Prijava, novi nalog, zaboravljena lozinka, nova lozinka iz emaila i potvrda emaila. Aplikacija je dostupna samo prijavljenima. Posle prijave vraća korisnika na stranicu koju je otvorio. Sesija se produžava sama dok se aplikacija koristi, a kad istekne, korisnik se vraća na prijavu uz poruku. Meni „Atar” prikazuje email naloga i odjavu. Dok email nije potvrđen, navigacija podseća na potvrdu i nudi novi link.
+- Prijava, novi nalog, zaboravljena lozinka, nova lozinka iz emaila i potvrda emaila. Aplikacija je dostupna samo prijavljenima. Posle prijave vraća korisnika na stranicu koju je otvorio. Sesija se produžava sama dok se aplikacija koristi, a kad istekne, korisnik se vraća na prijavu uz poruku. Meni „Noro” prikazuje email naloga i odjavu. Dok email nije potvrđen, navigacija podseća na potvrdu i nudi novi link.
 
 - Greške servera i potvrde radnji prikazuju se na jednom mestu, pri dnu ekrana. Greška ostaje dok je korisnik ne zatvori. Greške unosa stoje uz polje na koje se odnose, a fokus prelazi na prvo takvo polje.
 

@@ -10,19 +10,19 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'parcels' },
       {
-        path: 'parcels', title: 'Parcele · Atar',
+        path: 'parcels', title: 'Parcele · Noro',
         loadComponent: () => import('./features/parcels/parcels').then(m => m.Parcels),
       },
       {
-        path: 'parcels/import', title: 'Uvoz parcela · Atar',
+        path: 'parcels/import', title: 'Uvoz parcela · Noro',
         loadComponent: () => import('./features/parcels/parcel-import').then(m => m.ParcelImport),
       },
       {
-        path: 'alerts', title: 'Upozorenja · Atar',
+        path: 'alerts', title: 'Upozorenja · Noro',
         loadComponent: () => import('./features/alerts/alerts').then(m => m.Alerts),
       },
       {
-        path: 'account', title: 'Nalog · Atar',
+        path: 'account', title: 'Nalog · Noro',
         loadComponent: () => import('./features/account/account-settings').then(m => m.AccountSettings),
       },
       { path: '**', redirectTo: 'parcels' },
@@ -33,7 +33,7 @@ export const routes: Routes = [
     loadComponent: () => import('./gallery/gallery').then(m => m.Gallery),
     children: pages.map(page => ({
       path: page.path,
-      title: page.title + ' · Atar',
+      title: page.title + ' · Noro',
       data: { page },
       loadComponent: page === overview
         ? () => import('./gallery/overview').then(m => m.Overview)
@@ -49,23 +49,23 @@ export const routes: Routes = [
     loadComponent: () => import('./features/account/account-frame').then(m => m.AccountFrame),
     children: [
       {
-        path: 'login', title: 'Prijava · Atar', canActivate: [signedOut],
+        path: 'login', title: 'Prijava · Noro', canActivate: [signedOut],
         loadComponent: () => import('./features/account/login').then(m => m.Login),
       },
       {
-        path: 'register', title: 'Novi nalog · Atar', canActivate: [signedOut],
+        path: 'register', title: 'Novi nalog · Noro', canActivate: [signedOut],
         loadComponent: () => import('./features/account/register').then(m => m.Register),
       },
       {
-        path: 'forgot-password', title: 'Zaboravljena lozinka · Atar', canActivate: [signedOut],
+        path: 'forgot-password', title: 'Zaboravljena lozinka · Noro', canActivate: [signedOut],
         loadComponent: () => import('./features/account/forgot-password').then(m => m.ForgotPassword),
       },
       {
-        path: 'reset-password', title: 'Nova lozinka · Atar',
+        path: 'reset-password', title: 'Nova lozinka · Noro',
         loadComponent: () => import('./features/account/reset-password').then(m => m.ResetPassword),
       },
       {
-        path: 'verify-email', title: 'Potvrda emaila · Atar',
+        path: 'verify-email', title: 'Potvrda emaila · Noro',
         loadComponent: () => import('./features/account/verify-email').then(m => m.VerifyEmail),
       },
     ],

@@ -1,4 +1,4 @@
-# Atar: plan proizvoda (satelitski nadzor parcela i terena)
+# Noro: plan proizvoda za nadzor imanja
 
 Verzija od 11. 12. 2026. Izvor: Claude Doc "Plan proizvoda: satelitski nadzor parcela i terena".
 
@@ -131,7 +131,7 @@ Ograničenja parcele:
 
 ## Drugi izvori nadzora
 
-Satelit vidi veće promene danima posle događaja, a kamera, senzor ili čovek na terenu vide ih odmah, ali samo na jednom mestu. Zato Atar prima i druge izvore, ali ne pravi posebnu vezu za svaki uređaj i proizvođača. Otvara nekoliko opštih ulaza u koje većina uređaja već ume da šalje, a svaki događaj postaje isto upozorenje kao i satelitsko, uz oznaku izvora.
+Satelit vidi veće promene danima posle događaja, a kamera, senzor ili čovek na terenu vide ih odmah, ali samo na jednom mestu. Zato Noro prima i druge izvore, ali ne pravi posebnu vezu za svaki uređaj i proizvođača. Otvara nekoliko opštih ulaza u koje većina uređaja već ume da šalje, a svaki događaj postaje isto upozorenje kao i satelitsko, uz oznaku izvora.
 
 ### Ulazi
 
@@ -158,13 +158,13 @@ Posebnu vezu za jednog proizvođača pravimo tek kad je traži više plaćenih k
 ### Kako se izvori spajaju
 
 1. **Isto upozorenje, drugi izvor.** Događaj iz kamere, senzora ili prijave upisuje se kao upozorenje na parceli, sa izvorom, vremenom, tačkom ili površinom i prilogom (slika, GPX). Danas tabela upozorenja zna samo za satelitske dokaze (optika i radar), pa ovo traži proširenje šeme kad dođe faza 2.
-2. **Satelit potvrđuje.** Kad kamera javi vozilo u šumi, Atar posle prvog sledećeg snimka proveri da li je na tom mestu nestalo zelenila i to upiše uz isto upozorenje. Obrnuto, satelitsko upozorenje dobija sliku sa kamere ako je ona tog dana nešto snimila.
+2. **Satelit potvrđuje.** Kad kamera javi vozilo u šumi, Noro posle prvog sledećeg snimka proveri da li je na tom mestu nestalo zelenila i to upiše uz isto upozorenje. Obrnuto, satelitsko upozorenje dobija sliku sa kamere ako je ona tog dana nešto snimila.
 3. **Jedno obaveštenje, ne deset.** Kamera može da pošalje desetine slika na sat. Događaji sa istog izvora u kratkom razmaku spajaju se u jedno upozorenje, a korisnik bira osetljivost po izvoru.
 4. **Mejl se proverava.** Prima se samo sa adresa koje je korisnik upisao kao svoje kamere, uz ograničenje broja poruka po satu, da adresa parcele ne postane ulaz za spam.
 
 ### Šta nije provereno
 
-- **Koje kamere šalju na mejl.** Uputstvo za Hunter Premium PRO 4G kaže da kamera šalje fotografije na upisane mejl adrese preko SMTP-a ili MMS-a. Reolinkov vodič kaže da većina 4G kamera šalje slike u svoju aplikaciju, a za mejl pominje samo obaveštenja. Pre faze 2 treba proveriti 5–10 kamera koje se prodaju u Srbiji i napraviti spisak onih koje rade sa Atarom.
+- **Koje kamere šalju na mejl.** Uputstvo za Hunter Premium PRO 4G kaže da kamera šalje fotografije na upisane mejl adrese preko SMTP-a ili MMS-a. Reolinkov vodič kaže da većina 4G kamera šalje slike u svoju aplikaciju, a za mejl pominje samo obaveštenja. Pre faze 2 treba proveriti 5–10 kamera koje se prodaju u Srbiji i napraviti spisak onih koje rade sa aplikacijom Noro.
 - **Kamere koje rade samo kroz aplikaciju** (veliki brendovi sa oblakom): nije provereno da li neka od njih može da prosledi sliku na mejl ili webhook. Ako ne može, za njih ostaje ručno prosleđivanje ili posebna veza kad je traži više korisnika.
 - **U koji paket ide koji ulaz** odlučuje se zajedno sa cenama.
 - **Lični podaci:** kamera snima ljude, a snimak sa licem ili tablicom je lični podatak. Pre faze 2 proveriti šta Zakon o zaštiti podataka o ličnosti traži za čuvanje takvih slika (rok čuvanja, ko ih vidi, brisanje).
@@ -398,7 +398,7 @@ Tačna struktura, domeni i standard za svaki folder su u [docs/arhitektura.md](a
 Sve je u jednom GitHub repou (monorepo), podeljeno po folderima. Svaki folder ima svoj alat za build, a ugovor između njih je OpenAPI specifikacija.
 
 ```
-atar/
+noro/
 ├── api/                # Laravel Go: nalozi, parcele, paketi, naplata, obaveštenja, Sentinel Hub; šema baze u api/database/
 ├── processing/         # Python: sopstvena obrada scena i InSAR; pravi se tek kad zatreba
 ├── analysis/           # Python: faza 0, skripte i notebook-ovi

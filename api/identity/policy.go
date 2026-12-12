@@ -11,7 +11,7 @@ import (
 )
 
 // Pravila za lozinku (odluka 0009, ASVS 6.2): 8 do 128 znakova, bilo koji znakovi,
-// bez najčešćih lozinaka i bez reči iz konteksta (ime, email, "atar").
+// bez najčešćih lozinaka i bez reči iz konteksta (ime, email, "noro").
 const (
 	PasswordMin = 8
 	PasswordMax = 128
@@ -64,8 +64,8 @@ func WeakPasswordReason(password, name, email string) string {
 	if _, ok := commonPasswords[p]; ok {
 		return "Lozinka je među najčešćim lozinkama. Izaberi drugu."
 	}
-	if strings.Contains(p, "atar") {
-		return "Lozinka ne sme da sadrži reč „atar”."
+	if strings.Contains(p, "noro") {
+		return "Lozinka ne sme da sadrži reč „noro”."
 	}
 	email = strings.ToLower(strings.TrimSpace(email))
 	local, _, _ := strings.Cut(email, "@")

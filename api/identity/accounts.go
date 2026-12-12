@@ -219,9 +219,9 @@ func (j SendPasswordResetLink) Handle(ctx context.Context) error {
 		}
 
 		return mail.To(user).Queue(ctx, mail.Message{
-			Subject: "Nova lozinka za Atar",
+			Subject: "Nova lozinka za Noro",
 			Text: fmt.Sprintf("Zdravo %s,\n\nza novu lozinku otvori ovaj link (važi 30 minuta):\n%s/reset-password?token=%s\n\n"+
-				"Ako nisi tražio novu lozinku, ignoriši ovu poruku; stara lozinka i dalje važi.\n\nAtar",
+				"Ako nisi tražio novu lozinku, ignoriši ovu poruku; stara lozinka i dalje važi.\n\nNoro",
 				user.Name, j.WebURL, token),
 		})
 	})
@@ -278,9 +278,9 @@ func queueEmailVerification(ctx context.Context, cfg Config, user models.User) e
 	}
 
 	return mail.To(user).Queue(ctx, mail.Message{
-		Subject: "Potvrdi email za Atar",
+		Subject: "Potvrdi email za Noro",
 		Text: fmt.Sprintf("Zdravo %s,\n\npotvrdi email otvaranjem ovog linka (važi 48 sati):\n%s/verify-email?token=%s\n\n"+
-			"Dok ne potvrdiš email, upozorenja o promenama na parcelama ne stižu na ovu adresu.\n\nAtar",
+			"Dok ne potvrdiš email, upozorenja o promenama na parcelama ne stižu na ovu adresu.\n\nNoro",
 			user.Name, cfg.WebURL, token),
 	})
 }
