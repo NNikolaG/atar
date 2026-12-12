@@ -4,12 +4,15 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 
+	"app/handlers/alertfeedback"
+	"app/handlers/alerts"
 	"app/handlers/emailverification"
 	"app/handlers/health"
 	"app/handlers/login"
 	"app/handlers/logout"
 	"app/handlers/me"
 	"app/handlers/othersessions"
+	"app/handlers/parcels"
 	"app/handlers/password"
 	"app/handlers/passwordreset"
 	"app/handlers/refresh"
@@ -37,5 +40,15 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Get("/me/sessions", sessions.Index)
 		route.Delete("/me/sessions", othersessions.Destroy)
 		route.Delete("/me/sessions/{sessionId}", sessions.Destroy)
+
+		route.Get("/parcels", parcels.Index)
+		route.Post("/parcels", parcels.Store)
+		route.Get("/parcels/{parcelId}", parcels.Show)
+		route.Patch("/parcels/{parcelId}", parcels.Update)
+		route.Delete("/parcels/{parcelId}", parcels.Destroy)
+
+		route.Get("/alerts", alerts.Index)
+		route.Get("/alerts/{alertId}", alerts.Show)
+		route.Put("/alerts/{alertId}/feedback", alertfeedback.Update)
 	})
 }

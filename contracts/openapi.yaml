@@ -705,8 +705,8 @@ paths:
       operationId: listAlerts
       summary: Upozorenja korisnika, najnovija prvo
       description: |
-        Sva upozorenja svih parcela, ili jedne uz `parcel_id`. Za tuđu ili nepostojeću parcelu lista
-        je prazna. `meta.unanswered_count` je broj upozorenja bez odgovora (za navigaciju); za sam
+        Sva upozorenja svih parcela, ili jedne uz `parcel_id`. Za tuđu, nepostojeću ili neispravnu
+        `parcel_id` lista je prazna. `meta.unanswered_count` je broj upozorenja bez odgovora (za navigaciju); za sam
         broj pozovi sa `limit=1`.
       parameters:
         - name: parcel_id
@@ -735,8 +735,6 @@ paths:
           $ref: '#/components/responses/Unauthenticated'
         '403':
           $ref: '#/components/responses/CsrfHeaderMissing'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
         default:
           $ref: '#/components/responses/Problem'
 

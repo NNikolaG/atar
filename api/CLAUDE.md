@@ -15,14 +15,21 @@ make release     # produkcijski image lokalno: http://localhost:8090 i radnik
 
 Na Mac ne instaliraš ni Go ni Laravel CLI. Komande okvira idu kroz kontejner, npr. `docker compose -f infra/compose.yaml --profile api run --rm api go run . route:list`.
 
+Probne parcele i upozorenja za lokalnu proveru ekrana (nalog mora da postoji; `--fresh` prvo briše njegove parcele):
+
+```
+docker compose -f infra/compose.yaml --profile api exec api go run . dev:sample-parcels --email=petar@example.com
+```
+
 ## Pravila za ovaj folder
 
 1. Šema baze se menja samo kroz SQL fajlove u `database/migrations/sql/`. Pravila i razlozi: `database/CLAUDE.md`. Pre rada na bazi pročitaj ga.
 2. Rute su pod `/v1` (`APIPrefix` u `bootstrap/app.go`). Nova ruta prvo ide u `../contracts/openapi.yaml`.
 3. Frontend iz šablona (Inertia, React, Vite) je uklonjen i ne vraća se.
 4. Prijava je naša, ne okvirova (`identity/`, odluka `../docs/odluke/0009-prijava.md`): `auth.Attempt`, `Login` i `Logout` rade samo uz sesije. Zaštićene rute idu kroz `authenticate` u `routes/`, a korisnika daje `r.User[models.User]()`, sesiju `identity.CurrentSession(r)`.
-5. Greške su RFC 9457 `problem+json` (`platform/problem`), poruke validacije su na srpskom: svako pravilo dobija `.Message(...)`.
-6. API okvira se ne pogađa: dokumentacija instalirane verzije je u modulu `go.laravel.com` (`go list -m -f '{{.Dir}}/docs' go.laravel.com`), a uputstva su u `.agents/skills/`.
+5. Parcele i upozorenja su domeni `parcels/` i `alerts/`. Granica stiže kao `geo.Input` (validacija okvira veže objekte u strukture), proverava je `parcels.GeometryRule`, a čisti baza (okidač `parcels_before_write`). Površinu, sredinu i ograničen nadzor računa baza. Liste se sortiraju po `public_id`, nikad po `id`, jer kursor nosi vrednosti sortiranja; straničenje je u `platform/page`.
+6. Greške su RFC 9457 `problem+json` (`platform/problem`), poruke validacije su na srpskom: svako pravilo dobija `.Message(...)`.
+7. API okvira se ne pogađa: dokumentacija instalirane verzije je u modulu `go.laravel.com` (`go list -m -f '{{.Dir}}/docs' go.laravel.com`), a uputstva su u `.agents/skills/`.
 
 Konvencije okvira (raspored, handleri, testovi) su u `AGENTS.md`, na engleskom, onako kako ih okvir isporučuje.
 

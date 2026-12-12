@@ -1,0 +1,139 @@
+package parcels
+
+import (
+	"net/http"
+
+	"go.laravel.com/db"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/models"
+	"app/parcels"
+	"app/platform/geo"
+	"app/platform/page"
+)
+
+// Index: parcele korisnika sa granicama (ugovor: listParcels).
+func Index(r *web.Request) *web.Response {
+	paginator, err := parcels.Of(r.User[models.User]()).CursorPaginate(r, page.Of(r))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	data := make([]parcels.View, 0, len(paginator.Items()))
+	for _, p := range paginator.Items() {
+		data = append(data, parcels.NewView(p))
+	}
+
+	return web.JSON(page.List[parcels.View, page.Meta]{Data: data, Meta: page.MetaOf(paginator)})
+}
+
+type StoreParcel struct {
+	Name     string    `json:"name"`
+	LandType string    `json:"land_type"`
+	Geometry geo.Input `json:"geometry"`
+}
+
+func (f *StoreParcel) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Name, nameRules()...),
+		rule.Field(&f.LandType, landTypeRules()...),
+		rule.Field(&f.Geometry, rule.Required.Message("Nacrtaj granicu parcele."), parcels.GeometryRule{}),
+	)
+}
+
+// Store: nova parcela (ugovor: createParcel).
+func Store(r *web.Request) *web.Response {
+	form, err := r.Validate[StoreParcel]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	g, err := form.Geometry.MultiPolygon()
+	if err != nil {
+		return web.Fail(err)
+	}
+	p, err := parcels.Create(r, r.User[models.User](), form.Name, form.LandType, g)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(parcels.NewView(*p)).WithStatus(http.StatusCreated)
+}
+
+// Show: jedna parcela (ugovor: getParcel).
+func Show(r *web.Request) *web.Response {
+	p, err := parcels.Find(r, r.User[models.User](), r.PathValue("parcelId"))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(parcels.NewView(*p))
+}
+
+type UpdateParcel struct {
+	Name     validation.Sometimes[string]    `json:"name"`
+	LandType validation.Sometimes[string]    `json:"land_type"`
+	Geometry validation.Sometimes[geo.Input] `json:"geometry"`
+}
+
+func (f *UpdateParcel) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Name, nameRules()...),
+		rule.Field(&f.LandType, landTypeRules()...),
+		rule.Field(&f.Geometry, rule.Required.Message("Nacrtaj granicu parcele."), parcels.GeometryRule{}),
+	)
+}
+
+// Update: izmena imena, tipa ili granice; samo poslata polja (ugovor: updateParcel).
+func Update(r *web.Request) *web.Response {
+	form, err := r.Validate[UpdateParcel]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	p, err := parcels.Find(r, r.User[models.User](), r.PathValue("parcelId"))
+	if err != nil {
+		return web.Fail(err)
+	}
+	values := db.Values{"name": form.Name, "land_type": form.LandType}
+	if in, ok := form.Geometry.Get(); ok {
+		g, err := in.MultiPolygon()
+		if err != nil {
+			return web.Fail(err)
+		}
+		values["geometry"] = g
+	}
+	p, err = parcels.Update(r, p, values)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(parcels.NewView(*p))
+}
+
+// Destroy: trajno brisanje parcele i njenih upozorenja (ugovor: deleteParcel).
+func Destroy(r *web.Request) *web.Response {
+	p, err := parcels.Find(r, r.User[models.User](), r.PathValue("parcelId"))
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := parcels.Delete(r, p); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.NoContent()
+}
+
+func nameRules() []validation.Rule {
+	return []validation.Rule{
+		rule.Required.Message("Unesi ime parcele."),
+		rule.Max(100).Message("Ime parcele može imati najviše :max znakova."),
+	}
+}
+
+func landTypeRules() []validation.Rule {
+	return []validation.Rule{
+		rule.Required.Message("Izaberi vrstu zemljišta."),
+		rule.In(parcels.LandTypes...).Message("Vrsta zemljišta mora biti šuma, voćnjak, njiva, livada ili plac."),
+	}
+}

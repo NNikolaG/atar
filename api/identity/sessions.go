@@ -223,7 +223,7 @@ func Logout(ctx context.Context, session *models.UserSession) error {
 
 // ActiveSessions su aktivne sesije korisnika, najnovije prvo.
 func ActiveSessions(ctx context.Context, userID int64) *model.Builder[models.UserSession] {
-	return active(ctx).WhereEq("user_id", userID).Latest("created_at").Latest("id")
+	return active(ctx).WhereEq("user_id", userID).Latest("created_at").Latest("public_id")
 }
 
 // RevokeSession opoziva jednu sesiju korisnika po javnom ID-u.

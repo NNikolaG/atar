@@ -111,6 +111,76 @@ func (m MultiPolygon) Validate() error {
 	return nil
 }
 
+// Input je GeoJSON geometrija iz tela zahteva. Validacija okvira veže objekte u strukture,
+// pa granica stiže ovako, a MultiPolygon je pravi oblik.
+type Input struct {
+	Type        string `json:"type"`
+	Coordinates any    `json:"coordinates"`
+}
+
+// MultiPolygon proverava i pretvara ulaz; Polygon postaje MultiPolygon sa jednim članom.
+func (in Input) MultiPolygon() (MultiPolygon, error) {
+	raw, err := json.Marshal(in)
+	if err != nil {
+		return nil, err
+	}
+	var m MultiPolygon
+	if err := m.UnmarshalJSON(raw); err != nil {
+		return nil, err
+	}
+
+	return m, nil
+}
+
+// NumPoints je broj tačaka u svim prstenovima, kao ST_NPoints.
+func (m MultiPolygon) NumPoints() int {
+	n := 0
+	for _, p := range m {
+		for _, r := range p {
+			n += len(r)
+		}
+	}
+
+	return n
+}
+
+// Bounds je pravougaonik oko geometrije: najmanja i najveća dužina i širina.
+func (m MultiPolygon) Bounds() (lo, hi Point) {
+	lo, hi = Point{math.Inf(1), math.Inf(1)}, Point{math.Inf(-1), math.Inf(-1)}
+	for _, p := range m {
+		for _, r := range p {
+			for _, pt := range r {
+				lo = Point{min(lo[0], pt[0]), min(lo[1], pt[1])}
+				hi = Point{max(hi[0], pt[0]), max(hi[1], pt[1])}
+			}
+		}
+	}
+
+	return lo, hi
+}
+
+// HasArea kaže da li bar jedan spoljni prsten ima površinu. Prsten čije su sve tačke na
+// jednoj liniji nema je, i od njega ST_MakeValid ne ostavlja poligon. Računa se u odnosu na
+// prvu tačku, da zaokruživanje velikih koordinata ne napravi površinu od linije; prag je
+// oko 0,0001 m².
+func (m MultiPolygon) HasArea() bool {
+	const minTwiceArea = 1e-14 // u kvadratnim stepenima
+	for _, p := range m {
+		r := p[0]
+		o := r[0]
+		var twice float64
+		for i := range len(r) - 1 {
+			a, b := r[i], r[i+1]
+			twice += (a[0]-o[0])*(b[1]-o[1]) - (b[0]-o[0])*(a[1]-o[1])
+		}
+		if math.Abs(twice) > minTwiceArea {
+			return true
+		}
+	}
+
+	return false
+}
+
 // Value upisuje EWKT, koji PostGIS čita direktno u geometry kolonu.
 func (m MultiPolygon) Value() (driver.Value, error) {
 	if err := m.Validate(); err != nil {
@@ -178,7 +248,58 @@ func (m *MultiPolygon) Scan(src any) error {
 	return nil
 }
 
+// Location je tačka na mapi kao GeoJSON Point, npr. sredina parcele. Samo se čita iz baze.
+type Location Point
+
+// MarshalJSON vraća GeoJSON Point.
+func (l Location) MarshalJSON() ([]byte, error) {
+	coords, err := json.Marshal([2]float64(l))
+	if err != nil {
+		return nil, err
+	}
+
+	return json.Marshal(geoJSON{Type: "Point", Coordinates: coords})
+}
+
+// Scan čita hex EWKB tačke (geometry(Point, 4326) kolona).
+func (l *Location) Scan(src any) error {
+	var s string
+	switch v := src.(type) {
+	case string:
+		s = v
+	case []byte:
+		s = string(v)
+	default:
+		return fmt.Errorf("geo: ne znam da pročitam tačku iz %T", src)
+	}
+	raw, err := hex.DecodeString(strings.TrimSpace(s))
+	if err != nil {
+		return fmt.Errorf("geo: tačka nije hex EWKB: %w", err)
+	}
+
+	r := &wkbReader{b: raw}
+	t, err := r.header()
+	if err != nil {
+		return err
+	}
+	if t != wkbPoint {
+		return fmt.Errorf("geo: očekivana tačka, a u bazi je tip %d", t)
+	}
+	x, err := r.float64()
+	if err != nil {
+		return err
+	}
+	y, err := r.float64()
+	if err != nil {
+		return err
+	}
+	*l = Location{x, y}
+
+	return nil
+}
+
 const (
+	wkbPoint        = 1
 	wkbPolygon      = 3
 	wkbMultiPolygon = 6
 	ewkbZ           = 0x80000000
