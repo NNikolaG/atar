@@ -12,6 +12,7 @@ import (
 	"app/handlers/logout"
 	"app/handlers/me"
 	"app/handlers/othersessions"
+	"app/handlers/parcelimport"
 	"app/handlers/parcels"
 	"app/handlers/password"
 	"app/handlers/passwordreset"
@@ -43,6 +44,7 @@ func API(route *routing.Router, cfg *config.Config) {
 
 		route.Get("/parcels", parcels.Index)
 		route.Post("/parcels", parcels.Store)
+		route.Post("/parcels/import", parcelimport.Store)
 		route.Get("/parcels/{parcelId}", parcels.Show)
 		route.Patch("/parcels/{parcelId}", parcels.Update)
 		route.Delete("/parcels/{parcelId}", parcels.Destroy)

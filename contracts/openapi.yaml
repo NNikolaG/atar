@@ -627,6 +627,66 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /parcels/import:
+    post:
+      tags: [parcels]
+      operationId: previewParcelImport
+      summary: Granice iz datoteke (KML, KMZ, GeoJSON), bez čuvanja
+      description: |
+        Prvi korak uvoza: API pročita datoteku i vrati granice koje je našao, a ništa ne čuva.
+        Korisnik izabere koje želi, da im ime i vrstu zemljišta, a klijent svaku napravi sa
+        `createParcel`.
+
+        - KML i KMZ: svaki `Placemark` sa poligonom (i u `MultiGeometry`) je jedna granica, a
+          ime mu je `<name>`.
+        - GeoJSON: `FeatureCollection`, `Feature` ili sama geometrija; svaki `Feature` sa
+          `Polygon` ili `MultiPolygon` je jedna granica, a ime mu je svojstvo `name` ili `naziv`
+          (bez obzira na velika slova).
+        - Koordinate moraju biti WGS84 (geografska dužina i širina); visina se odbacuje.
+        - Tačke i linije se preskaču i broje u `skipped_count`.
+
+        Granica koja ne ispunjava pravila iz `createParcel` stiže sa porukom u `problem`; klijent
+        je prikaže i ne nudi je za čuvanje. Greška 422 na polju `file` znači da datoteka ne može
+        da se pročita: nije KML, KMZ ni GeoJSON, nije u WGS84, nema nijednu granicu ili ih ima
+        više od 200. Datoteka sme imati najviše 5 MB.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: KML, KMZ ili GeoJSON, do 5 MB
+      responses:
+        '200':
+          description: Granice iz datoteke, redom kojim su u njoj
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParcelImportPreview'
+              example:
+                data:
+                  - name: Šuma iznad potoka
+                    geometry:
+                      type: MultiPolygon
+                      coordinates:
+                        - - [[19.8421, 45.1502], [19.8425, 45.1468], [19.8476, 45.1471], [19.8473, 45.1504], [19.8421, 45.1502]]
+                    area_ha: 14.87
+                    problem: null
+                skipped_count: 2
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
   /parcels/{parcelId}:
     parameters:
       - $ref: '#/components/parameters/ParcelId'
@@ -1287,6 +1347,38 @@ components:
           $ref: '#/components/schemas/LandType'
         geometry:
           $ref: '#/components/schemas/ParcelGeometryInput'
+
+    ParcelImportPreview:
+      type: object
+      required: [data, skipped_count]
+      properties:
+        data:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/ImportedParcel'
+        skipped_count:
+          type: integer
+          minimum: 0
+          description: Objekti bez površine (tačke, linije) koji su preskočeni
+
+    ImportedParcel:
+      type: object
+      required: [name, geometry, area_ha, problem]
+      properties:
+        name:
+          type: [string, 'null']
+          maxLength: 100
+          description: Ime iz datoteke, skraćeno na 100 znakova; null kad ga nema
+        geometry:
+          $ref: '#/components/schemas/MultiPolygon'
+        area_ha:
+          type: number
+          description: Površina u hektarima, kao `Parcel.area_ha`
+        problem:
+          type: [string, 'null']
+          description: Zašto granica ne može da se sačuva (ista poruka kao greška 422 u `createParcel`); null kad može
 
     Parcel:
       type: object

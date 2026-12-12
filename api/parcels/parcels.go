@@ -62,6 +62,12 @@ func geometryProblem(in geo.Input) string {
 	if err != nil {
 		return "Granica nije ispravan GeoJSON Polygon ili MultiPolygon sa zatvorenim prstenovima."
 	}
+
+	return boundaryProblem(g)
+}
+
+// boundaryProblem su pravila za granicu koja ne traže bazu: broj tačaka, oblast i površina.
+func boundaryProblem(g geo.MultiPolygon) string {
 	if g.NumPoints() > MaxPoints {
 		return fmt.Sprintf("Granica može imati najviše %d tačaka.", MaxPoints)
 	}
@@ -141,12 +147,8 @@ func reload(ctx context.Context, id int64) (*models.Parcel, error) {
 	if err != nil {
 		return nil, err
 	}
-	if p.AreaHa > MaxAreaHa {
-		return nil, &web.InputError{Fields: validation.Errors{{
-			Field: "geometry",
-			Messages: []string{fmt.Sprintf("Parcela može imati najviše %d ha, a ova ima %s ha.", MaxAreaHa,
-				strings.Replace(strconv.FormatFloat(p.AreaHa, 'f', 2, 64), ".", ",", 1))},
-		}}}
+	if msg := areaProblem(p.AreaHa); msg != "" {
+		return nil, fieldError("geometry", msg)
 	}
 
 	return &p, nil
@@ -174,4 +176,19 @@ func NewView(p models.Parcel) View {
 		Center: p.Center, Place: p.Place, MonitoringStatus: p.MonitoringStatus, MonitoringLimited: p.MonitoringLimited,
 		GeometryUpdatedAt: p.GeometryUpdatedAt.UTC(), CreatedAt: p.CreatedAt.UTC(), UpdatedAt: p.UpdatedAt.UTC(),
 	}
+}
+
+// areaProblem je pravilo za površinu, koju zna tek baza.
+func areaProblem(ha float64) string {
+	if ha <= MaxAreaHa {
+		return ""
+	}
+
+	return fmt.Sprintf("Parcela može imati najviše %d ha, a ova ima %s ha.", MaxAreaHa,
+		strings.Replace(strconv.FormatFloat(ha, 'f', 2, 64), ".", ",", 1))
+}
+
+// fieldError je greška 422 na jednom polju, za proveru koja ne stane u pravila validacije.
+func fieldError(field, msg string) error {
+	return &web.InputError{Fields: validation.Errors{{Field: field, Messages: []string{msg}}}}
 }
