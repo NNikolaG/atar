@@ -1,28 +1,8 @@
 import type { Point } from '../ui/parcel-map/map-data';
+import type { Parcel, ParcelAlert } from './parcels/parcel';
 
-export interface Parcel {
-  readonly id: string;
-  readonly name: string;
-  readonly type: string;
-  /** Površina u hektarima. */
-  readonly area: number;
-  readonly place: string;
-  readonly center: Point;
-  /** SVG putanja skice u okviru 0–100. */
-  readonly outline: string;
-  readonly boundary: Point[];
-  readonly change?: Point[];
-}
-
-export interface ParcelAlert {
-  readonly id: string;
-  readonly parcel: Parcel;
-  readonly title: string;
-  readonly day: number;
-  /** Površina promene u hektarima. */
-  readonly area: number;
-  readonly location: string;
-}
+// Probne parcele i upozorenja dok ugovor nema /parcels i /alerts. Kad ekrani pređu na
+// ParcelsStore i ParcelsApi, čita ih samo ParcelsApi.
 
 function parcel(id: string, name: string, type: string, area: number, place: string,
                 center: Point, vertices: Point[], change?: Point[]): Parcel {
