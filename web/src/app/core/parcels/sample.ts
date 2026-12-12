@@ -58,9 +58,9 @@ const year = new Date().getFullYear();
 /** Najnovija prvo, kao iz API-ja. */
 export const sampleAlerts: readonly AlertRecord[] = [
   { id: 'north', parcelId: 'forest', title: 'Gubitak vegetacije', date: sampleDay(21), area: 0.24, location: 'Severni deo',
-    zone: zone('forest', [[36,22], [48,20], [49,27], [37,29]]), answered: false, createdAt: `${year}-10-22T06:00:00Z` },
+    zone: zone('forest', [[36,22], [48,20], [49,27], [37,29]]), feedback: null, createdAt: `${year}-10-22T06:00:00Z` },
   { id: 'east', parcelId: 'meadow', title: 'Verovatan gubitak vegetacije', date: sampleDay(18), area: 0.12, location: 'Istočni deo',
-    zone: zone('meadow', [[63,40], [74,36], [78,44], [66,48]]), answered: false, createdAt: `${year}-10-19T06:00:00Z` },
+    zone: zone('meadow', [[63,40], [74,36], [78,44], [66,48]]), feedback: null, createdAt: `${year}-10-19T06:00:00Z` },
   { id: 'south', parcelId: 'orchard', title: 'Moguć gubitak vegetacije', date: sampleDay(15), area: 0.05, location: 'Južni deo',
-    zone: zone('orchard', [[40,60], [55,62], [50,75]]), answered: true, createdAt: `${year}-10-16T06:00:00Z` },
+    zone: zone('orchard', [[40,60], [55,62], [50,75]]), feedback: 'confirmed', createdAt: `${year}-10-16T06:00:00Z` },
 ];

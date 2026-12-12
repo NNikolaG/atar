@@ -5,7 +5,7 @@ import { EMPTY, expand, map, type Observable, reduce } from 'rxjs';
 import type { components } from '../api/schema';
 import { apiBase } from '../http/problem';
 import type { Point } from '../../ui/parcel-map/map-data';
-import type { AlertRecord, LandType, Parcel } from './parcel';
+import type { AlertFeedback, AlertRecord, LandType, Parcel } from './parcel';
 import { sketch } from './sketch';
 
 type Schemas = components['schemas'];
@@ -66,7 +66,7 @@ function toAlert(alert: Schemas['Alert']): AlertRecord {
     area: alert.area_ha,
     location: positions[alert.position] ?? 'Na parceli',
     zone: outerRing(alert.geometry),
-    answered: alert.feedback !== null,
+    feedback: alert.feedback,
     createdAt: alert.created_at,
   };
 }
@@ -90,6 +90,12 @@ export class ParcelsApi {
     const geometry: Schemas['Polygon'] = { type: 'Polygon', coordinates: [boundary.map(([x, y]) => [x, y])] };
     return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, { geometry })
       .pipe(map(toParcel));
+  }
+
+  /** Odgovor na upozorenje; može da se promeni, važi poslednji. */
+  setFeedback(id: string, feedback: AlertFeedback): Observable<AlertRecord> {
+    return this.http.put<Schemas['Alert']>(`${apiBase}/alerts/${encodeURIComponent(id)}/feedback`, { feedback })
+      .pipe(map(toAlert));
   }
 
   // Najveća stranica pokriva uobičajenog korisnika jednim pozivom; ostale stranice se nadovezuju.

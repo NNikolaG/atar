@@ -2,6 +2,8 @@ import type { components } from '../api/schema';
 import type { Point } from '../../ui/parcel-map/map-data';
 
 export type LandType = components['schemas']['LandType'];
+/** Odgovor korisnika: „tačno”, „lažna uzbuna” ili „moja seča”. */
+export type AlertFeedback = components['schemas']['AlertFeedback'];
 
 /**
  * Parcela kako je vide ekrani. Oblik iz API-ja prevodi ParcelsApi, pa promena ugovora ne dira
@@ -42,7 +44,8 @@ export interface AlertRecord {
   readonly location: string;
   /** Spoljni prsten zone promene. */
   readonly zone: Point[];
-  readonly answered: boolean;
+  /** null dok korisnik ne odgovori. */
+  readonly feedback: AlertFeedback | null;
   /** ISO vreme otkrivanja. */
   readonly createdAt: string;
 }

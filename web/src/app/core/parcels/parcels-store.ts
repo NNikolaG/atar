@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { type Observable, tap } from 'rxjs';
 
 import type { Point } from '../../ui/parcel-map/map-data';
-import type { Parcel, ParcelAlert } from './parcel';
+import type { AlertFeedback, AlertRecord, Parcel, ParcelAlert } from './parcel';
 import { ParcelsApi } from './parcels-api';
 
 // Greška pri osvežavanju ne sme da ukloni poslednji uspešan odgovor, čak ni prazan.
@@ -39,7 +39,7 @@ export class ParcelsStore {
   };
 
   /** Upozorenja koja čekaju odgovor korisnika, za broj u navigaciji. */
-  readonly unanswered = computed(() => this.alerts.items().filter(alert => !alert.answered).length);
+  readonly unanswered = computed(() => this.alerts.items().filter(alert => alert.feedback === null).length);
 
   find(id: string | null | undefined): Parcel | undefined {
     return id ? this.byId().get(id) : undefined;
@@ -49,6 +49,12 @@ export class ParcelsStore {
   saveBoundary(id: string, boundary: readonly Point[]): Observable<Parcel> {
     return this.api.updateBoundary(id, boundary).pipe(tap(saved =>
       this.parcels.last.update(items => items?.map(item => item.id === saved.id ? saved : item) ?? null)));
+  }
+
+  /** Čuva odgovor i menja upozorenje onim koje vrati API, pa se broj u navigaciji odmah smanji. */
+  answer(id: string, feedback: AlertFeedback): Observable<AlertRecord> {
+    return this.api.setFeedback(id, feedback).pipe(tap(saved =>
+      this.records.last.update(items => items?.map(item => item.id === saved.id ? saved : item) ?? null)));
   }
 
   reload() {
