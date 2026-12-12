@@ -178,9 +178,9 @@ func TestUnreadableParcelFilesAreRejected(t *testing.T) {
 
 	assertFileError(t, uploadParcels(as, "metri.geojson", projected), "WGS84")
 	assertFileError(t, uploadParcels(as, "bunar.kml", []byte(onlyPoints)), "nema nijedne granice")
-	assertFileError(t, uploadParcels(as, "staza.gpx", []byte(gpx)), "nije KML, KMZ ni GeoJSON")
+	assertFileError(t, uploadParcels(as, "staza.gpx", []byte(gpx)), "nije KML, KMZ, GeoJSON ni zipovan shapefile")
 	assertFileError(t, uploadParcels(as, "parcele.kml", []byte(`<kml><Placemark><Polygon>`)), "oštećena")
-	assertFileError(t, uploadParcels(as, "beleske.txt", []byte("parcela 12/3, 4 ha")), "nije KML, KMZ ni GeoJSON")
+	assertFileError(t, uploadParcels(as, "beleske.txt", []byte("parcela 12/3, 4 ha")), "nije KML, KMZ, GeoJSON ni zipovan shapefile")
 	assertFileError(t, as.Upload("/v1/parcels/import", nil, webtest.FakeFile("file", "velika.kml", 6000)), "5 MB")
 	assertFileError(t, as.Upload("/v1/parcels/import", nil), "Izaberi datoteku")
 }

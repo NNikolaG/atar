@@ -187,8 +187,14 @@ func (m MultiPolygon) Value() (driver.Value, error) {
 		return nil, err
 	}
 
+	return "SRID=" + strconv.Itoa(SRID) + ";" + m.WKT(), nil
+}
+
+// WKT je geometrija kao WKT, bez SRID-a i bez provere WGS84 opsega, za koordinate u
+// drugom sistemu koje baza tek preračunava (npr. shapefile u metrima).
+func (m MultiPolygon) WKT() string {
 	var b strings.Builder
-	b.WriteString("SRID=" + strconv.Itoa(SRID) + ";MULTIPOLYGON(")
+	b.WriteString("MULTIPOLYGON(")
 	for i, p := range m {
 		if i > 0 {
 			b.WriteByte(',')
@@ -213,7 +219,7 @@ func (m MultiPolygon) Value() (driver.Value, error) {
 	}
 	b.WriteByte(')')
 
-	return b.String(), nil
+	return b.String()
 }
 
 // Scan čita hex EWKB (geometry kolona) ili GeoJSON (ST_AsGeoJSON).

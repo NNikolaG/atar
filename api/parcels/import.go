@@ -9,7 +9,6 @@ import (
 	"encoding/xml"
 	"errors"
 	"io"
-	"math"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -24,14 +23,15 @@ const (
 	MaxImportFileKB = 5 * 1024
 	MaxImported     = 200
 	maxNameLength   = 100
-	// KMZ je zip: ograničenje raspakovanog KML-a čuva server od zip bombe.
-	maxKMLBytes = 50 << 20
+	// KMZ i shapefile su zip: ograničenje raspakovanog sadržaja čuva server od zip bombe.
+	maxUnzippedBytes = 50 << 20
 )
 
 // Poruke za polje file; klijent ih prikazuje ispod izbora datoteke.
 const (
-	msgUnknownFormat = "Datoteka nije KML, KMZ ni GeoJSON."
-	msgBroken        = "Datoteka je oštećena ili nije ispravan KML, KMZ ili GeoJSON."
+	msgUnknownFormat = "Datoteka nije KML, KMZ, GeoJSON ni zipovan shapefile."
+	msgBroken        = "Datoteka je oštećena ili nije ispravan KML, KMZ, GeoJSON ili shapefile."
+	msgUnknownCRS    = "Ne prepoznajemo koordinatni sistem iz .prj datoteke. Izvezi shapefile u WGS84 (EPSG:4326)."
 	msgNotWGS84      = "Koordinate u datoteci nisu geografska dužina i širina (WGS84). Izvezi je ponovo u WGS84 (EPSG:4326)."
 	msgNothing       = "U datoteci nema nijedne granice parcele (poligona)."
 )
@@ -55,9 +55,10 @@ type ImportPreview struct {
 type found struct {
 	name     string
 	polygons []geo.Polygon
+	crs      string // .prj iz shapefile-a; prazno je WGS84
 }
 
-// ReadImport čita KML, KMZ ili GeoJSON i vraća granice onakve kakve bi baza sačuvala, sa
+// ReadImport čita KML, KMZ, GeoJSON ili zipovan shapefile i vraća granice onakve kakve bi baza sačuvala, sa
 // površinom i porukom kad granica ne može da se sačuva. Format se prepoznaje po sadržaju.
 func ReadImport(ctx context.Context, f io.ReaderAt, size int64) (*ImportPreview, error) {
 	items, skipped, err := parseFile(f, size)
@@ -72,16 +73,17 @@ func ReadImport(ctx context.Context, f io.ReaderAt, size int64) (*ImportPreview,
 	}
 
 	out := &ImportPreview{Data: make([]Imported, 0, len(items)), SkippedCount: skipped}
+	checked := map[string]bool{}
 	for _, it := range items {
 		g := geo.MultiPolygon(it.polygons)
-		for _, p := range g {
-			for _, r := range p {
-				for _, pt := range r {
-					if math.IsNaN(pt[0]) || math.IsNaN(pt[1]) || math.Abs(pt[0]) > 180 || math.Abs(pt[1]) > 90 {
-						return nil, fieldError("file", msgNotWGS84)
-					}
-				}
+		if it.crs != "" {
+			if g, err = toWGS84(ctx, g, it.crs, checked[it.crs]); err != nil {
+				return nil, err
 			}
+			checked[it.crs] = true
+		}
+		if !inLonLatRange(g) {
+			return nil, fieldError("file", msgNotWGS84)
 		}
 		imp, err := preview(ctx, it.name, g)
 		if err != nil {
@@ -91,6 +93,19 @@ func ReadImport(ctx context.Context, f io.ReaderAt, size int64) (*ImportPreview,
 	}
 
 	return out, nil
+}
+
+// toWGS84 preračunava granicu iz koordinatnog sistema shapefile-a (.prj, i ESRI WKT) u
+// WGS84; to radi PROJ u bazi. Greška pri prvom preračunavanju za neki .prj znači da ga PROJ
+// ne razume.
+func toWGS84(ctx context.Context, g geo.MultiPolygon, crs string, checked bool) (geo.MultiPolygon, error) {
+	out, err := db.SelectOne[geo.MultiPolygon](ctx,
+		"select st_asgeojson(st_transform(st_geomfromtext(?, 0), ?, 4326))", g.WKT(), crs)
+	if err != nil && !checked {
+		return nil, fieldError("file", msgUnknownCRS)
+	}
+
+	return out, err
 }
 
 // preview proverava granicu istim pravilima kao createParcel i čisti je istom funkcijom kao
@@ -139,13 +154,21 @@ func parseFile(f io.ReaderAt, size int64) ([]found, int, error) {
 	head = head[:n]
 
 	if bytes.HasPrefix(head, []byte("PK\x03\x04")) {
-		kml, err := kmzDocument(f, size)
+		z, err := zip.NewReader(f, size)
 		if err != nil {
-			return nil, 0, err
+			return nil, 0, fieldError("file", msgBroken)
 		}
-		defer kml.Close()
+		if kml := kmzDocument(z); kml != nil {
+			r, err := kml.Open()
+			if err != nil {
+				return nil, 0, fieldError("file", msgBroken)
+			}
+			defer r.Close()
 
-		return parseKML(io.LimitReader(kml, maxKMLBytes))
+			return parseKML(io.LimitReader(r, maxUnzippedBytes))
+		}
+
+		return readShapefiles(z)
 	}
 
 	body := io.NewSectionReader(f, 0, size)
@@ -169,12 +192,8 @@ func firstByte(b []byte) byte {
 	return b[0]
 }
 
-// kmzDocument otvara KML iz KMZ-a: doc.kml ako postoji, inače prvi .kml.
-func kmzDocument(f io.ReaderAt, size int64) (io.ReadCloser, error) {
-	z, err := zip.NewReader(f, size)
-	if err != nil {
-		return nil, fieldError("file", msgBroken)
-	}
+// kmzDocument je KML iz KMZ-a: doc.kml ako postoji, inače prvi .kml; nil kad zip nema KML.
+func kmzDocument(z *zip.Reader) *zip.File {
 	var doc *zip.File
 	for _, zf := range z.File {
 		if !strings.EqualFold(zf.Name[max(0, len(zf.Name)-4):], ".kml") {
@@ -184,15 +203,7 @@ func kmzDocument(f io.ReaderAt, size int64) (io.ReadCloser, error) {
 			doc = zf
 		}
 	}
-	if doc == nil {
-		return nil, fieldError("file", msgUnknownFormat)
-	}
-	r, err := doc.Open()
-	if err != nil {
-		return nil, fieldError("file", msgBroken)
-	}
-
-	return r, nil
+	return doc
 }
 
 // parseKML čita Placemark-e redom. Placemark sa bar jednim poligonom (i u MultiGeometry)
