@@ -10,7 +10,7 @@ import { PanelResizer } from '../../ui/panel-resizer';
 import { panelDefault, panelMaximum, panelMinimum, panelWidth } from './panel-width';
 import { Icon } from '../../ui/icon';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
-import type { ParcelAlert } from '../../core/parcels/parcel';
+import type { Parcel, ParcelAlert } from '../../core/parcels/parcel';
 import { CollectionStatus } from '../../ui/collection-status';
 import { Workspace } from '../../core/shell/workspace';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
@@ -60,6 +60,7 @@ export class Parcels {
   protected readonly showDetails = this.workspace.showDetails;
   private readonly notices = inject(Notices);
   protected readonly saving = signal(false);
+  protected readonly switching = signal(false);
   /** Koraci vremenske trake su dani upozorenja, dok API ne počne da šalje dane snimaka. */
   protected readonly days = computed(() => [...new Set(this.alerts.items().map(a => a.date))].sort());
   protected readonly index = linkedSignal(() => {
@@ -171,6 +172,20 @@ export class Parcels {
           this.notices.error(error.problem.errors?.['geometry']?.[0] ?? problemMessage(error.problem));
         }
       },
+    });
+  }
+
+  /** Nastavak koji ne staje u paket API odbija, a poruku sa razlogom prikazuje problemInterceptor. */
+  protected setMonitoring(parcel: Parcel) {
+    if (this.switching()) return;
+    this.switching.set(true);
+    const resume = parcel.pausedBy !== null;
+    this.store.setMonitoring(parcel.id, resume).subscribe({
+      next: () => {
+        this.switching.set(false);
+        this.notices.success(resume ? 'Praćenje je nastavljeno.' : 'Praćenje je pauzirano.');
+      },
+      error: () => this.switching.set(false),
     });
   }
 

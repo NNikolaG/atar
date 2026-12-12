@@ -47,7 +47,7 @@ function toParcel(parcel: Schemas['Parcel']): Parcel {
     center: [parcel.center.coordinates[0], parcel.center.coordinates[1]],
     outline: sketchShape(boundary),
     boundary,
-    paused: parcel.monitoring_status === 'paused',
+    pausedBy: parcel.monitoring_status === 'paused' ? parcel.monitoring_paused_by ?? 'user' : null,
     limited: parcel.monitoring_limited,
     geometryUpdatedAt: parcel.geometry_updated_at,
   };
@@ -111,6 +111,12 @@ export class ParcelsApi {
     const geometry: Schemas['Polygon'] = { type: 'Polygon', coordinates: [boundary.map(([x, y]) => [x, y])] };
     return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, { geometry })
       .pipe(map(toParcel));
+  }
+
+  /** Pauzira ili nastavlja praćenje; nastavak koji ne staje u paket API odbija (plan-limit-exceeded). */
+  setMonitoring(id: string, active: boolean): Observable<Parcel> {
+    const body: Schemas['UpdateParcelRequest'] = { monitoring_status: active ? 'active' : 'paused' };
+    return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, body).pipe(map(toParcel));
   }
 
   /** Odgovor na upozorenje; može da se promeni, važi poslednji. */

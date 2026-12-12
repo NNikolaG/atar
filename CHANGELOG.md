@@ -48,6 +48,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
+- Praćenje parcele može da se pauzira i nastavi iz detalja parcele. Parcela koju je paket pauzirao jer ne staje u njega to i piše. Kad nastavak ne staje u paket, poruka kaže zašto, pa korisnik može da pauzira drugu parcelu i nastavi ovu.
+
 - Uvoz parcela pre čuvanja pokazuje koliko još parcela i hektara staje u paket. Granice koje ne staju su označene, a čuvanje čeka dok izbor ne stane u paket.
 
 - Nalog ima paket. Besplatan paket pokriva jednu parcelu do 10 ha, a Čuvar i Imanje više hektara. Parcela koja ne staje u paket se ne čuva, a poruka kaže šta paket pokriva. Parcele se nikad ne brišu zbog paketa: mogu da se preimenuju, smanje i obrišu. Potvrda emaila daje 30 dana paketa Čuvar na probu. Kad proba ili pretplata istekne, prate se parcele koje staju u paket, prvo najstarije, a za ostale stiže mejl da su pauzirane. Koju parcelu pratimo možeš da promeniš pauziranjem i nastavkom nadzora. Pauzirane parcele se same nastavljaju kad izabereš veći paket.

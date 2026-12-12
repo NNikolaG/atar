@@ -6,6 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { of, Subject, throwError } from 'rxjs';
 
+import { ApiError } from './core/http/problem';
 import type { AlertRecord, Parcel } from './core/parcels/parcel';
 import { ParcelsApi } from './core/parcels/parcels-api';
 import { sampleAlerts, sampleDay, sampleParcels } from './core/parcels/sample';
@@ -42,6 +43,7 @@ describe('Workspace navigation', () => {
           list: () => of(sampleParcels),
           alerts: () => of(sampleAlerts),
           updateBoundary: () => of(sampleParcels[0]),
+          setMonitoring: () => of(sampleParcels[0]),
           setFeedback: (id, feedback) => of({ ...sampleAlerts.find(alert => alert.id === id)!, feedback }),
         } satisfies Partial<ParcelsApi>,
       }],
@@ -258,5 +260,39 @@ describe('Workspace navigation', () => {
     await harness.navigateByUrl('/app/parcels?id=forest&day=invalid');
     expect(root.querySelector('h1')?.textContent).toBe('Crni bor');
     expect(root.querySelector('output')?.textContent).toContain('21. oktobar');
+  });
+
+  it('lets the user choose which parcel the plan covers by pausing one and resuming another', async () => {
+    const api = TestBed.inject(ParcelsApi);
+    const paused = { ...sampleParcels[1], pausedBy: 'plan' as const };
+    vi.spyOn(api, 'list').mockReturnValue(of(sampleParcels.map(parcel => parcel.id === paused.id ? paused : parcel)));
+    const full = new ApiError({ type: '/problems/plan-limit-exceeded', title: 'Paket je popunjen', status: 403 });
+    const monitoring = vi.spyOn(api, 'setMonitoring')
+      .mockReturnValueOnce(throwError(() => full))
+      .mockReturnValueOnce(of({ ...sampleParcels[0], pausedBy: 'user' }))
+      .mockReturnValueOnce(of({ ...paused, pausedBy: null }));
+    const harness = await RouterTestingHarness.create(`/app/parcels?id=${paused.id}`);
+    const root = harness.routeNativeElement!;
+    const details = () => root.querySelector('section.details')!;
+    const toggle = async () => {
+      Array.from(details().querySelectorAll('button')).find(button => /praćenje/.test(button.textContent!))!.click();
+      await harness.fixture.whenStable();
+    };
+    expect(details().textContent).toContain('Ne staje u paket');
+
+    await toggle();
+    expect(monitoring).toHaveBeenLastCalledWith(paused.id, true);
+    expect(details().textContent).toContain('Pauzirano');
+
+    await harness.navigateByUrl(`/app/parcels?id=${sampleParcels[0].id}`);
+    await toggle();
+    expect(monitoring).toHaveBeenLastCalledWith(sampleParcels[0].id, false);
+    expect(details().textContent).toContain('Pauzirano');
+    expect(details().textContent).not.toContain('Ne staje u paket');
+
+    await harness.navigateByUrl(`/app/parcels?id=${paused.id}`);
+    await toggle();
+    expect(monitoring).toHaveBeenLastCalledWith(paused.id, true);
+    expect(details().textContent).toContain('Aktivno');
   });
 });

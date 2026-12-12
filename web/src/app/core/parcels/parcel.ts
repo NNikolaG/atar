@@ -9,6 +9,9 @@ export const landTypes: Readonly<Record<LandType, string>> = {
   forest: 'Šuma', orchard: 'Voćnjak', field: 'Njiva', meadow: 'Livada', plot: 'Plac',
 };
 
+/** `plan`: parcela ne staje u paket i nastavlja se sama kad paket opet dozvoli; `user`: samo korisnik je nastavlja. */
+export type PausedBy = NonNullable<components['schemas']['Parcel']['monitoring_paused_by']>;
+
 /** Odgovor korisnika: „tačno”, „lažna uzbuna” ili „moja seča”. */
 export type AlertFeedback = components['schemas']['AlertFeedback'];
 
@@ -31,7 +34,8 @@ export interface Parcel {
   readonly outline: string;
   /** Granica, svi delovi; [dužina, širina]. */
   readonly boundary: MultiPolygon;
-  readonly paused: boolean;
+  /** Ko je pauzirao praćenje: korisnik ili paket koji je postao manji; null dok se parcela prati. */
+  readonly pausedBy: PausedBy | null;
   /** Mala ili uska parcela: vide se samo promene na celoj parceli. */
   readonly limited: boolean;
   /** ISO vreme poslednje izmene granice. */

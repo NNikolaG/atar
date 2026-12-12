@@ -70,8 +70,11 @@
     <section class="details atar-stack" aria-label="Detalji parcele" aria-live="polite">
       <dl class="atar-stack">
         <div><dt>Praćenje</dt><dd>
-          @if (current.paused) {
+          @if (current.pausedBy) {
             <span class="atar-badge" data-tone="warning">Pauzirano</span>
+            @if (current.pausedBy === 'plan') {
+              <span class="atar-caption">Ne staje u paket. Praćenje se nastavlja samo kad paket to dozvoli, ili kad pauziraš neku drugu parcelu.</span>
+            }
           } @else {
             <span class="atar-badge" data-tone="success">Aktivno</span>
           }
@@ -85,6 +88,8 @@
         <div><dt>Tip zemljišta</dt><dd>{{ current.type }}</dd></div>
         <div><dt>Površina</dt><dd>{{ current.area | hectares }}</dd></div>
       </dl>
+      <button type="button" class="atar-button" data-variant="ghost" [attr.aria-disabled]="switching()"
+        (click)="setMonitoring(current)">{{ current.pausedBy ? 'Nastavi praćenje' : 'Pauziraj praćenje' }}</button>
       @if (mapReady() && !draft()) {
         @if (editable()) {
           <button type="button" class="atar-button edit" data-variant="ghost" (click)="edit()">

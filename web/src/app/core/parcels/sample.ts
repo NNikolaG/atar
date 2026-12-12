@@ -27,7 +27,7 @@ function parcel(id: string, name: string, landType: LandType, area: number, plac
   const boundary: MultiPolygon = { type: 'MultiPolygon', coordinates: [[ring]] };
   return {
     id, name, type: types[landType], landType, area, place, center, boundary,
-    outline: sketch(ring.slice(0, -1)), paused: false, limited: area < 0.5,
+    outline: sketch(ring.slice(0, -1)), pausedBy: null, limited: area < 0.5,
     geometryUpdatedAt: `${new Date().getFullYear()}-09-01T08:00:00Z`,
   };
 }

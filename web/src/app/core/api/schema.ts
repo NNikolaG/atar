@@ -412,9 +412,14 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Izmena imena, tipa ili granice
+         * Izmena imena, tipa, granice ili nadzora
          * @description Šalje se samo ono što se menja. Za granicu važe ista pravila kao kod `createParcel`; nova
          *     granica menja i `geometry_updated_at`. Ranija upozorenja zadržavaju svoju zonu promene.
+         *
+         *     `monitoring_status: paused` pauzira nadzor (pauzirana parcela ne troši paket), a
+         *     `active` ga nastavlja. Nastavak i veća granica moraju da stanu u paket (403
+         *     `/problems/plan-limit-exceeded`). Tako korisnik preko paketa bira koju parcelu pratimo:
+         *     pauzira jednu, pa nastavi drugu.
          */
         patch: operations["updateParcel"];
         trace?: never;
@@ -661,6 +666,8 @@ export interface components {
             name?: components["schemas"]["ParcelName"];
             land_type?: components["schemas"]["LandType"];
             geometry?: components["schemas"]["ParcelGeometryInput"];
+            /** @enum {string} */
+            monitoring_status?: "active" | "paused";
         };
         ParcelImportPreview: {
             data: components["schemas"]["ImportedParcel"][];
@@ -696,10 +703,18 @@ export interface components {
              */
             place: string | null;
             /**
-             * @description paused kad paket ne pokriva parcelu (dolazi sa naplatom)
+             * @description Pauzirana parcela se ne prati i ne troši paket
              * @enum {string}
              */
             monitoring_status: "active" | "paused";
+            /**
+             * @description Ko je pauzirao nadzor; `null` dok je nadzor aktivan. `plan`: paket je postao manji
+             *     (istekla pretplata ili probni period), pa API prati samo parcele koje staju, prvo
+             *     najstarije, a ostale pauzira i javlja mejlom. Takve parcele se same nastavljaju kad
+             *     paket opet dozvoli. `user`: pauzirao korisnik; nastavlja ih samo on.
+             * @enum {string|null}
+             */
+            monitoring_paused_by: "user" | "plan" | null;
             /** @description Parcela manja od 0,5 ha ili uža od 30 m; vide se samo promene na celoj parceli */
             monitoring_limited: boolean;
             /**

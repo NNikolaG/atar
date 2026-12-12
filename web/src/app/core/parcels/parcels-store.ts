@@ -53,14 +53,22 @@ export class ParcelsStore {
 
   /** Čuva granicu i menja parcelu onom koju vrati API (sa očišćenom granicom i novom površinom). */
   saveBoundary(id: string, boundary: readonly Point[]): Observable<Parcel> {
-    return this.api.updateBoundary(id, boundary).pipe(tap(saved =>
-      this.parcels.last.update(items => items?.map(item => item.id === saved.id ? saved : item) ?? null)));
+    return this.api.updateBoundary(id, boundary).pipe(tap(saved => this.replace(saved)));
+  }
+
+  /** Pauzira ili nastavlja praćenje i menja parcelu onom koju vrati API. */
+  setMonitoring(id: string, active: boolean): Observable<Parcel> {
+    return this.api.setMonitoring(id, active).pipe(tap(saved => this.replace(saved)));
   }
 
   /** Čuva odgovor i menja upozorenje onim koje vrati API, pa se broj u navigaciji odmah smanji. */
   answer(id: string, feedback: AlertFeedback): Observable<AlertRecord> {
     return this.api.setFeedback(id, feedback).pipe(tap(saved =>
       this.records.last.update(items => items?.map(item => item.id === saved.id ? saved : item) ?? null)));
+  }
+
+  private replace(saved: Parcel) {
+    this.parcels.last.update(items => items?.map(item => item.id === saved.id ? saved : item) ?? null);
   }
 
   reload() {
