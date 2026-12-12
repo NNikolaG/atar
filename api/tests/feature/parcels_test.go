@@ -359,3 +359,25 @@ func TestSampleParcelsCoverWhatScreensShow(t *testing.T) {
 	client.AssertDatabaseCount("parcels", 11)
 	client.AssertDatabaseCount("users", 1)
 }
+
+// Granica od više delova (npr. dve njive) može se i nacrtati i izmeniti; PATCH prima
+// MultiPolygon kao i createParcel.
+func TestParcelBoundaryOfSeveralPartsCanBeRedrawn(t *testing.T) {
+	client := tests.New(t)
+	as := owner(client, "delovi@example.com")
+
+	parcel := createParcel(t, as, "Njive", rectangle(19.84, 45.15, 0.002, 0.002))
+	twoFields := map[string]any{"type": "MultiPolygon", "coordinates": []any{
+		rectangle(19.84, 45.15, 0.002, 0.002)["coordinates"],
+		rectangle(19.85, 45.15, 0.003, 0.002)["coordinates"],
+	}}
+	updated := as.PatchJSON("/v1/parcels/"+parcel.ID, map[string]any{"geometry": twoFields}).AssertOK().JSON[parcelBody]()
+
+	var parts [][][][2]float64
+	if err := json.Unmarshal(updated.Geometry.Coordinates, &parts); err != nil || len(parts) != 2 {
+		t.Fatalf("izmenjena granica mora imati dva dela: %s", updated.Geometry.Coordinates)
+	}
+	if updated.AreaHa <= parcel.AreaHa || !updated.GeometryUpdatedAt.After(parcel.GeometryUpdatedAt) {
+		t.Errorf("dva dela su veća od jednog, a vreme izmene granice se pomera: pre %+v, posle %+v", parcel, updated)
+	}
+}
