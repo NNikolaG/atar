@@ -4,7 +4,8 @@ import { applyEach, disabled, form, FormField, FormRoot, maxLength, required } f
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import { overflow, type Plan, PlanApi } from '../../core/billing/plan-api';
+import { overflow, type Plan } from '../../core/billing/plan-api';
+import { PlanStore } from '../../core/billing/plan-store';
 import { ApiError } from '../../core/http/problem';
 import { type LandType, landTypes } from '../../core/parcels/parcel';
 import { ParcelsApi } from '../../core/parcels/parcels-api';
@@ -57,7 +58,6 @@ export class ParcelImport {
   private readonly api = inject(ParcelsApi);
   private readonly store = inject(ParcelsStore);
   private readonly router = inject(Router);
-  private readonly planApi = inject(PlanApi);
 
   protected readonly back = inject(Workspace).map;
   protected readonly landTypes = landTypeOptions;
@@ -125,7 +125,7 @@ export class ParcelImport {
   protected readonly chosen = computed(() => this.model().rows.filter(row => row.selected && !row.locked).length);
 
   /** Paket se čita pri svakom otvaranju uvoza, jer se potrošnja menja sa svakom sačuvanom parcelom. */
-  protected readonly plan = rxResource({ stream: () => this.planApi.plan() });
+  protected readonly plan = inject(PlanStore).status;
   protected readonly room = computed(() => this.plan.hasValue() ? planRoom(this.plan.value()) : '');
 
   /** Izabrane granice (po redu u datoteci) koje ne staju u ostatak paketa. */

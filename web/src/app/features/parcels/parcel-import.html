@@ -31,7 +31,12 @@
           } @else {
             Nema granica za uvoz. Izaberi drugu datoteku.
           }
-          {{ room() }}
+          @if (plan.error()) {
+            Preostali kapacitet paketa nije učitan.
+            <button type="button" class="atar-button" data-variant="ghost" (click)="plan.reload()">Pokušaj ponovo</button>
+          } @else {
+            {{ room() }}
+          }
         </p>
       </header>
       <ul>

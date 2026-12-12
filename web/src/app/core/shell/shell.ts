@@ -11,6 +11,7 @@ import { Tooltip } from '../../ui/tooltip/tooltip';
 import { DayPipe } from '../../ui/day';
 import { Auth } from '../auth/auth';
 import { AuthApi } from '../auth/auth-api';
+import { PlanStore } from '../billing/plan-store';
 import { ParcelsStore } from '../parcels/parcels-store';
 import { Theme } from '../theme';
 import { Workspace } from './workspace';
@@ -23,7 +24,7 @@ const logoutIcon = 'M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6';
 
 @Component({
   selector: 'atar-shell',
-  providers: [Workspace, ParcelsStore],
+  providers: [Workspace, ParcelsStore, PlanStore],
   imports: [
     Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
     Menu, MenuItem, MenuTrigger, CommandPalette, Tooltip, DayPipe,
@@ -42,6 +43,7 @@ export class Shell {
   private readonly drawer = viewChild.required<ElementRef<HTMLDialogElement>>('drawer');
   private readonly authApi = inject(AuthApi);
   protected readonly auth = inject(Auth);
+  protected readonly plan = inject(PlanStore);
   protected readonly theme = inject(Theme);
   protected readonly workspace = inject(Workspace);
   protected readonly toolbar = inject(PageToolbar);

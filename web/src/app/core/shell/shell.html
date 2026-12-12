@@ -70,6 +70,13 @@
         </p>
       }
     }
+    @if (plan.current(); as item) {
+      <div class="plan">
+        <span>{{ item.name }}</span>
+        <span class="atar-caption">Praćene parcele · {{ item.parcels }}@if (item.parcelLimit !== null) { od {{ item.parcelLimit }} }</span>
+        @if (plan.expiry(); as date) { <span class="atar-caption">Važi do {{ date }}</span> }
+      </div>
+    }
     <p class="sources atar-caption">
       Mesta: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
     </p>

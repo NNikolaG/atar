@@ -26,6 +26,8 @@ export class ParcelsStore {
   private readonly api = inject(ParcelsApi);
   private readonly records = collection(() => this.api.alerts());
   readonly parcels = collection(() => this.api.list());
+  // Izmena granice ili pauze menja potrošnju. Kod grupnog uvoza osvežavamo tek na kraju.
+  readonly monitoringRevision = signal(0);
   readonly all = this.parcels.items;
   private readonly byId = computed(() => new Map(this.all().map(parcel => [parcel.id, parcel])));
 
@@ -68,10 +70,12 @@ export class ParcelsStore {
   }
 
   private replace(saved: Parcel) {
+    this.monitoringRevision.update(value => value + 1);
     this.parcels.last.update(items => items?.map(item => item.id === saved.id ? saved : item) ?? null);
   }
 
   reload() {
+    this.monitoringRevision.update(value => value + 1);
     this.parcels.reload();
     this.records.reload();
   }

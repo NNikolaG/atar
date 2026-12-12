@@ -3,11 +3,16 @@ import { inject, Service } from '@angular/core';
 import { map, type Observable } from 'rxjs';
 
 import type { components } from '../api/schema';
+import { quietly } from '../http/problem-interceptor';
 import { apiBase } from '../http/problem';
 
 /** Paket korisnika i koliko u njega još staje; null je bez ograničenja. */
 export interface Plan {
   readonly name: string;
+  readonly parcels: number;
+  readonly area: number;
+  readonly parcelLimit: number | null;
+  readonly areaLimit: number | null;
   readonly parcelsLeft: number | null;
   /** Hektari. */
   readonly areaLeft: number | null;
@@ -23,8 +28,12 @@ export class PlanApi {
   private readonly http = inject(HttpClient);
 
   plan(): Observable<Plan> {
-    return this.http.get<components['schemas']['PlanStatus']>(`${apiBase}/me/plan`).pipe(map(status => ({
+    return this.http.get<components['schemas']['PlanStatus']>(`${apiBase}/me/plan`, { context: quietly() }).pipe(map(status => ({
       name: status.plan.name,
+      parcels: status.usage.parcels,
+      area: status.usage.area_ha,
+      parcelLimit: status.limits.parcels,
+      areaLimit: status.limits.area_ha,
       parcelsLeft: left(status.limits.parcels, status.usage.parcels),
       areaLeft: left(status.limits.area_ha, status.usage.area_ha),
       endsAt: status.ends_at,

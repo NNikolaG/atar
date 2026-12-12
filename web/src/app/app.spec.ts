@@ -5,6 +5,7 @@ import { routes } from './app.routes';
 import { App } from './app';
 import { Auth } from './core/auth/auth';
 import type { User } from './core/auth/auth-api';
+import { PlanApi } from './core/billing/plan-api';
 import { ParcelsApi } from './core/parcels/parcels-api';
 import { sampleAlerts, sampleParcels } from './core/parcels/sample';
 import { of } from 'rxjs';
@@ -28,6 +29,10 @@ describe('App', () => {
       imports: [App],
       providers: [
         provideRouter(routes), { provide: Auth, useValue: signedInAuth },
+        { provide: PlanApi, useValue: { plan: () => of({
+          name: 'Čuvar', parcels: 3, area: 5, parcelLimit: 10, areaLimit: 50,
+          parcelsLeft: 7, areaLeft: 45, endsAt: '2027-01-11T12:00:00Z',
+        }) } satisfies Partial<PlanApi> },
         { provide: ParcelsApi, useValue: { list: () => of(sampleParcels), alerts: () => of(sampleAlerts) } satisfies Partial<ParcelsApi> },
       ],
     })
@@ -78,6 +83,10 @@ describe('App', () => {
     expect(router.url).toBe('/app/parcels');
     const shell = root.querySelector('atar-shell');
     expect(shell).toBeTruthy();
+    const plan = root.querySelector('aside .plan')!;
+    expect(plan.textContent).toContain('Čuvar');
+    expect(plan.textContent).toContain('3 od 10');
+    expect(plan.textContent).toContain('Važi do');
     const search = root.querySelector<HTMLInputElement>('input[type=search]')!;
     search.value = 'livada';
     search.dispatchEvent(new Event('input'));
