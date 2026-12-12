@@ -2,7 +2,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { type Observable, tap } from 'rxjs';
 
-import type { Parcel } from './parcel';
+import type { Point } from '../../ui/parcel-map/map-data';
+import type { Parcel, ParcelAlert } from './parcel';
 import { ParcelsApi } from './parcels-api';
 
 // Greška pri osvežavanju ne sme da ukloni poslednji uspešan odgovor, čak ni prazan.
@@ -10,6 +11,7 @@ function collection<T>(load: () => Observable<readonly T[]>) {
   const last = signal<readonly T[] | null>(null);
   const resource = rxResource({ stream: () => load().pipe(tap(items => last.set(items))) });
   return {
+    last,
     items: computed(() => last() ?? []),
     ready: computed(() => last() !== null),
     loading: resource.isLoading,
@@ -18,35 +20,39 @@ function collection<T>(load: () => Observable<readonly T[]>) {
   };
 }
 
-type Boundary = Pick<Parcel, 'boundary' | 'area' | 'center' | 'outline'>;
-
-/** Podaci i lokalne izmene žive samo dok je otvoren radni prostor prijavljenog korisnika. */
+/** Podaci žive samo dok je otvoren radni prostor prijavljenog korisnika. */
 @Injectable()
 export class ParcelsStore {
   private readonly api = inject(ParcelsApi);
-  private readonly edits = signal(new Map<string, Boundary>());
+  private readonly records = collection(() => this.api.alerts());
   readonly parcels = collection(() => this.api.list());
-  readonly alerts = collection(() => this.api.alerts());
-  readonly all = computed(() => this.parcels.items().map(parcel => {
-    const edit = this.edits().get(parcel.id);
-    return edit ? { ...parcel, ...edit, change: undefined } : parcel;
-  }));
+  readonly all = this.parcels.items;
   private readonly byId = computed(() => new Map(this.all().map(parcel => [parcel.id, parcel])));
+
+  /** Upozorenja sa svojom parcelom, najnovija prvo. Upozorenje bez učitane parcele se ne prikazuje. */
+  readonly alerts = {
+    ...this.records,
+    items: computed<readonly ParcelAlert[]>(() => this.records.items().flatMap(record => {
+      const parcel = this.byId().get(record.parcelId);
+      return parcel ? [{ ...record, parcel }] : [];
+    })),
+  };
+
+  /** Upozorenja koja čekaju odgovor korisnika, za broj u navigaciji. */
+  readonly unanswered = computed(() => this.alerts.items().filter(alert => !alert.answered).length);
 
   find(id: string | null | undefined): Parcel | undefined {
     return id ? this.byId().get(id) : undefined;
   }
 
-  editBoundary(id: string, boundary: Boundary) {
-    this.edits.update(edits => new Map(edits).set(id, boundary));
-  }
-
-  edited(id: string) {
-    return this.edits().has(id);
+  /** Čuva granicu i menja parcelu onom koju vrati API (sa očišćenom granicom i novom površinom). */
+  saveBoundary(id: string, boundary: readonly Point[]): Observable<Parcel> {
+    return this.api.updateBoundary(id, boundary).pipe(tap(saved =>
+      this.parcels.last.update(items => items?.map(item => item.id === saved.id ? saved : item) ?? null)));
   }
 
   reload() {
     this.parcels.reload();
-    this.alerts.reload();
+    this.records.reload();
   }
 }

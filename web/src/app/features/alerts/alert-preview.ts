@@ -18,7 +18,7 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
       </svg>
     }
     <div>
-      <div>{{ parcel.name }} · {{ parcel.place }}</div>
+      <div>{{ parcel.name }}@if (parcel.place) { · {{ parcel.place }} }</div>
       <div class="atar-caption">{{ parcel.type }} · {{ parcel.area | hectares }}</div>
       @if (share(); as value) {
         <div class="share">Promena na {{ value }} parcele</div>
@@ -53,7 +53,7 @@ export class AlertPreview {
   });
 
   protected readonly sketch = computed(() => {
-    const { boundary, change, center } = this.item().parcel;
+    const { zone: change, parcel: { boundary, center } } = this.item();
     if (!change?.length || !boundary.length) return null;
     // Obe konture koriste istu lokalnu projekciju, sa severom na vrhu.
     const ratio = Math.cos(center[1] * Math.PI / 180);

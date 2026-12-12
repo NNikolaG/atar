@@ -6,9 +6,9 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { of, Subject, throwError } from 'rxjs';
 
-import type { Parcel, ParcelAlert } from './core/parcels/parcel';
+import type { AlertRecord, Parcel } from './core/parcels/parcel';
 import { ParcelsApi } from './core/parcels/parcels-api';
-import { alerts, parcels } from './core/preview-data';
+import { sampleAlerts, sampleDay, sampleParcels } from './core/parcels/sample';
 import { ParcelsStore } from './core/parcels/parcels-store';
 import { Workspace } from './core/shell/workspace';
 import { PageToolbar } from './core/shell/page-toolbar';
@@ -35,7 +35,14 @@ describe('Workspace navigation', () => {
         { path: 'account', component: Start },
         { path: 'alerts', component: Alerts },
         { path: 'parcels', component: Parcels },
-      ] }])],
+      ] }]), {
+        provide: ParcelsApi,
+        useValue: {
+          list: () => of(sampleParcels),
+          alerts: () => of(sampleAlerts),
+          updateBoundary: () => of(sampleParcels[0]),
+        } satisfies Partial<ParcelsApi>,
+      }],
     });
   });
 
@@ -57,13 +64,18 @@ describe('Workspace navigation', () => {
     expect(root.querySelector('atar-parcel-map')).toBeNull();
   });
 
-  it('keeps the same map, local edits and date after a failed refresh and recovery', async () => {
-    const list = vi.spyOn(TestBed.inject(ParcelsApi), 'list');
-    const harness = await RouterTestingHarness.create('/app/parcels?id=forest&day=15');
+  it('keeps the same map, a saved boundary and date after a failed refresh and recovery', async () => {
+    const api = TestBed.inject(ParcelsApi);
+    const list = vi.spyOn(api, 'list');
+    vi.spyOn(api, 'updateBoundary').mockReturnValueOnce(of({ ...sampleParcels[1], area: 10 }));
+    const harness = await RouterTestingHarness.create(`/app/parcels?id=forest&day=${sampleDay(15)}`);
     const root = harness.routeNativeElement!;
     const map = root.querySelector('atar-parcel-map');
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
-    store.editBoundary('forest', { ...parcels[1], area: 10 });
+    store.saveBoundary('forest', sampleParcels[1].boundary).subscribe();
+    expect(store.find('forest')?.area).toBe(10);
+    // Server od sada vraća sačuvanu granicu; jedno osvežavanje ne uspe.
+    list.mockReturnValue(of(sampleParcels.map(parcel => parcel.id === 'forest' ? { ...parcel, area: 10 } : parcel)));
     list.mockReturnValueOnce(throwError(() => new Error('offline')));
     store.reload();
     await harness.fixture.whenStable();
@@ -78,7 +90,7 @@ describe('Workspace navigation', () => {
   });
 
   it('distinguishes pending alerts from empty results and preserves the preview across retries', async () => {
-    const request = new Subject<readonly ParcelAlert[]>();
+    const request = new Subject<readonly AlertRecord[]>();
     const load = vi.spyOn(TestBed.inject(ParcelsApi), 'alerts').mockReturnValueOnce(request);
     const harness = await RouterTestingHarness.create('/app/parcels?id=meadow');
     const root = harness.routeNativeElement!;
@@ -86,7 +98,7 @@ describe('Workspace navigation', () => {
     expect(root.textContent).not.toContain('Nema zabeleženih');
     await harness.navigateByUrl('/app/alerts?parcel=meadow');
     expect(load).toHaveBeenCalledTimes(1);
-    request.next(alerts.map(item => ({ ...item, parcel: { ...item.parcel } })));
+    request.next(sampleAlerts);
     request.complete();
     await harness.fixture.whenStable();
     expect(root.querySelectorAll('atar-alerts li')).toHaveLength(1);
@@ -108,7 +120,7 @@ describe('Workspace navigation', () => {
   });
 
   it('moves focus within filtered results without changing the selected parcel', async () => {
-    const harness = await RouterTestingHarness.create('/app/parcels?id=forest&day=18');
+    const harness = await RouterTestingHarness.create('/app/parcels?id=forest&day=' + sampleDay(18));
     const root = harness.routeNativeElement!;
     const search = root.querySelector<HTMLInputElement>('input[type="search"]')!;
     search.value = 'kolasin';
@@ -125,7 +137,7 @@ describe('Workspace navigation', () => {
     press('Home');
     press('ArrowUp');
     expect(document.activeElement).toBe(search);
-    expect(TestBed.inject(Router).url).toBe('/app/parcels?id=forest&day=18');
+    expect(TestBed.inject(Router).url).toBe('/app/parcels?id=forest&day=' + sampleDay(18));
   });
 
   it('remembers the preview and last date per parcel while the inbox filter stays the same', async () => {
@@ -135,10 +147,10 @@ describe('Workspace navigation', () => {
     root.querySelector<HTMLButtonElement>('atar-alerts li button')!.click();
     harness.detectChanges();
     expect(root.querySelector('atar-alert-preview')?.textContent).toContain('2,5%');
-    await TestBed.inject(Router).navigateByUrl('/app/parcels?id=meadow&day=18', { state: { sourceAlert: 'east' } });
-    await harness.navigateByUrl('/app/parcels?id=meadow&day=15');
+    await TestBed.inject(Router).navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(18), { state: { sourceAlert: 'east' } });
+    await harness.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(15));
     await harness.navigateByUrl('/app/parcels?id=forest');
-    expect(workspace.recent().map(({id, day}) => [id, day])).toEqual([['forest', 21], ['meadow', 15]]);
+    expect(workspace.recent().map(({id, day}) => [id, day])).toEqual([['forest', sampleDay(21)], ['meadow', sampleDay(15)]]);
     await harness.navigateByUrl(workspace.inbox().toString());
     expect(root.querySelector('atar-alert-preview')).not.toBeNull();
     expect(document.activeElement).toBe(root.querySelector('atar-alerts li a'));
@@ -151,13 +163,13 @@ describe('Workspace navigation', () => {
     const harness = await RouterTestingHarness.create('/app/alerts?parcel=meadow');
     const workspace = harness.routeDebugElement!.injector.get(Workspace);
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/app/parcels?id=meadow&day=18', { state: { sourceAlert: 'east' } });
+    await router.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(18), { state: { sourceAlert: 'east' } });
     workspace.search.set('livada');
     workspace.showDetails.set(false);
-    await harness.navigateByUrl('/app/parcels?id=meadow&day=15');
+    await harness.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(15));
     await harness.navigateByUrl('/app/account');
     expect(workspace.destination('/app/alerts').toString()).toBe('/app/alerts?parcel=meadow');
-    expect(workspace.destination('/app/parcels').toString()).toBe('/app/parcels?id=meadow&day=15');
+    expect(workspace.destination('/app/parcels').toString()).toBe('/app/parcels?id=meadow&day=' + sampleDay(15));
     await harness.navigateByUrl(workspace.map().toString());
     const root = harness.routeNativeElement!;
     expect(root.querySelector<HTMLInputElement>('input[type="search"]')?.value).toBe('livada');
@@ -173,11 +185,12 @@ describe('Workspace navigation', () => {
 
   it('renders the toolbar and date when entering an existing shell and changing parcels', async () => {
     const harness = await RouterTestingHarness.create('/app/alerts');
-    await harness.navigateByUrl('/app/parcels?id=meadow&day=18');
+    await harness.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(18));
     const root = harness.routeNativeElement!;
     expect(root.querySelector('h1')?.textContent).toBe('Gornja livada');
     expect(root.querySelector('output')?.textContent).toContain('18. oktobar');
-    expect(root.querySelectorAll('nav [role="img"]')).toHaveLength(1);
+    // Do 18. oktobra upozorenja imaju livada i voćnjak (15. oktobra).
+    expect(root.querySelectorAll('nav [role="img"]')).toHaveLength(2);
     await harness.navigateByUrl('/app/parcels?id=forest&day=invalid');
     expect(root.querySelector('h1')?.textContent).toBe('Crni bor');
     expect(root.querySelector('output')?.textContent).toContain('21. oktobar');

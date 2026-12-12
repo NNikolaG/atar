@@ -5,6 +5,9 @@ import { routes } from './app.routes';
 import { App } from './app';
 import { Auth } from './core/auth/auth';
 import type { User } from './core/auth/auth-api';
+import { ParcelsApi } from './core/parcels/parcels-api';
+import { sampleAlerts, sampleParcels } from './core/parcels/sample';
+import { of } from 'rxjs';
 
 const user: User = {
   id: '0193b3a0-7c5e-7a10-9f2a-6c1d2e3f4a5b', name: 'Petar Petrović', email: 'petar@example.com',
@@ -23,7 +26,10 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), { provide: Auth, useValue: signedInAuth }],
+      providers: [
+        provideRouter(routes), { provide: Auth, useValue: signedInAuth },
+        { provide: ParcelsApi, useValue: { list: () => of(sampleParcels), alerts: () => of(sampleAlerts) } satisfies Partial<ParcelsApi> },
+      ],
     })
       .compileComponents();
   });
@@ -84,7 +90,7 @@ describe('App', () => {
     await fixture.whenStable();
     expect(root.querySelector('atar-shell')).toBe(shell);
     expect(root.querySelectorAll('atar-alerts li')).toHaveLength(1);
-    expect(root.querySelector('atar-alerts .title')?.textContent).toBe('Moguća seča');
+    expect(root.querySelector('atar-alerts .title')?.textContent).toBe('Gubitak vegetacije');
   });
 
   it('updates alert visibility by day without replacing the map or losing the selection', async () => {
@@ -101,7 +107,7 @@ describe('App', () => {
     await click('15. oktobar');
     expect(root.querySelector('.notice')).toBeNull();
     await click('Sledeći datum');
-    expect(root.querySelector('.notice')?.textContent).toContain('Promena vegetacije');
+    expect(root.querySelector('.notice')?.textContent).toContain('Verovatan gubitak vegetacije');
     await click('Detalji parcele');
     expect(root.querySelector('#parcel-details')).toBeNull();
     await click('Detalji parcele');

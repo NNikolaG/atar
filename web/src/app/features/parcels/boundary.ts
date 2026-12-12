@@ -1,5 +1,6 @@
 import { computed, signal } from '@angular/core';
 import type { Point } from '../../ui/parcel-map/map-data';
+import { sketch } from '../../core/parcels/sketch';
 
 function turn(a: Point, b: Point, c: Point) {
   return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -35,14 +36,10 @@ export function geometry(points: Point[]) {
   const cos = Math.cos(center[1] * Math.PI / 180);
   const hectares = Math.abs(twiceArea) * 111_320 ** 2 * cos / 20_000;
   if (!Number.isFinite(hectares) || hectares < 0.0001) return null;
-  const size = Math.max((Math.max(...xs) - Math.min(...xs)) * cos, Math.max(...ys) - Math.min(...ys));
-  const outline = points.map(([x, y]) =>
-    [50 + (x - center[0]) * cos * 80 / size, 50 - (y - center[1]) * 80 / size].join(' ')
-  );
   const boundary = [...points, points[0]];
   if (twiceArea < 0) boundary.reverse();
   return {
-    boundary, center, outline: 'M' + outline.join(' ') + 'Z',
+    boundary, center, outline: sketch(points),
     area: hectares,
   };
 }

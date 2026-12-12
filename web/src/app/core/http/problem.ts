@@ -17,6 +17,7 @@ export type ProblemType =
   | 'invalid-refresh-token'
   | 'csrf-header-missing'
   | 'forbidden'
+  | 'plan-limit-exceeded'
   | 'not-found'
   | 'refresh-conflict'
   | 'too-many-requests'

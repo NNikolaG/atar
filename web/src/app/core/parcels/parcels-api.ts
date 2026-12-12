@@ -1,22 +1,105 @@
-import { Service } from '@angular/core';
-import { type Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { EMPTY, expand, map, type Observable, reduce } from 'rxjs';
 
-import { alerts, parcels } from '../preview-data';
-import type { Parcel, ParcelAlert } from './parcel';
+import type { components } from '../api/schema';
+import { apiBase } from '../http/problem';
+import type { Point } from '../../ui/parcel-map/map-data';
+import type { AlertRecord, LandType, Parcel } from './parcel';
+import { sketch } from './sketch';
 
-export interface AlertFilter {
-  /** Samo upozorenja ove parcele; bez filtera sva. */
-  readonly parcel?: string | null;
+type Schemas = components['schemas'];
+
+interface Page<T> {
+  readonly data: readonly T[];
+  readonly meta: Schemas['PageMeta'];
 }
 
-/** Privremeni izvor do povezivanja HTTP odgovora sa modelima ekrana. */
+const landTypes: Record<LandType, string> = {
+  forest: 'Šuma', orchard: 'Voćnjak', field: 'Njiva', meadow: 'Livada', plot: 'Plac',
+};
+
+const positions: Record<Schemas['Alert']['position'], string> = {
+  north: 'Severni deo', north_east: 'Severoistočni deo', east: 'Istočni deo', south_east: 'Jugoistočni deo',
+  south: 'Južni deo', south_west: 'Jugozapadni deo', west: 'Zapadni deo', north_west: 'Severozapadni deo',
+  center: 'Sredina parcele',
+};
+
+// Nove vrste (npr. požar) mogu da stignu pre novog izdanja veba, pa nepoznata vrsta ima opšti naziv.
+const kinds: Record<string, readonly [high: string, medium: string, low: string]> = {
+  vegetation_loss: ['Gubitak vegetacije', 'Verovatan gubitak vegetacije', 'Moguć gubitak vegetacije'],
+  fire: ['Požar', 'Verovatan požar', 'Moguć požar'],
+};
+const otherKind = ['Promena na parceli', 'Verovatna promena', 'Moguća promena'] as const;
+const confidence = { high: 0, medium: 1, low: 2 } as const;
+
+/** Spoljni prsten prvog dela; ekrani za sada crtaju parcelu kao jedan poligon. */
+function outerRing(geometry: Schemas['MultiPolygon']): Point[] {
+  return (geometry.coordinates[0]?.[0] ?? []).map(([x, y]): Point => [x, y]);
+}
+
+function toParcel(parcel: Schemas['Parcel']): Parcel {
+  const boundary = outerRing(parcel.geometry);
+  return {
+    id: parcel.id,
+    name: parcel.name,
+    type: landTypes[parcel.land_type] ?? 'Zemljište',
+    landType: parcel.land_type,
+    area: parcel.area_ha,
+    place: parcel.place,
+    center: [parcel.center.coordinates[0], parcel.center.coordinates[1]],
+    outline: sketch(boundary.slice(0, -1)),
+    boundary,
+    paused: parcel.monitoring_status === 'paused',
+    limited: parcel.monitoring_limited,
+    geometryUpdatedAt: parcel.geometry_updated_at,
+  };
+}
+
+function toAlert(alert: Schemas['Alert']): AlertRecord {
+  const titles = kinds[alert.kind] ?? otherKind;
+  return {
+    id: alert.id,
+    parcelId: alert.parcel.id,
+    title: titles[confidence[alert.confidence] ?? 2],
+    date: alert.observed_to.slice(0, 10),
+    area: alert.area_ha,
+    location: positions[alert.position] ?? 'Na parceli',
+    zone: outerRing(alert.geometry),
+    answered: alert.feedback !== null,
+    createdAt: alert.created_at,
+  };
+}
+
+/** Parcele i upozorenja korisnika. Jedino mesto koje zna oblik odgovora API-ja. */
 @Service()
 export class ParcelsApi {
+  private readonly http = inject(HttpClient);
+
   list(): Observable<readonly Parcel[]> {
-    return of(parcels);
+    return this.all<Schemas['Parcel']>(`${apiBase}/parcels`).pipe(map(items => items.map(toParcel)));
   }
 
-  alerts(filter: AlertFilter = {}): Observable<readonly ParcelAlert[]> {
-    return of(filter.parcel ? alerts.filter(alert => alert.parcel.id === filter.parcel) : alerts);
+  /** Sva upozorenja svih parcela, najnovija prvo. */
+  alerts(): Observable<readonly AlertRecord[]> {
+    return this.all<Schemas['Alert']>(`${apiBase}/alerts`).pipe(map(items => items.map(toAlert)));
+  }
+
+  /** Nova granica; API je ispravlja i vraća celu parcelu sa novom površinom. */
+  updateBoundary(id: string, boundary: readonly Point[]): Observable<Parcel> {
+    const geometry: Schemas['Polygon'] = { type: 'Polygon', coordinates: [boundary.map(([x, y]) => [x, y])] };
+    return this.http.patch<Schemas['Parcel']>(`${apiBase}/parcels/${encodeURIComponent(id)}`, { geometry })
+      .pipe(map(toParcel));
+  }
+
+  // Najveća stranica pokriva uobičajenog korisnika jednim pozivom; ostale stranice se nadovezuju.
+  private all<T>(url: string): Observable<readonly T[]> {
+    const page = (cursor: string | null) => this.http.get<Page<T>>(url, {
+      params: cursor ? { limit: 200, cursor } : { limit: 200 },
+    });
+    return page(null).pipe(
+      expand(result => result.meta.next_cursor ? page(result.meta.next_cursor) : EMPTY),
+      reduce((items: readonly T[], result) => [...items, ...result.data], []),
+    );
   }
 }

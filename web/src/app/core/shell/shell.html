@@ -56,7 +56,7 @@
             <path [attr.d]="item.outline" vector-effect="non-scaling-stroke" />
           </svg>
           <span class="name">{{ item.name }}</span>
-          <span class="date">{{ item.day }}. okt</span>
+          @if (item.day) { <span class="date">{{ item.day | day:'short' }}</span> }
         </a>
       }
     </nav>

@@ -11,7 +11,7 @@
           class="atar-list-item" [routerLink]="[]" [queryParams]="{id: parcel.id}" queryParamsHandling="merge" (click)="picked.emit()"
         [attr.aria-current]="parcel === selected() ? 'page' : null">
         <svg viewBox="0 0 100 100" aria-hidden="true"><path [attr.d]="parcel.outline"/></svg>
-        <div>{{ parcel.name }}<span class="atar-caption">{{ parcel.type }} · {{ parcel.place }}</span></div>
+        <div>{{ parcel.name }}<span class="atar-caption">{{ parcel.type }}@if (parcel.place) { · {{ parcel.place }} }</span></div>
         <span class="area atar-inline">
           @if (changeIds().includes(parcel.id)) {
             <span role="img" aria-label="Ima upozorenja" title="Ima upozorenja"><atar-icon name="warning" /></span>

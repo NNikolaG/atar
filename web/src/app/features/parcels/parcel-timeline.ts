@@ -1,14 +1,17 @@
 import { Component, input, model } from '@angular/core';
 
+import { DayPipe } from '../../ui/day';
+
 @Component({
   selector: 'atar-parcel-timeline',
+  imports: [DayPipe],
   template: `
     <div class="timeline" role="group" aria-label="Vremenska traka">
       <div class="atar-inline">
         <svg class="atar-icon" viewBox="0 0 16 16" aria-hidden="true">
           <rect x="2" y="3" width="12" height="11" rx="2"/><path d="M5 1v4m6-4v4M2 7h12"/>
         </svg>
-        <output>{{ days()[index()] }}. oktobar</output>
+        <output>{{ days()[index()] | day }}</output>
       </div>
       <div class="track">
         <button class="atar-button step" type="button" data-icon-only data-variant="ghost"
@@ -18,11 +21,11 @@ import { Component, input, model } from '@angular/core';
         <div>
           <input type="range" class="atar-slider" #slider aria-label="Datum pregleda"
             min="0" [max]="days().length - 1" [value]="index()" [style.--atar-slider-value]="index() / (days().length - 1)"
-            [attr.aria-valuetext]="days()[index()] + '. oktobar'" (input)="index.set(slider.valueAsNumber)">
+            [attr.aria-valuetext]="days()[index()] | day" (input)="index.set(slider.valueAsNumber)">
           <div class="dates atar-caption">
             @for (day of days(); track day) {
-              <button type="button" [style.--position]="$index / ($count - 1)" [attr.aria-pressed]="$index === index()" [attr.aria-label]="day + '. oktobar'"
-                (click)="index.set($index)">{{ day }}</button>
+              <button type="button" [style.--position]="$index / ($count - 1)" [attr.aria-pressed]="$index === index()" [attr.aria-label]="day | day"
+                (click)="index.set($index)">{{ day | day:'number' }}</button>
             }
           </div>
         </div>
@@ -74,7 +77,7 @@ import { Component, input, model } from '@angular/core';
   `,
 })
 export class ParcelTimeline {
-  readonly days = input.required<readonly number[]>();
+  readonly days = input.required<readonly string[]>();
   readonly index = model.required<number>();
 
   protected step(direction: number) {

@@ -8,6 +8,7 @@ import { Icon } from '../../ui/icon';
 import { type Command, CommandPalette } from '../../ui/command-palette/command-palette';
 import { isModifierShortcut, modifierLabel } from '../../ui/shortcut';
 import { Tooltip } from '../../ui/tooltip/tooltip';
+import { DayPipe } from '../../ui/day';
 import { Auth } from '../auth/auth';
 import { AuthApi } from '../auth/auth-api';
 import { ParcelsStore } from '../parcels/parcels-store';
@@ -25,7 +26,7 @@ const logoutIcon = 'M6 2.5H3.5v11H6M10 5l3 3-3 3M13 8H6';
   providers: [Workspace, ParcelsStore],
   imports: [
     Icon, NgTemplateOutlet, RouterLink, RouterLinkActive, RouterOutlet,
-    Menu, MenuItem, MenuTrigger, CommandPalette, Tooltip,
+    Menu, MenuItem, MenuTrigger, CommandPalette, Tooltip, DayPipe,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -57,14 +58,14 @@ export class Shell {
   /** Broj stoji samo tamo gde nešto čeka korisnika (upozorenja), kao inbox; ukupan broj parcela je šum. */
   protected readonly links = computed(() => [
     { value: '/app/parcels', label: 'Parcele', count: null, path: 'M2 4 7 2l7 3-2 8-7 1-3-4Z M2 10l6-3-1-5m1 5 4 6' },
-    { value: '/app/alerts', label: 'Upozorenja', count: this.store.alerts.items().length, path: 'M3 7a5 5 0 0 1 10 0v2l1 3H2l1-3Zm4 7h2' },
+    { value: '/app/alerts', label: 'Upozorenja', count: this.store.unanswered(), path: 'M3 7a5 5 0 0 1 10 0v2l1 3H2l1-3Zm4 7h2' },
   ]);
   protected readonly commands = computed<readonly Command[]>(() => [
     ...this.links().map(({ value, label, path }) => ({ value, label, icon: path, group: 'Navigacija' })),
     { value: '/', label: 'Dizajn sistem', icon: catalogIcon, group: 'Navigacija' },
     ...this.store.all().map(parcel => ({
       value: '/app/parcels?id=' + parcel.id, label: parcel.name,
-      detail: parcel.type + ' · ' + parcel.place, icon: this.links()[0].path, group: 'Parcele',
+      detail: [parcel.type, parcel.place].filter(Boolean).join(' · '), icon: this.links()[0].path, group: 'Parcele',
     })),
     { value: 'refresh', label: 'Osveži parcele i upozorenja', group: 'Radni prostor' },
     ...this.theme.options

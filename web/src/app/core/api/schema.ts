@@ -289,6 +289,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/parcels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Parcele korisnika, sa granicama
+         * @description Po imenu, pa po `id`. Svaka parcela nosi granicu, pa jedna stranica sa `limit=200` puni
+         *     mapu za uobičajenog korisnika.
+         */
+        get: operations["listParcels"];
+        put?: never;
+        /**
+         * Nova parcela
+         * @description Granicu nacrta korisnik. Površinu, sredinu i `monitoring_limited` računa API; odgovor je
+         *     cela parcela, pa klijent ne učitava ponovo.
+         *
+         *     Pravila za granicu (greška 422 na polju `geometry`, poruka za prikaz ispod editora):
+         *
+         *     - GeoJSON `Polygon` ili `MultiPolygon`, WGS84, koordinate `[dužina, širina]`;
+         *     - unutar oblasti Srbije i susednih zemalja (oko 13–30° istočne dužine, 39–49° severne širine);
+         *     - najviše 300 ha i 10.000 tačaka; samopresecanja API ispravlja sam.
+         */
+        post: operations["createParcel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parcels/{parcelId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parcelId: components["parameters"]["ParcelId"];
+            };
+            cookie?: never;
+        };
+        /** Jedna parcela */
+        get: operations["getParcel"];
+        put?: never;
+        post?: never;
+        /**
+         * Trajno brisanje parcele
+         * @description Briše parcelu i sva njena upozorenja, bez povratka. Klijent traži potvrdu pre poziva.
+         */
+        delete: operations["deleteParcel"];
+        options?: never;
+        head?: never;
+        /**
+         * Izmena imena, tipa ili granice
+         * @description Šalje se samo ono što se menja. Za granicu važe ista pravila kao kod `createParcel`; nova
+         *     granica menja i `geometry_updated_at`. Ranija upozorenja zadržavaju svoju zonu promene.
+         */
+        patch: operations["updateParcel"];
+        trace?: never;
+    };
+    "/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Upozorenja korisnika, najnovija prvo
+         * @description Sva upozorenja svih parcela, ili jedne uz `parcel_id`. Za tuđu, nepostojeću ili neispravnu
+         *     `parcel_id` lista je prazna. `meta.unanswered_count` je broj upozorenja bez odgovora (za navigaciju); za sam
+         *     broj pozovi sa `limit=1`.
+         */
+        get: operations["listAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerts/{alertId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kartica upozorenja */
+        get: operations["getAlert"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/alerts/{alertId}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Odgovor korisnika na upozorenje
+         * @description "Tačno" (`confirmed`), "lažna uzbuna" (`false_alarm`) ili "moja seča" (`own_activity`).
+         *     Odgovor podešava prag za tu parcelu i meri tačnost. Može da se promeni; važi poslednji.
+         */
+        put: operations["setAlertFeedback"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -397,11 +517,139 @@ export interface components {
             /** @description Samo za ios i android; veb ga nikad ne dobija */
             tokens?: components["schemas"]["Tokens"];
         };
-        /** @description GeoJSON geometrija (RFC 7946), WGS84 */
+        /** @description [dužina, širina] u stepenima (WGS84); treća vrednost (visina) se zanemaruje */
+        Position: number[];
+        /** @description Zatvoren prsten (prva tačka = poslednja); spoljni suprotno kazaljci na satu (RFC 7946) */
+        LinearRing: components["schemas"]["Position"][];
+        /** @description GeoJSON Polygon (RFC 7946); prvi prsten je granica, ostali su rupe */
+        Polygon: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "Polygon";
+            coordinates: components["schemas"]["LinearRing"][];
+        };
+        /** @description GeoJSON MultiPolygon (RFC 7946), WGS84 */
         MultiPolygon: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "MultiPolygon";
+            coordinates: components["schemas"]["LinearRing"][][];
+        };
+        /** @description GeoJSON Point (RFC 7946), WGS84 */
+        Point: {
             /** @enum {string} */
-            type: "MultiPolygon" | "Polygon";
-            coordinates: unknown[];
+            type: "Point";
+            coordinates: components["schemas"]["Position"];
+        };
+        /** @description Granica parcele na ulazu; izlaz je uvek MultiPolygon */
+        ParcelGeometryInput: components["schemas"]["Polygon"] | components["schemas"]["MultiPolygon"];
+        /**
+         * @description Šuma, voćnjak, njiva, livada, plac; tekst daje klijent
+         * @enum {string}
+         */
+        LandType: "forest" | "orchard" | "field" | "meadow" | "plot";
+        ParcelName: string;
+        CreateParcelRequest: {
+            name: components["schemas"]["ParcelName"];
+            land_type: components["schemas"]["LandType"];
+            geometry: components["schemas"]["ParcelGeometryInput"];
+        };
+        UpdateParcelRequest: {
+            name?: components["schemas"]["ParcelName"];
+            land_type?: components["schemas"]["LandType"];
+            geometry?: components["schemas"]["ParcelGeometryInput"];
+        };
+        Parcel: {
+            id: components["schemas"]["PublicId"];
+            name: string;
+            land_type: components["schemas"]["LandType"];
+            geometry: components["schemas"]["MultiPolygon"];
+            /**
+             * @description Površina u hektarima, zaokružena na 0,01 ha (računa API)
+             * @example 14.87
+             */
+            area_ha: number;
+            /** @description Tačka sigurno unutar parcele, za oznaku i centriranje mape */
+            center: components["schemas"]["Point"];
+            /** @description Opština; null dok je API ne izvede iz granica opština (tada se ne prikazuje) */
+            place: string | null;
+            /**
+             * @description paused kad paket ne pokriva parcelu (dolazi sa naplatom)
+             * @enum {string}
+             */
+            monitoring_status: "active" | "paused";
+            /** @description Parcela manja od 0,5 ha ili uža od 30 m; vide se samo promene na celoj parceli */
+            monitoring_limited: boolean;
+            /**
+             * Format: date-time
+             * @description Poslednja izmena granice; upozorenje starije od ovoga odnosi se na prethodnu granicu
+             */
+            geometry_updated_at: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        /**
+         * @description "Tačno", "lažna uzbuna", "moja seča"
+         * @enum {string}
+         */
+        AlertFeedback: "confirmed" | "false_alarm" | "own_activity";
+        Alert: {
+            id: components["schemas"]["PublicId"];
+            parcel: {
+                id: components["schemas"]["PublicId"];
+                name: string;
+            };
+            /**
+             * @description Vrsta promene; kasnije dolazi i fire. Klijent mora da podnese nepoznatu vrednost
+             * @enum {string}
+             */
+            kind: "vegetation_loss";
+            /**
+             * @description low: moguća promena, proveriti na terenu; medium: verovatna (dva snimka ili radar);
+             *     high: pouzdana. Granice po površini potvrđuje faza 0.
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /** @description Optika (Sentinel-2), radar (Sentinel-1) ili oba */
+            evidence: ("optical" | "radar")[];
+            /** @description Površina promene u hektarima, zaokružena na 0,01 ha */
+            area_ha: number;
+            /** @description Zona promene; može imati više delova */
+            geometry: components["schemas"]["MultiPolygon"];
+            /** @description Tačka za mapu i navigaciju do mesta */
+            center: components["schemas"]["Point"];
+            /**
+             * @description Gde je promena na parceli (npr. north → "Severni obod"); tekst daje klijent
+             * @enum {string}
+             */
+            position: "north" | "north_east" | "east" | "south_east" | "south" | "south_west" | "west" | "north_west" | "center";
+            /**
+             * Format: date-time
+             * @description Poslednji čist snimak pre promene
+             */
+            observed_from: string;
+            /**
+             * Format: date-time
+             * @description Snimak na kome se promena vidi; vremenska traka koristi ovaj datum
+             */
+            observed_to: string;
+            /** @description Odgovor korisnika; null dok ne odgovori */
+            feedback: components["schemas"]["AlertFeedback"] | null;
+            /**
+             * Format: date-time
+             * @description Kad je API otkrio promenu
+             */
+            created_at: string;
+        };
+        AlertPageMeta: components["schemas"]["PageMeta"] & {
+            /** @description Upozorenja bez odgovora, za sve parcele (ne zavisi od parcel_id ni stranice) */
+            unanswered_count: number;
         };
         PageMeta: {
             next_cursor: string | null;
@@ -519,6 +767,23 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
+        /** @description Paket ne dozvoljava još parcela ili površine (ili veb zahtev bez `X-Atar-Client`) */
+        PlanLimitExceeded: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "type": "/problems/plan-limit-exceeded",
+                 *       "title": "Paket je popunjen",
+                 *       "status": 403,
+                 *       "detail": "Besplatan paket pokriva jednu parcelu do 10 ha."
+                 *     }
+                 */
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
         /** @description Previše pokušaja */
         TooManyRequests: {
             headers: {
@@ -551,6 +816,8 @@ export interface components {
         /** @description Neprozirni kursor iz `next_cursor` prethodne stranice */
         Cursor: string;
         Limit: number;
+        ParcelId: components["schemas"]["PublicId"];
+        AlertId: components["schemas"]["PublicId"];
         /** @description Obavezno za veb (`web`), kad se token šalje kolačićem */
         ClientHeader: "web";
     };
@@ -1001,6 +1268,278 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["CsrfHeaderMissing"];
             404: components["responses"]["NotFound"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listParcels: {
+        parameters: {
+            query?: {
+                /** @description Neprozirni kursor iz `next_cursor` prethodne stranice */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stranica parcela */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Parcel"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    createParcel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Šuma iznad potoka",
+                 *       "land_type": "forest",
+                 *       "geometry": {
+                 *         "type": "Polygon",
+                 *         "coordinates": [
+                 *           [
+                 *             [
+                 *               19.8421,
+                 *               45.1502
+                 *             ],
+                 *             [
+                 *               19.8425,
+                 *               45.1468
+                 *             ],
+                 *             [
+                 *               19.8476,
+                 *               45.1471
+                 *             ],
+                 *             [
+                 *               19.8473,
+                 *               45.1504
+                 *             ],
+                 *             [
+                 *               19.8421,
+                 *               45.1502
+                 *             ]
+                 *           ]
+                 *         ]
+                 *       }
+                 *     }
+                 */
+                "application/json": components["schemas"]["CreateParcelRequest"];
+            };
+        };
+        responses: {
+            /** @description Parcela napravljena */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Parcel"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["PlanLimitExceeded"];
+            422: components["responses"]["ValidationFailed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getParcel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parcelId: components["parameters"]["ParcelId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Parcela */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Parcel"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    deleteParcel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parcelId: components["parameters"]["ParcelId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Parcela obrisana */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateParcel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                parcelId: components["parameters"]["ParcelId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "name": "Šuma iznad starog potoka"
+                 *     }
+                 */
+                "application/json": components["schemas"]["UpdateParcelRequest"];
+            };
+        };
+        responses: {
+            /** @description Izmenjena parcela */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Parcel"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["PlanLimitExceeded"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAlerts: {
+        parameters: {
+            query?: {
+                parcel_id?: components["schemas"]["PublicId"];
+                /** @description Neprozirni kursor iz `next_cursor` prethodne stranice */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stranica upozorenja */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Alert"][];
+                        meta: components["schemas"]["AlertPageMeta"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertId: components["parameters"]["AlertId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Upozorenje */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alert"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            404: components["responses"]["NotFound"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    setAlertFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertId: components["parameters"]["AlertId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "feedback": "own_activity"
+                 *     }
+                 */
+                "application/json": {
+                    feedback: components["schemas"]["AlertFeedback"];
+                };
+            };
+        };
+        responses: {
+            /** @description Upozorenje sa odgovorom */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Alert"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["CsrfHeaderMissing"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
             default: components["responses"]["Problem"];
         };
     };

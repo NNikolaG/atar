@@ -5,7 +5,7 @@ export type Point = [number, number];
 export interface MapParcel {
   id: string;
   outline: string;
-  place: string;
+  place: string | null;
   center: Point;
   boundary: Point[];
   change?: Point[];

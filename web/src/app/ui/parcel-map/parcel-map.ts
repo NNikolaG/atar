@@ -164,7 +164,7 @@ export class ParcelMap {
       if (this.labels().length) this.labels.set([]);
       return;
     }
-    const places = new Map(this.parcels().map(p => [p.place, p.center]));
+    const places = new Map(this.parcels().flatMap(p => p.place ? [[p.place, p.center] as const] : []));
     this.labels.set(Array.from(places, ([name, center]) => {
       const { x, y } = map.project(center);
       return { name, x, y };

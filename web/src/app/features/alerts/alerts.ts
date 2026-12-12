@@ -11,10 +11,11 @@ import { CollectionStatus } from '../../ui/collection-status';
 import { Workspace } from '../../core/shell/workspace';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
 import { HectaresPipe } from '../../ui/hectares';
+import { DayPipe } from '../../ui/day';
 
 @Component({
   selector: 'atar-alerts',
-  imports: [CollectionStatus, AlertPreview, Tooltip, Select, Icon, RouterLink, HectaresPipe, PageToolbarContent],
+  imports: [CollectionStatus, AlertPreview, Tooltip, Select, Icon, RouterLink, HectaresPipe, DayPipe, PageToolbarContent],
   template: `
     <ng-template atarPageToolbar>
       <h1>Upozorenja</h1>
@@ -28,12 +29,12 @@ import { HectaresPipe } from '../../ui/hectares';
         @for (item of items(); track item.id) {
           @let open = preview() === item.id;
           <li (keydown.escape)="preview.set(null)">
-            <a #row class="atar-list-item" [state]="{sourceAlert: item.id}" routerLink="/app/parcels" [queryParams]="{id: item.parcel.id, day: item.day}">
+            <a #row class="atar-list-item" [state]="{sourceAlert: item.id}" routerLink="/app/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
               <atar-icon name="warning" />
               <span class="title">{{ item.title }}</span>
               <span class="meta">@if (!filter()) { {{ item.parcel.name }} · }{{ item.location }}</span>
               <span class="area">{{ item.area | hectares }}</span>
-              <span class="day">{{ item.day }}. okt</span>
+              <span class="day">{{ item.date | day:'short' }}</span>
             </a>
             <button class="atar-button" data-variant="ghost" data-icon-only type="button"
               [atarTooltip]="(open ? 'Zatvori pregled' : 'Brzi pregled') + ' · ' + item.parcel.name"

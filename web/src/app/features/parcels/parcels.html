@@ -33,13 +33,15 @@
         (resize)="listWidth.change($event)" />
     }
     <div class="stage">
-      <atar-parcel-map [parcels]="parcels()" [selected]="current" [changeIds]="changeIds()" (picked)="pick($event)"
+      <atar-parcel-map [parcels]="mapParcels()" [selected]="current" [changeIds]="changeIds()" (picked)="pick($event)"
         [draft]="draft()?.points() ?? null" [activeVertex]="draft()?.active() ?? null"
         (placed)="draft()?.place($event)" (vertex)="chooseVertex($event)" (available)="mapReady.set(true)" />
       @if (draft(); as edit) {
         <atar-boundary-editor [draft]="edit" (confirmed)="confirm()" (cancelled)="draft.set(null)" />
       } @else {
-        <atar-parcel-timeline [days]="days" [index]="index()" (indexChange)="selectDate($event)" />
+        @if (days().length > 1) {
+          <atar-parcel-timeline [days]="days()" [index]="index()" (indexChange)="selectDate($event)" />
+        }
       }
     </div>
     @if (!compact() && showDetails()) {
@@ -67,8 +69,19 @@
   <ng-template #details>
     <section class="details atar-stack" aria-label="Detalji parcele" aria-live="polite">
       <dl class="atar-stack">
-        <div><dt>Praćenje</dt><dd><span class="atar-badge" data-tone="success">Aktivno</span></dd></div>
-        <div><dt>Mesto</dt><dd>{{ current.place }}</dd></div>
+        <div><dt>Praćenje</dt><dd>
+          @if (current.paused) {
+            <span class="atar-badge" data-tone="warning">Pauzirano</span>
+          } @else {
+            <span class="atar-badge" data-tone="success">Aktivno</span>
+          }
+          @if (current.limited) {
+            <span class="atar-caption">Mala ili uska parcela: vide se samo promene na celoj parceli.</span>
+          }
+        </dd></div>
+        @if (current.place) {
+          <div><dt>Mesto</dt><dd>{{ current.place }}</dd></div>
+        }
         <div><dt>Tip zemljišta</dt><dd>{{ current.type }}</dd></div>
         <div><dt>Površina</dt><dd>{{ current.area | hectares }}</dd></div>
       </dl>
@@ -79,7 +92,9 @@
         </button>
       }
       <hr class="atar-separator">
-      <strong>Do {{ day() }}. oktobra</strong>
+      @if (day(); as value) {
+        <strong>Do {{ value | day:'until' }}</strong>
+      }
       <atar-collection-status [state]="alerts" [compact]="true" loadingMessage="Učitavanje upozorenja…"
         errorMessage="Upozorenja nisu učitana." staleMessage="Upozorenja nisu osvežena." />
       @if (alert(); as item) {
@@ -88,8 +103,8 @@
           <span>{{ item.title }}</span>
           <atar-icon name="next" />
           <span class="atar-caption">{{ item.location }} · {{ item.area | hectares }}</span>
-          <span class="atar-caption">{{ item.day }}. oktobar</span>
-          @if (edited()) { <span class="atar-caption">Upozorenje se odnosi na prethodnu granicu.</span> }
+          <span class="atar-caption">{{ item.date | day }}</span>
+          @if (stale()) { <span class="atar-caption">Upozorenje se odnosi na prethodnu granicu.</span> }
         </a>
       } @else if (alerts.ready()) {
         <span class="atar-caption">Nema zabeleženih upozorenja.</span>

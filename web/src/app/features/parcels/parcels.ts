@@ -10,6 +10,7 @@ import { PanelResizer } from '../../ui/panel-resizer';
 import { panelDefault, panelMaximum, panelMinimum, panelWidth } from './panel-width';
 import { Icon } from '../../ui/icon';
 import { ParcelsStore } from '../../core/parcels/parcels-store';
+import type { ParcelAlert } from '../../core/parcels/parcel';
 import { CollectionStatus } from '../../ui/collection-status';
 import { Workspace } from '../../core/shell/workspace';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
@@ -18,6 +19,9 @@ import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryDraft } from './boundary';
 import { BoundaryEditor } from './boundary-editor';
 import { ParcelTimeline } from './parcel-timeline';
+import { DayPipe } from '../../ui/day';
+import { Notices } from '../../core/notices';
+import { ApiError, problemMessage } from '../../core/http/problem';
 
 type Panel = 'list' | 'details';
 
@@ -25,7 +29,7 @@ type Panel = 'list' | 'details';
   selector: 'atar-parcels',
   imports: [
     CollectionStatus, ParcelList, PanelResizer, Icon, NgTemplateOutlet, RouterLink, ParcelMap,
-    ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent,
+    ParcelTimeline, BoundaryEditor, HectaresPipe, PageToolbarContent, DayPipe,
   ],
   templateUrl: './parcels.html',
   styleUrl: './parcels.scss',
@@ -43,7 +47,6 @@ export class Parcels {
   protected readonly draft = linkedSignal<string | undefined, BoundaryDraft | null>({
     source: computed(() => this.selected()?.id), computation: () => null,
   });
-  protected readonly edited = computed(() => this.store.edited(this.selected()?.id ?? ''));
   protected readonly compact = signal(false);
   protected readonly initial = panelDefault;
   protected readonly minimum = panelMinimum;
@@ -54,22 +57,42 @@ export class Parcels {
   protected readonly workspace = inject(Workspace);
   protected readonly showList = this.workspace.showList;
   protected readonly showDetails = this.workspace.showDetails;
-  protected readonly days = [6, 9, 12, 15, 18, 21];
+  private readonly notices = inject(Notices);
+  protected readonly saving = signal(false);
+  /** Koraci vremenske trake su dani upozorenja, dok API ne počne da šalje dane snimaka. */
+  protected readonly days = computed(() => [...new Set(this.alerts.items().map(a => a.date))].sort());
   protected readonly index = linkedSignal(() => {
-    const index = this.days.indexOf(Number(this.params()?.get('day')));
-    return index < 0 ? this.days.length - 1 : index;
+    const days = this.days();
+    const index = days.indexOf(this.params()?.get('day') ?? '');
+    return index < 0 ? days.length - 1 : index;
   });
-  protected readonly day = computed(() => this.days[this.index()]);
-  protected readonly visibleAlerts = computed(() => this.alerts.items().filter(a => a.day <= this.day()));
+  protected readonly day = computed<string | undefined>(() => this.days()[this.index()]);
+  protected readonly visibleAlerts = computed(() => {
+    const day = this.day();
+    return day ? this.alerts.items().filter(a => a.date <= day) : [];
+  });
   protected readonly changeIds = computed(() => this.visibleAlerts().map(a => a.parcel.id));
+  /** Mapa prikazuje zonu najnovijeg vidljivog upozorenja svake parcele. */
+  protected readonly mapParcels = computed(() => {
+    const zones = new Map<string, ParcelAlert['zone']>();
+    for (const alert of this.visibleAlerts()) {
+      if (!zones.has(alert.parcel.id)) zones.set(alert.parcel.id, alert.zone);
+    }
+    return this.parcels().map(parcel => ({ ...parcel, change: zones.get(parcel.id) }));
+  });
   protected readonly query = this.workspace.search;
   protected readonly selected = computed(() => this.store.find(this.params()?.get('id')) ?? this.parcels().at(0));
   protected readonly alert = computed(() => this.visibleAlerts().find(a => a.parcel.id === this.selected()?.id));
+  /** Granica je menjana posle otkrivanja promene, pa se zona odnosi na prethodnu granicu. */
+  protected readonly stale = computed(() => {
+    const alert = this.alert();
+    return !!alert && Date.parse(alert.createdAt) < Date.parse(alert.parcel.geometryUpdatedAt);
+  });
 
   constructor() {
     effect(() => {
       const current = this.selected();
-      if (current) this.workspace.remember(current, this.day());
+      if (current) this.workspace.remember(current, this.day() ?? null);
       else {
         this.mapReady.set(false);
         this.panel.set(null);
@@ -130,16 +153,28 @@ export class Parcels {
 
   protected confirm() {
     const result = this.draft()?.result();
-    if (!result) return;
     const id = this.selected()?.id;
-    if (id) this.store.editBoundary(id, result);
-    this.draft.set(null);
+    if (!result || !id || this.saving()) return;
+    this.saving.set(true);
+    this.store.saveBoundary(id, result.boundary).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.draft.set(null);
+      },
+      // Ostale greške prikazuje problemInterceptor; nacrt ostaje otvoren za ispravku.
+      error: (error: unknown) => {
+        this.saving.set(false);
+        if (error instanceof ApiError && error.is('validation-failed')) {
+          this.notices.error(error.problem.errors?.['geometry']?.[0] ?? problemMessage(error.problem));
+        }
+      },
+    });
   }
 
   protected selectDate(index: number) {
     this.index.set(index);
     void this.router.navigate([], {
-      queryParams: { day: this.days[index] }, queryParamsHandling: 'merge', replaceUrl: true,
+      queryParams: { day: this.days()[index] }, queryParamsHandling: 'merge', replaceUrl: true,
     });
   }
 
