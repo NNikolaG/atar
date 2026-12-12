@@ -98,3 +98,14 @@ func Grant(ctx context.Context, userID int64, planCode string, until *time.Time)
 
 	return nil
 }
+
+// StartTrial daje probni period paketa koji ga nudi (plans.trial_days), jednom po nalogu.
+// Bez takvog paketa ne radi ništa.
+func StartTrial(ctx context.Context, userID int64) error {
+	_, err := db.Exec(ctx, `
+		insert into subscriptions (user_id, plan_id, source, ends_at)
+		select ?, id, 'trial', now() + make_interval(days => trial_days) from plans where trial_days is not null
+		on conflict (user_id) where source = 'trial' do nothing`, userID)
+
+	return err
+}

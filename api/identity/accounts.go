@@ -16,6 +16,7 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
 
+	"app/billing"
 	"app/models"
 )
 
@@ -302,7 +303,12 @@ func VerifyEmail(ctx context.Context, ip, token string) error {
 			return nil
 		}
 
-		return model.Update(ctx, user, db.Values{"email_verified_at": date.Now(ctx)})
+		if err := model.Update(ctx, user, db.Values{"email_verified_at": date.Now(ctx)}); err != nil {
+			return err
+		}
+
+		// Probni period počinje kad nalog ima pravu adresu, na koju stižu upozorenja.
+		return billing.StartTrial(ctx, user.ID)
 	})
 }
 

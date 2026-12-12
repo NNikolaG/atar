@@ -32,9 +32,35 @@ Datum: 12. 12. 2026.
 | `cuvar` | Čuvar | bez ograničenja | 50 |
 | `imanje` | Imanje | bez ograničenja | 300 |
 
-**Otvoreno (odluke o proizvodu):**
+**Probni period (odlučeno 12. 12. 2026):**
 
-- Šta tačno daje koji paket: radar, brzina obaveštenja, istorija, izveštaji, deljenje. Svako novo pravo dodaje se kao kolona u `plans`, zajedno sa kodom koji ga proverava, a ne unapred.
-- Probni period (30 dana paketa Čuvar posle prve parcele): kada se daje i da li automatski. Šema ga podržava kao izvor `trial`.
-- Šta radi nadzor kad je korisnik preko paketa posle isteka: da li se prate sve parcele, samo deo, ili korisnik bira koje pauzira.
-- Da li se pretplata kupuje i u mobilnim aplikacijama ili samo na vebu (pravila Apple i Google prodavnica).
+- Potvrda emaila automatski daje probni period, jednom po nalogu.
+- Probni period nudi paket čija kolona `trial_days` nije prazna: sada Čuvar, 30 dana. Paket i trajanje menjaju se migracijom.
+- Počinje uz potvrdu emaila, a ne uz registraciju: tako nov email ne daje odmah nov probni period, a upozorenja ionako stižu na tu adresu.
+
+**Mobilne aplikacije (odlučeno 12. 12. 2026):**
+
+- Pretplata se kupuje i u aplikacijama (App Store, Google Play), a ne samo na vebu.
+- Uvek se vezuje za nalog, pa važi svuda: na vebu, na telefonu i na drugom uređaju.
+- Kad dođu aplikacije, kupovinu proverava server, ne aplikacija:
+  - Apple: App Store Server API i App Store Server Notifications;
+  - Google: Play Developer API i Real-time developer notifications.
+- Svaka pretplata se upisuje u `subscriptions` sa izvorom `app_store` ili `google_play` i brojem transakcije u `external_id`.
+- Prema Apple pravilu 3.1.3(b), aplikacija sme da pusti pretplatu kupljenu na vebu samo ako istu pretplatu nudi i kao kupovinu u aplikaciji. To se slaže sa ovom odlukom.
+- Provizija prodavnica je veća nego na vebu: Paddle uzima 5% + 0,50 $, Apple za male programere 15%, Google za pretplate 10% (za Srbiju proveriti datum prelaska na novu tarifu). Da li će cena u aplikaciji biti viša odlučuje se uz cenovnik.
+
+**Šta nas košta koje pravo** (procena za odluku o paketima, 12. 12. 2026):
+
+| Pravo | Trošak za nas | Zaključak |
+| --- | --- | --- |
+| Radar (Sentinel-1) | Podaci su besplatni, ali svaka scena troši zahtev iz besplatne CDSE kvote (10.000 zahteva mesečno). Radar oko dva puta poveća broj zahteva po parceli, pa kvota pokriva oko 250 parcela umesto oko 500. Kad obrada pređe na naš server, radar traži i najviše računanja (kalibracija, korekcija terena). | Stvaran trošak: samo plaćeni paketi |
+| Istorija od 2017. | Jednom po parceli: oko 600 scena, procena oko 6 jedinica obrade (PU) od 10.000 mesečno. | Umeren trošak: plaćeni paketi; besplatno 12 meseci |
+| Brzina obaveštenja | Svaka scena se obrađuje bez obzira na paket, pa je trošak isti. E-pošta: Resend besplatno do 3.000 mesečno, pa 20 $ za 50.000. Push je besplatan. | Nema troška; razlika je samo u vrednosti |
+| PDF izveštaj | Dve sličice (Process API) i malo računanja po izveštaju | Zanemarljivo; ograničenje broja je zaštita od zloupotrebe |
+| Deljenje parcele, više primalaca | Nema | Samo razlika u vrednosti |
+| Snimak visoke rezolucije | 10–29 $ po snimku | Uvek doplata (već odlučeno) |
+
+**Otvoreno:**
+
+- Šta radi nadzor kad je korisnik preko paketa posle isteka pretplate ili probnog perioda.
+- Svako novo pravo iz tabele iznad dodaje se kao kolona u `plans`, zajedno sa kodom koji ga proverava, kad dođe njegova funkcija.

@@ -48,7 +48,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 - Uvoz parcela pre čuvanja pokazuje koliko još parcela i hektara staje u paket. Granice koje ne staju su označene, a čuvanje čeka dok izbor ne stane u paket.
 
-- Nalog ima paket. Besplatan paket pokriva jednu parcelu do 10 ha, a Čuvar i Imanje više hektara. Parcela koja ne staje u paket se ne čuva, a poruka kaže šta paket pokriva. Kad pretplata istekne, parcele ostaju: mogu da se preimenuju, smanje i obrišu.
+- Nalog ima paket. Besplatan paket pokriva jednu parcelu do 10 ha, a Čuvar i Imanje više hektara. Parcela koja ne staje u paket se ne čuva, a poruka kaže šta paket pokriva. Kad pretplata istekne, parcele ostaju: mogu da se preimenuju, smanje i obrišu. Potvrda emaila daje 30 dana paketa Čuvar na probu.
 
 - Uvoz parcela iz KML, KMZ, GeoJSON datoteke ili zipovanog shapefile-a (npr. od geometra): pregled pronađenih granica sa površinom, izbor koje se čuvaju, ime i vrsta zemljišta za svaku. Granica koju Atar ne može da prati prikazuje razlog i ne nudi se za čuvanje. Uvoz se otvara iz spiska parcela, praznog spiska ili palete komandi.
 

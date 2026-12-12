@@ -7,6 +7,7 @@ import (
 
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
+	"go.laravel.com/mailtest"
 
 	"app/tests"
 )
@@ -85,4 +86,31 @@ func TestPlanLimitsComeFromThePlanAndOutliveTheSubscription(t *testing.T) {
 	grow := as.PatchJSON("/v1/parcels/"+small.ID, map[string]any{"geometry": rectangle(19.84, 45.15, 0.002, 0.002)})
 	assertProblem(t, grow, http.StatusForbidden, "plan-limit-exceeded")
 	as.Delete("/v1/parcels/" + small.ID).AssertNoContent()
+}
+
+// Potvrda emaila daje 30 dana paketa Čuvar; posle toga važi besplatan paket.
+func TestConfirmingTheEmailStartsTheTrial(t *testing.T) {
+	client := tests.New(t)
+	emails := mailtest.New(client)
+	s := register(client, "proba@example.com", "android")
+	as := client.NewBrowser().WithToken(s.Tokens.AccessToken)
+	if got := myPlan(as).Plan.Code; got != "free" {
+		t.Fatalf("pre potvrde emaila paket je besplatan, a ne %s", got)
+	}
+
+	client.NewBrowser().PostJSON("/v1/auth/email/verify", map[string]any{"token": lastEmailToken(t, emails)}).AssertNoContent()
+
+	trial := myPlan(as)
+	if trial.Plan.Code != "cuvar" || trial.EndsAt == nil {
+		t.Fatalf("posle potvrde važi Čuvar sa krajem probnog perioda: %+v", trial)
+	}
+	if days := time.Until(*trial.EndsAt).Hours() / 24; days < 29.9 || days > 30 {
+		t.Fatalf("posle potvrde važi Čuvar 30 dana: %+v", trial)
+	}
+	if _, err := db.Exec(client.Context(), "update subscriptions set starts_at = now() - interval '31 days', ends_at = now() - interval '1 day'"); err != nil {
+		t.Fatal(err)
+	}
+	if got := myPlan(as); got.Plan.Code != "free" || got.EndsAt != nil {
+		t.Errorf("posle probnog perioda važi besplatan paket: %+v", got)
+	}
 }
