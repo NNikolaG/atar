@@ -38,7 +38,7 @@
             </div>
             <atar-select class="type" label="Vrsta zemljišta" [options]="landTypes" [formField]="row.landType"
               />
-            <span class="area">@if (!boundary.problem) { {{ boundary.area | hectares }} }</span>
+            <span class="area">{{ boundary.area | hectares }}</span>
             @if (saved().has(index)) {
               <span class="note atar-badge" data-tone="success">Sačuvano</span>
             } @else if (boundary.problem) {

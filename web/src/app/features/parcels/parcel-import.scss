@@ -47,5 +47,4 @@ svg {
   svg { inline-size: 2.5rem; }
   .type, .area, .note { grid-column: 3; }
   .area { text-align: start; }
-  .area:empty { display: none; }
 }
