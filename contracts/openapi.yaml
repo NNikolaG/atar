@@ -349,6 +349,10 @@ paths:
         Token je iz linka `{WEB_URL}/verify-email?token=...` i važi 48 sati. Ne traži prijavu, jer se
         link često otvara na drugom uređaju. Neispravan ili istekao token je greška validacije na
         polju `token`; tada ponudi novi link (`POST /me/email/verification`).
+
+        Isti link potvrđuje i novu adresu posle promene emaila (`PUT /me/email`): nalog tada dobija
+        novu adresu, već potvrđenu. Ako je adresu u međuvremenu zauzeo drugi nalog, to je greška
+        validacije na polju `token`.
       security: []
       requestBody:
         required: true
@@ -394,7 +398,7 @@ paths:
       tags: [identity]
       operationId: updateMe
       summary: Izmena profila
-      description: Za sada samo ime. Promena emaila dolazi kasnije (traži ponovnu prijavu).
+      description: Samo ime. Email se menja preko `PUT /me/email`, uz potvrdu nove adrese.
       requestBody:
         required: true
         content:
@@ -488,6 +492,49 @@ paths:
       responses:
         '204':
           description: Lozinka promenjena
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /me/email:
+    put:
+      tags: [identity]
+      operationId: changeEmail
+      summary: Promena emaila
+      description: |
+        Traži trenutnu lozinku. Na novu adresu stiže link za potvrdu (isti kao posle registracije,
+        važi 48 sati), a na staru obaveštenje o zahtevu. Dok se link ne otvori, nalog ima staru
+        adresu (`GET /me`); posle potvrde ima novu, već potvrđenu. Novi zahtev poništava prethodni
+        link. Pogrešna lozinka je greška validacije na `password`, a zauzeta ili ista adresa na
+        `email`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 320
+                password:
+                  type: string
+                  maxLength: 128
+            example:
+              email: petar.novi@example.com
+              password: šuma kod potoka
+      responses:
+        '202':
+          description: Link za potvrdu je poslat na novu adresu
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':

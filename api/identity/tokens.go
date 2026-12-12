@@ -12,6 +12,7 @@ const (
 	prefixRefresh       = "noro_rt_"
 	prefixPasswordReset = "noro_pr_"
 	prefixEmailVerify   = "noro_ev_"
+	prefixEmailChange   = "noro_ec_"
 )
 
 // newToken vraća nasumičan token od 256 bita (ASVS 7.2.3 traži bar 128) i njegov SHA-256 hash.

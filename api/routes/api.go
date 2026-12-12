@@ -6,6 +6,7 @@ import (
 
 	"app/handlers/alertfeedback"
 	"app/handlers/alerts"
+	"app/handlers/emailchange"
 	"app/handlers/emailverification"
 	"app/handlers/health"
 	"app/handlers/login"
@@ -39,6 +40,7 @@ func API(route *routing.Router, cfg *config.Config) {
 		route.Patch("/me", me.Update)
 		route.Delete("/me", me.Destroy)
 		route.Put("/me/password", password.Update)
+		route.Put("/me/email", emailchange.Update)
 		route.Post("/me/email/verification", emailverification.Store)
 		route.Get("/me/sessions", sessions.Index)
 		route.Delete("/me/sessions", othersessions.Destroy)

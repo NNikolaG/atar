@@ -34,6 +34,7 @@ const (
 	emailVerificationTTL = 48 * time.Hour
 	purposePasswordReset = "password_reset"
 	purposeEmailVerify   = "email_verification"
+	purposeEmailChange   = "email_change"
 	emailTaken           = "Ovaj email već ima nalog."
 )
 
@@ -202,6 +203,70 @@ func DeleteAccount(ctx context.Context, user *models.User, password string) erro
 	})
 }
 
+// RequestEmailChange šalje link na novu adresu i obaveštenje na staru. Adresa se menja tek
+// kad se link otvori, pa greška u kucanju ne zaključa nalog na adresu koju niko ne čita.
+func RequestEmailChange(ctx context.Context, cfg Config, user *models.User, email, password string) error {
+	if err := limit(ctx, fmt.Sprintf("email-change:%d", user.ID), rate.PerHour(10)); err != nil {
+		return err
+	}
+	if !CheckPassword(password, user.Password) {
+		return invalid("password", "Lozinka nije tačna.")
+	}
+	email = NormalizeEmail(email)
+	if email == user.Email {
+		return invalid("email", "To je već email ovog naloga.")
+	}
+	taken, err := model.Query[models.User]().WhereEq("email", email).Exists(ctx)
+	if err != nil {
+		return err
+	}
+	if taken {
+		return invalid("email", emailTaken)
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		token, err := issueUserToken(ctx, *user, purposeEmailChange, email, emailVerificationTTL)
+		if err != nil {
+			return err
+		}
+		err = mail.To(mail.Address{Name: user.Name, Email: email}).Queue(ctx, mail.Message{
+			Subject: "Potvrdi novi email za Noro",
+			Text: fmt.Sprintf("Zdravo %s,\n\npotvrdi da je ovo nova adresa tvog Noro naloga otvaranjem ovog linka (važi 48 sati):\n%s/verify-email?token=%s\n\n"+
+				"Do potvrde nalog i upozorenja ostaju na staroj adresi.\n\nNoro",
+				user.Name, cfg.WebURL, token),
+		})
+		if err != nil {
+			return err
+		}
+
+		return mail.To(*user).Queue(ctx, mail.Message{
+			Subject: "Zahtev za promenu emaila na Noro nalogu",
+			Text: fmt.Sprintf("Zdravo %s,\n\nza tvoj Noro nalog zatražena je promena emaila na %s. Adresa se menja tek kad se otvori link poslat na nju.\n\n"+
+				"Ako to nisi bio ti, neko zna tvoju lozinku: odmah je promeni na %s/forgot-password.\n\nNoro",
+				user.Name, email, cfg.WebURL),
+		})
+	})
+}
+
+// confirmEmailChange prebacuje nalog na adresu iz linka. Linkovi poslati na staru adresu
+// (reset lozinke, potvrda) posle toga ne važe, jer važe samo za adresu na koju su poslati.
+func confirmEmailChange(ctx context.Context, token string) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		t, user, err := useUserToken(ctx, token, purposeEmailChange)
+		if err != nil {
+			return err
+		}
+		err = model.Update(ctx, user, db.Values{"email": t.Email, "email_verified_at": date.Now(ctx)})
+		if db.IsUniqueViolation(err) {
+			return invalid("token", "Ovu adresu je u međuvremenu zauzeo drugi nalog.")
+		}
+		if err != nil {
+			return err
+		}
+		return billing.StartTrial(ctx, user)
+	})
+}
+
 // RequestPasswordReset stavlja u red slanje linka za novu lozinku. Uvek uspeva, a
 // nalog se traži tek u poslu, pa ni odgovor ni vreme odgovora ne otkrivaju da li postoji.
 func RequestPasswordReset(ctx context.Context, cfg Config, ip, email string) error {
@@ -244,7 +309,7 @@ func (j SendPasswordResetLink) Handle(ctx context.Context) error {
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		token, err := issueUserToken(ctx, user, purposePasswordReset, passwordResetTTL)
+		token, err := issueUserToken(ctx, user, purposePasswordReset, user.Email, passwordResetTTL)
 		if err != nil {
 			return err
 		}
@@ -303,7 +368,7 @@ func SendEmailVerification(ctx context.Context, cfg Config, user *models.User) e
 // queueEmailVerification izdaje token i stavlja mejl u red. Mejl se šalje tek kad se
 // transakcija potvrdi (Laravel čeka commit), a red ga ponovo šalje ako dostava ne uspe.
 func queueEmailVerification(ctx context.Context, cfg Config, user models.User) error {
-	token, err := issueUserToken(ctx, user, purposeEmailVerify, emailVerificationTTL)
+	token, err := issueUserToken(ctx, user, purposeEmailVerify, user.Email, emailVerificationTTL)
 	if err != nil {
 		return err
 	}
@@ -320,6 +385,9 @@ func queueEmailVerification(ctx context.Context, cfg Config, user models.User) e
 func VerifyEmail(ctx context.Context, ip, token string) error {
 	if err := limit(ctx, "email-verify:"+ip, rate.PerHour(30)); err != nil {
 		return err
+	}
+	if strings.HasPrefix(token, prefixEmailChange) {
+		return confirmEmailChange(ctx, token)
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
@@ -344,15 +412,15 @@ func VerifyEmail(ctx context.Context, ip, token string) error {
 }
 
 // issueUserToken pravi novi jednokratni token i briše prethodne iste namene.
-func issueUserToken(ctx context.Context, user models.User, purpose string, ttl time.Duration) (string, error) {
-	token, h := newToken(map[string]string{purposePasswordReset: prefixPasswordReset, purposeEmailVerify: prefixEmailVerify}[purpose])
+func issueUserToken(ctx context.Context, user models.User, purpose, email string, ttl time.Duration) (string, error) {
+	token, h := newToken(map[string]string{purposePasswordReset: prefixPasswordReset, purposeEmailVerify: prefixEmailVerify, purposeEmailChange: prefixEmailChange}[purpose])
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		if _, err := model.Query[models.UserToken]().WhereEq("user_id", user.ID).WhereEq("purpose", purpose).Delete(ctx); err != nil {
 			return err
 		}
 
 		return model.Create(ctx, &models.UserToken{
-			UserID: user.ID, Purpose: purpose, TokenHash: h, Email: user.Email,
+			UserID: user.ID, Purpose: purpose, TokenHash: h, Email: email,
 			ExpiresAt: date.Now(ctx).Add(ttl),
 		})
 	})
