@@ -37,6 +37,7 @@ type authSession struct {
 type problemBody struct {
 	Type   string              `json:"type"`
 	Status int                 `json:"status"`
+	Detail string              `json:"detail"`
 	Errors map[string][]string `json:"errors"`
 }
 

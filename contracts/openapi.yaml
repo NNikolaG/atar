@@ -553,6 +553,44 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /me/plan:
+    get:
+      tags: [billing]
+      operationId: getMyPlan
+      summary: Paket korisnika, njegova ograničenja i potrošnja
+      description: |
+        Klijenti ograničenja paketa ne pišu u kod, nego ih čitaju odavde, pa se paketi menjaju
+        bez nove verzije aplikacija. `null` u `limits` znači bez ograničenja. U potrošnju ulaze
+        samo parcele pod nadzorom (`monitoring_status = active`).
+
+        Novu parcelu ili veću granicu koja ne staje u paket API odbija sa 403
+        `/problems/plan-limit-exceeded`. Korisnik koji je preko paketa (npr. posle isteka
+        pretplate) i dalje može da preimenuje, smanji ili obriše parcelu.
+      responses:
+        '200':
+          description: Paket i potrošnja
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanStatus'
+              example:
+                plan:
+                  code: free
+                  name: Besplatno
+                limits:
+                  parcels: 1
+                  area_ha: 10
+                usage:
+                  parcels: 1
+                  area_ha: 7.25
+                ends_at: null
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/CsrfHeaderMissing'
+        default:
+          $ref: '#/components/responses/Problem'
+
   /parcels:
     get:
       tags: [parcels]
@@ -1059,7 +1097,7 @@ components:
             type: /problems/plan-limit-exceeded
             title: Paket je popunjen
             status: 403
-            detail: Besplatan paket pokriva jednu parcelu do 10 ha.
+            detail: Paket Besplatno pokriva najviše 1 parcelu.
     TooManyRequests:
       description: Previše pokušaja
       headers:
@@ -1179,6 +1217,49 @@ components:
         refresh_token:
           type: string
           description: Obavezno za ios i android; veb ga ne šalje (ide u kolačiću)
+
+    PlanStatus:
+      type: object
+      required: [plan, limits, usage, ends_at]
+      properties:
+        plan:
+          type: object
+          required: [code, name]
+          properties:
+            code:
+              type: string
+              description: Stalni kod paketa (`free`, `cuvar`, `imanje`); mogu se dodati novi
+              examples: [cuvar]
+            name:
+              type: string
+              description: Naziv za prikaz
+              examples: [Čuvar]
+        limits:
+          type: object
+          required: [parcels, area_ha]
+          properties:
+            parcels:
+              type: [integer, 'null']
+              minimum: 1
+              description: Najviše parcela pod nadzorom; `null` je bez ograničenja
+            area_ha:
+              type: [number, 'null']
+              exclusiveMinimum: 0
+              description: Najviše hektara ukupno pod nadzorom; `null` je bez ograničenja
+        usage:
+          type: object
+          required: [parcels, area_ha]
+          properties:
+            parcels:
+              type: integer
+              minimum: 0
+            area_ha:
+              type: number
+              minimum: 0
+        ends_at:
+          type: [string, 'null']
+          format: date-time
+          description: Kad paket prestaje da važi; `null` za besplatan paket i pretplatu bez kraja
 
     User:
       type: object

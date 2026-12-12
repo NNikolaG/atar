@@ -27,6 +27,12 @@ Probni nalog sa parcelama i upozorenjima na stvarnim mestima (požar kod Kraljev
 make seed
 ```
 
+Paket mimo naplate u aplikaciji (faktura, poklon, probni korisnik), odluka `../docs/odluke/0012-paketi-kao-podaci.md`:
+
+```
+docker compose -f infra/compose.yaml --profile api run --rm api go run . billing:grant --email=... --plan=cuvar --until=2027-12-31
+```
+
 ## Pravila za ovaj folder
 
 1. Šema baze se menja samo kroz SQL fajlove u `database/migrations/sql/`. Pravila i razlozi: `database/CLAUDE.md`. Pre rada na bazi pročitaj ga.

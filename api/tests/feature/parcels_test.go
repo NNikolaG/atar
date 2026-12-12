@@ -67,8 +67,17 @@ func rectangle(lon, lat, width, height float64) map[string]any {
 	}}}
 }
 
-// owner je prijavljen korisnik sa telefona (Bearer token).
+// owner je prijavljen korisnik sa telefona (Bearer token), sa najvećim paketom, da
+// ograničenja paketa ne smetaju testovima parcela (ograničenja: billing_test.go).
 func owner(client *laraveltest.Client, email string) *laraveltest.Client {
+	as := freeOwner(client, email)
+	client.Command("billing:grant --plan=imanje --email=" + email).AssertSuccessful()
+
+	return as
+}
+
+// freeOwner je prijavljen korisnik sa telefona, na besplatnom paketu.
+func freeOwner(client *laraveltest.Client, email string) *laraveltest.Client {
 	s := register(client.NewBrowser(), email, "ios")
 
 	return client.NewBrowser().WithToken(s.Tokens.AccessToken)

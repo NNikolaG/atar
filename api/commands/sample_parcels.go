@@ -17,6 +17,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/billing"
 	"app/identity"
 	"app/models"
 	"app/parcels"
@@ -58,6 +59,8 @@ func (s *SampleParcels) Flags(flags *flag.FlagSet) {
 //
 //go:embed sample_parcels.json
 var sampleParcelsJSON []byte
+
+const samplePlan = "imanje"
 
 type sampleParcel struct {
 	Name     string           `json:"name"`
@@ -111,6 +114,14 @@ func (s *SampleParcels) Run(ctx context.Context, c *console.Console) error {
 
 	alerts := 0
 	err = db.Transaction(ctx, func(ctx context.Context) error {
+		// Probni nalog ima najveći paket, da sve probne parcele stanu.
+		if status, err := billing.StatusOf(ctx, user.ID); err != nil {
+			return err
+		} else if status.PlanCode != samplePlan {
+			if err := billing.Grant(ctx, user.ID, samplePlan, nil); err != nil {
+				return err
+			}
+		}
 		existing, err := model.Query[models.Parcel]().WhereEq("user_id", user.ID).Count(ctx)
 		if err != nil {
 			return err

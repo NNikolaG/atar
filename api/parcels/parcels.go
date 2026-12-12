@@ -17,6 +17,7 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/web"
 
+	"app/billing"
 	"app/models"
 	"app/platform/geo"
 	"app/platform/problem"
@@ -106,32 +107,48 @@ func Find(ctx context.Context, user *models.User, publicID string) (*models.Parc
 }
 
 // Create upisuje parcelu i vraća je onakvu kakvu ju je baza sačuvala (očišćena granica,
-// površina, sredina).
+// površina, sredina). Parcela mora da stane u paket korisnika.
 func Create(ctx context.Context, user *models.User, name, landType string, g geo.MultiPolygon) (*models.Parcel, error) {
 	return db.TransactionValue(ctx, func(ctx context.Context) (*models.Parcel, error) {
+		if err := billing.Lock(ctx, user.ID); err != nil {
+			return nil, err
+		}
 		p := models.Parcel{UserID: user.ID, Name: name, LandType: landType, Geometry: g, GeometryUpdatedAt: date.Now(ctx)}
 		if err := model.Create(ctx, &p); err != nil {
 			return nil, err
 		}
+		saved, err := reload(ctx, p.ID)
+		if err != nil {
+			return nil, err
+		}
 
-		return reload(ctx, p.ID)
+		return saved, billing.EnsureWithin(ctx, user.ID)
 	})
 }
 
 // Update menja samo poslata polja (validation.Sometimes u values). Uz granicu koja se
 // razlikuje od sačuvane ide i vreme njene izmene. Istu granicu okvir ne upisuje, a granicu
-// koja posle čišćenja ispadne ista okidač vraća na staro vreme.
+// koja posle čišćenja ispadne ista okidač vraća na staro vreme. Veća granica mora da stane
+// u paket; manja i ista prolaze i kad je korisnik već preko paketa.
 func Update(ctx context.Context, p *models.Parcel, values db.Values) (*models.Parcel, error) {
 	if g, ok := values["geometry"].(geo.MultiPolygon); ok && !reflect.DeepEqual(g, p.Geometry) {
 		values["geometry_updated_at"] = date.Now(ctx)
 	}
+	before := p.AreaHa
 
 	return db.TransactionValue(ctx, func(ctx context.Context) (*models.Parcel, error) {
+		if err := billing.Lock(ctx, p.UserID); err != nil {
+			return nil, err
+		}
 		if err := model.Update(ctx, p, values); err != nil {
 			return nil, err
 		}
+		saved, err := reload(ctx, p.ID)
+		if err != nil || saved.AreaHa <= before {
+			return saved, err
+		}
 
-		return reload(ctx, p.ID)
+		return saved, billing.EnsureWithin(ctx, p.UserID)
 	})
 }
 
