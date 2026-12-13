@@ -5,7 +5,6 @@ Samostalne HTML skice. Otvaraju se direktno u pregledaču i nisu deo Angular bui
 ## Fajlovi
 
 - `masa.html`: **pravac koji je odobren.** Šuma je jedna masa krošnji sa talasastim obodom i zidom okrenutim ka nama, a seča je rupa u masi. Prekidač „Stabla” je ostao samo za poređenje i ne ide dalje. Masa ovde još nije konačna.
-- `pojas.html`: pokušaj da parcela dobije bolji oblik (pojas između puta i potoka, udubljenje) i bogatiju okolinu. Masa je ovde **lošija nego u `masa.html`**, pa ovo nije pravac. Iz nje se mogu uzeti samo pojedinačni detalji okoline.
 
 ## Odluke
 
