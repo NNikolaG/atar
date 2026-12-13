@@ -15,7 +15,7 @@ import type { Parcel, ParcelAlert } from '../../core/parcels/parcel';
 import { CollectionStatus } from '../../ui/collection-status';
 import { Workspace } from '../../core/shell/workspace';
 import { PageToolbarContent } from '../../core/shell/page-toolbar';
-import { HectaresPipe } from '../../ui/hectares';
+import { formatHectares, HectaresPipe } from '../../ui/hectares';
 import { ParcelMap } from '../../ui/parcel-map/parcel-map';
 import { BoundaryDraft } from './boundary';
 import { outerRings } from '../../core/parcels/sketch';
@@ -24,6 +24,12 @@ import { ParcelTimeline } from './parcel-timeline';
 import { DayPipe } from '../../ui/day';
 import { Notices } from '../../core/notices';
 import { ApiError, problemMessage } from '../../core/http/problem';
+
+const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSignificantDigits: 2 });
+
+function staleZone(alert: ParcelAlert) {
+  return Date.parse(alert.createdAt) < Date.parse(alert.parcel.geometryUpdatedAt);
+}
 
 type Panel = 'list' | 'details';
 
@@ -77,21 +83,34 @@ export class Parcels {
   protected readonly changeIds = computed(() => this.visibleAlerts().map(a => a.parcel.id));
   /** Mapa prikazuje zonu najnovijeg vidljivog upozorenja svake parcele. */
   protected readonly mapParcels = computed(() => {
-    const zones = new Map<string, ParcelAlert['zone']>();
+    const zones = new Map<string, ParcelAlert['zone'] | undefined>();
     for (const alert of this.visibleAlerts()) {
-      if (!zones.has(alert.parcel.id)) zones.set(alert.parcel.id, alert.zone);
+      if (!zones.has(alert.parcel.id)) zones.set(alert.parcel.id, staleZone(alert) ? undefined : alert.zone);
     }
     return this.parcels().map(parcel => ({ ...parcel, change: zones.get(parcel.id) }));
   });
   protected readonly query = this.workspace.search;
   protected readonly selected = computed(() => this.store.find(this.params()?.get('id')) ?? this.parcels().at(0));
-  /** Mapa menja granicu od jednog dela; granica od više delova bi izgubila ostale delove. */
-  protected readonly editable = computed(() => this.selected()?.boundary.coordinates.length === 1);
+  /** Uređivač čuva jedan spoljni prsten. Ostali delovi i unutrašnji prstenovi bi se izgubili. */
+  protected readonly editable = computed(() => {
+    const polygons = this.selected()?.boundary.coordinates;
+    return polygons?.length === 1 && polygons[0].length === 1;
+  });
   protected readonly alert = computed(() => this.visibleAlerts().find(a => a.parcel.id === this.selected()?.id));
   /** Granica je menjana posle otkrivanja promene, pa se zona odnosi na prethodnu granicu. */
   protected readonly stale = computed(() => {
     const alert = this.alert();
-    return !!alert && Date.parse(alert.createdAt) < Date.parse(alert.parcel.geometryUpdatedAt);
+    return !!alert && staleZone(alert);
+  });
+  protected readonly changeSummary = computed(() => {
+    const alert = this.alert();
+    if (!alert || this.stale()) return undefined;
+    const share = alert.parcel.area > 0 ? ' · ' + percent.format(alert.area / alert.parcel.area) : '';
+    return formatHectares(alert.area) + share;
+  });
+  protected readonly parcelDays = computed(() => {
+    const id = this.selected()?.id;
+    return new Set(this.alerts.items().filter(a => a.parcel.id === id).map(a => a.date));
   });
 
   constructor() {
@@ -157,14 +176,15 @@ export class Parcels {
   }
 
   protected confirm() {
-    const result = this.draft()?.result();
+    const draft = this.draft();
+    const result = draft?.result();
     const id = this.selected()?.id;
     if (!result || !id || this.saving()) return;
     this.saving.set(true);
     this.store.saveBoundary(id, result.boundary).subscribe({
       next: () => {
         this.saving.set(false);
-        this.draft.set(null);
+        if (this.draft() === draft) this.draft.set(null);
       },
       // Ostale greške prikazuje problemInterceptor; nacrt ostaje otvoren za ispravku.
       error: (error: unknown) => {

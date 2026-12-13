@@ -15,9 +15,9 @@ import { BoundaryDraft } from './boundary';
     </div>
     <p class="noro-caption">
       {{ edit.active() === null ? 'Klikni za novu tačku ili izaberi postojeću za pomeranje.' : 'Izaberi novi položaj tačke na mapi.' }}
-      Na mapi Enter bira centar. Izmene važe do osvežavanja.
+      Na mapi Enter bira centar. Potvrdom čuvaš novu granicu.
     </p>
-    <div class="noro-inline">
+    <div class="noro-inline" [inert]="saving()">
       @if (edit.active() !== null) {
         <button type="button" class="noro-button" (click)="edit.remove()">Ukloni tačku</button>
       }
@@ -25,7 +25,7 @@ import { BoundaryDraft } from './boundary';
       <button type="button" class="noro-button" [disabled]="!edit.canUndo()" (click)="edit.undo()">Poništi korak</button>
       <button type="button" class="noro-button" data-variant="ghost" (click)="cancelled.emit()">Otkaži</button>
       <button type="button" class="noro-button" data-variant="primary" [disabled]="!edit.result() || !edit.canUndo()"
-        (click)="confirmed.emit()">Potvrdi granicu</button>
+        (click)="confirmed.emit()">{{ saving() ? 'Čuvanje…' : 'Potvrdi granicu' }}</button>
     </div>
   `,
   styles: `
@@ -41,6 +41,7 @@ import { BoundaryDraft } from './boundary';
 })
 export class BoundaryEditor {
   readonly draft = input.required<BoundaryDraft>();
+  readonly saving = input(false);
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();
 }

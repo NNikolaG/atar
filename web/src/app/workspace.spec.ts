@@ -89,7 +89,7 @@ describe('Workspace navigation', () => {
     await harness.fixture.whenStable();
     expect(root.querySelector('[role=alert]')).toBeNull();
     expect(root.querySelector('noro-parcel-map')).toBe(map);
-    expect(root.querySelector('output')?.textContent).toContain('15. oktobar');
+    expect(root.querySelector('output')?.textContent).toContain('Do 15. oktobra');
     expect(store.find('forest')?.area).toBe(10);
   });
 
@@ -254,12 +254,12 @@ describe('Workspace navigation', () => {
     await harness.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(18));
     const root = harness.routeNativeElement!;
     expect(root.querySelector('h1')?.textContent).toBe('Gornja livada');
-    expect(root.querySelector('output')?.textContent).toContain('18. oktobar');
+    expect(root.querySelector('output')?.textContent).toContain('Do 18. oktobra');
     // Do 18. oktobra upozorenja imaju livada i voćnjak (15. oktobra).
     expect(root.querySelectorAll('nav [role="img"]')).toHaveLength(2);
     await harness.navigateByUrl('/app/parcels?id=forest&day=invalid');
     expect(root.querySelector('h1')?.textContent).toBe('Crni bor');
-    expect(root.querySelector('output')?.textContent).toContain('21. oktobar');
+    expect(root.querySelector('output')?.textContent).toContain('Do 21. oktobra');
   });
 
   it('lets the user choose which parcel the plan covers by pausing one and resuming another', async () => {

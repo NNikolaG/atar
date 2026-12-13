@@ -3,20 +3,22 @@ import {
 } from '@angular/core';
 import type { GeoJSONSource, Map as LibreMap } from 'maplibre-gl';
 
+import { ChangeControl } from './change-control';
 import { Tooltip } from '../tooltip/tooltip';
-import { bounds, grid, mapData, mapPoints, type MapParcel, type Point } from './map-data';
+import { bounds, grid, mapData, mapPoints, scaleStep, type MapParcel, type Point } from './map-data';
 import { mapStyle } from './map-style';
 
 @Component({
   selector: 'noro-parcel-map',
-  imports: [Tooltip],
+  imports: [ChangeControl, Tooltip],
   templateUrl: './parcel-map.html',
   styleUrl: './parcel-map.scss',
 })
 export class ParcelMap {
   readonly parcels = input.required<readonly MapParcel[]>();
   readonly selected = input.required<MapParcel>();
-  readonly changeIds = input<readonly string[] | null>(null);
+  protected readonly hasChanges = computed(() => this.parcels().some(parcel => parcel.change));
+  readonly changeSummary = input<string>();
   readonly draft = input<Point[] | null>(null);
   readonly activeVertex = input<number | null>(null);
   readonly placed = output<Point>();
@@ -30,9 +32,11 @@ export class ParcelMap {
   });
   protected readonly path = computed(() => this.handles().map(p => p.x + ',' + p.y).join(' '));
   readonly picked = output<string>();
+  private readonly layers = viewChild<ElementRef<HTMLDetailsElement>>('layers');
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
   private readonly destroyRef = inject(DestroyRef);
   private map?: LibreMap;
+  private rem = 16;
   private framing: 'all' | 'selected' | 'manual' = 'selected';
   protected readonly ready = signal(false);
   protected readonly failed = signal(false);
@@ -41,7 +45,29 @@ export class ParcelMap {
   protected readonly streets = signal(false);
   protected readonly offline = signal(false);
   protected readonly scale = signal({ width: 0, text: '' });
-  protected readonly labels = signal<{ name: string; x: number; y: number }[]>([]);
+  protected readonly labels = computed(() => {
+    this.revision();
+    const map = this.map;
+    if (!map || !this.ready() || !this.boundaries() || map.getZoom() >= 14 || this.draft()) return [];
+    const selected = this.selected();
+    const labels: { id: string; name: string; x: number; y: number }[] = [];
+    const { clientWidth: width, clientHeight: height } = map.getContainer();
+    const rem = this.rem;
+    // Izbor ima prednost, pa se susedni nazivi koji bi ga prekrili izostavljaju.
+    for (const parcel of [selected, ...this.parcels()]) {
+      const name = parcel.name ?? parcel.place;
+      if (!name) continue;
+      const { x, y } = map.project(parcel.center);
+      if (x < 0 || y < 0 || x > width || y > height - 3 * rem) continue;
+      const left = Math.min(width - 4 * rem, Math.max(4 * rem, x));
+      if ((left < 11 * rem && y < 3 * rem) || (left > width - 9 * rem && y < 12 * rem)) continue;
+      if (y > height - 8 * rem && Math.abs(left - width / 2) < 11 * rem && this.changeSummary()) continue;
+      if (labels.some(label => Math.abs(label.x - left) < 8 * rem && Math.abs(label.y - y) < 2 * rem)) continue;
+      labels.push({ id: parcel.id, name, x: left, y });
+      if (labels.length === 30) break;
+    }
+    return labels;
+  });
 
   constructor() {
     afterNextRender(() => void this.initialize());
@@ -52,8 +78,10 @@ export class ParcelMap {
       const selected = this.selected();
       void map.getSource<GeoJSONSource>('land')?.setData(mapData(this.parcels()));
       void map.getSource<GeoJSONSource>('points')?.setData(mapPoints(this.parcels()));
-      map.setFilter('active', ['all', ['==', 'kind', 'parcel'], ['==', 'id', selected.id]]);
-      void map.getSource<GeoJSONSource>('grid')?.setData(grid(selected.center));
+      for (const id of ['active', 'halo']) {
+        map.setFilter(id, ['all', ['==', 'kind', 'parcel'], ['==', 'id', selected.id]]);
+      }
+      map.setFilter('focus', ['==', 'id', selected.id]);
     });
     effect(() => {
       if (!this.ready()) return;
@@ -65,12 +93,10 @@ export class ParcelMap {
       const map = this.map;
       if (!this.ready() || !map) return;
       map.getCanvas().style.cursor = this.draft() ? 'crosshair' : '';
-      map.setFilter('change', ['all', ['==', 'kind', 'change'], ['in', 'id', ...(this.changeIds() ?? [])]]);
-      for (const id of ['land', 'edges', 'active', 'pins']) this.visible(id, this.boundaries());
-      this.visible('change', this.changes());
+      for (const id of ['land', 'edges', 'halo', 'active', 'pins', 'focus']) this.visible(id, this.boundaries());
+      for (const id of ['change', 'hatch', 'rim']) this.visible(id, this.changes());
       this.visible('streets', this.streets());
       this.visible('grid', !this.streets());
-      this.visible('overview', !this.streets());
     });
   }
 
@@ -88,6 +114,7 @@ export class ParcelMap {
       if (this.destroyRef.destroyed) return;
       const container = this.container().nativeElement;
       setWorkerUrl(new URL('maplibre/maplibre-gl-worker.mjs', document.baseURI).href);
+      this.rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const map = this.map = new Map({
         container, style: mapStyle(this.parcels(), this.selected()),
         center: this.selected().center, zoom: 15, minZoom: 6, maxZoom: 19,
@@ -101,12 +128,15 @@ export class ParcelMap {
           this.offline.set(true);
         } else if (!this.ready()) this.failed.set(true);
       });
+      map.on('mousedown', () => this.closeLayers());
+      map.on('touchstart', () => this.closeLayers());
       map.on('movestart', event => {
         if (event.originalEvent) this.framing = 'manual';
       });
       map.on('resize', () => {
         if (this.ready() && this.framing !== 'manual') this.fit(this.framing === 'all');
       });
+      map.on('moveend', () => this.updateGrid(map));
       map.on('move', () => this.updateView(map));
       const enter = (event: KeyboardEvent) => {
         if (event.key !== 'Enter' || !this.draft()) return;
@@ -123,7 +153,7 @@ export class ParcelMap {
           this.placed.emit([event.lngLat.lng, event.lngLat.lat]);
           return;
         }
-        const hit = map.queryRenderedFeatures(event.point, { layers: ['pins', 'land', 'change'] })[0];
+        const hit = map.queryRenderedFeatures(event.point, { layers: ['focus', 'pins', 'land', 'change'] })[0];
         if (!hit) return;
         const id = hit.properties['id'];
         if (id === this.selected().id) this.fit(false);
@@ -131,6 +161,7 @@ export class ParcelMap {
       });
       map.once('load', () => {
         this.colors();
+        this.updateGrid(map);
         this.ready.set(true);
         this.available.emit();
         this.updateView(map);
@@ -153,22 +184,24 @@ export class ParcelMap {
     this.revision.update(value => value + 1);
     const distance = map.unproject([0, 0]).distanceTo(map.unproject([80, 0]));
     if (distance > 0) {
-      const base = 10 ** Math.floor(Math.log10(distance));
-      const length = base * (distance >= 5 * base ? 5 : distance >= 2 * base ? 2 : 1);
+      const length = scaleStep(distance);
       this.scale.set({
         width: 80 * length / distance,
         text: length >= 1000 ? length / 1000 + ' km' : length + ' m',
       });
     }
-    if (map.getZoom() >= 12) {
-      if (this.labels().length) this.labels.set([]);
-      return;
-    }
-    const places = new Map(this.parcels().flatMap(p => p.place ? [[p.place, p.center] as const] : []));
-    this.labels.set(Array.from(places, ([name, center]) => {
-      const { x, y } = map.project(center);
-      return { name, x, y };
-    }));
+  }
+
+  private updateGrid(map: LibreMap) {
+    const { lng, lat } = map.getCenter();
+    const distance = map.unproject([0, 0]).distanceTo(map.unproject([100, 0]));
+    if (!(distance > 0)) return;
+    const spacing = scaleStep(Math.max(1, distance));
+    // Isti presek mreže ostaje na mestu pri pomeranju za manje od pet polja.
+    const dy = spacing * 5 / 111_320;
+    const dx = dy / Math.cos(Math.round(lat) * Math.PI / 180);
+    const origin: Point = [Math.round(lng / dx) * dx, Math.round(lat / dy) * dy];
+    void map.getSource<GeoJSONSource>('grid')?.setData(grid(origin, spacing));
   }
 
   private colors() {
@@ -176,7 +209,8 @@ export class ParcelMap {
     const map = this.map;
     if (!map) return;
     for (const [layer, property, token] of [
-      ['overview', 'line-color', 'outline'],
+      ['halo', 'line-color', 'surface'], ['rim', 'line-color', 'warning'],
+      ['focus', 'circle-color', 'action'], ['focus', 'circle-stroke-color', 'surface'],
       ['base', 'background-color', 'canvas'], ['grid', 'line-color', 'outline'],
       ['land', 'fill-color', 'action'], ['edges', 'line-color', 'action'],
       ['active', 'line-color', 'action'], ['change', 'fill-color', 'warning'],
@@ -185,6 +219,23 @@ export class ParcelMap {
       container.style.color = 'var(--noro-' + token + ')';
       map.setPaintProperty(layer, property, getComputedStyle(container).color);
     }
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 16;
+    const context = tile.getContext('2d');
+    if (context) {
+      container.style.color = 'var(--noro-warning)';
+      context.strokeStyle = getComputedStyle(container).color;
+      context.lineWidth = 3;
+      for (const offset of [0, 16, 32]) {
+        context.moveTo(0, offset);
+        context.lineTo(16, offset - 16);
+      }
+      context.stroke();
+      const image = context.getImageData(0, 0, 16, 16);
+      if (map.hasImage('stripes')) map.updateImage('stripes', image);
+      else map.addImage('stripes', image, { pixelRatio: 2 });
+      map.setPaintProperty('hatch', 'fill-pattern', 'stripes');
+    }
     container.style.removeProperty('color');
     const scheme = getComputedStyle(container).colorScheme;
     const dark = scheme === 'dark' || (scheme === 'light dark' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -192,11 +243,37 @@ export class ParcelMap {
     map.setPaintProperty('streets', 'raster-saturation', dark ? -0.5 : 0);
   }
 
+  protected pickLabel(id: string) {
+    this.closeLayers();
+    this.map?.getCanvas().focus({ preventScroll: true });
+    if (id === this.selected().id) this.fit(false);
+    this.picked.emit(id);
+  }
+
+  protected inspectChange() {
+    const boundary = this.parcels().find(parcel => parcel.id === this.selected().id)?.change;
+    if (!boundary) return;
+    this.closeLayers();
+    this.changes.set(true);
+    this.framing = 'manual';
+    this.frame([{ boundary }]);
+  }
+
   protected fit(all: boolean) {
-    const container = this.container().nativeElement;
     this.framing = all ? 'all' : 'selected';
-    const padding = Math.min(76, Math.round(Math.min(container.clientWidth, container.clientHeight) * 0.21));
-    this.map?.fitBounds(bounds(all ? this.parcels() : [this.selected()]), { padding, duration: 0 });
+    this.frame(all ? this.parcels() : [this.selected()]);
+  }
+
+  private frame(shapes: readonly Pick<MapParcel, 'boundary'>[]) {
+    const { clientWidth: width, clientHeight: height } = this.container().nativeElement;
+    if (!width || !height) return;
+    const side = Math.min(76, Math.round(width * 0.21));
+    const top = Math.min(76, Math.round(height * 0.25));
+    // Ostavimo prostor za komandu promene i kada se pojavi tek posle promene datuma.
+    const clearance = (width < 35 * this.rem ? 6 : 4.5) * this.rem;
+    const bottom = Math.max(top, Math.min(Math.round(height * 0.36), clearance));
+    const padding = { left: side, right: side, top, bottom };
+    this.map?.fitBounds(bounds(shapes), { padding, duration: 0 });
   }
 
   protected zoom(step: number) {
@@ -204,6 +281,11 @@ export class ParcelMap {
     this.framing = 'manual';
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (map) map.zoomTo(map.getZoom() + step, { duration: reduced ? 0 : 150 });
+  }
+
+  private closeLayers() {
+    const layers = this.layers()?.nativeElement;
+    if (layers?.open) layers.open = false;
   }
 
   protected toggleStreets() {

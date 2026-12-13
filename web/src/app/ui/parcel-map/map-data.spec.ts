@@ -1,4 +1,4 @@
-import { bounds, grid, mapData, type MapParcel } from './map-data';
+import { bounds, grid, mapData, scaleStep, type MapParcel } from './map-data';
 
 const parcel = {
   id: 'field', place: 'Polje', outline: '', center: [19, 42],
@@ -25,6 +25,10 @@ describe('Parcel map', () => {
     expect(features.map(f => f.properties)).toEqual([
       { id: 'field', kind: 'parcel' }, { id: 'forest', kind: 'parcel' }, { id: 'forest', kind: 'change' },
     ]);
+  });
+
+  it('keeps the scale readable between zoom levels', () => {
+    expect([1.9, 2, 27, 99, 501, 2100].map(scaleStep)).toEqual([1, 2, 20, 50, 500, 2000]);
   });
 
   it('uses a coarser grid for the overview', () => {

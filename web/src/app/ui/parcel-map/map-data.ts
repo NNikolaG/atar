@@ -5,6 +5,7 @@ export type Point = [number, number];
 export interface MapParcel {
   id: string;
   outline: string;
+  name?: string;
   place: string | null;
   center: Point;
   boundary: Point[] | MultiPolygon;
@@ -68,4 +69,10 @@ export function mapPoints(parcels: readonly MapParcel[]): FeatureCollection<GeoP
       type: 'Feature', properties: { id: p.id }, geometry: { type: 'Point', coordinates: p.center },
     })),
   };
+}
+
+/** Korak razmere od 1, 2 ili 5 jedinica koji staje u raspoloživu širinu. */
+export function scaleStep(distance: number) {
+  const base = 10 ** Math.floor(Math.log10(distance));
+  return base * (distance >= 5 * base ? 5 : distance >= 2 * base ? 2 : 1);
 }

@@ -39,14 +39,14 @@
         (resize)="listWidth.change($event)" />
     }
     <div class="stage">
-      <noro-parcel-map [parcels]="mapParcels()" [selected]="current" [changeIds]="changeIds()" (picked)="pick($event)"
+      <noro-parcel-map [parcels]="mapParcels()" [selected]="current" [changeSummary]="changeSummary()" (picked)="pick($event)"
         [draft]="draft()?.points() ?? null" [activeVertex]="draft()?.active() ?? null"
-        (placed)="draft()?.place($event)" (vertex)="chooseVertex($event)" (available)="mapReady.set(true)" />
+        (placed)="!saving() && draft()?.place($event)" (vertex)="!saving() && chooseVertex($event)" (available)="mapReady.set(true)" />
       @if (draft(); as edit) {
-        <noro-boundary-editor [draft]="edit" (confirmed)="confirm()" (cancelled)="draft.set(null)" />
+        <noro-boundary-editor [draft]="edit" [saving]="saving()" (confirmed)="confirm()" (cancelled)="draft.set(null)" />
       } @else {
         @if (days().length > 1) {
-          <noro-parcel-timeline [days]="days()" [index]="index()" (indexChange)="selectDate($event)" />
+          <noro-parcel-timeline [days]="days()" [parcelDays]="parcelDays()" [index]="index()" (indexChange)="selectDate($event)" />
         }
       }
     </div>
@@ -109,7 +109,7 @@
             Uredi granicu
           </button>
         } @else {
-          <p class="noro-caption">Granica ima više delova i za sada ne može da se menja na mapi.</p>
+          <p class="noro-caption">Granica ima više delova ili unutrašnji prsten i za sada ne može da se menja na mapi.</p>
         }
       }
       <hr class="noro-separator">

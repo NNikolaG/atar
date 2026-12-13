@@ -11,7 +11,9 @@ import { DayPipe, dayTicks } from '../../ui/day';
         <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
           <rect x="2" y="3" width="12" height="11" rx="2"/><path d="M5 1v4m6-4v4M2 7h12"/>
         </svg>
-        <output>{{ days()[index()] | day }}</output>
+        <output>Do {{ days()[index()] | day:'until' }}</output>
+        <button class="noro-button latest" type="button" data-variant="ghost"
+          [attr.aria-disabled]="index() === days().length - 1" (click)="index.set(days().length - 1)">Najnovije</button>
       </div>
       <div class="track" [class.dense]="dense()">
         <button class="noro-button step" type="button" data-icon-only data-variant="ghost"
@@ -24,7 +26,8 @@ import { DayPipe, dayTicks } from '../../ui/day';
             [attr.aria-valuetext]="days()[index()] | day" (input)="index.set(slider.valueAsNumber)">
           <div class="dates noro-caption">
             @for (day of days(); track day) {
-              <button type="button" [style.--position]="$index / ($count - 1)" [attr.aria-pressed]="$index === index()" [attr.aria-label]="day | day"
+              <button type="button" [style.--position]="$index / ($count - 1)" [attr.aria-pressed]="$index === index()" [class.event]="parcelDays().has(day)"
+                [attr.aria-label]="(day | day) + (parcelDays().has(day) ? ', upozorenje na izabranoj parceli' : '')"
                 (click)="index.set($index)">{{ ticks()[$index] }}</button>
             }
           </div>
@@ -47,6 +50,18 @@ import { DayPipe, dayTicks } from '../../ui/day';
       margin-block-start: var(--noro-gap-tight);
     }
     output { font-variant-numeric: tabular-nums; }
+    .latest { margin-inline-start: auto; }
+    .dates .event::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 50%;
+      translate: -50% 0;
+      inset-block-start: calc(-1 * var(--noro-gap-inline));
+      inline-size: var(--noro-progress-height);
+      block-size: var(--noro-progress-height);
+      background: var(--noro-warning);
+      border-radius: var(--noro-pill-radius);
+    }
     .dates { position: relative; block-size: var(--noro-target-size); }
     .dates button {
       position: absolute;
@@ -77,12 +92,13 @@ import { DayPipe, dayTicks } from '../../ui/day';
       .timeline { display: flex; align-items: center; gap: var(--noro-gap-inline); padding: var(--noro-gap-tight); }
       .track { flex: 1; margin: 0; grid-template-columns: auto minmax(0, 1fr) auto; }
       .step { display: inline-grid; }
-      .dates, .noro-inline svg { display: none; }
+      .dates, .latest, .noro-inline svg { display: none; }
     }
   `,
 })
 export class ParcelTimeline {
   readonly days = input.required<readonly string[]>();
+  readonly parcelDays = input.required<ReadonlySet<string>>();
   readonly index = model.required<number>();
   protected readonly ticks = computed(() => dayTicks(this.days()));
 

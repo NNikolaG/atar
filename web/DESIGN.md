@@ -46,15 +46,15 @@ Za zajedničke ikone koristi se `noro-icon` iz `ui/icon.ts` sa putanjama u koord
 
 Mapa zauzima slobodan prostor između zaglavlja aplikacije i vremenske trake. Glavna navigacija je prvobitno sklopljena. Dugmad „Parcele” i „Detalji” nezavisno otvaraju bočne panele. Kada je raspoloživa širina manja od 62 rem, isti sadržaj otvara se u nativnom dijalogu pri dnu ekrana. Escape zatvara dijalog. Pretraga bez rezultata zadržava poslednji izbor i mapu.
 
-Komanda „Slojevi” otvara nativni `details`. Escape sklapa kontrole i vraća fokus na naslov. Prikaz izabrane parcele i pregled svih parcela prilagođavaju se promeni dimenzija mape. Posle ručnog pomeranja ili zumiranja korisnik može da vrati automatsko kadriranje komandom „Centriraj parcelu”.
+Komanda „Slojevi” otvara nativni `details` sa uzorcima granice i promene. Escape sklapa kontrole i vraća fokus na naslov. Na niskoj mapi komande za zum i kadriranje staju u jedan vodoravan red.
 
-Vremenska traka koristi nativni klizač, dugmad za susedne datume i direktan izbor dana. Na krajevima opsega dugmad zadržavaju fokus. Izabrani dan je uključen u pregled. Mapa i detalji prikazuju probne promene do tog datuma. Vremenska traka ne menja uličnu podlogu. Link iz upozorenja otvara parcelu na dan promene (npr. `/app/parcels?id=meadow&day=18`). Bez važećeg dana bira se poslednji probni datum. Klizač menja parametar `day` bez dodavanja unosa u istoriju. Izbor druge parcele na mapi ili u spisku čuva datum. Ikona upozorenja uz površinu označava promene zabeležene do tog dana.
+Izabrana parcela ima dvostruku konturu. U pregledu svih parcela veću tačku prati istaknut naziv. Nazivi koji bi se preklopili se izostavljaju, a izbor ima prednost. Klik na naziv bira parcelu i vraća fokus na mapu. Spisak ostaje dostupan tastaturom.
 
-`noro-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima skup `parcels` i izbor `selected`, a događaj `picked` vraća identifikator parcele. Spisak je dostupan i tastaturom. Izbor u spisku ili preko URL-a centrira mapu. Pretraga sužava spisak, dok pregled svih parcela obuhvata ceo skup.
+Vremenska traka koristi datume upozorenja svih parcela. „Do” uključuje izabrani dan. Tačka uz datum označava upozorenje na izabranoj parceli. Kada nema prostora za oznake, klizaču se pridružuju strelice. „Najnovije” vraća pregled na poslednji datum. Izbor druge parcele zadržava datum, a promena datuma zadržava kadar. Parametar `day` je u obliku `YYYY-MM-DD`, a pomeranje klizača ne dodaje unose u istoriju.
 
-Geometrija u `core/preview-data.ts` koristi izmišljene poligone sa geografskim koordinatama u blizini Kolašina i Mojkovca. Dno navigacije označava probne podatke. Zone promena su primeri, bez veze sa stvarnim upozorenjima ili vlasništvom.
+Šrafura na svakoj parceli prikazuje zonu njenog poslednjeg upozorenja do izabranog dana. Uz površinu u hektarima stoji udeo u površini izabrane parcele. Lupa kadrira zonu, oko uključuje ili skriva sve promene bez pomeranja mape. „Centriraj parcelu” vraća celu granicu u kadar. Upozorenje za prethodnu granicu ostaje u istoriji bez šrafure i procenta. Uređivanje je dostupno samo za granice sa jednim spoljnim prstenom bez rupa.
 
-Lokalna skica koristi mrežu sa približnim korakom od 50 m, odnosno 2 km u širem pregledu. Podebljana linija označava izbor. Granice i promene se uključuju nezavisno. Razmera se menja sa zumom. Bez WebGL-a ostaje statična skica. Uključivanje OpenStreetMap podloge šalje zahteve za prikazano područje na `tile.openstreetmap.org`. Izvor je naveden na mapi. Pri grešci se vraća lokalna skica. Za produkcijsku podlogu i snimke potrebno je povezati predviđene izvore pločica.
+`noro-parcel-map` u `ui/parcel-map` učitava MapLibre GL JS na zahtev. Prima `parcels` i `selected`, a događaj `picked` vraća identifikator parcele. Mreža lokalne skice prati razmeru i položaj mape. Bez WebGL-a ostaje statična skica. Uključivanje OpenStreetMap podloge šalje zahteve za prikazano područje na `tile.openstreetmap.org`. Izvor je naveden na mapi. Pri grešci se vraća lokalna skica. Vremenska traka ne menja uličnu podlogu.
 
 ## Uvoz parcela
 

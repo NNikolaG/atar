@@ -6,6 +6,9 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Na mapi možeš da uvećaš šrafiranu zonu promene, vidiš njen udeo u parceli i sakriješ je bez pomeranja mape. U širem pregledu parcelu biraš i po nazivu. Vremenska traka označava dane upozorenja za izabranu parcelu.
+- Promene sa stare granice ostaju u istoriji i ne crtaju se preko nove. Uređivanje je isključeno za granice sa unutrašnjim prstenovima da bi se sačuvali svi delovi.
+
 - Dugme „Preuzmi moje podatke” pokazuje kada je priprema datoteke u toku i zadržava fokus.
 
 - Posle zahteva za promenu emaila u podešavanjima je istaknuta adresa na koju je poslat link za potvrdu.

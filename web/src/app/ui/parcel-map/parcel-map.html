@@ -8,10 +8,9 @@
   } @else if (!ready()) {
     <div class="fallback noro-empty" role="status">Učitavanje mape…</div>
   } @else {
-    @if (boundaries() && !streets()) {
-      @for (label of labels(); track label.name) {
-        <span class="place noro-caption" aria-hidden="true" [style.left.px]="label.x" [style.top.px]="label.y">{{ label.name }}</span>
-      }
+    @for (label of labels(); track label.id) {
+      <button type="button" class="place noro-caption" [attr.aria-current]="label.id === selected().id"
+        [style.left.px]="label.x" [style.top.px]="label.y" (click)="pickLabel(label.id)">{{ label.name }}</button>
     }
     @if (draft()) {
       <svg class="draft" aria-hidden="true">
@@ -23,6 +22,9 @@
           [attr.aria-pressed]="activeVertex() === $index" [attr.aria-label]="'Tačka ' + ($index + 1)"
           (click)="vertex.emit($index)"></button>
       }
+    }
+    @if (!draft() && changeSummary(); as summary) {
+      <noro-change-control [summary]="summary" [(visible)]="changes" (inspect)="inspectChange()" />
     }
     <div class="tools noro-surface" role="group" aria-label="Upravljanje mapom">
       <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Uvećaj mapu" (click)="zoom(1)">
@@ -50,7 +52,7 @@
   }
 </div>
 @if (ready()) {
-  <details class="layers noro-surface" #layers (keydown.escape)="layers.open = false; summary.focus()">
+  <details class="layers noro-surface" #layers (keydown.escape)="layers.open = false; summary.focus(); $event.stopPropagation()">
     <summary #summary>
       <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
         <path d="m1 5 7-3 7 3-7 3zM1 8l7 3 7-3M1 11l7 3 7-3"/>
@@ -58,9 +60,9 @@
       Slojevi
     </summary>
     <div role="group" aria-label="Slojevi mape">
-      <label class="noro-check"><input type="checkbox" [checked]="boundaries()" (change)="boundaries.set(!boundaries())">Granice</label>
-      @if (changeIds() !== null) {
-        <label class="noro-check"><input type="checkbox" [checked]="changes()" (change)="changes.set(!changes())">Promene</label>
+      <label class="noro-check"><input type="checkbox" [checked]="boundaries()" (change)="boundaries.set(!boundaries())">Granice<span class="sample edge"></span></label>
+      @if (hasChanges()) {
+        <label class="noro-check"><input type="checkbox" [checked]="changes()" (change)="changes.set(!changes())">Promene<span class="sample"></span></label>
       }
       <label class="noro-check"><input type="checkbox" role="switch" [checked]="streets()" (change)="toggleStreets()">OpenStreetMap</label>
     </div>
