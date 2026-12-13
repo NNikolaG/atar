@@ -62,6 +62,7 @@ const SameChangeDays = 183
 
 // Detection je otkrivena promena.
 type Detection struct {
+	LastClear time.Time          // poslednji gledani snimak pre promene; nula ako ga nema
 	FirstSeen time.Time          // prvi sumnjiv snimak
 	Confirmed time.Time          // snimak koji je potvrdio promenu; tada ide upozorenje
 	Drops     map[string]float64 // srednji pad po indeksu na potvrdnim snimcima
@@ -103,8 +104,12 @@ func DetectParcel(samples []observations.Sample, optical, radar Settings) []Dete
 			for k, v := range last.Drops {
 				drops[k] = v
 			}
+			lastClear := last.LastClear
+			if d.FirstSeen.Before(last.FirstSeen) {
+				lastClear = d.LastClear
+			}
 			merged[n-1] = Detection{
-				FirstSeen: minTime(last.FirstSeen, d.FirstSeen), Confirmed: last.Confirmed,
+				LastClear: lastClear, FirstSeen: minTime(last.FirstSeen, d.FirstSeen), Confirmed: last.Confirmed,
 				Drops: drops, Sensors: unique(append(slices.Clone(last.Sensors), d.Sensors...)),
 			}
 			continue
@@ -234,6 +239,9 @@ func firstDetection(samples []observations.Sample, s Settings) (Detection, bool)
 		}
 		span := rows[i-run+1 : i+1]
 		d := Detection{FirstSeen: span[0].acquired, Confirmed: r.acquired, Drops: map[string]float64{}}
+		if before := i - run; before >= 0 {
+			d.LastClear = rows[before].acquired
+		}
 		for k, l := range s.Limits {
 			sum, n := 0.0, 0
 			for _, x := range span {

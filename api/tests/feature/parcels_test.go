@@ -46,6 +46,7 @@ type alertBody struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
 	} `json:"parcel"`
+	Confidence   string    `json:"confidence"`
 	Evidence     []string  `json:"evidence"`
 	ObservedFrom time.Time `json:"observed_from"`
 	AreaHa       float64   `json:"area_ha"`
