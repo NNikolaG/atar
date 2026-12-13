@@ -4,7 +4,7 @@ Samostalne HTML skice. Otvaraju se direktno u pregledaču i nisu deo Angular bui
 
 ## Fajlovi
 
-- `masa.html`: **pravac koji je odobren.** Šuma je jedna masa krošnji sa talasastim obodom i zidom okrenutim ka nama, a seča je rupa u masi. Prekidač „Stabla” je ostao samo za poređenje i ne ide dalje.
+- `masa.html`: **pravac koji je odobren.** Šuma je jedna masa krošnji sa talasastim obodom i zidom okrenutim ka nama, a seča je rupa u masi. Prekidač „Stabla” je ostao samo za poređenje i ne ide dalje. Masa ovde još nije konačna.
 - `pojas.html`: pokušaj da parcela dobije bolji oblik (pojas između puta i potoka, udubljenje) i bogatiju okolinu. Masa je ovde **lošija nego u `masa.html`**, pa ovo nije pravac. Iz nje se mogu uzeti samo pojedinačni detalji okoline.
 
 ## Odluke
@@ -16,7 +16,8 @@ Samostalne HTML skice. Otvaraju se direktno u pregledaču i nisu deo Angular bui
 
 ## Sledeći korak (slajd 1)
 
-Masa ostaje kao u `masa.html`. Treba popraviti:
+Polazi se od mase iz `masa.html`, jer je to pravac, ali i nju treba doraditi do savršenstva. Treba popraviti:
+- **masu**: obod krošnji, zid okrenut ka nama, stabla na ivici, znakove drveta i čistinu od seče;
 - **oblik parcele**, da bude realniji i manje pravilan;
 - **detalje okoline**: potok, susedne parcele.
 
