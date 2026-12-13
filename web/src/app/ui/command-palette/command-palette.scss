@@ -65,9 +65,9 @@ input {
   font: var(--noro-label);
   border-radius: var(--noro-control-radius);
   cursor: pointer;
-  &:not(:has(svg)) { padding-inline-start: calc(var(--noro-gap-control) + var(--noro-icon-size) + var(--noro-gap-inline)); }
+  &:not(:has(noro-icon)) { padding-inline-start: calc(var(--noro-gap-control) + var(--noro-icon-size) + var(--noro-gap-inline)); }
 
-  svg, small { color: var(--noro-metadata); }
+  noro-icon, small { color: var(--noro-metadata); }
   small {
     font: var(--noro-caption);
     overflow: hidden;

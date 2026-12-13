@@ -7,10 +7,11 @@ import { ChangeControl } from './change-control';
 import { Tooltip } from '../tooltip/tooltip';
 import { bounds, grid, mapData, mapPoints, scaleStep, type MapParcel, type Point } from './map-data';
 import { mapStyle } from './map-style';
+import { Icon } from '../icon';
 
 @Component({
   selector: 'noro-parcel-map',
-  imports: [ChangeControl, Tooltip],
+  imports: [Icon, ChangeControl, Tooltip],
   templateUrl: './parcel-map.html',
   styleUrl: './parcel-map.scss',
 })

@@ -1,27 +1,20 @@
 import { Component, input, model, output } from '@angular/core';
 import { Tooltip } from '../tooltip/tooltip';
+import { Icon } from '../icon';
 
 @Component({
   selector: 'noro-change-control',
-  imports: [Tooltip],
+  imports: [Icon, Tooltip],
   host: { class: 'noro-surface', role: 'group', 'aria-label': 'Promena na izabranoj parceli' },
   template: `
     <button type="button" class="noro-button" data-variant="ghost"
       [noroTooltip]="'Uvećaj promenu · ' + summary()" (click)="inspect.emit()">
       <span aria-hidden="true"></span>{{ summary() }}
-      <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
-        <circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l4 4M4.5 6.5h4M6.5 4.5v4"/>
-      </svg>
+      <noro-icon name="zoomIn" />
     </button>
     <button type="button" class="noro-button" data-variant="ghost" data-icon-only [attr.aria-pressed]="visible()"
       noroTooltip="Prikaži promene" (click)="visible.set(!visible())">
-      <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
-        @if (visible()) {
-          <path d="M1 8Q8-2 15 8Q8 18 1 8Z"/><circle cx="8" cy="8" r="2"/>
-        } @else {
-          <path d="M2 2l12 12M1 8Q2 6 4 5M6 3.5Q11 2 15 8L13 10M1 8Q5 14 10 12"/>
-        }
-      </svg>
+      <noro-icon [name]="visible() ? 'eye' : 'eyeOff'" />
     </button>
   `,
   styles: `

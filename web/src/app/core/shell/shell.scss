@@ -60,7 +60,7 @@ a { text-decoration: none; }
 }
 
 nav a:not([aria-current]):not(:hover) { color: var(--noro-text-muted); }
-nav a svg, .chevron { color: var(--noro-metadata); }
+nav a .noro-icon, .chevron { color: var(--noro-metadata); }
 .recent-heading { padding: var(--noro-gap-tight) var(--noro-gap-inline); }
 .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .date { white-space: nowrap; }

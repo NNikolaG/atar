@@ -1,6 +1,7 @@
 import { Menu, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { Component, input, output, signal, viewChild } from '@angular/core';
 import { Tooltip } from '../tooltip/tooltip';
+import { Icon } from '../icon';
 
 export interface MenuAction {
   readonly value: string;
@@ -8,7 +9,7 @@ export interface MenuAction {
 }
 
 @Component({
-  imports: [Menu, MenuItem, MenuTrigger, Tooltip],
+  imports: [Icon, Menu, MenuItem, MenuTrigger, Tooltip],
   selector: 'noro-action-menu',
   styleUrl: './action-menu.scss',
   template: `
@@ -16,9 +17,7 @@ export interface MenuAction {
       (pointerdown)="point.set(null)" (keydown)="point.set(null)"
       (keydown.shift.f10)="$event.preventDefault(); trigger.open()"
       ngMenuTrigger #trigger="ngMenuTrigger" [menu]="menu" [noroTooltip]="label()">
-      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <circle cx="3" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="13" cy="8" r="1.25"/>
-      </svg>
+      <noro-icon name="dots" />
     </button>
     <div ngMenu #menu="ngMenu" class="noro-menu" [class.context]="point()"
       [style.--context-x.px]="point()?.x" [style.--context-y.px]="point()?.y"

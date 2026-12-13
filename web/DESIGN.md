@@ -40,7 +40,7 @@ Upozorenje je link u jednom redu. Uzvičnik u boji upozorenja označava da se č
 
 Paleta komandi prikazuje tip zemljišta i mesto uz naziv parcele. Pretraga traži sve unete reči u nazivu i dopunskim podacima, bez obzira na redosled i dijakritike. Enter bira aktivan rezultat. Otvoren dijalog blokira prečicu za navigaciju u pozadini. Klik izvan palete ili mobilnog panela zatvara ga, kao i Escape.
 
-Za zajedničke ikone koristi se `noro-icon` iz `ui/icon.ts` sa putanjama u koordinatnom sistemu 16 × 16. Ikone su dekorativne, a pristupačan naziv nosi kontrola. Otvaranje palete koristi `--noro-motion-feedback`, a mobilni paneli `--noro-motion-panel`. Uz smanjeno kretanje prikazuju se odmah.
+Kontrole koriste [Tabler Icons](https://tabler.io/icons) preko [Angular Icons](https://ng-icons.github.io/ng-icons/docs/). U `ui/icon.ts` uvozi se svaka potrebna ikona po imenu i dodeljuje joj se uloga tipa `IconName`. Šabloni koriste `<noro-icon name="search" />`. Prednost ima linijska varijanta. Popunjena zvezdica označava sačuvan izbor. Znak aplikacije, ilustracije i geometrija parcela ostaju zasebni. Ikone su dekorativne, a pristupačan naziv nosi kontrola. Otvaranje palete koristi `--noro-motion-feedback`, a mobilni paneli `--noro-motion-panel`. Uz smanjeno kretanje prikazuju se odmah.
 
 ## Mapa parcela
 
@@ -244,7 +244,7 @@ Bočni panel koristi `dialog.noro-dialog.noro-drawer`, naslov povezan pomoću `a
 - `.noro-chip` sadrži naziv filtera i dugme sa nazivom koji uključuje filter. Nakon uklanjanja fokus prelazi na sledeće ili prethodno dugme, a na kraju na akciju za vraćanje filtera.
 - `noro-avatar` prima `name` i opcionu adresu slike `src`. Ako slika nedostaje ili ne može da se učita, prikazuje inicijale.
 - `.noro-alert` ostaje uz sadržaj. Vrednosti `data-tone` su `info`, `success`, `warning` i `error`. Naslov prenosi stanje bez oslanjanja na boju. Za prazan rezultat `.noro-empty` navodi razlog i dostupnu akciju.
-- `.noro-spinner` je dekorativan uz tekst radnje. Svaki taster prečice koristi poseban `kbd.noro-kbd`. Linijske ikonice koriste `svg.noro-icon`, koordinatni sistem 16 × 16 i debljinu poteza `--noro-icon-stroke`.
+- `.noro-spinner` je dekorativan uz tekst radnje. Svaki taster prečice koristi poseban `kbd.noro-kbd`. Veličina ikone je `--noro-icon-size` (1 rem), a debljina poteza `--noro-icon-weight` (2 u mreži 24 × 24). Skice parcela koriste `--noro-icon-stroke` za potez koji se ne skalira.
 
 ## Učitavanje podataka u radnom prostoru
 

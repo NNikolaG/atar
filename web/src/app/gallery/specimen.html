@@ -148,9 +148,7 @@
       @case ('tooltip') {
         <button type="button" class="noro-button" data-icon-only [noroTooltip]="parcel.parcelActions()[0].label"
           (click)="result.set(parcel.handleAction('pin'))">
-          <svg viewBox="0 0 16 16" stroke="currentColor" [attr.fill]="parcel.pinned() ? 'currentColor' : 'none'" aria-hidden="true">
-            <path d="m8 1 2 4.5 5 .6-3.8 3.5 1 5L8 12l-4.2 2.6 1-5L1 6.1l5-.6z"/>
-          </svg>
+          <noro-icon [name]="parcel.pinned() ? 'starFilled' : 'star'" />
         </button>
         <output>{{ result() }}</output>
       }

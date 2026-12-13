@@ -28,19 +28,17 @@
     }
     <div class="tools noro-surface" role="group" aria-label="Upravljanje mapom">
       <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Uvećaj mapu" (click)="zoom(1)">
-        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg>
+        <noro-icon name="plus" />
       </button>
       <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Umanji mapu" (click)="zoom(-1)">
-        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg>
+        <noro-icon name="minus" />
       </button>
       <hr class="noro-separator">
       <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Centriraj parcelu" (click)="fit(false)">
-        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="8" cy="8" r="5"/><path d="M8 1v3m0 8v3M1 8h3m8 0h3"/>
-        </svg>
+        <noro-icon name="center" />
       </button>
       <button type="button" class="noro-button" data-variant="ghost" data-icon-only noroTooltip="Prikaži sve parcele" (click)="fit(true)">
-        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+        <noro-icon name="fit" />
       </button>
     </div>
     <div class="key noro-caption">
@@ -54,9 +52,7 @@
 @if (ready()) {
   <details class="layers noro-surface" #layers (keydown.escape)="layers.open = false; summary.focus(); $event.stopPropagation()">
     <summary #summary>
-      <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="m1 5 7-3 7 3-7 3zM1 8l7 3 7-3M1 11l7 3 7-3"/>
-      </svg>
+      <noro-icon name="layers" />
       Slojevi
     </summary>
     <div role="group" aria-label="Slojevi mape">

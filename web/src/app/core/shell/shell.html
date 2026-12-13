@@ -3,7 +3,7 @@
     <button type="button" class="brand noro-list-item" ngMenuTrigger #trigger="ngMenuTrigger" [menu]="menu">
       <i class="noro-mark" aria-hidden="true"></i>
       Noro
-      <svg viewBox="0 0 16 16" class="noro-icon chevron" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>
+      <noro-icon name="down" class="chevron" />
     </button>
     <div ngMenu #menu="ngMenu" class="noro-menu" aria-label="Radni prostor" (itemSelected)="choose($event)">
       <div role="group" aria-label="Tema">
@@ -12,13 +12,13 @@
           <div ngMenuItem class="noro-menu-item" role="menuitemradio" [value]="option.value"
             [searchTerm]="option.label" [attr.aria-checked]="theme.value() === option.value">
             {{ option.label }}
-            <svg viewBox="0 0 16 16" class="noro-icon" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>
+            <noro-icon name="check" />
           </div>
         }
       </div>
       <div role="separator" class="noro-menu-separator"></div>
       <div ngMenuItem class="noro-menu-item" value="/" searchTerm="Dizajn sistem">
-        <svg viewBox="0 0 16 16" class="noro-icon" aria-hidden="true"><path [attr.d]="catalogIcon"/></svg>
+        <noro-icon name="catalog" />
         Dizajn sistem
       </div>
       @if (auth.user(); as user) {
@@ -26,11 +26,11 @@
         <div role="group" [attr.aria-label]="user.email">
           <div class="noro-menu-label account" aria-hidden="true">{{ user.email }}</div>
           <div ngMenuItem class="noro-menu-item" value="/app/account" searchTerm="Podešavanja">
-            <svg viewBox="0 0 16 16" class="noro-icon" aria-hidden="true"><path [attr.d]="accountIcon"/></svg>
+            <noro-icon name="account" />
             Podešavanja
           </div>
           <div ngMenuItem class="noro-menu-item" value="logout" searchTerm="Odjavi se">
-            <svg viewBox="0 0 16 16" class="noro-icon" aria-hidden="true"><path [attr.d]="logoutIcon"/></svg>
+            <noro-icon name="logout" />
             Odjavi se
           </div>
         </div>
@@ -41,7 +41,7 @@
     @for (link of links(); track link.value) {
       <a class="noro-list-item" [routerLink]="workspace.destination(link.value)" routerLinkActive="active"
         ariaCurrentWhenActive="page" (click)="drawer.open && drawer.close()">
-        <svg viewBox="0 0 16 16" class="noro-icon" aria-hidden="true"><path [attr.d]="link.path"/></svg>
+        <noro-icon [name]="link.icon" />
         {{ link.label }} @if (link.count) { <span>{{ link.count }}</span> }
       </a>
     }
@@ -97,7 +97,7 @@
     </button>
     <button class="noro-button mobile" type="button" aria-label="Otvori navigaciju" aria-haspopup="dialog"
       data-icon-only data-variant="ghost" (click)="drawer.showModal()">
-      <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+      <noro-icon name="menu" />
     </button>
     @if (toolbar.template(); as content) { <ng-container [ngTemplateOutlet]="content" /> }
     <noro-command-palette [commands]="commands()" (selected)="choose($event)" />

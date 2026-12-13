@@ -282,8 +282,8 @@ textarea.noro-input { resize: vertical; min-block-size: calc(2 * var(--noro-cont
 
   > svg { flex: none; inline-size: var(--noro-icon-size); block-size: var(--noro-icon-size); color: var(--noro-text-muted); }
   /* Oznaka izbora stoji desno, a ne levo: nazivi ostaju poravnati bez obzira na izbor. */
-  &[aria-checked] > svg:last-child { margin-inline-start: auto; color: var(--noro-action); }
-  &[aria-checked='false'] > svg:last-child { visibility: hidden; }
+  &[aria-checked] > noro-icon:last-child { margin-inline-start: auto; color: var(--noro-action); }
+  &[aria-checked='false'] > noro-icon:last-child { visibility: hidden; }
   &[data-active='true'] { background: var(--noro-hover); }
   &:focus-visible { outline-offset: calc(-1 * var(--noro-focus-width)); }
   &:active { background: var(--noro-pressed); }

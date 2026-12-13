@@ -3,9 +3,10 @@ import { form, FormField } from '@angular/forms/signals';
 
 import { normalizeSearch } from '../normalize-search';
 import { Tooltip } from '../tooltip/tooltip';
+import { Icon } from '../icon';
 
 @Component({
-  imports: [FormField, Tooltip],
+  imports: [Icon, FormField, Tooltip],
   selector: 'noro-token-gallery',
   templateUrl: './token-gallery.html',
   styleUrl: './token-gallery.scss',

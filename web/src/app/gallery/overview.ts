@@ -7,11 +7,13 @@ import { ChangeFilter } from '../ui/change-filter/change-filter';
 import { Toast } from '../ui/toast/toast';
 
 import { ParcelExample } from './parcel-example';
+import { Icon } from '../ui/icon';
 
 type MapLayer = 'satellite' | 'boundaries';
 
 @Component({
   imports: [
+    Icon,
     AccordionContent, AccordionGroup, AccordionPanel, AccordionTrigger,
     ActionMenu, ReactiveFormsModule, ChangeFilter, Toast,
   ],

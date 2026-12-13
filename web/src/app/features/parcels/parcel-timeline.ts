@@ -1,16 +1,15 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, model, signal } from '@angular/core';
 
 import { DayPipe, dayTicks } from '../../ui/day';
+import { Icon } from '../../ui/icon';
 
 @Component({
   selector: 'noro-parcel-timeline',
-  imports: [DayPipe],
+  imports: [Icon, DayPipe],
   template: `
     <div class="timeline" role="group" aria-label="Vremenska traka">
       <div class="noro-inline">
-        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
-          <rect x="2" y="3" width="12" height="11" rx="2"/><path d="M5 1v4m6-4v4M2 7h12"/>
-        </svg>
+        <noro-icon name="calendar" />
         <output>Do {{ days()[index()] | day:'until' }}</output>
         <button class="noro-button latest" type="button" data-variant="ghost"
           [attr.aria-disabled]="index() === days().length - 1" (click)="index.set(days().length - 1)">Najnovije</button>
@@ -18,7 +17,7 @@ import { DayPipe, dayTicks } from '../../ui/day';
       <div class="track" [class.dense]="dense()">
         <button class="noro-button step" type="button" data-icon-only data-variant="ghost"
           aria-label="Prethodni datum" [attr.aria-disabled]="index() === 0" (click)="step(-1)">
-          <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg>
+          <noro-icon name="previous" />
         </button>
         <div>
           <input type="range" class="noro-slider" #slider aria-label="Datum pregleda"
@@ -34,7 +33,7 @@ import { DayPipe, dayTicks } from '../../ui/day';
         </div>
         <button class="noro-button step" type="button" data-icon-only data-variant="ghost"
           aria-label="Sledeći datum" [attr.aria-disabled]="index() === days().length - 1" (click)="step(1)">
-          <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+          <noro-icon name="next" />
         </button>
       </div>
     </div>
@@ -92,7 +91,7 @@ import { DayPipe, dayTicks } from '../../ui/day';
       .timeline { display: flex; align-items: center; gap: var(--noro-gap-inline); padding: var(--noro-gap-tight); }
       .track { flex: 1; margin: 0; grid-template-columns: auto minmax(0, 1fr) auto; }
       .step { display: inline-grid; }
-      .dates, .latest, .noro-inline svg { display: none; }
+      .dates, .latest, .noro-inline noro-icon { display: none; }
     }
   `,
 })

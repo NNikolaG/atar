@@ -1,17 +1,16 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Icon } from '../icon';
 
 export type ToastTone = 'success' | 'error';
 
 @Component({
+  imports: [Icon],
   selector: 'noro-toast',
   template: `
     <div role="status" aria-atomic="true">
       @if (tone() === 'success' && message()) {
         <div class="notice">
-          <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="8" cy="8" r="7"/>
-            <path d="m5 8 2 2 4-4"/>
-          </svg>
+          <noro-icon name="checkedCircle" />
           {{ message() }}
         </div>
       }
@@ -19,14 +18,11 @@ export type ToastTone = 'success' | 'error';
     <div role="alert" aria-atomic="true">
       @if (tone() === 'error' && message()) {
         <div class="notice" data-tone="error">
-          <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="8" cy="8" r="7"/>
-            <path d="M8 4.5v4m0 3v.01"/>
-          </svg>
+          <noro-icon name="warning" />
           {{ message() }}
           <button type="button" class="noro-button" data-icon-only data-variant="ghost"
             aria-label="Zatvori poruku" (click)="dismiss()">
-            <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>
+            <noro-icon name="close" />
           </button>
         </div>
       }

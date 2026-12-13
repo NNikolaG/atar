@@ -3,17 +3,15 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthApi, type Session } from '../../core/auth/auth-api';
+import { Icon, type IconName } from '../../ui/icon';
 
 const clientNames: Record<Session['client_type'], string> = { web: 'Veb pregledač', ios: 'iPhone', android: 'Android' };
-const icons: Record<Session['client_type'], string> = {
-  web: 'M2 3.5h12v8H2zM5.5 14h5M8 11.5V14',
-  ios: 'M5 1.5h6v13H5zM7.5 12.5h1',
-  android: 'M5 1.5h6v13H5zM7.5 12.5h1',
-};
+const icons: Record<Session['client_type'], IconName> = { web: 'desktop', ios: 'mobile', android: 'mobile' };
 const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /** Aktivne sesije (najnovije prvo). Trenutna se odjavljuje iz menija naloga, ne odavde. */
 @Component({
+  imports: [Icon],
   selector: 'noro-session-list',
   template: `
     <header>
@@ -26,7 +24,7 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
       <ul aria-labelledby="sessions-title">
         @for (session of rows(); track session.id) {
           <li>
-            <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="session.icon"/></svg>
+            <noro-icon [name]="session.icon" />
             <span class="name">
               {{ session.name }}
               @if (session.current) { <span class="noro-badge" data-tone="success">Ovaj uređaj</span> }
@@ -60,7 +58,7 @@ const lastUsed = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'lo
       padding-block: var(--noro-gap-inline);
       & + li { border-block-start: 1px solid var(--noro-divider); }
     }
-    svg { grid-row: span 2; color: var(--noro-text-muted); }
+    noro-icon { grid-row: span 2; color: var(--noro-text-muted); }
     .name {
       display: flex; align-items: center; gap: var(--noro-gap-inline); min-inline-size: 0;
       font: var(--noro-label); overflow-wrap: anywhere;

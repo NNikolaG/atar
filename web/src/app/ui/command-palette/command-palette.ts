@@ -3,7 +3,7 @@ import { Listbox, Option } from '@angular/aria/listbox';
 import {
   afterRenderEffect, Component, computed, ElementRef, input, output, signal, viewChild,
 } from '@angular/core';
-import { Icon } from '../icon';
+import { Icon, type IconName } from '../icon';
 import { searchMatcher } from '../normalize-search';
 import { isModifierShortcut, modifierLabel } from '../shortcut';
 
@@ -13,8 +13,7 @@ export interface Command {
   readonly detail?: string;
   /** Naslov grupe; komande bez grupe prikazuju se bez naslova. */
   readonly group?: string;
-  /** SVG putanja ikone u okviru 16 × 16. */
-  readonly icon?: string;
+  readonly icon?: IconName;
 }
 
 export interface CommandGroup {

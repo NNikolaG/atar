@@ -25,11 +25,11 @@
   &[data-tone='error'] {
     padding-inline-end: var(--noro-gap-tight);
     pointer-events: auto;
-    svg { color: var(--noro-error); }
+    > noro-icon { color: var(--noro-error); }
   }
 }
 
-svg {
+.notice > noro-icon {
   flex: none;
   block-size: var(--noro-icon-size);
   inline-size: var(--noro-icon-size);

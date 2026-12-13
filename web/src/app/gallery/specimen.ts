@@ -16,10 +16,12 @@ import { type CatalogPage, groups } from './catalog';
 import { LayoutExamples } from './layout-examples';
 import { ControlExamples } from './control-examples';
 import { ParcelExample } from './parcel-example';
+import { Icon } from '../ui/icon';
 
 @Component({
   selector: 'noro-specimen',
   imports: [
+    Icon,
     AccordionContent, AccordionGroup, AccordionPanel, AccordionTrigger, ActionMenu,
     ChangeFilter, DateRange, MultiSelect, Pagination, RouterLink, Select, Tab, TabContent, TabList,
     TabPanel, Tabs, Toast, Tooltip, LayoutExamples, ControlExamples,

@@ -2,10 +2,11 @@ import { Component, input, signal } from '@angular/core';
 
 import { Avatar } from '../ui/avatar/avatar';
 import { FilePicker } from '../ui/file-picker/file-picker';
+import { Icon } from '../ui/icon';
 
 @Component({
   selector: 'noro-control-examples',
-  imports: [Avatar, FilePicker],
+  imports: [Icon, Avatar, FilePicker],
   templateUrl: './control-examples.html',
   styles: `
     :host { display: grid; gap: var(--noro-gap-stack); grid-template-columns: minmax(0, 1fr); }

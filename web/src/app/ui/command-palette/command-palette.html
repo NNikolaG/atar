@@ -22,7 +22,7 @@
           @for (command of group.commands; track command.value) {
             <div ngOption [value]="command.value" [label]="command.label">
               @if (command.icon) {
-                <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path [attr.d]="command.icon"/></svg>
+                <noro-icon [name]="command.icon" />
               }
               <span>{{ command.label }}</span>
               @if (command.detail) { <small>{{ command.detail }}</small> }

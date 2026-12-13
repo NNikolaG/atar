@@ -1,5 +1,6 @@
 import { afterNextRender, Component, computed, inject, Injector, model, signal } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
+import { Icon } from '../icon';
 
 export interface DateRangeValue {
   start: string;
@@ -12,7 +13,7 @@ export function formatDate(value: string) {
 
 @Component({
   selector: 'noro-date-range',
-  imports: [FormField],
+  imports: [Icon, FormField],
   templateUrl: './date-range.html',
   styleUrl: './date-range.scss',
 })

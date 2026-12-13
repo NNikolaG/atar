@@ -1,12 +1,14 @@
 import { Component, input, model } from '@angular/core';
+import { Icon } from '../icon';
 
 @Component({
+  imports: [Icon],
   selector: 'noro-pagination',
   template: `
     <nav [attr.aria-label]="label()">
       <button type="button" class="noro-button" data-icon-only aria-label="Prethodna stranica"
         [attr.aria-disabled]="page() <= 1" (click)="move(-1)">
-        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+        <noro-icon name="previous" />
       </button>
       <div role="status" aria-atomic="true">
         Stranica {{ page() }} od {{ pages() }}
@@ -14,7 +16,7 @@ import { Component, input, model } from '@angular/core';
       </div>
       <button type="button" class="noro-button" data-icon-only aria-label="Sledeća stranica"
         [attr.aria-disabled]="page() >= pages()" (click)="move(1)">
-        <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+        <noro-icon name="next" />
       </button>
     </nav>
   `,

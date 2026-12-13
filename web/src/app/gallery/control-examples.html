@@ -10,7 +10,7 @@
         <span class="noro-chip">{{ name }}
           <button type="button" class="noro-button" data-icon-only data-variant="ghost" [disabled]="disabled()"
             [attr.aria-label]="'Ukloni filter ' + name" (click)="remove(name, group, reset)">
-            <svg class="noro-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6m0-6-6 6"/></svg>
+            <noro-icon name="close" />
           </button>
         </span>
       } @empty { <span class="noro-caption">Nema aktivnih filtera.</span> }
