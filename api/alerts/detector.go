@@ -11,7 +11,7 @@ import (
 )
 
 // Detektor promene: merenja jedne parcele ulaz, upozorenja izlaz. Prenet 1:1 iz
-// analysis/src/*/detector.py (faza 0, commit 15f1157), gde su pravila i pragovi izabrani i
+// analysis/src/noro_analysis/detector.py (faza 0, commit ccba9ad), gde su pravila i pragovi izabrani i
 // ocenjeni (analysis/RESULTS.md). Ko menja pravila, menja ih prvo tamo, pa ovde, a test
 // TestDetectorMatchesAnalysis proverava da oba daju ista upozorenja.
 //
@@ -32,9 +32,13 @@ type Limit struct {
 }
 
 type Settings struct {
-	Limits           []Limit
-	Season           []time.Month // meseci vegetacije, u kojima važi Limit.InSeason
-	Statistic        string       // mean, p2 ... p90
+	Limits    []Limit
+	Season    []time.Month // meseci vegetacije, u kojima važi Limit.InSeason
+	Statistic string       // mean, p2 ... p90
+	// RelativeTo: ako je zadato, meri se razlika Statistic − RelativeTo istog snimka (npr.
+	// p10 − p50: koliko je donji deo parcele ispod njene sredine). Seča na delu parcele spusti
+	// samo donji deo, a suša, žutilo i izmaglica pomere celu parcelu.
+	RelativeTo       string
 	MinValidFraction float64
 	MaxShadow        float64 // 1: senka ne isključuje snimak (sveže zgarište je često "senka")
 	SeasonDays       int
@@ -42,13 +46,20 @@ type Settings struct {
 	Confirmations    int
 }
 
-// Podešavanja iz faze 0. Optika: pad od 0,2 u maju–septembru, dva snimka zaredom. Radar: pad
-// VH od 2,5 dB cele godine, tri snimka zaredom iz oba prolaza.
+// Podešavanja iz faze 0. Optika: pad od 0,2 u maju–septembru, dva snimka zaredom. Deo
+// parcele: donjih 10% parcele padne 0,2 više od njene medijane, tri snimka zaredom (seča na
+// 10–30% parcele ne pomeri medijanu). Radar: pad VH od 2,5 dB cele godine, tri snimka zaredom
+// iz oba prolaza.
 var (
 	Optical = Settings{
 		Limits:    []Limit{{"ndvi", 0.2, math.NaN()}, {"nbr", 0.2, math.NaN()}},
 		Season:    []time.Month{time.May, time.June, time.July, time.August, time.September},
 		Statistic: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 2,
+	}
+	Partial = Settings{
+		Limits:    Optical.Limits,
+		Season:    Optical.Season,
+		Statistic: "p10", RelativeTo: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 3,
 	}
 	Radar = Settings{
 		Limits:    []Limit{{"vh", 2.5, 2.5}},
@@ -79,9 +90,10 @@ func (d Detection) Radar() bool {
 	return slices.ContainsFunc(d.Sensors, func(s string) bool { return s != observations.SensorS2 })
 }
 
-// DetectParcel su promene na parceli iz optike i radara, svaki sa svojim podešavanjima.
-// Ista promena viđena na oba senzora je jedna, sa prvim datumom i oba senzora.
-func DetectParcel(samples []observations.Sample, optical, radar Settings) []Detection {
+// DetectParcel su promene na parceli iz optike (cela parcela i njen deo) i radara, svaki sa
+// svojim podešavanjima; partial nil isključuje pravilo za deo parcele. Ista promena viđena na
+// više načina je jedna, sa prvim datumom i svim senzorima.
+func DetectParcel(samples []observations.Sample, optical, radar Settings, partial *Settings) []Detection {
 	var fromOptical, fromRadar []observations.Sample
 	for _, s := range samples {
 		if s.Sensor == observations.SensorS2 {
@@ -91,6 +103,9 @@ func DetectParcel(samples []observations.Sample, optical, radar Settings) []Dete
 		}
 	}
 	found := append(Detect(fromOptical, optical), Detect(fromRadar, radar)...)
+	if partial != nil {
+		found = append(found, Detect(fromOptical, *partial)...)
+	}
 	sort.SliceStable(found, func(i, j int) bool { return found[i].Confirmed.Before(found[j].Confirmed) })
 
 	var merged []Detection
@@ -149,6 +164,9 @@ func anomalies(samples []observations.Sample, s Settings) []anomaly {
 			continue
 		}
 		v := x.Statistic(s.Statistic)
+		if s.RelativeTo != "" {
+			v -= x.Statistic(s.RelativeTo)
+		}
 		if math.IsNaN(v) {
 			continue
 		}

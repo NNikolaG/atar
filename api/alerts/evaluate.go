@@ -38,7 +38,7 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 
 	var created []string
 	err = db.Transaction(ctx, func(ctx context.Context) error {
-		for _, d := range DetectParcel(samples, Optical, Radar) {
+		for _, d := range DetectParcel(samples, Optical, Radar, &Partial) {
 			if d.Confirmed.Before(since) {
 				continue
 			}
