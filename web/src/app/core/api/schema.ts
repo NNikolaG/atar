@@ -814,8 +814,10 @@ export interface components {
              */
             kind: "vegetation_loss";
             /**
-             * @description low: moguća promena, proveriti na terenu; medium: verovatna (dva snimka ili radar);
-             *     high: pouzdana. Granice po površini potvrđuje faza 0.
+             * @description low: moguća promena, proveriti na terenu (vidi je samo radar, npr. zimi, ili je parcela
+             *     manja od 0,3 ha); medium: verovatna (vidi je optika); high: pouzdana (vide je i optika i
+             *     radar). Kad drugi senzor kasnije potvrdi istu promenu, isto upozorenje dobija viši nivo
+             *     i novi dokaz u `evidence`.
              * @enum {string}
              */
             confidence: "low" | "medium" | "high";
@@ -823,7 +825,10 @@ export interface components {
             evidence: ("optical" | "radar")[];
             /** @description Površina promene u hektarima, zaokružena na 0,01 ha */
             area_ha: number;
-            /** @description Zona promene; može imati više delova */
+            /**
+             * @description Zona promene; može imati više delova. Dok zona nije izračunata sa snimka, zona je cela
+             *     parcela, a `position` je `center`.
+             */
             geometry: components["schemas"]["MultiPolygon"];
             /** @description Tačka za mapu i navigaciju do mesta */
             center: components["schemas"]["Point"];
