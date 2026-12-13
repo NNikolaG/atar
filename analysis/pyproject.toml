@@ -1,5 +1,5 @@
 [project]
-name = "atar-analysis"
+name = "noro-analysis"
 version = "0.1.0"
 description = "Faza 0: provera otkrivanja seče iz Sentinel-1 i Sentinel-2 na poznatim slučajevima"
 requires-python = ">=3.12"
@@ -28,7 +28,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/atar_analysis"]
+packages = ["src/noro_analysis"]
 
 [tool.ruff]
 line-length = 100

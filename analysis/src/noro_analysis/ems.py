@@ -11,7 +11,7 @@ Iz njih pravimo:
 Proizvodi nacrtani sa Sentinel-2 se preskaču, jer isti snimci posle ulaze u detektor.
 
 Pokretanje (posle preuzimanja u data/raw/ems, vidi `download`):
-    uv run python -m atar_analysis.ems EMSR914
+    uv run python -m noro_analysis.ems EMSR914
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from shapely.geometry import MultiPolygon, Polygon, mapping
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
-from atar_analysis.cases import CASES_DIR
+from noro_analysis.cases import CASES_DIR
 
 API = "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations/"
 RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "ems"

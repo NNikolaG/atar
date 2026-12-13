@@ -3,7 +3,7 @@ import math
 from datetime import date
 from pathlib import Path
 
-from atar_analysis.s2 import parse
+from noro_analysis.s2 import parse
 
 # Pravi isečak Statistical API odgovora za zgarište Gabrovnica (fire-2026-emsr914-aoi03,
 # 20 m): okvir ima 6230 piksela, a sam poligon 1523.

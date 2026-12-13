@@ -1,6 +1,6 @@
 # Faza 0: rezultat
 
-Stanje 13. 12. 2026. Ponavljanje: `uv run python -m atar_analysis.parcels` (parcele veće od promene), `uv run python -m atar_analysis.s2`, `uv run python -m atar_analysis.s1`, pa `uv run python -m atar_analysis.evaluate`.
+Stanje 13. 12. 2026. Ponavljanje: `uv run python -m noro_analysis.parcels` (parcele veće od promene), `uv run python -m noro_analysis.s2`, `uv run python -m noro_analysis.s1`, pa `uv run python -m noro_analysis.evaluate`.
 
 ## Na čemu je provereno
 
@@ -19,7 +19,7 @@ Za svaki slučaj su preuzete serije od dve godine pre događaja do godinu posle:
 
 ## Detektor
 
-`atar_analysis.detector.detect_parcel`, čista funkcija nad serijom merenja jedne parcele. Optika i radar rade odvojeno, svako sa svojim pravilima:
+`noro_analysis.detector.detect_parcel`, čista funkcija nad serijom merenja jedne parcele. Optika i radar rade odvojeno, svako sa svojim pravilima:
 
 | | Optika (Sentinel-2) | Radar (Sentinel-1) |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Lažni su dakle uglavnom zimski radarski snimci: 3 u ~100 godina nadzora, dok na
 
 ## Seča na delu parcele
 
-Hansen poligon je tačno granica gubitka. Vlasnik prati celu parcelu, a seča često zauzme samo deo nje. Zato je oko svakog gubitka napravljena parcela u kojoj on zauzima 30% ili 10% površine (`atar_analysis.parcels`, `cases/hansen-parcels.geojson`):
+Hansen poligon je tačno granica gubitka. Vlasnik prati celu parcelu, a seča često zauzme samo deo nje. Zato je oko svakog gubitka napravljena parcela u kojoj on zauzima 30% ili 10% površine (`noro_analysis.parcels`, `cases/hansen-parcels.geojson`):
 - Parcela je krug oko gubitka, bez gubitka iz drugih godina koje se mere. Tako je jedina promena na parceli ona iz slučaja.
 - Ne pravi se ako bi bila veća od 60 ha, ako okolina nije šuma, ili ako je gubitak okružen gubitkom iz susednih godina. Ostale su zato češće usamljene seče usred šume.
 - Mirne šume su proširene sa 4 ha na kvadrat od 36 ha. Četiri su otpale, jer veći kvadrat zahvata gubitak.

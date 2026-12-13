@@ -13,7 +13,7 @@
 sa servera čitaju samo isečci oko izabranih mesta. Uzorak je ponovljiv (stalno seme).
 
 Pokretanje:
-    uv run python -m atar_analysis.hansen
+    uv run python -m noro_analysis.hansen
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from shapely.geometry import box, mapping, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
-from atar_analysis.cases import CASES_DIR
+from noro_analysis.cases import CASES_DIR
 
 RAW_DIR = Path(__file__).resolve().parents[2] / "data" / "raw" / "hansen"
 VERSION = "GFC-2025-v1.13"

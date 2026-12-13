@@ -1,4 +1,4 @@
-from atar_analysis.cases import Expected, load_cases
+from noro_analysis.cases import Expected, load_cases
 
 
 def test_committed_cases_are_valid():

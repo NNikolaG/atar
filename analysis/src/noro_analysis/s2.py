@@ -9,8 +9,8 @@ mali poligon, izmereno 12. 12. 2026).
 Sirov odgovor se čuva po godini u `data/raw/statistics/s2/<case_id>/<godina>.json`,
 pa ponovno pokretanje ne troši kvotu. Rezultat: `data/samples/s2.csv`.
 
-    uv run python -m atar_analysis.s2            # svi spremni slučajevi
-    uv run python -m atar_analysis.s2 ID [ID...]  # samo navedeni
+    uv run python -m noro_analysis.s2            # svi spremni slučajevi
+    uv run python -m noro_analysis.s2 ID [ID...]  # samo navedeni
 """
 
 from __future__ import annotations
@@ -27,9 +27,9 @@ from pyproj import Transformer
 from shapely.geometry import mapping
 from shapely.geometry.base import BaseGeometry
 
-from atar_analysis.cases import Case, Kind, load_cases
-from atar_analysis.cdse import Client
-from atar_analysis.sample import Sample, write_samples
+from noro_analysis.cases import Case, Kind, load_cases
+from noro_analysis.cdse import Client
+from noro_analysis.sample import Sample, write_samples
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 RAW_DIR = DATA_DIR / "raw" / "statistics" / "s2"
@@ -40,7 +40,7 @@ CRS_URL = f"http://www.opengis.net/def/crs/EPSG/0/{UTM_34N}"
 RESOLUTIONS_M = (10, 20, 30, 60, 120)
 MAX_BBOX_PIXELS = 128 * 128
 # p2 i p5 su dodati posle prvog preuzimanja: u kešu starijih slučajeva ih nema (NaN).
-# Niski percentili hvataju promenu na manjem delu parcele (`atar_analysis.parcels`).
+# Niski percentili hvataju promenu na manjem delu parcele (`noro_analysis.parcels`).
 PERCENTILES = (2, 5, 10, 25, 50, 75, 90)
 BASELINE_YEARS = 2  # osnovica: isto doba godine u prethodnim godinama
 CACHE_DAYS = 30

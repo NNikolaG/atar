@@ -1,7 +1,7 @@
 """Sentinel-1 merenja po slučaju (VV i VH u dB) iz Statistical API-ja.
 
 Radar vidi kroz oblake i ne zavisi od lišća, pa je za zimu, kad optika ćuti.
-Geometrija, rezolucija i period su isti kao za Sentinel-2 (`atar_analysis.s2`).
+Geometrija, rezolucija i period su isti kao za Sentinel-2 (`noro_analysis.s2`).
 
 - Povratno rasejanje je gamma0 sa korekcijom terena (`GAMMA0_TERRAIN`, Copernicus DEM
   30 m): šume su uglavnom na padinama, a bez korekcije padina okrenuta satelitu
@@ -13,8 +13,8 @@ Geometrija, rezolucija i period su isti kao za Sentinel-2 (`atar_analysis.s2`).
 Cena (izmereno 12. 12. 2026, Gabrovnica na 20 m): ~0,08 PU po snimku sa korekcijom
 terena, ~0,063 samo sa ortorektifikacijom.
 
-    uv run python -m atar_analysis.s1            # svi spremni slučajevi
-    uv run python -m atar_analysis.s1 ID [ID...]  # samo navedeni
+    uv run python -m noro_analysis.s1            # svi spremni slučajevi
+    uv run python -m noro_analysis.s1 ID [ID...]  # samo navedeni
 """
 
 from __future__ import annotations
@@ -24,9 +24,9 @@ import math
 import sys
 from datetime import date
 
-from atar_analysis.cases import Case, load_cases
-from atar_analysis.cdse import Client
-from atar_analysis.s2 import (
+from noro_analysis.cases import Case, load_cases
+from noro_analysis.cdse import Client
+from noro_analysis.s2 import (
     DATA_DIR,
     PERCENTILES,
     cache_valid,
@@ -34,7 +34,7 @@ from atar_analysis.s2 import (
     target,
     time_range,
 )
-from atar_analysis.sample import Sample, write_samples
+from noro_analysis.sample import Sample, write_samples
 
 RAW_DIR = DATA_DIR / "raw" / "statistics" / "s1"
 SAMPLES = DATA_DIR / "samples" / "s1.csv"

@@ -17,7 +17,7 @@ oko svakog gubitka pravi parcela u kojoj on zauzima `FRACTIONS` površine:
 
 Rezultat: `cases/hansen-parcels.geojson`.
 
-    uv run python -m atar_analysis.parcels
+    uv run python -m noro_analysis.parcels
 """
 
 from __future__ import annotations
@@ -34,8 +34,8 @@ from shapely.geometry import box, mapping, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
-from atar_analysis.cases import CASES_DIR, Case, Expected, Kind, load_cases
-from atar_analysis.hansen import TILES, UTM_34N, local_tile, treecover
+from noro_analysis.cases import CASES_DIR, Case, Expected, Kind, load_cases
+from noro_analysis.hansen import TILES, UTM_34N, local_tile, treecover
 
 FRACTIONS = (0.3, 0.1)
 FRACTION_TOLERANCE = 0.025

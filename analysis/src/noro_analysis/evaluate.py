@@ -8,7 +8,7 @@ je lažno, kao i svako upozorenje na mirnoj šumi.
 Lažna upozorenja se broje po godini nadzora: vreme od prvog snimka sa osnovicom do
 početka prozora (slučaj sa promenom) ili do kraja serije (mirna šuma).
 
-Pokretanje: `uv run python -m atar_analysis.evaluate`
+Pokretanje: `uv run python -m noro_analysis.evaluate`
 """
 
 from __future__ import annotations
@@ -19,10 +19,10 @@ from datetime import timedelta
 
 import pandas as pd
 
-from atar_analysis import s1, s2
-from atar_analysis.cases import Case, Expected, GeometrySource, load_cases
-from atar_analysis.detector import OPTICAL, PARTIAL, RADAR, Alert, detect_parcel
-from atar_analysis.sample import read_samples
+from noro_analysis import s1, s2
+from noro_analysis.cases import Case, Expected, GeometrySource, load_cases
+from noro_analysis.detector import OPTICAL, PARTIAL, RADAR, Alert, detect_parcel
+from noro_analysis.sample import read_samples
 
 GRACE_DAYS = {GeometrySource.EMS: 60, GeometrySource.HANSEN: 183}
 Detector = Callable[[pd.DataFrame], list[Alert]]

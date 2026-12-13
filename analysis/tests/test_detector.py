@@ -1,8 +1,8 @@
 from datetime import date
 from pathlib import Path
 
-from atar_analysis.detector import OPTICAL, Settings, detect, detect_parcel
-from atar_analysis.sample import read_samples
+from noro_analysis.detector import OPTICAL, Settings, detect, detect_parcel
+from noro_analysis.sample import read_samples
 
 # Gabrovnica (EMSR914 AOI03): požar posle 26. 7. 2026, prvi snimak sa zgarištem 5. 8.
 # Snimak 6. 7. ima pravu senku oblaka (NDVI pao sa ~0,87 na ~0,63), a sledeći je čist.
