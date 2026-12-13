@@ -66,6 +66,7 @@ type View struct {
 	AreaHa       float64          `json:"area_ha"`
 	Geometry     geo.MultiPolygon `json:"geometry"`
 	Center       geo.Location     `json:"center"`
+	Zone         string           `json:"zone"`
 	Position     string           `json:"position"`
 	ObservedFrom time.Time        `json:"observed_from"`
 	ObservedTo   time.Time        `json:"observed_to"`
@@ -92,7 +93,7 @@ func NewView(a models.Alert) View {
 	return View{
 		ID: a.PublicID, Parcel: ParcelRef{ID: a.Parcel.PublicID, Name: a.Parcel.Name},
 		Kind: a.Kind, Confidence: a.Confidence, Evidence: evidence, AreaHa: a.AreaHa,
-		Geometry: a.Geometry, Center: a.Center, Position: a.Position,
+		Zone: a.Zone, Geometry: a.Geometry, Center: a.Center, Position: a.Position,
 		ObservedFrom: a.ObservedFrom.UTC(), ObservedTo: a.ObservedTo.UTC(), Feedback: a.Feedback,
 		CreatedAt: a.CreatedAt.UTC(),
 	}

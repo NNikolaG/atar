@@ -73,7 +73,7 @@ func TestTheDetectorTurnsChangesIntoAlertsOnce(t *testing.T) {
 		t.Fatalf("zimi radar vidi jednu promenu, a nastalo je %d upozorenja", n)
 	}
 	list := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList]()
-	if len(list.Data) != 1 || list.Data[0].Confidence != "low" || strings.Join(list.Data[0].Evidence, ",") != "radar" {
+	if len(list.Data) != 1 || list.Data[0].Confidence != "low" || strings.Join(list.Data[0].Evidence, ",") != "radar" || list.Data[0].Zone != "parcel" {
 		t.Fatalf("sam radar zimi je moguća promena: %+v", list.Data)
 	}
 	queued := emails.QueuedEmails()

@@ -50,8 +50,8 @@ func Evaluate(ctx context.Context, webURL string, parcelID int64) (int, error) {
 				Inserted bool
 			}
 			s, err := db.SelectOne[saved](ctx, `
-				insert into alerts (parcel_id, kind, confidence, optical, radar, geometry, position, observed_from, observed_to)
-				select id, 'vegetation_loss', ?, ?, ?, geometry, 'center', ?, ? from parcels where id = ?
+				insert into alerts (parcel_id, kind, confidence, optical, radar, zone, geometry, position, observed_from, observed_to)
+				select id, 'vegetation_loss', ?, ?, ?, 'parcel', geometry, 'center', ?, ? from parcels where id = ?
 				on conflict (parcel_id, kind, observed_to) do update set
 					optical = alerts.optical or excluded.optical,
 					radar = alerts.radar or excluded.radar,

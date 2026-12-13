@@ -1676,7 +1676,7 @@ components:
 
     Alert:
       type: object
-      required: [id, parcel, kind, confidence, evidence, area_ha, geometry, center, position, observed_from, observed_to, feedback, created_at]
+      required: [id, parcel, kind, confidence, evidence, zone, area_ha, geometry, center, position, observed_from, observed_to, feedback, created_at]
       properties:
         id:
           $ref: '#/components/schemas/PublicId'
@@ -1708,14 +1708,21 @@ components:
             type: string
             enum: [optical, radar]
           description: Optika (Sentinel-2), radar (Sentinel-1) ili oba
+        zone:
+          type: string
+          enum: [parcel, detected]
+          description: |
+            detected: zona promene je izračunata sa snimka, pa `geometry`, `area_ha` i `position`
+            kažu gde je i kolika je promena. parcel: zna se samo da se parcela promenila (statistika
+            cele parcele); tada je `geometry` granica parcele, `area_ha` njena površina, a `position`
+            `center`, pa ih klijent ne prikazuje kao zonu ni površinu promene. Klijent mora da
+            podnese nepoznatu vrednost (tretira je kao parcel).
         area_ha:
           type: number
-          description: Površina promene u hektarima, zaokružena na 0,01 ha
+          description: Površina zone u hektarima, zaokružena na 0,01 ha (vidi `zone`)
         geometry:
           $ref: '#/components/schemas/MultiPolygon'
-          description: |
-            Zona promene; može imati više delova. Dok zona nije izračunata sa snimka, zona je cela
-            parcela, a `position` je `center`.
+          description: Zona promene; može imati više delova (vidi `zone`)
         center:
           $ref: '#/components/schemas/Point'
           description: Tačka za mapu i navigaciju do mesta

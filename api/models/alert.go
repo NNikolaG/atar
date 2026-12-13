@@ -17,6 +17,7 @@ type Alert struct {
 	Confidence   string           `json:"-"`
 	Optical      bool             `json:"-"`
 	Radar        bool             `json:"-"`
+	Zone         string           `json:"-" db:",default"`
 	Geometry     geo.MultiPolygon `json:"-"`
 	AreaHa       float64          `json:"-" db:",default"`
 	Center       geo.Location     `json:"-" db:",default"`

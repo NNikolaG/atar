@@ -47,6 +47,7 @@ type alertBody struct {
 		Name string `json:"name"`
 	} `json:"parcel"`
 	Confidence   string    `json:"confidence"`
+	Zone         string    `json:"zone"`
 	Evidence     []string  `json:"evidence"`
 	ObservedFrom time.Time `json:"observed_from"`
 	AreaHa       float64   `json:"area_ha"`
@@ -206,7 +207,7 @@ func TestAlertsAreListedAnsweredAndRemovedWithTheirParcel(t *testing.T) {
 	if len(all.Data) != 2 || all.Data[0].ID != newer || all.Meta.UnansweredCount != 2 {
 		t.Fatalf("očekivana dva upozorenja, novije prvo, oba bez odgovora: %+v", all)
 	}
-	if a := all.Data[1]; a.Parcel.Name != "Crni bor" || fmt.Sprint(a.Evidence) != "[optical radar]" || a.Position != "north" {
+	if a := all.Data[1]; a.Parcel.Name != "Crni bor" || fmt.Sprint(a.Evidence) != "[optical radar]" || a.Position != "north" || a.Zone != "detected" {
 		t.Errorf("upozorenje nosi ime parcele, izvore i položaj: %+v", a)
 	}
 
