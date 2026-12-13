@@ -123,7 +123,7 @@
           <noro-icon name="warning" />
           <span>{{ item.title }}</span>
           <noro-icon name="next" />
-          <span class="noro-caption">{{ item.location }} · {{ item.area | hectares }}</span>
+          <span class="noro-caption">{{ item.location }}@if (item.area !== null) { · {{ item.area | hectares }} }</span>
           <span class="noro-caption">{{ item.date | day }}</span>
           @if (stale()) { <span class="noro-caption">Upozorenje se odnosi na prethodnu granicu.</span> }
         </a>

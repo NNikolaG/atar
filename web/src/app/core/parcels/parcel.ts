@@ -49,12 +49,12 @@ export interface AlertRecord {
   readonly title: string;
   /** Dan snimka koji pokazuje promenu, YYYY-MM-DD. */
   readonly date: string;
-  /** Površina promene u hektarima. */
-  readonly area: number;
+  /** Površina promene u hektarima; null kad API zna samo da se parcela promenila, ne i gde. */
+  readonly area: number | null;
   /** Deo parcele („Severni deo”). */
   readonly location: string;
-  /** Zona promene, svi delovi. */
-  readonly zone: MultiPolygon;
+  /** Zona promene, svi delovi; null kad zona nije izmerena (tada je location „Cela parcela”). */
+  readonly zone: MultiPolygon | null;
   /** null dok korisnik ne odgovori. */
   readonly feedback: AlertFeedback | null;
   /** ISO vreme otkrivanja. */

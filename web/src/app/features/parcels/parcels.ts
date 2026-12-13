@@ -83,9 +83,9 @@ export class Parcels {
   protected readonly changeIds = computed(() => this.visibleAlerts().map(a => a.parcel.id));
   /** Mapa prikazuje zonu najnovijeg vidljivog upozorenja svake parcele. */
   protected readonly mapParcels = computed(() => {
-    const zones = new Map<string, ParcelAlert['zone'] | undefined>();
+    const zones = new Map<string, NonNullable<ParcelAlert['zone']> | undefined>();
     for (const alert of this.visibleAlerts()) {
-      if (!zones.has(alert.parcel.id)) zones.set(alert.parcel.id, staleZone(alert) ? undefined : alert.zone);
+      if (!zones.has(alert.parcel.id)) zones.set(alert.parcel.id, staleZone(alert) ? undefined : alert.zone ?? undefined);
     }
     return this.parcels().map(parcel => ({ ...parcel, change: zones.get(parcel.id) }));
   });
@@ -105,6 +105,7 @@ export class Parcels {
   protected readonly changeSummary = computed(() => {
     const alert = this.alert();
     if (!alert || this.stale()) return undefined;
+    if (alert.area === null) return 'Mesto promene nije izmereno';
     const share = alert.parcel.area > 0 ? ' · ' + percent.format(alert.area / alert.parcel.area) : '';
     return formatHectares(alert.area) + share;
   });

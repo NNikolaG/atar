@@ -45,7 +45,7 @@ import { DayPipe } from '../../ui/day';
               </span>
               <span class="title">{{ item.title }}</span>
               <span class="meta">@if (!filter()) { {{ item.parcel.name }} · }{{ item.location }}</span>
-              <span class="area">{{ item.area | hectares }}</span>
+              <span class="area">@if (item.area !== null) { {{ item.area | hectares }} }</span>
               <span class="day">{{ item.date | day:'short' }}</span>
             </a>
             <button class="noro-button" data-variant="ghost" data-icon-only type="button"

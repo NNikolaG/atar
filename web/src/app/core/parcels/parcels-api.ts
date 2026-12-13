@@ -55,14 +55,17 @@ function toParcel(parcel: Schemas['Parcel']): Parcel {
 
 function toAlert(alert: Schemas['Alert']): AlertRecord {
   const titles = kinds[alert.kind] ?? otherKind;
+  // Bez izmerene zone geometrija je granica parcele, a površina njena površina: to nije promena.
+  // Nepoznata vrednost se tretira isto, da veb nikad ne tvrdi više nego što API zna.
+  const measured = alert.zone === 'detected';
   return {
     id: alert.id,
     parcelId: alert.parcel.id,
     title: titles[confidence[alert.confidence] ?? 2],
     date: alert.observed_to.slice(0, 10),
-    area: alert.area_ha,
-    location: positions[alert.position] ?? 'Na parceli',
-    zone: multiPolygon(alert.geometry),
+    area: measured ? alert.area_ha : null,
+    location: measured ? positions[alert.position] ?? 'Na parceli' : 'Cela parcela',
+    zone: measured ? multiPolygon(alert.geometry) : null,
     feedback: alert.feedback,
     createdAt: alert.created_at,
   };

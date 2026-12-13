@@ -25,6 +25,8 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
         <div class="share">Upozorenje se odnosi na prethodnu granicu.</div>
       } @else if (share(); as value) {
         <div class="share">Promena na {{ value }} parcele</div>
+      } @else if (!item().zone) {
+        <div class="share">Parcela se promenila, ali mesto promene još nije izmereno.</div>
       }
       <fieldset class="noro-radio-group" [disabled]="saving()">
         <legend>Da li je upozorenje tačno?</legend>
@@ -103,12 +105,12 @@ export class AlertPreview {
   protected readonly stale = computed(() => Date.parse(this.item().createdAt) < Date.parse(this.item().parcel.geometryUpdatedAt));
   protected readonly share = computed(() => {
     const { area, parcel } = this.item();
-    return parcel.area > 0 ? percent.format(area / parcel.area) : null;
+    return area !== null && parcel.area > 0 ? percent.format(area / parcel.area) : null;
   });
 
   protected readonly sketch = computed(() => {
     const { zone, parcel } = this.item();
-    if (this.stale()) return null;
+    if (this.stale() || !zone) return null;
     const boundary = outerRings(parcel.boundary);
     const change = outerRings(zone);
     // Obe konture dele isti okvir, sa severom na vrhu.

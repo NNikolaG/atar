@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Navigacija, komande mape, obrasci i obaveštenja sada koriste isti skup Tabler ikona.
+
 - Na mapi možeš da uvećaš šrafiranu zonu promene, vidiš njen udeo u parceli i sakriješ je bez pomeranja mape. U širem pregledu parcelu biraš i po nazivu. Vremenska traka označava dane upozorenja za izabranu parcelu.
 - Promene sa stare granice ostaju u istoriji i ne crtaju se preko nove. Uređivanje je isključeno za granice sa unutrašnjim prstenovima da bi se sačuvali svi delovi.
 
@@ -63,6 +65,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 - Izabrani redovi u listama i navigaciji imaju neutralnu pozadinu, bez leve linije, zaobljenih uglova i podebljanja, pa se tekst ne pomera pri izboru.
 
 ### Dodato
+
+- Upozorenje za koje se zna samo da se parcela promenila, ali ne i gde, prikazuje se kao „Cela parcela”, bez površine i bez zone na mapi.
 
 - U podešavanjima naloga možeš da preuzmeš sve svoje podatke (profil, paket, uređaje, parcele i upozorenja) kao JSON fajl.
 

@@ -823,12 +823,18 @@ export interface components {
             confidence: "low" | "medium" | "high";
             /** @description Optika (Sentinel-2), radar (Sentinel-1) ili oba */
             evidence: ("optical" | "radar")[];
-            /** @description Površina promene u hektarima, zaokružena na 0,01 ha */
-            area_ha: number;
             /**
-             * @description Zona promene; može imati više delova. Dok zona nije izračunata sa snimka, zona je cela
-             *     parcela, a `position` je `center`.
+             * @description detected: zona promene je izračunata sa snimka, pa `geometry`, `area_ha` i `position`
+             *     kažu gde je i kolika je promena. parcel: zna se samo da se parcela promenila (statistika
+             *     cele parcele); tada je `geometry` granica parcele, `area_ha` njena površina, a `position`
+             *     `center`, pa ih klijent ne prikazuje kao zonu ni površinu promene. Klijent mora da
+             *     podnese nepoznatu vrednost (tretira je kao parcel).
+             * @enum {string}
              */
+            zone: "parcel" | "detected";
+            /** @description Površina zone u hektarima, zaokružena na 0,01 ha (vidi `zone`) */
+            area_ha: number;
+            /** @description Zona promene; može imati više delova (vidi `zone`) */
             geometry: components["schemas"]["MultiPolygon"];
             /** @description Tačka za mapu i navigaciju do mesta */
             center: components["schemas"]["Point"];
