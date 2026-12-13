@@ -15,7 +15,8 @@ import (
 	"app/tests"
 )
 
-// Nadzor: isključen ne radi ništa; uključen stavlja parcelu u red jednom po intervalu, posao
+// Nadzor: isključen ne radi ništa; uključen samo za izabrane naloge ne dira ostale; parcelu
+// stavlja u red jednom po intervalu, posao
 // preuzima istoriju od 1. januara pre dve godine za sva tri senzora i beleži potrošnju, sledeće
 // preuzimanje traži samo nove dane, a kad je mesečna granica dostignuta, ne šalje se ništa.
 func TestMonitoringFetchesFromCDSEWithinTheMonthlyQuota(t *testing.T) {
@@ -51,6 +52,12 @@ func TestMonitoringFetchesFromCDSEWithinTheMonthlyQuota(t *testing.T) {
 
 	monitoring.Enabled = true
 	monitoring.Source = &cdse.Client{ID: "id", Secret: "tajna", MonthlyRequests: 100, MonthlyPU: 100}
+	monitoring.OnlyEmails = []string{"neko.drugi@example.com"}
+	if err := jobs.DispatchMonitoring(ctx); err != nil {
+		t.Fatal(err)
+	}
+	queued.AssertNothingPushed()
+	monitoring.OnlyEmails = []string{"neko.drugi@example.com", "satelit@example.com"}
 	for range 2 {
 		if err := jobs.DispatchMonitoring(ctx); err != nil {
 			t.Fatal(err)

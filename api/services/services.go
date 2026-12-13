@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"strings"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
@@ -21,7 +22,9 @@ type Services struct {
 type Monitoring struct {
 	Enabled      bool
 	IntervalDays int // koliko često se dopunjuju merenja jedne parcele
-	Source       observations.Provider
+	// OnlyEmails: ako nije prazno, nadzor radi samo za parcele ovih naloga (probni rad).
+	OnlyEmails []string
+	Source     observations.Provider
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -33,6 +36,7 @@ func New(env *config.Env, app *laravel.App) Services {
 		Monitoring: Monitoring{
 			Enabled:      env.Bool("MONITORING_ENABLED", false),
 			IntervalDays: max(1, env.Int("MONITORING_INTERVAL_DAYS", 3)),
+			OnlyEmails:   emails(env.String("MONITORING_ONLY_EMAILS", "")),
 			Source: &cdse.Client{
 				ID:              env.String("CDSE_CLIENT_ID", ""),
 				Secret:          env.String("CDSE_CLIENT_SECRET", ""),
@@ -45,4 +49,16 @@ func New(env *config.Env, app *laravel.App) Services {
 
 func From(ctx context.Context) *Services {
 	return laravel.ServicesOf[*Services](ctx)
+}
+
+// emails je spisak adresa odvojenih zarezom, malim slovima, kako se čuvaju u bazi.
+func emails(list string) []string {
+	var out []string
+	for _, e := range strings.Split(list, ",") {
+		if e = strings.ToLower(strings.TrimSpace(e)); e != "" {
+			out = append(out, e)
+		}
+	}
+
+	return out
 }

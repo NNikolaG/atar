@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"go.laravel.com/db"
@@ -47,7 +48,8 @@ func (j MonitorParcel) Handle(ctx context.Context) error {
 }
 
 // DispatchMonitoring stavlja u red parcele pod nadzorom kojima su merenja starija od
-// Monitoring.IntervalDays (i nove, koje ih nemaju). Isključen nadzor ne radi ništa.
+// Monitoring.IntervalDays (i nove, koje ih nemaju), samo za naloge iz Monitoring.OnlyEmails
+// kad taj spisak nije prazan. Isključen nadzor ne radi ništa.
 func DispatchMonitoring(ctx context.Context) error {
 	m := services.From(ctx).Monitoring
 	if !m.Enabled {
@@ -56,17 +58,25 @@ func DispatchMonitoring(ctx context.Context) error {
 	var due []int64
 	err := db.Transaction(ctx, func(ctx context.Context) error {
 		var err error
+		only := "true"
+		args := []any{}
+		if len(m.OnlyEmails) > 0 {
+			only = "p.user_id in (select id from users where email in (" + strings.TrimSuffix(strings.Repeat("?, ", len(m.OnlyEmails)), ", ") + "))"
+			for _, e := range m.OnlyEmails {
+				args = append(args, e)
+			}
+		}
 		due, err = db.Select[int64](ctx, fmt.Sprintf(`
 			update parcels set observations_queued_at = now()
 			where id in (
-				select id from parcels
-				where monitoring_status = 'active'
-					and (observations_queued_at is null or observations_queued_at < now() - interval '%d days')
-				order by observations_queued_at nulls first, id
+				select p.id from parcels p
+				where p.monitoring_status = 'active' and %s
+					and (p.observations_queued_at is null or p.observations_queued_at < now() - interval '%d days')
+				order by p.observations_queued_at nulls first, p.id
 				limit 500
 				for update skip locked
 			)
-			returning id`, m.IntervalDays))
+			returning id`, only, m.IntervalDays), args...)
 		if err != nil {
 			return err
 		}
