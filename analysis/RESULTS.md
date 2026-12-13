@@ -1,6 +1,6 @@
 # Faza 0: rezultat
 
-Stanje 12. 12. 2026. Ponavljanje: `uv run python -m atar_analysis.s2`, `uv run python -m atar_analysis.s1`, pa `uv run python -m atar_analysis.evaluate`.
+Stanje 13. 12. 2026. Ponavljanje: `uv run python -m atar_analysis.parcels` (parcele veće od promene), `uv run python -m atar_analysis.s2`, `uv run python -m atar_analysis.s1`, pa `uv run python -m atar_analysis.evaluate`.
 
 ## Na čemu je provereno
 
@@ -11,10 +11,11 @@ Stanje 12. 12. 2026. Ponavljanje: `uv run python -m atar_analysis.s2`, `uv run p
 | Požari avgusta 2026. (Maglič, Deliblato, Gabrovnica, Lukovo) | 36 (4 konačne granice, 32 dnevna prirasta) | Copernicus EMS EMSR914, snimci visoke rezolucije sa datumom |
 | Gubitak šume 2018–2025, po 10 u razredu 0,1–0,3 ha, 0,3–1 ha, 1–5 ha, 5+ ha | 40 | Hansen Global Forest Change (Landsat), poznata samo godina |
 | Mirne šume bez gubitka 2001–2025 | 20 | Hansen |
+| Parcele veće od promene: isti gubici sa okolnom šumom, seča je 30% ili 10% parcele, i mirne šume proširene na 36 ha | 77 (33 + 28 + 16) | Hansen, vidi "Seča na delu parcele" |
 
 Za svaki slučaj su preuzete serije od dve godine pre događaja do godinu posle:
-- **Sentinel-2:** medijana NDVI i NBR na parceli, sa udelom piksela bez oblaka. 34.482 snimka, ~1.700 PU.
-- **Sentinel-1:** VV i VH u dB, sa korekcijom terena, posebno za uzlazni i silazni prolaz. 45.829 snimaka, ~2.500 PU.
+- **Sentinel-2:** percentili NDVI i NBR na parceli (p2–p90), sa udelom piksela bez oblaka. 34.482 snimka za prvih 96 slučajeva (~1.700 PU), još ~1.450 PU za parcele. Prvih 96 nema p2 i p5 (dodati kasnije).
+- **Sentinel-1:** VV i VH u dB, sa korekcijom terena, posebno za uzlazni i silazni prolaz. 45.829 snimaka, ~2.500 PU. Za parcele još nije preuzet.
 
 ## Detektor
 
@@ -27,6 +28,8 @@ Za svaki slučaj su preuzete serije od dve godine pre događaja do godinu posle:
 | Sumnjiv snimak | NDVI ili NBR padne za 0,2 ili više | VH padne za 2,5 dB ili više |
 | Kada | Samo maj–septembar | Cele godine |
 | Upozorenje | Dva sumnjiva snimka zaredom | Tri sumnjiva snimka zaredom, iz oba prolaza |
+
+Optika ima i drugo pravilo, za seču na delu parcele (`PARTIAL`): gleda se razlika p10 − p50 istog snimka, koliko je donjih 10% parcele ispod njene sredine. Snimak je sumnjiv kad ta razlika padne za 0,2 ili više u odnosu na osnovicu, a upozorenje ide posle tri takva snimka zaredom, u maju–septembru.
 
 - Ako drugi senzor javi promenu u roku od pola godine, to je ista promena: ostaje jedno upozorenje sa prvim datumom i spiskom senzora koji su je videli.
 - Posle upozorenja osnovica počinje iznova. Stanje posle seče postaje nova normala, pa ista seča ne stiže ponovo sledeće zime.
@@ -58,6 +61,30 @@ Lažni su dakle uglavnom zimski radarski snimci: 3 u ~100 godina nadzora, dok na
 
 **Strogo brojano**, sa upozorenjem u prozoru Hansen godine, gubitak šume je 34 / 40 (optika sama 33 / 40). Pet od šest promašenih ima upozorenje pre prozora, opisano gore; sa njima je 39 / 40. Stvarno promašen je jedan slučaj od 0,3–1 ha.
 
+## Seča na delu parcele
+
+Hansen poligon je tačno granica gubitka. Vlasnik prati celu parcelu, a seča često zauzme samo deo nje. Zato je oko svakog gubitka napravljena parcela u kojoj on zauzima 30% ili 10% površine (`atar_analysis.parcels`, `cases/hansen-parcels.geojson`):
+- Parcela je krug oko gubitka, bez gubitka iz drugih godina koje se mere. Tako je jedina promena na parceli ona iz slučaja.
+- Ne pravi se ako bi bila veća od 60 ha, ako okolina nije šuma, ili ako je gubitak okružen gubitkom iz susednih godina. Ostale su zato češće usamljene seče usred šume.
+- Mirne šume su proširene sa 4 ha na kvadrat od 36 ha. Četiri su otpale, jer veći kvadrat zahvata gubitak.
+
+Rezultat, samo optika (radar za parcele još nije preuzet):
+
+| Grupa | Samo medijana | Medijana + deo parcele (`PARTIAL`) |
+| --- | --- | --- |
+| Seča na 30% parcele | 9 / 33 | 22 / 33 |
+| Seča na 10% parcele | 3 / 28 | 9 / 28 |
+| Mirna šuma 36 ha, lažna upozorenja | 0 u 32 godine | 2 u 32 godine |
+| Prvih 96 slučajeva | vidi gore | Isti pogoci; 4 upozorenja pre prozora više |
+
+- **Medijana ne vidi seču na delu parcele.** Sa 30% parcele pogođeno je 9 od 33, sa 10% samo 3 od 28.
+- **Zašto razlika, a ne sam niži percentil.** Sam p10 (tri potvrde) hvata više: 27 od 33 i 17 od 28. Ali diže i lažna upozorenja: 5 na mirnim šumama (3 na velikim, 2 na malim, gde razlika nema nijedno) i 3 više pred požarima. Lažna su u sušnom avgustu i septembru 2024. i u proleće, kad cela parcela posmeđi ili još nije olistala. Seča spusti samo donji deo parcele, a suša i doba godine pomere celu parcelu, pa se razlika p10 − p50 ne menja. Razlika p25 − p50 vidi manje seča na 10% parcele (8 od 28), a p5 − p50 je opisana dole.
+- **Dva lažna na mirnoj šumi od 36 ha.**
+  - Jedno (`stable-forest-05-600m`, jun 2025) je verovatno prava promena koju Hansen nema: donji deo parcele ostaje nizak od juna do septembra.
+  - Drugo (`stable-forest-19-600m`, maj 2025) se do jula oporavi, pa je verovatno kasno listanje ili mraz.
+- **Četiri nova upozorenja pre prozora** na prvih 96 slučajeva su sva u letu godine pre Hansen godine, na samom gubitku. Mogu biti početak seče, ali i suša na delu parcele; ne zna se.
+- **Seča na 10% parcele se ne vidi pouzdano** (9 od 28), a na parceli manjoj od 2 ha nijednom. Razlika p5 − p50 vidi 18 od 28, sa isto lažnih na mirnim šumama, ali sa 8 upozorenja pre prozora na parcelama sa sečom umesto 3. Osim toga prvih 96 slučajeva nema p5, pa nije provereno da ne diže lažna upozorenja na malim parcelama. Za to treba ponovo preuzeti Sentinel-2 za njih (~1.700 PU).
+
 ## Zašto ova podešavanja
 
 Za optiku je isprobano 64 kombinacije: prag 0,10–0,25; cela godina ili maj–septembar; isključivanje snimaka sa senkom; 2 ili 3 potvrde; srednja vrednost ili medijana.
@@ -84,7 +111,7 @@ Za radar je isprobano 30 kombinacija: VH prag 2–3,5 dB, uz VV ili bez njega, 2
 
 ## Ograničenja
 
-1. **Poligon je tačno granica promene.** Prava parcela je veća od seče, a medijana padne tek kad je promenjeno više od pola parcele. Niži percentili hvataju delimičnu promenu, ali na ovim podacima daju više lažnih. Delimična seča na većoj parceli još nije proverena.
+1. **Parcele veće od promene su napravljene, a ne prave.** Okolina je šuma bez drugih seča, a parcela je krug. Prava parcela je često uska traka i ima i druge promene, pa će biti lošije. Radar za njih još nije proveren.
 2. **Pragovi su birani na istim slučajevima na kojima su ocenjeni.** Pri 96 slučajeva brojevi su procena, a ne garancija.
 3. **Mirnih šuma je malo:** 20 parcela, po dve godine nadzora, i to u godinama kad je radio samo jedan Sentinel-1 satelit (2024–2025). Njive i livade (košenje, žetva, oranje) nisu ni proverene.
 4. **Hansen daje samo godinu**, pa se kašnjenje za seču ne može izmeriti. Vidi se samo kada stiže upozorenje i da li ga drugi senzor potvrđuje.
@@ -98,4 +125,5 @@ Uslov faze 0 je ispunjen za požare i seče od 0,3 ha naviše. Većina poznatih 
 Za fazu 1 to znači:
 1. **Upozorenje samo iz radara zimi** šalje se kao "moguća promena", a optika ga u proleće potvrdi ili obori. Lažni su uglavnom baš takvi zimski radarski signali.
 2. **Seča ispod 0,3 ha** je u prozoru viđena u 7 od 10 slučajeva, ostale ranije, ali sa najslabijim signalom. Korisniku zato ostaje "moguća promena, proverite na terenu", kao u planu.
-3. **Pre obećanja o malim sečama na velikoj parceli** treba proveriti parcelu veću od promene: iste slučajeve sa okolnom šumom, kad je seča 10–50% parcele. To je sledeći korak, za oko 1.000–2.000 PU Sentinel-2 i isto toliko radara.
+3. **Seča na trećini parcele** se vidi u dve trećine slučajeva (22 od 33), uz pravilo za deo parcele. **Seča na desetini parcele** se vidi u trećini (9 od 28), pa korisniku ne treba obećavati da vidimo malu seču na velikoj parceli. Poštena poruka je ona iz plana: koliko je seča velika, a ne koliko je parcela velika.
+4. **Sledeće:** radar za parcele (da li zimska seča na delu parcele stiže pre proleća) i p5 za prvih 96 slučajeva (da li p5 − p50 sme da zameni p10 − p50).

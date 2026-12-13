@@ -30,7 +30,6 @@ import rasterio
 import shapely
 from rasterio.features import geometry_mask, shapes
 from rasterio.merge import merge
-from rasterio.windows import from_bounds
 from shapely.geometry import box, mapping, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union

@@ -36,7 +36,11 @@ class Settings:
     thresholds: dict[str, float] = field(default_factory=lambda: {"ndvi": 0.2, "nbr": 0.2})
     off_season: dict[str, float] = field(default_factory=dict)
     season: tuple[int, ...] = (5, 6, 7, 8, 9)  # meseci vegetacije, u kojima važi `thresholds`
-    statistic: str = "p50"  # kolona merenja: mean, p50, p25, p10
+    statistic: str = "p50"  # kolona merenja: mean, p50, p25, p10, p5, p2
+    # Ako je zadato, meri se razlika `statistic − relative_to` istog snimka, npr. p10 − p50:
+    # koliko je donji deo parcele ispod njene sredine. Seča na delu parcele spusti samo
+    # donji deo, a suša, žutilo i izmaglica pomere celu parcelu pa se razlika ne menja.
+    relative_to: str | None = None
     min_valid_fraction: float = 0.8
     max_shadow: float = 1.0  # 1.0: senka ne isključuje snimak (sveže zgarište je često "senka")
     season_days: int = 30
@@ -85,6 +89,13 @@ def _series_anomalies(series: pd.DataFrame, sensor: str, settings: Settings) -> 
     wide = series.pivot_table(
         index="acquired", columns="index", values=settings.statistic, aggfunc="first"
     ).sort_index()
+    if settings.relative_to:
+        wide = (
+            wide
+            - series.pivot_table(
+                index="acquired", columns="index", values=settings.relative_to, aggfunc="first"
+            ).sort_index()
+        )
     dates = pd.DatetimeIndex(wide.index)
     day = dates.day_of_year.to_numpy()
     year = dates.year.to_numpy()
@@ -157,17 +168,23 @@ def _first_alert(samples: pd.DataFrame, settings: Settings) -> Alert | None:
 
 
 # Podešavanja izabrana u fazi 0 (RESULTS.md). Optika: pad od 0,2 u vegetaciji, dva
-# snimka zaredom. Radar: pad VH od 2,5 dB cele godine, tri snimka zaredom iz oba
-# prolaza (zimi smrznuto tlo i sneg spuste VH mirne šume i do 3 dB na jednom snimku).
+# snimka zaredom. Deo parcele: donjih 10% parcele padne 0,2 više od njene medijane, tri
+# snimka zaredom (seča na 10–30% parcele ne pomeri medijanu). Radar: pad VH od 2,5 dB
+# cele godine, tri snimka zaredom iz oba prolaza (zimi smrznuto tlo i sneg spuste VH
+# mirne šume i do 3 dB na jednom snimku).
 OPTICAL = Settings()
+PARTIAL = Settings(statistic="p10", relative_to="p50", confirmations=3)
 RADAR = Settings(thresholds={"vh": 2.5}, off_season={"vh": 2.5}, confirmations=3)
 SAME_CHANGE_DAYS = 183
 
 
 def detect_parcel(
-    samples: pd.DataFrame, optical: Settings = OPTICAL, radar: Settings = RADAR
+    samples: pd.DataFrame,
+    optical: Settings = OPTICAL,
+    radar: Settings = RADAR,
+    partial: Settings | None = PARTIAL,
 ) -> list[Alert]:
-    """Upozorenja za parcelu iz optike i radara, svaki sa svojim podešavanjima.
+    """Upozorenja za parcelu iz optike (cela parcela i njen deo) i radara.
 
     Ako drugi senzor javi promenu u roku od `SAME_CHANGE_DAYS` posle prvog, to je
     ista promena (radar vidi zimsku seču, optika je potvrdi u maju): ostaje jedno
@@ -175,6 +192,8 @@ def detect_parcel(
     """
     is_optical = samples["sensor"] == "s2"
     found = detect(samples[is_optical], optical) + detect(samples[~is_optical], radar)
+    if partial is not None:
+        found += detect(samples[is_optical], partial)
     merged: list[Alert] = []
     for alert in sorted(found, key=lambda a: a.confirmed):
         last = merged[-1] if merged else None

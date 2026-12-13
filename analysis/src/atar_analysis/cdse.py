@@ -50,16 +50,24 @@ class Client:
         return f"Bearer {self._token}"
 
     def statistics(self, body: dict) -> dict:
-        """Jedan Statistical API zahtev; ponavlja posle 429 i isteklog tokena."""
+        """Jedan Statistical API zahtev; ponavlja posle 429, 5xx, isteklog tokena i prekida veze."""
         for attempt in range(ATTEMPTS):
-            r = self._session.post(
-                STATISTICS_URL,
-                json=body,
-                headers={"Authorization": self._authorization()},
-                timeout=TIMEOUT_S,
-            )
+            try:
+                r = self._session.post(
+                    STATISTICS_URL,
+                    json=body,
+                    headers={"Authorization": self._authorization()},
+                    timeout=TIMEOUT_S,
+                )
+            except (requests.ConnectionError, requests.Timeout):
+                # Server ponekad zatvori vezu bez odgovora usred dugog preuzimanja.
+                time.sleep(2**attempt)
+                continue
             if r.status_code == 429:
                 time.sleep(float(r.headers.get("Retry-After", 2**attempt)))
+                continue
+            if r.status_code >= 500:  # "Too many execution errors" i slično prođe samo od sebe
+                time.sleep(2**attempt)
                 continue
             if r.status_code == 401:
                 self._token = None

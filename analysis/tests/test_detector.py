@@ -1,7 +1,7 @@
 from datetime import date
 from pathlib import Path
 
-from atar_analysis.detector import Settings, detect, detect_parcel
+from atar_analysis.detector import OPTICAL, Settings, detect, detect_parcel
 from atar_analysis.sample import read_samples
 
 # Gabrovnica (EMSR914 AOI03): požar posle 26. 7. 2026, prvi snimak sa zgarištem 5. 8.
@@ -41,3 +41,17 @@ def test_radar_reports_a_winter_clearing_once_and_optics_confirm_it():
     assert len(alerts) == 1
     assert alerts[0].confirmed == date(2020, 1, 19)
     assert set(alerts[0].sensors) == {"s1-asc", "s1-desc", "s2"}
+
+
+# Hansen gubitak 2022 (1,3 ha) usred šume, na parceli od 4,4 ha: seča je 30% parcele.
+PARTIAL_CLEARING = Path(__file__).parent / "fixtures" / "s2-samples-partial-clearing.csv"
+
+
+def test_clearing_on_a_third_of_the_parcel_is_seen_only_below_its_median():
+    samples = read_samples(PARTIAL_CLEARING)
+    samples["acquired"] = samples["acquired"].dt.date
+
+    assert detect(samples, OPTICAL) == []
+    alerts = detect_parcel(samples)
+
+    assert [(a.first_seen, a.confirmed) for a in alerts] == [(date(2022, 6, 5), date(2022, 6, 15))]

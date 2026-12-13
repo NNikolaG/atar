@@ -43,6 +43,7 @@ MAX_BBOX_PIXELS = 128 * 128
 # Niski percentili hvataju promenu na manjem delu parcele (`atar_analysis.parcels`).
 PERCENTILES = (2, 5, 10, 25, 50, 75, 90)
 BASELINE_YEARS = 2  # osnovica: isto doba godine u prethodnim godinama
+CACHE_DAYS = 30
 STABLE_RANGE = (date(2023, 1, 1), date(2025, 12, 31))  # mirne šume: tri godine bez promene
 
 # Ne maskiraju se: 2 tamna površina, 3 senka oblaka, 4 vegetacija, 5 golo tlo, 6 voda,
@@ -117,11 +118,9 @@ def request_body(geom: BaseGeometry, res: int, start: date, end: date) -> dict:
             "resy": res,
         },
         "calculations": {
-            "index": {
-                "statistics": {"default": {"percentiles": {"k": list(PERCENTILES)}}},
-                # Za procenu površine promene; čuva se samo u sirovom odgovoru, ne košta.
-                "histograms": {"default": {"binWidth": 0.02, "lowEdge": -1.0, "highEdge": 1.0}},
-            },
+            # Histogram indeksa za celu godinu API odbija ("calculation results are too
+            # large"), pa se raspodela vidi samo kroz percentile.
+            "index": {"statistics": {"default": {"percentiles": {"k": list(PERCENTILES)}}}},
             "scl": {"histograms": {"default": {"bins": list(range(13))}}},
         },
     }
@@ -167,6 +166,22 @@ def parse(response: dict, case_id: str, res: int, pixels: int) -> list[Sample]:
     return samples
 
 
+def cache_valid(cached: dict | None, key: dict) -> bool:
+    """Keš važi za isti zahtev. Tekuća godina ide "do danas", pa se kraj pomera svaki
+    dan; keš sa ranijim krajem važi dok nije stariji od `CACHE_DAYS` (bez toga bi
+    svako pokretanje narednog dana ponovo plaćalo celu godinu)."""
+    if not cached:
+        return False
+    old = cached["request"]
+    if old == key:
+        return True
+    same = {k: v for k, v in old.items() if k != "to"} == {
+        k: v for k, v in key.items() if k != "to"
+    }
+    lag = date.fromisoformat(key["to"]) - date.fromisoformat(old["to"])
+    return same and timedelta(0) <= lag <= timedelta(days=CACHE_DAYS)
+
+
 def fetch(client: Client, case: Case, today: date) -> list[Sample]:
     """Merenja za slučaj, po godinama; godina iz keša se ne traži ponovo."""
     geom, res = target(case)
@@ -183,7 +198,7 @@ def fetch(client: Client, case: Case, today: date) -> list[Sample]:
         }
         path = RAW_DIR / case.id / f"{year}.json"
         cached = json.loads(path.read_text()) if path.exists() else None
-        if cached and cached["request"] == key:
+        if cache_valid(cached, key):
             response = cached["response"]
         else:
             response = client.statistics(request_body(geom, res, chunk_start, chunk_end))

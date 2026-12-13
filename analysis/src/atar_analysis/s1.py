@@ -26,7 +26,14 @@ from datetime import date
 
 from atar_analysis.cases import Case, load_cases
 from atar_analysis.cdse import Client
-from atar_analysis.s2 import DATA_DIR, PERCENTILES, request_body, target, time_range
+from atar_analysis.s2 import (
+    DATA_DIR,
+    PERCENTILES,
+    cache_valid,
+    request_body,
+    target,
+    time_range,
+)
 from atar_analysis.sample import Sample, write_samples
 
 RAW_DIR = DATA_DIR / "raw" / "statistics" / "s1"
@@ -73,10 +80,7 @@ def s1_request_body(geom, res: int, start: date, end: date, orbit: str) -> dict:
     ]
     body["aggregation"]["evalscript"] = EVALSCRIPT
     body["calculations"] = {
-        "db": {
-            "statistics": {"default": {"percentiles": {"k": list(PERCENTILES)}}},
-            "histograms": {"default": {"binWidth": 0.5, "lowEdge": -35.0, "highEdge": 5.0}},
-        }
+        "db": {"statistics": {"default": {"percentiles": {"k": list(PERCENTILES)}}}}
     }
     return body
 
@@ -129,7 +133,7 @@ def fetch(client: Client, case: Case, today: date) -> list[Sample]:
             }
             path = RAW_DIR / case.id / f"{sensor}-{year}.json"
             cached = json.loads(path.read_text()) if path.exists() else None
-            if cached and cached["request"] == key:
+            if cache_valid(cached, key):
                 response = cached["response"]
             else:
                 body = s1_request_body(geom, res, chunk_start, chunk_end, orbit)

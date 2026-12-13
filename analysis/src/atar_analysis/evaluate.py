@@ -21,7 +21,7 @@ import pandas as pd
 
 from atar_analysis import s1, s2
 from atar_analysis.cases import Case, Expected, GeometrySource, load_cases
-from atar_analysis.detector import OPTICAL, RADAR, Alert, detect_parcel
+from atar_analysis.detector import OPTICAL, PARTIAL, RADAR, Alert, detect_parcel
 from atar_analysis.sample import read_samples
 
 GRACE_DAYS = {GeometrySource.EMS: 60, GeometrySource.HANSEN: 183}
@@ -40,6 +40,15 @@ class Outcome:
     def delay_days(self) -> int | None:
         """Od kraja prozora (kad je promena sigurno postojala) do upozorenja."""
         return (self.hit.confirmed - self.case.event_end).days if self.hit else None
+
+
+def group(case: Case) -> str:
+    """Grupa u izveštaju: razred veličine promene, a za parcele i udeo promene u njoj."""
+    if case.expected == Expected.NO_CHANGE:
+        return "mirna šuma, veća parcela" if case.parent else "mirna šuma"
+    if case.parent and case.change_fraction is not None:
+        return f"seča na {round(case.change_fraction * 10) * 10}% parcele"
+    return size_class(case)
 
 
 def size_class(case: Case) -> str:
@@ -79,10 +88,9 @@ def summary(outcomes: list[Outcome]) -> pd.DataFrame:
     """Po grupi: broj slučajeva, pogođeno, medijana kašnjenja, lažna upozorenja po godini."""
     rows = []
     for o in outcomes:
-        group = size_class(o.case) if o.case.expected == Expected.CHANGE else "mirna šuma"
         rows.append(
             {
-                "group": group,
+                "group": group(o.case),
                 "hit": o.hit is not None,
                 "delay": o.delay_days,
                 "false": o.false_alerts,
@@ -111,7 +119,7 @@ def main() -> None:
     cases = [c for c in load_cases() if c.ready]
     samples = load_samples()
     outcomes = evaluate(cases, samples)
-    print(f"optika: {OPTICAL}\nradar: {RADAR}")
+    print(f"optika: {OPTICAL}\ndeo parcele: {PARTIAL}\nradar: {RADAR}")
     print(summary(outcomes).to_string())
     for o in outcomes:
         if o.case.expected == Expected.CHANGE and o.hit is None:
