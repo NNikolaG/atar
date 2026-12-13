@@ -1,0 +1,301 @@
+package alerts
+
+import (
+	"cmp"
+	"math"
+	"slices"
+	"sort"
+	"time"
+
+	"app/observations"
+)
+
+// Detektor promene: merenja jedne parcele ulaz, upozorenja izlaz. Prenet 1:1 iz
+// analysis/src/*/detector.py (faza 0, commit 15f1157), gde su pravila i pragovi izabrani i
+// ocenjeni (analysis/RESULTS.md). Ko menja pravila, menja ih prvo tamo, pa ovde, a test
+// TestDetectorMatchesAnalysis proverava da oba daju ista upozorenja.
+//
+// Kako radi:
+//  1. Snimak je upotrebljiv ako je dovoljno piksela bez oblaka i senka ne pokriva previše.
+//  2. Osnovica za snimak je medijana istog indeksa iste serije (senzora) na upotrebljivim
+//     snimcima iz prethodnih godina, u istom dobu godine (± SeasonDays).
+//  3. Snimak je sumnjiv kad je bar jedan gledani indeks pao ispod osnovice za više od praga;
+//     u vegetaciji važi InSeason, van nje OffSeason (NaN: indeks se tada ne gleda).
+//  4. Upozorenje ide kad je Confirmations gledanih snimaka zaredom sumnjivo.
+//  5. Posle upozorenja osnovica kreće iznova od prvog sumnjivog snimka.
+
+// Limit je prag pada za jedan indeks (NDVI i NBR u jedinicama indeksa, VV i VH u dB).
+type Limit struct {
+	Index     string
+	InSeason  float64
+	OffSeason float64
+}
+
+type Settings struct {
+	Limits           []Limit
+	Season           []time.Month // meseci vegetacije, u kojima važi Limit.InSeason
+	Statistic        string       // mean, p2 ... p90
+	MinValidFraction float64
+	MaxShadow        float64 // 1: senka ne isključuje snimak (sveže zgarište je često "senka")
+	SeasonDays       int
+	MinBaseline      int // najmanje snimaka u osnovici
+	Confirmations    int
+}
+
+// Podešavanja iz faze 0. Optika: pad od 0,2 u maju–septembru, dva snimka zaredom. Radar: pad
+// VH od 2,5 dB cele godine, tri snimka zaredom iz oba prolaza.
+var (
+	Optical = Settings{
+		Limits:    []Limit{{"ndvi", 0.2, math.NaN()}, {"nbr", 0.2, math.NaN()}},
+		Season:    []time.Month{time.May, time.June, time.July, time.August, time.September},
+		Statistic: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 2,
+	}
+	Radar = Settings{
+		Limits:    []Limit{{"vh", 2.5, 2.5}},
+		Season:    Optical.Season,
+		Statistic: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 3,
+	}
+)
+
+// SameChangeDays: promena koju drugi senzor javi u tom roku posle prvog je ista promena.
+const SameChangeDays = 183
+
+// Detection je otkrivena promena.
+type Detection struct {
+	FirstSeen time.Time          // prvi sumnjiv snimak
+	Confirmed time.Time          // snimak koji je potvrdio promenu; tada ide upozorenje
+	Drops     map[string]float64 // srednji pad po indeksu na potvrdnim snimcima
+	Sensors   []string           // serije čiji su snimci potvrdili promenu
+}
+
+// Optical kaže da li je promenu video Sentinel-2.
+func (d Detection) Optical() bool {
+	return slices.Contains(d.Sensors, observations.SensorS2)
+}
+
+// Radar kaže da li je promenu video Sentinel-1.
+func (d Detection) Radar() bool {
+	return slices.ContainsFunc(d.Sensors, func(s string) bool { return s != observations.SensorS2 })
+}
+
+// DetectParcel su promene na parceli iz optike i radara, svaki sa svojim podešavanjima.
+// Ista promena viđena na oba senzora je jedna, sa prvim datumom i oba senzora.
+func DetectParcel(samples []observations.Sample, optical, radar Settings) []Detection {
+	var fromOptical, fromRadar []observations.Sample
+	for _, s := range samples {
+		if s.Sensor == observations.SensorS2 {
+			fromOptical = append(fromOptical, s)
+		} else {
+			fromRadar = append(fromRadar, s)
+		}
+	}
+	found := append(Detect(fromOptical, optical), Detect(fromRadar, radar)...)
+	sort.SliceStable(found, func(i, j int) bool { return found[i].Confirmed.Before(found[j].Confirmed) })
+
+	var merged []Detection
+	for _, d := range found {
+		if n := len(merged); n > 0 && days(merged[n-1].Confirmed, d.Confirmed) <= SameChangeDays {
+			last := merged[n-1]
+			drops := map[string]float64{}
+			for k, v := range d.Drops {
+				drops[k] = v
+			}
+			for k, v := range last.Drops {
+				drops[k] = v
+			}
+			merged[n-1] = Detection{
+				FirstSeen: minTime(last.FirstSeen, d.FirstSeen), Confirmed: last.Confirmed,
+				Drops: drops, Sensors: unique(append(slices.Clone(last.Sensors), d.Sensors...)),
+			}
+			continue
+		}
+		merged = append(merged, d)
+	}
+
+	return merged
+}
+
+// Detect su promene jedne grupe serija, hronološki. Posle promene stanje posle nje je nova
+// normala: osnovica se gradi samo od snimaka od prvog sumnjivog nadalje.
+func Detect(samples []observations.Sample, s Settings) []Detection {
+	var found []Detection
+	part := samples
+	for {
+		d, ok := firstDetection(part, s)
+		if !ok || (len(found) > 0 && !d.FirstSeen.After(found[len(found)-1].FirstSeen)) {
+			return found
+		}
+		found = append(found, d)
+		part = slices.DeleteFunc(slices.Clone(samples), func(x observations.Sample) bool { return x.Acquired.Before(d.FirstSeen) })
+	}
+}
+
+type anomaly struct {
+	acquired time.Time
+	sensor   string
+	deltas   []float64 // po Settings.Limits; NaN kad nema vrednosti ili osnovice
+}
+
+func anomalies(samples []observations.Sample, s Settings) []anomaly {
+	// serija → dan → indeks → vrednost (prva neprazna, kao pivot_table sa "first")
+	series := map[string]map[time.Time]map[string]float64{}
+	for _, x := range samples {
+		if x.ValidFraction < s.MinValidFraction || (x.SclShadow != nil && *x.SclShadow > s.MaxShadow) {
+			continue
+		}
+		v := x.Statistic(s.Statistic)
+		if math.IsNaN(v) {
+			continue
+		}
+		if series[x.Sensor] == nil {
+			series[x.Sensor] = map[time.Time]map[string]float64{}
+		}
+		if series[x.Sensor][x.Acquired] == nil {
+			series[x.Sensor][x.Acquired] = map[string]float64{}
+		}
+		if _, seen := series[x.Sensor][x.Acquired][x.Index]; !seen {
+			series[x.Sensor][x.Acquired][x.Index] = v
+		}
+	}
+
+	var out []anomaly
+	for sensor, byDay := range series {
+		dates := make([]time.Time, 0, len(byDay))
+		for d := range byDay {
+			dates = append(dates, d)
+		}
+		slices.SortFunc(dates, func(a, b time.Time) int { return a.Compare(b) })
+		rows := make([]anomaly, len(dates))
+		for i, d := range dates {
+			rows[i] = anomaly{acquired: d, sensor: sensor, deltas: make([]float64, len(s.Limits))}
+		}
+		for k, l := range s.Limits {
+			for i, d := range dates {
+				v, ok := byDay[d][l.Index]
+				rows[i].deltas[k] = math.NaN()
+				if !ok {
+					continue
+				}
+				var base []float64
+				for _, other := range dates {
+					w, ok := byDay[other][l.Index]
+					if ok && other.Year() < d.Year() && seasonGap(other, d) <= s.SeasonDays {
+						base = append(base, w)
+					}
+				}
+				if len(base) >= s.MinBaseline {
+					rows[i].deltas[k] = v - median(base)
+				}
+			}
+		}
+		out = append(out, rows...)
+	}
+	slices.SortStableFunc(out, func(a, b anomaly) int {
+		return cmp.Or(a.acquired.Compare(b.acquired), cmp.Compare(a.sensor, b.sensor))
+	})
+
+	return out
+}
+
+func firstDetection(samples []observations.Sample, s Settings) (Detection, bool) {
+	type row struct {
+		anomaly
+		watched    []bool
+		suspicious bool
+	}
+	var rows []row
+	for _, a := range anomalies(samples, s) {
+		r := row{anomaly: a, watched: make([]bool, len(s.Limits))}
+		inSeason := slices.Contains(s.Season, a.acquired.Month())
+		any := false
+		for k, l := range s.Limits {
+			limit := -l.OffSeason
+			if inSeason {
+				limit = -l.InSeason
+			}
+			r.watched[k] = !math.IsNaN(a.deltas[k]) && !math.IsNaN(limit)
+			any = any || r.watched[k]
+			r.suspicious = r.suspicious || (r.watched[k] && a.deltas[k] <= limit)
+		}
+		if any {
+			rows = append(rows, r)
+		}
+	}
+
+	run := 0
+	for i, r := range rows {
+		if !r.suspicious {
+			run = 0
+			continue
+		}
+		run++
+		if run < s.Confirmations {
+			continue
+		}
+		span := rows[i-run+1 : i+1]
+		d := Detection{FirstSeen: span[0].acquired, Confirmed: r.acquired, Drops: map[string]float64{}}
+		for k, l := range s.Limits {
+			sum, n := 0.0, 0
+			for _, x := range span {
+				if x.watched[k] {
+					sum, n = sum-x.deltas[k], n+1
+				}
+			}
+			if n > 0 {
+				d.Drops[l.Index] = sum / float64(n)
+			}
+		}
+		for _, x := range span {
+			d.Sensors = append(d.Sensors, x.sensor)
+		}
+		d.Sensors = unique(d.Sensors)
+
+		return d, true
+	}
+
+	return Detection{}, false
+}
+
+// seasonGap je razmak u danima u godini, preko kraja godine (kao u analysis/: modulo 365).
+func seasonGap(a, b time.Time) int {
+	x := ((a.YearDay()-b.YearDay()+182)%365+365)%365 - 182
+	if x < 0 {
+		return -x
+	}
+
+	return x
+}
+
+func median(v []float64) float64 {
+	v = slices.Clone(v)
+	slices.Sort(v)
+	n := len(v)
+	if n%2 == 1 {
+		return v[n/2]
+	}
+
+	return (v[n/2-1] + v[n/2]) / 2
+}
+
+func days(from, to time.Time) int {
+	return int(to.Sub(from).Hours() / 24)
+}
+
+func minTime(a, b time.Time) time.Time {
+	if b.Before(a) {
+		return b
+	}
+
+	return a
+}
+
+func unique(s []string) []string {
+	var out []string
+	for _, x := range s {
+		if !slices.Contains(out, x) {
+			out = append(out, x)
+		}
+	}
+
+	return out
+}

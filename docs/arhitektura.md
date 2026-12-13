@@ -64,7 +64,7 @@ Pravila između domena:
 1. Korisnik nacrta ili učita parcelu → `parcels` upiše geometriju kroz SQL funkciju (validacija, površina).
 2. Laravel raspoređivač jednom dnevno pokrene proveru novih scena → za svaku parcelu sa pravom na modul upisuje se posao u red `observations`.
 3. API radnik uzme posao, pozove Sentinel Hub Statistical API za poligon parcele i upiše rezultat u `observations` (vremenska serija) i sličicu u S3.
-4. SQL funkcija detektora u `alerts` poredi novo stanje sa prethodnim; ako je prag pređen, upiše upozorenje i pošalje poruku u red `notifications`.
+4. Detektor u `alerts` (Go, odluka 0013) poredi novo stanje sa prethodnim; ako je prag pređen, upiše upozorenje i pošalje poruku u red `notifications`.
 5. `notifications` šalje e-poštu (kasnije push) po podešavanjima korisnika.
 
 ## Standardi po folderu

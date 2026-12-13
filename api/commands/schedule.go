@@ -7,6 +7,7 @@ import (
 
 	"app/billing"
 	"app/identity"
+	"app/observations"
 )
 
 func Schedule(ctx context.Context, s *schedule.Schedule) {
@@ -15,4 +16,5 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	// Završene sesije i linkovi iz emaila, i poslovi koji nisu uspeli pre više od 30 dana.
 	s.Call("identity-prune-ended", identity.PruneEnded).DailyAt("03:30")
 	s.Command("queue:flush --hours=720").DailyAt("03:40")
+	s.Call("observations-partitions", observations.CreateNextPartitions).DailyAt("03:50")
 }

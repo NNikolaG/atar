@@ -199,7 +199,7 @@ sequenceDiagram
   SH-->>Obs: []Sample
   Obs->>DB: upis u observations (jedinstven ključ: parcela, izvor, scena, indeks)
   Obs->>Al: posao Evaluate(parcela, senzor)
-  Al->>DB: SQL detektor: novo stanje prema prethodnom
+  Al->>DB: merenja parcele → detektor (Go, odluka 0013)
   Al-->>N: događaj alert.created (ako je prag pređen)
   N->>N: e-pošta po podešavanjima i tihim satima
 ```

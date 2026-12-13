@@ -16,3 +16,4 @@ Svaka važnija tehnička odluka je jedan kratak fajl: kontekst, odluka, posledic
 | 0010 | [Red poslova: database drajver Laravel Go-a](0010-red-poslova.md) | Prihvaćeno; menja deo 0003 o pgmq-u |
 | 0011 | [Mesto parcele iz granica opština OpenStreetMap-a](0011-opstine-iz-osm.md) | Prihvaćeno |
 | 0012 | [Paketi kao podaci, ograničenja iz API-ja](0012-paketi-kao-podaci.md) | Prihvaćeno |
+| 0013 | [Detektor promene u Go-u, merenja u godišnjim particijama](0013-detektor-u-go.md) | Prihvaćeno; menja deo 0003 o SQL detektoru |
