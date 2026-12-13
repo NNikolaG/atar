@@ -33,6 +33,8 @@ Paket mimo naplate u aplikaciji (faktura, poklon, probni korisnik), odluka `../d
 docker compose -f infra/compose.yaml --profile api run --rm api go run . billing:grant --email=... --plan=cuvar --until=2027-12-31
 ```
 
+Nadzor parcela sa satelita (odluka `../docs/odluke/0013-detektor-u-go.md`) je isključen dok se u `api/.env` ne postavi `MONITORING_ENABLED=true`, uz `CDSE_CLIENT_ID` i `CDSE_CLIENT_SECRET` (isti OAuth klijent kao u `analysis/`). Tada raspored svakog sata stavlja u red parcele kojima su merenja starija od `MONITORING_INTERVAL_DAYS`. Radnik preuzima merenja (nova parcela od 1. januara pre dve godine), pokreće detektor i šalje mejl za novo upozorenje. Potrošnja je u tabeli `source_usage`; kad dostigne `CDSE_MONTHLY_REQUESTS` ili `CDSE_MONTHLY_PU`, nadzor čeka sledeći mesec.
+
 ## Pravila za ovaj folder
 
 1. Šema baze se menja samo kroz SQL fajlove u `database/migrations/sql/`. Pravila i razlozi: `database/CLAUDE.md`. Pre rada na bazi pročitaj ga.

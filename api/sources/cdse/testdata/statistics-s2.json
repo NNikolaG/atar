@@ -1,0 +1,2022 @@
+{
+ "data": [
+  {
+   "interval": {
+    "from": "2026-07-21T00:00:00Z",
+    "to": "2026-07-22T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.4360746443271637,
+        "max": 0.9225218296051025,
+        "mean": 0.8350338710236971,
+        "stDev": 0.06994076606762968,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.8215497136116028,
+         "50.0": 0.8539724946022034,
+         "75.0": 0.8768988847732544,
+         "10.0": 0.7639399766921997,
+         "90.0": 0.8910406231880188
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": 0.1505451202392578,
+        "max": 0.7351882457733154,
+        "mean": 0.59784294513362,
+        "stDev": 0.07657818194985497,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.5746440291404724,
+         "50.0": 0.61546391248703,
+         "75.0": 0.6467951536178589,
+         "10.0": 0.5060498118400574,
+         "90.0": 0.6697573661804199
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 4.0,
+        "mean": 4.0,
+        "stDev": 0.0,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1918
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 0
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-07-23T00:00:00Z",
+    "to": "2026-07-24T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": "NaN",
+        "max": "NaN",
+        "mean": "NaN",
+        "stDev": "NaN",
+        "sampleCount": 6230,
+        "noDataCount": 6230,
+        "percentiles": {
+         "25.0": "NaN",
+         "50.0": "NaN",
+         "75.0": "NaN",
+         "10.0": "NaN",
+         "90.0": "NaN"
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": "NaN",
+        "max": "NaN",
+        "mean": "NaN",
+        "stDev": "NaN",
+        "sampleCount": 6230,
+        "noDataCount": 6230,
+        "percentiles": {
+         "25.0": "NaN",
+         "50.0": "NaN",
+         "75.0": "NaN",
+         "10.0": "NaN",
+         "90.0": "NaN"
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": "NaN",
+        "max": "NaN",
+        "mean": "NaN",
+        "stDev": "NaN",
+        "sampleCount": 6230,
+        "noDataCount": 6230
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 0
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 0
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-07-24T00:00:00Z",
+    "to": "2026-07-25T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": "NaN",
+        "max": "NaN",
+        "mean": "NaN",
+        "stDev": "NaN",
+        "sampleCount": 6230,
+        "noDataCount": 6230,
+        "percentiles": {
+         "25.0": "NaN",
+         "50.0": "NaN",
+         "75.0": "NaN",
+         "10.0": "NaN",
+         "90.0": "NaN"
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": "NaN",
+        "max": "NaN",
+        "mean": "NaN",
+        "stDev": "NaN",
+        "sampleCount": 6230,
+        "noDataCount": 6230,
+        "percentiles": {
+         "25.0": "NaN",
+         "50.0": "NaN",
+         "75.0": "NaN",
+         "10.0": "NaN",
+         "90.0": "NaN"
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": "NaN",
+        "max": "NaN",
+        "mean": "NaN",
+        "stDev": "NaN",
+        "sampleCount": 6230,
+        "noDataCount": 6230
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 0
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 0
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-07-26T00:00:00Z",
+    "to": "2026-07-27T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.46343371272087097,
+        "max": 0.9360538721084595,
+        "mean": 0.8481806288546138,
+        "stDev": 0.06654849684283276,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.8365508317947388,
+         "50.0": 0.8659252524375916,
+         "75.0": 0.8875424265861511,
+         "10.0": 0.7793270945549011,
+         "90.0": 0.9010717272758484
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": 0.1803542673587799,
+        "max": 0.7521657347679138,
+        "mean": 0.6163670875761385,
+        "stDev": 0.07786435110018661,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.5928260087966919,
+         "50.0": 0.6345766186714172,
+         "75.0": 0.6662180423736572,
+         "10.0": 0.5279151797294617,
+         "90.0": 0.6887673735618591
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 4.0,
+        "mean": 4.0,
+        "stDev": 0.0,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1918
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 0
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-07-29T00:00:00Z",
+    "to": "2026-07-30T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.4605873227119446,
+        "max": 0.9355536103248596,
+        "mean": 0.8513387376685345,
+        "stDev": 0.06843745774238288,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.8386076092720032,
+         "50.0": 0.869816243648529,
+         "75.0": 0.8917251229286194,
+         "10.0": 0.7820383310317993,
+         "90.0": 0.9052535891532898
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": 0.11971472203731537,
+        "max": 0.7504494786262512,
+        "mean": 0.6013837867922396,
+        "stDev": 0.08458397985449344,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.5775593519210815,
+         "50.0": 0.6208703517913818,
+         "75.0": 0.6555781960487366,
+         "10.0": 0.50527423620224,
+         "90.0": 0.6797415614128113
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 4.0,
+        "mean": 4.0,
+        "stDev": 0.0,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1918
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 0
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-07-31T00:00:00Z",
+    "to": "2026-08-01T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.3978339433670044,
+        "max": 0.9117120504379272,
+        "mean": 0.8026440063874096,
+        "stDev": 0.07272336788172744,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.7815699577331543,
+         "50.0": 0.8184846043586731,
+         "75.0": 0.8508797883987427,
+         "10.0": 0.7221025228500366,
+         "90.0": 0.8689655065536499
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": 0.1134166494011879,
+        "max": 0.7273206114768982,
+        "mean": 0.5681177661856155,
+        "stDev": 0.08288110434016532,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.5385217070579529,
+         "50.0": 0.5846920013427734,
+         "75.0": 0.6256756782531738,
+         "10.0": 0.46784254908561707,
+         "90.0": 0.6517626643180847
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 4.0,
+        "mean": 4.0,
+        "stDev": 0.0,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1918
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 0
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-02T00:00:00Z",
+    "to": "2026-08-03T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.39978715777397156,
+        "max": 0.9140083193778992,
+        "mean": 0.8048208182030856,
+        "stDev": 0.07510040606961008,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.7804370522499084,
+         "50.0": 0.820099949836731,
+         "75.0": 0.8550888299942017,
+         "10.0": 0.7211694717407227,
+         "90.0": 0.8755621910095215
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": 0.09785202890634537,
+        "max": 0.7196228504180908,
+        "mean": 0.5582872868493233,
+        "stDev": 0.08397842179258858,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.5276117324829102,
+         "50.0": 0.5738623142242432,
+         "75.0": 0.6145251393318176,
+         "10.0": 0.4576779007911682,
+         "90.0": 0.6451683044433594
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 4.0,
+        "mean": 4.0,
+        "stDev": 0.0,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1918
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 0
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-03T00:00:00Z",
+    "to": "2026-08-04T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.4239482283592224,
+        "max": 0.9205216765403748,
+        "mean": 0.8147207204411736,
+        "stDev": 0.07408776124166842,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.7914746403694153,
+         "50.0": 0.8299636840820312,
+         "75.0": 0.8637390732765198,
+         "10.0": 0.7333333492279053,
+         "90.0": 0.8843120336532593
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": 0.14965814352035522,
+        "max": 0.7425338625907898,
+        "mean": 0.5799906327776667,
+        "stDev": 0.08523886065155051,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.548194408416748,
+         "50.0": 0.594892144203186,
+         "75.0": 0.6379908919334412,
+         "10.0": 0.4822729527950287,
+         "90.0": 0.6668092608451843
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 4.0,
+        "mean": 4.0,
+        "stDev": 0.0,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1918
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 0
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-05T00:00:00Z",
+    "to": "2026-08-06T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": -0.09693454951047897,
+        "max": 1.0,
+        "mean": 0.6388580452152243,
+        "stDev": 0.19762457369305533,
+        "sampleCount": 6230,
+        "noDataCount": 4459,
+        "percentiles": {
+         "25.0": 0.4923076927661896,
+         "50.0": 0.6548323631286621,
+         "75.0": 0.7929824590682983,
+         "10.0": 0.3722943663597107,
+         "90.0": 0.9021134376525879
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": -0.1427629441022873,
+        "max": 0.7426545023918152,
+        "mean": 0.34268847936118874,
+        "stDev": 0.20517673966023878,
+        "sampleCount": 6230,
+        "noDataCount": 4459,
+        "percentiles": {
+         "25.0": 0.19115105271339417,
+         "50.0": 0.3375527560710907,
+         "75.0": 0.4815205931663513,
+         "10.0": 0.07769256085157394,
+         "90.0": 0.6625441908836365
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 2.0,
+        "max": 7.0,
+        "mean": 3.5686053077357416,
+        "stDev": 0.7605513970168571,
+        "sampleCount": 6230,
+        "noDataCount": 4459
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 23
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 936
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 630
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 164
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 18
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-08T00:00:00Z",
+    "to": "2026-08-09T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.08103591948747635,
+        "max": 0.8740834593772888,
+        "mean": 0.5179412333689026,
+        "stDev": 0.1558410219031908,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.4121212065219879,
+         "50.0": 0.5115062594413757,
+         "75.0": 0.6298239231109619,
+         "10.0": 0.31513646245002747,
+         "90.0": 0.7353154420852661
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": -0.3025580644607544,
+        "max": 0.6494488716125488,
+        "mean": 0.18297769941746564,
+        "stDev": 0.18380202158496908,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.05466892942786217,
+         "50.0": 0.163323774933815,
+         "75.0": 0.3174748420715332,
+         "10.0": -0.03618532419204712,
+         "90.0": 0.44635194540023804
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 7.0,
+        "mean": 4.2221063607924885,
+        "stDev": 0.4268019459844824,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1498
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 417
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 3
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-10T00:00:00Z",
+    "to": "2026-08-11T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.08583877980709076,
+        "max": 0.8579610586166382,
+        "mean": 0.4781566383559888,
+        "stDev": 0.15686686603537467,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.37005162239074707,
+         "50.0": 0.4620303809642792,
+         "75.0": 0.5881220698356628,
+         "10.0": 0.2813659906387329,
+         "90.0": 0.7027316689491272
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": -0.265502393245697,
+        "max": 0.6633039116859436,
+        "mean": 0.17990814979265315,
+        "stDev": 0.17721591233641767,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.058185406029224396,
+         "50.0": 0.15630348026752472,
+         "75.0": 0.3059034049510956,
+         "10.0": -0.028585758060216904,
+         "90.0": 0.44085434079170227
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 5.0,
+        "mean": 4.301876955161621,
+        "stDev": 0.45907217199910066,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1339
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 579
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-12T00:00:00Z",
+    "to": "2026-08-13T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.09657560288906097,
+        "max": 0.826016902923584,
+        "mean": 0.43844314294175235,
+        "stDev": 0.14611597352206704,
+        "sampleCount": 6230,
+        "noDataCount": 4635,
+        "percentiles": {
+         "25.0": 0.3353819251060486,
+         "50.0": 0.417110413312912,
+         "75.0": 0.5323235988616943,
+         "10.0": 0.26074010133743286,
+         "90.0": 0.6606990694999695
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": -0.28906843066215515,
+        "max": 0.6151918172836304,
+        "mean": 0.15075962934258036,
+        "stDev": 0.17964980772644207,
+        "sampleCount": 6230,
+        "noDataCount": 4635,
+        "percentiles": {
+         "25.0": 0.025781678035855293,
+         "50.0": 0.11610044538974762,
+         "75.0": 0.28411003947257996,
+         "10.0": -0.058671824634075165,
+         "90.0": 0.42256736755371094
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 7.0,
+        "mean": 4.464576802507829,
+        "stDev": 0.5625449278284482,
+        "sampleCount": 6230,
+        "noDataCount": 4635
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 890
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 687
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 18
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-13T00:00:00Z",
+    "to": "2026-08-14T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.08846487104892731,
+        "max": 0.8690384030342102,
+        "mean": 0.4789239601606007,
+        "stDev": 0.1567702396416919,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.3698391914367676,
+         "50.0": 0.4620431065559387,
+         "75.0": 0.5820895433425903,
+         "10.0": 0.2837905287742615,
+         "90.0": 0.7107740640640259
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": -0.2860255241394043,
+        "max": 0.6529842615127563,
+        "mean": 0.17402926136151897,
+        "stDev": 0.18107422910662324,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.050051070749759674,
+         "50.0": 0.1522430181503296,
+         "75.0": 0.2967430651187897,
+         "10.0": -0.038348082453012466,
+         "90.0": 0.43820226192474365
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 5.0,
+        "mean": 4.34202294056309,
+        "stDev": 0.474387234958599,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1262
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 656
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-15T00:00:00Z",
+    "to": "2026-08-16T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.08406063169240952,
+        "max": 0.8860414624214172,
+        "mean": 0.4773955606001825,
+        "stDev": 0.1615215705737857,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.3644592761993408,
+         "50.0": 0.4589501917362213,
+         "75.0": 0.582513689994812,
+         "10.0": 0.27369117736816406,
+         "90.0": 0.7187257409095764
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": -0.3103662431240082,
+        "max": 0.6440944671630859,
+        "mean": 0.1611462421705697,
+        "stDev": 0.18302174339845545,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.03711201250553131,
+         "50.0": 0.14028985798358917,
+         "75.0": 0.28430837392807007,
+         "10.0": -0.05553685501217842,
+         "90.0": 0.42615556716918945
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 5.0,
+        "mean": 4.370177267987485,
+        "stDev": 0.48285200450325005,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1208
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 710
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-18T00:00:00Z",
+    "to": "2026-08-19T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.13453298807144165,
+        "max": 0.6331606507301331,
+        "mean": 0.3757872844443603,
+        "stDev": 0.09014389747746647,
+        "sampleCount": 6230,
+        "noDataCount": 6111,
+        "percentiles": {
+         "25.0": 0.3218720257282257,
+         "50.0": 0.3798556327819824,
+         "75.0": 0.43422731757164,
+         "10.0": 0.2800000011920929,
+         "90.0": 0.47696202993392944
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": 0.2456747442483902,
+        "max": 0.6747651696205139,
+        "mean": 0.45883189717761597,
+        "stDev": 0.07580809505771102,
+        "sampleCount": 6230,
+        "noDataCount": 6111,
+        "percentiles": {
+         "25.0": 0.4131632447242737,
+         "50.0": 0.4625488221645355,
+         "75.0": 0.5064500570297241,
+         "10.0": 0.3741026222705841,
+         "90.0": 0.5522388219833374
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 3.0,
+        "max": 7.0,
+        "mean": 3.7226890756302518,
+        "stDev": 1.5225165465171382,
+        "sampleCount": 6230,
+        "noDataCount": 6111
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 96
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 2
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 0
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 21
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "interval": {
+    "from": "2026-08-20T00:00:00Z",
+    "to": "2026-08-21T00:00:00Z"
+   },
+   "outputs": {
+    "index": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 0.07851054519414902,
+        "max": 0.8725042343139648,
+        "mean": 0.43750864903639686,
+        "stDev": 0.15814898580726405,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.3245997130870819,
+         "50.0": 0.4098750650882721,
+         "75.0": 0.5333720445632935,
+         "10.0": 0.25172075629234314,
+         "90.0": 0.6786087155342102
+        }
+       }
+      },
+      "B1": {
+       "stats": {
+        "min": -0.3427307903766632,
+        "max": 0.6184810400009155,
+        "mean": 0.128446316942593,
+        "stDev": 0.1797608871912443,
+        "sampleCount": 6230,
+        "noDataCount": 4312,
+        "percentiles": {
+         "25.0": 0.009287925437092781,
+         "50.0": 0.10300176590681076,
+         "75.0": 0.24911868572235107,
+         "10.0": -0.08247099071741104,
+         "90.0": 0.3908582031726837
+        }
+       }
+      }
+     }
+    },
+    "scl": {
+     "bands": {
+      "B0": {
+       "stats": {
+        "min": 4.0,
+        "max": 5.0,
+        "mean": 4.4582898852971695,
+        "stDev": 0.4982572290810034,
+        "sampleCount": 6230,
+        "noDataCount": 4312
+       },
+       "histogram": {
+        "bins": [
+         {
+          "lowEdge": 0,
+          "highEdge": 1,
+          "count": 0
+         },
+         {
+          "lowEdge": 1,
+          "highEdge": 2,
+          "count": 0
+         },
+         {
+          "lowEdge": 2,
+          "highEdge": 3,
+          "count": 0
+         },
+         {
+          "lowEdge": 3,
+          "highEdge": 4,
+          "count": 0
+         },
+         {
+          "lowEdge": 4,
+          "highEdge": 5,
+          "count": 1039
+         },
+         {
+          "lowEdge": 5,
+          "highEdge": 6,
+          "count": 879
+         },
+         {
+          "lowEdge": 6,
+          "highEdge": 7,
+          "count": 0
+         },
+         {
+          "lowEdge": 7,
+          "highEdge": 8,
+          "count": 0
+         },
+         {
+          "lowEdge": 8,
+          "highEdge": 9,
+          "count": 0
+         },
+         {
+          "lowEdge": 9,
+          "highEdge": 10,
+          "count": 0
+         },
+         {
+          "lowEdge": 10,
+          "highEdge": 11,
+          "count": 0
+         },
+         {
+          "lowEdge": 11,
+          "highEdge": 12,
+          "count": 0
+         }
+        ],
+        "overflowCount": 0,
+        "underflowCount": 0
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "status": "OK",
+ "geometryPixelCount": 1918
+}

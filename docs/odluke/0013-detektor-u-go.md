@@ -19,3 +19,5 @@ Datum: 13. 12. 2026.
 
 - Izmena detektora u `analysis/` traži istu izmenu u Go-u i nove očekivane rezultate. Analysis javlja be sesiji hash commita za svaku promenu podešavanja ili logike.
 - Detektor se ne poziva iz SQL-a. Ako ga jednom bude koristila i Python obrada (`processing/`), koristiće svoju verziju, sa istim testom poređenja.
+- Sirovi odgovori Statistical API-ja se za sada ne čuvaju u S3 (`docs/api-arhitektura.md`): baza čuva sve što odgovor daje po snimku, pa nova pravila mogu da rade nad istim podacima.
+- Statistika je za celu parcelu, pa upozorenje još ne zna gde je na parceli promena. Dok se zona ne izračuna sa snimka (Process API, jedan zahtev po upozorenju), zona upozorenja je cela parcela, a položaj `center`.

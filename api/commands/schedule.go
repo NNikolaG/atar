@@ -7,6 +7,7 @@ import (
 
 	"app/billing"
 	"app/identity"
+	"app/jobs"
 	"app/observations"
 )
 
@@ -17,4 +18,6 @@ func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Call("identity-prune-ended", identity.PruneEnded).DailyAt("03:30")
 	s.Command("queue:flush --hours=720").DailyAt("03:40")
 	s.Call("observations-partitions", observations.CreateNextPartitions).DailyAt("03:50")
+	// Nadzor sa satelita (isključen dok MONITORING_ENABLED nije true).
+	s.Call("observations-dispatch", jobs.DispatchMonitoring).Hourly()
 }
