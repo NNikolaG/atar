@@ -10,7 +10,8 @@ export type ToastTone = 'success' | 'error';
     <div role="status" aria-atomic="true">
       @if (tone() === 'success' && message()) {
         <div class="notice">
-          <noro-icon name="checkedCircle" />
+          @defer (on immediate) { <noro-icon name="checkedCircle" /> }
+          @placeholder { <span class="noro-icon" aria-hidden="true"></span> }
           {{ message() }}
         </div>
       }
@@ -18,11 +19,13 @@ export type ToastTone = 'success' | 'error';
     <div role="alert" aria-atomic="true">
       @if (tone() === 'error' && message()) {
         <div class="notice" data-tone="error">
-          <noro-icon name="warning" />
+          @defer (on immediate) { <noro-icon name="warning" /> }
+          @placeholder { <span class="noro-icon" aria-hidden="true"></span> }
           {{ message() }}
           <button type="button" class="noro-button" data-icon-only data-variant="ghost"
             aria-label="Zatvori poruku" (click)="dismiss()">
-            <noro-icon name="close" />
+            @defer (on immediate) { <noro-icon name="close" /> }
+            @placeholder { <span class="noro-icon" aria-hidden="true"></span> }
           </button>
         </div>
       }

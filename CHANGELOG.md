@@ -6,7 +6,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
-- Navigacija, komande mape, obrasci i obaveštenja sada koriste isti skup Tabler ikona.
+- Navigacija, komande mape, obrasci i obaveštenja sada koriste isti skup Lucide ikona.
 
 - Na mapi možeš da uvećaš šrafiranu zonu promene, vidiš njen udeo u parceli i sakriješ je bez pomeranja mape. U širem pregledu parcelu biraš i po nazivu. Vremenska traka označava dane upozorenja za izabranu parcelu.
 - Promene sa stare granice ostaju u istoriji i ne crtaju se preko nove. Uređivanje je isključeno za granice sa unutrašnjim prstenovima da bi se sačuvali svi delovi.
