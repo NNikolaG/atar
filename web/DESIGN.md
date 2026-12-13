@@ -8,13 +8,13 @@ Znak aplikacije Noro čine dva povezana prstena na dijagonali, po jedan za svako
 
 Zaglavlje i pretraga parcela ostaju vidljivi dok se sadržaj pomera. Pri kretanju tastaturom fokusirani red mora ceo stati ispod pretrage. Na računaru se meni uz red otkriva pokazivačem ili fokusom, a na dodir je uvek vidljiv. Ponovni pritisak na ⌘K ili Ctrl K zatvara paletu i vraća fokus. Držanje tastera ne ponavlja radnju.
 
-Ruta `/app` otvara `/app/parcels`. Okvir u `core/shell` ostaje prikazan dok Angular Router menja sadržaj između parcela i upozorenja. Na većem ekranu dugme u zaglavlju ili prečica ⌘\ (Ctrl \) skriva i prikazuje navigaciju. Do širine 52 rem ista prečica otvara navigaciju u nativnom dijalogu.
+Ruta `/` otvara `/parcels`. Okvir u `core/shell` ostaje prikazan dok Angular Router menja sadržaj između parcela i upozorenja. Na većem ekranu dugme u zaglavlju ili prečica ⌘\ (Ctrl \) skriva i prikazuje navigaciju. Do širine 52 rem ista prečica otvara navigaciju u nativnom dijalogu.
 
 Zaglavlje ima jedan red, kao kod Linear-a i Notion-a. Stranica u njega ubacuje svoje kontrole kroz `ng-template noroPageToolbar` (`core/shell/page-toolbar.ts`), pa nema drugi red sa alatima. Desno su komande. Ono što se retko menja ne stoji u zaglavlju: tema i dizajn sistem su u meniju radnog prostora (dugme „Noro” na vrhu navigacije) i u paleti komandi. U dnu navigacije je veza do paketa sa brojem praćenih parcela i rokom važenja ako postoji.
 
 Pravilo protiv šuma: podatak se prikazuje jednom, na mestu gde se koristi. Naziv parcele je u zaglavlju, pa ga panel detalja ne ponavlja; na uskom ekranu ga nosi naslov dijaloga. Broj uz stavku navigacije stoji samo kad nešto čeka korisnika (upozorenja), ne kao ukupan broj. Retke radnje („Uredi granicu”) su tiha dugmad, ne glavni element panela. Vremenska traka nema opisni tekst ni strelice; strelice se pojavljuju na niskom ekranu ili kada nema prostora za sve oznake ispod klizača. Upozorenja su lista redova u kojoj je ceo red link, a filter po parceli je kompaktni Angular Aria birač uz naslov. Raspored redova zavisi od širine liste, uključujući prostor koji zauzima otvorena navigacija. Izabrana tema se čuva u `localStorage` pod ključem `noro-theme`. Skript u `index.html` je primenjuje pre prvog crtanja, da stranica ne trepne.
 
-Na `/app/parcels?id=forest` parametar `id` bira parcelu. Pretraga privremeno sužava prikaz, a promena parcele poništava pretragu. Spisak i paleta koriste istu pretragu po rečima. Link iz detalja vodi na `/app/alerts?parcel=forest`. Bez parametra prikazana su sva upozorenja. Paleta komandi nudi stranice i pojedinačne parcele. Dugme „Komande” prikazuje prečicu za platformu (⌘K na Apple uređajima, Ctrl K na ostalim), a na dodirnim ekranima je skriva. Površine se prikazuju kroz `HectaresPipe` iz `ui/hectares.ts`: decimalni zarez, nedeljiv razmak pred „ha” i četiri decimale ispod 0,1 ha. Pretraga parcela ima ikonu, a Escape je prazni pre nego što zatvori dijalog.
+Na `/parcels?id=forest` parametar `id` bira parcelu. Pretraga privremeno sužava prikaz, a promena parcele poništava pretragu. Spisak i paleta koriste istu pretragu po rečima. Link iz detalja vodi na `/alerts?parcel=forest`. Bez parametra prikazana su sva upozorenja. Paleta komandi nudi stranice i pojedinačne parcele. Dugme „Komande” prikazuje prečicu za platformu (⌘K na Apple uređajima, Ctrl K na ostalim), a na dodirnim ekranima je skriva. Površine se prikazuju kroz `HectaresPipe` iz `ui/hectares.ts`: decimalni zarez, nedeljiv razmak pred „ha” i četiri decimale ispod 0,1 ha. Pretraga parcela ima ikonu, a Escape je prazni pre nego što zatvori dijalog.
 
 ### Kontinuitet između ekrana
 
@@ -72,7 +72,7 @@ Potvrda zahteva najmanje tri tačke i jednostavan poligon površine bar jednog k
 
 ## Katalog
 
-Pregled na `/` povezuje kontrole u primer praćenja parcele. Stranica `/tokens` sadrži pretragu tokena. Svaki primer komponente ima adresu `/components/<id>`. Na manjim ekranima dugme „Katalog” otvara navigaciju u nativnom dijalogu. Paleta komandi pretražuje sve stranice.
+Pregled na `/design` povezuje kontrole u primer praćenja parcele. Stranica `/design/tokens` sadrži pretragu tokena. Svaki primer komponente ima adresu `/design/components/<id>`. Na manjim ekranima dugme „Katalog” otvara navigaciju u nativnom dijalogu. Paleta komandi pretražuje sve stranice.
 
 Spisak u `src/app/gallery/catalog.ts` određuje nazive, putanje, opise, grupe i stavke palete. Angular Router učitava pregled, galeriju tokena i primere na zahtev. Tema i stanje omiljene parcele ostaju zajednički za vreme posete. Lokalni primeri se pri povratku na stranicu pokreću iz početnog stanja.
 
@@ -131,9 +131,9 @@ Polje za lozinku se umotava u `noro-password-field`, koji dodaje dugme `[noroPas
 
 Podešavanja imaju tri direktne adrese. Veze u `.noro-tab-list` označavaju tekuću stranicu kroz `aria-current="page"`. Strelica u zaglavlju vraća korisnika na izabranu parcelu i dan ili filtrirana upozorenja. Direktan ulazak podrazumeva povratak na mapu.
 
-Izgled (`/app/account/appearance`) prikazuje tri teme kao nativnu radio grupu. Izbor odmah važi i za meni radnog prostora. Paket (`/app/account/plan`) prikazuje praćene parcele i površinu. Nativni `meter` se koristi samo za pozitivno ograničenje. Neograničena vrednost ima tekst „bez ograničenja”. Datum isteka prikazuje se po lokalnom vremenu.
+Izgled (`/account/appearance`) prikazuje tri teme kao nativnu radio grupu. Izbor odmah važi i za meni radnog prostora. Paket (`/account/plan`) prikazuje praćene parcele i površinu. Nativni `meter` se koristi samo za pozitivno ograničenje. Neograničena vrednost ima tekst „bez ograničenja”. Datum isteka prikazuje se po lokalnom vremenu.
 
-Ekran naloga (`/app/account`) je jedna kolona širine `--noro-settings-width`. Odeljci (Profil, Promena emaila, Lozinka, Uređaji, Tvoji podaci, Brisanje naloga) imaju naslov, po potrebi kratak opis i sadržaj, a deli ih tanka linija. Svaki odeljak ima svoje radnje. Preuzimanje podataka koristi neutralno dugme. Tokom pripreme JSON datoteke indikator rada zauzima mesto ikone, a dugme zadržava širinu i fokus. Posle zahteva za promenu emaila poruka ispod dugmeta ističe adresu na koju je poslat link. Kvačica potvrđuje slanje linka. Profil prikazuje trenutnu adresu sve do potvrde nove.
+Ekran naloga (`/account`) je jedna kolona širine `--noro-settings-width`. Odeljci (Profil, Promena emaila, Lozinka, Uređaji, Tvoji podaci, Brisanje naloga) imaju naslov, po potrebi kratak opis i sadržaj, a deli ih tanka linija. Svaki odeljak ima svoje radnje. Preuzimanje podataka koristi neutralno dugme. Tokom pripreme JSON datoteke indikator rada zauzima mesto ikone, a dugme zadržava širinu i fokus. Posle zahteva za promenu emaila poruka ispod dugmeta ističe adresu na koju je poslat link. Kvačica potvrđuje slanje linka. Profil prikazuje trenutnu adresu sve do potvrde nove.
 
 ## Filtriranje liste
 
@@ -254,4 +254,4 @@ Tokom osvežavanja ostaju vidljivi poslednji podaci. Greška se najavljuje uz po
 
 ## Provera stanja
 
-Na `/components/states` proveriti sve tri varijante dugmeta, polja za unos, grešku, nedostupnost, režim čitanja i izbor stavke. U svetloj i tamnoj temi proveriti prelazak pokazivačem, pritisak i fokus tastaturom. Složene kontrole proveriti na sopstvenim stranicama, uključujući otvaranje, zatvaranje, granice vrednosti i povratak fokusa.
+Na `/design/components/states` proveriti sve tri varijante dugmeta, polja za unos, grešku, nedostupnost, režim čitanja i izbor stavke. U svetloj i tamnoj temi proveriti prelazak pokazivačem, pritisak i fokus tastaturom. Složene kontrole proveriti na sopstvenim stranicama, uključujući otvaranje, zatvaranje, granice vrednosti i povratak fokusa.

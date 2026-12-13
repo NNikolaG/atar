@@ -53,7 +53,7 @@ describe('ParcelImport', () => {
     read = vi.fn(() => of(preview));
     plan = { name: 'Imanje', parcels: 0, area: 0, parcelLimit: null, areaLimit: null, parcelsLeft: null, areaLeft: null, endsAt: null };
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: 'app', component: TestShell, children: [
+      providers: [provideRouter([{ path: '', component: TestShell, children: [
         { path: 'first', component: FirstParcel },
         { path: 'parcels/import', component: ParcelImport },
         { path: 'parcels', component: Map },
@@ -65,7 +65,7 @@ describe('ParcelImport', () => {
   });
 
   async function open() {
-    const harness = await RouterTestingHarness.create('/app/parcels/import');
+    const harness = await RouterTestingHarness.create('/parcels/import');
     const root = harness.routeNativeElement!;
     const choose = async (file: File) => {
       const event = new Event('drop', { cancelable: true });
@@ -82,7 +82,7 @@ describe('ParcelImport', () => {
   }
 
   it('previews a file from the empty workspace exactly once and waits for explicit confirmation', async () => {
-    const harness = await RouterTestingHarness.create('/app/first');
+    const harness = await RouterTestingHarness.create('/first');
     const root = harness.routeNativeElement!;
     const drop = async (file: File) => {
       const event = new Event('drop', { cancelable: true });
@@ -95,7 +95,7 @@ describe('ParcelImport', () => {
     expect(root.textContent).toContain('Format fajla nije podržan');
     const file = new File(['{}'], 'granice.geojson');
     await drop(file);
-    expect(TestBed.inject(Router).url).toBe('/app/parcels/import');
+    expect(TestBed.inject(Router).url).toBe('/parcels/import');
     expect(read).toHaveBeenCalledExactlyOnceWith(file);
     expect(root.querySelector('#import-title')?.textContent).toBe(file.name);
     expect(create).not.toHaveBeenCalled();
@@ -133,7 +133,7 @@ describe('ParcelImport', () => {
       { name: 'Bukova šuma', landType: 'forest', geometry: preview.boundaries[0].geometry },
       { name: 'Livada kod puta', landType: 'forest', geometry: preview.boundaries[1].geometry },
     ]);
-    expect(TestBed.inject(Router).url).toBe('/app/parcels?id=id-Bukova%20%C5%A1uma');
+    expect(TestBed.inject(Router).url).toBe('/parcels?id=id-Bukova%20%C5%A1uma');
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
     expect(store.find('id-Livada kod puta')?.name).toBe('Livada kod puta');
   });
@@ -166,7 +166,7 @@ describe('ParcelImport', () => {
       .mockReturnValueOnce(throwError(() => validation({ geometry: ['Granica ima previše tačaka.'] })));
     await save();
 
-    expect(TestBed.inject(Router).url).toBe('/app/parcels/import');
+    expect(TestBed.inject(Router).url).toBe('/parcels/import');
     expect(rows()[0].textContent).toContain('Sačuvano');
     expect(rows()[0].querySelector<HTMLInputElement>('input[type=checkbox]')!.disabled).toBe(true);
     expect(rows()[1].textContent).toContain('previše tačaka');
@@ -175,7 +175,7 @@ describe('ParcelImport', () => {
     await save();
     expect(create).toHaveBeenCalledTimes(3);
     expect(create.mock.calls[2][0].name).toBe('Parcela 2');
-    expect(TestBed.inject(Router).url).toBe('/app/parcels?id=id-Parcela%202');
+    expect(TestBed.inject(Router).url).toBe('/parcels?id=id-Parcela%202');
   });
 
   it('stops after a plan limit without sending the remaining boundaries', async () => {
@@ -185,7 +185,7 @@ describe('ParcelImport', () => {
       { type: '/problems/plan-limit-exceeded', title: 'Paket je popunjen', status: 403 })));
     await save();
     expect(create).toHaveBeenCalledTimes(1);
-    expect(TestBed.inject(Router).url).toBe('/app/parcels/import');
+    expect(TestBed.inject(Router).url).toBe('/parcels/import');
   });
 
   it('shows what still fits the plan and saves only once the choice fits', async () => {

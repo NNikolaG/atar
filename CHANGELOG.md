@@ -6,6 +6,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Početna adresa otvara parcele. Adrese radnog prostora više nemaju prefiks `/app`, a galerija dizajn sistema je na `/design`. Stari linkovi do radnog prostora i dalje rade.
+
 - Navigacija, komande mape, obrasci i obaveštenja sada koriste isti skup Lucide ikona.
 
 - Na mapi možeš da uvećaš šrafiranu zonu promene, vidiš njen udeo u parceli i sakriješ je bez pomeranja mape. U širem pregledu parcelu biraš i po nazivu. Vremenska traka označava dane upozorenja za izabranu parcelu.

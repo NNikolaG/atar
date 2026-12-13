@@ -105,7 +105,7 @@ func notify(ctx context.Context, webURL string, parcel models.Parcel, dates []st
 	return mail.To(owner).Queue(ctx, mail.Message{
 		Subject: fmt.Sprintf("Noro: promena na parceli %s", parcel.Name),
 		Text: fmt.Sprintf("Zdravo %s,\n\nna parceli %s satelit je video promenu vegetacije, na snimku od %s.\n\n"+
-			"Pogledaj upozorenje u aplikaciji:\n%s/app/alerts\n\n"+
+			"Pogledaj upozorenje u aplikaciji:\n%s/alerts\n\n"+
 			"Kad proveriš, javi nam u aplikaciji da li je promena tačna, lažna uzbuna ili tvoja seča. Tako upozorenja postaju preciznija.\n\nNoro",
 			owner.Name, parcel.Name, seen, webURL),
 	})

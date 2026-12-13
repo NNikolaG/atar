@@ -80,7 +80,7 @@
       }
       @case ('breadcrumbs') {
         <nav class="noro-breadcrumbs" aria-label="Primer putanje">
-          <ol><li><a routerLink="/">Pregled</a></li><li aria-current="page">Putanja</li></ol>
+          <ol><li><a routerLink="/design">Pregled</a></li><li aria-current="page">Putanja</li></ol>
         </nav>
       }
       @case ('tabs') {
@@ -194,7 +194,7 @@
   <h2>Iz iste grupe</h2>
   <div class="row">
     @for (item of siblings; track item.path) {
-      @if (item !== page) { <a [routerLink]="'/' + item.path">{{ item.title }}</a> }
+      @if (item !== page) { <a [routerLink]="'/design/' + item.path">{{ item.title }}</a> }
     }
   </div>
 </nav>

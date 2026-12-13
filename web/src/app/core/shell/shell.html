@@ -25,7 +25,7 @@
         <div role="separator" class="noro-menu-separator"></div>
         <div role="group" [attr.aria-label]="user.email">
           <div class="noro-menu-label account" aria-hidden="true">{{ user.email }}</div>
-          <div ngMenuItem class="noro-menu-item" value="/app/account" searchTerm="Podešavanja">
+          <div ngMenuItem class="noro-menu-item" value="/account" searchTerm="Podešavanja">
             <noro-icon name="account" />
             Podešavanja
           </div>
@@ -50,7 +50,7 @@
     <nav aria-label="Nedavne parcele">
       <div class="recent-heading noro-caption">Nedavne parcele</div>
       @for (item of recent(); track item.id) {
-        <a class="noro-list-item" routerLink="/app/parcels" [queryParams]="{id: item.id, day: item.day}"
+        <a class="noro-list-item" routerLink="/parcels" [queryParams]="{id: item.id, day: item.day}"
           (click)="drawer.open && drawer.close()">
           <svg class="noro-icon" viewBox="0 0 100 100" aria-hidden="true">
             <path [attr.d]="item.outline" vector-effect="non-scaling-stroke" />
@@ -63,7 +63,7 @@
   }
   <footer>
     @if (hasParcels()) { <noro-email-reminder /> }
-    <a class="plan noro-list-item" routerLink="/app/account/plan" routerLinkActive="active"
+    <a class="plan noro-list-item" routerLink="/account/plan" routerLinkActive="active"
       ariaCurrentWhenActive="page" (click)="drawer.open && drawer.close()">
       <span>
         @if (plan.current(); as item) {

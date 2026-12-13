@@ -1,11 +1,11 @@
 <ng-template #links>
-  <a class="workspace-link" routerLink="/app" (click)="drawer.open && drawer.close()">Otvori aplikaciju ↗</a>
+  <a class="workspace-link" routerLink="/parcels" (click)="drawer.open && drawer.close()">Otvori aplikaciju ↗</a>
   <nav aria-label="Katalog" class="catalog">
     @for (group of groups; track group.title) {
       <section>
         <h2>{{ group.title }}</h2>
         @for (item of group.pages; track item.path) {
-          <a class="noro-list-item" [routerLink]="'/' + item.path" [attr.aria-current]="page() === item ? 'page' : null"
+          <a class="noro-list-item" [routerLink]="item.path" [attr.aria-current]="page() === item ? 'page' : null"
             (click)="drawer.open && drawer.close()">
             {{ item.path ? item.title : 'Pregled' }}
           </a>
@@ -16,7 +16,7 @@
 </ng-template>
 
 <aside>
-  <a class="brand" routerLink="/">
+  <a class="brand" routerLink="/design">
     <i class="noro-mark" aria-hidden="true"></i>
     Noro <span>Dizajn sistem</span>
   </a>
@@ -32,7 +32,7 @@
       (click)="drawer.showModal()">Katalog</button>
     <nav class="noro-breadcrumbs" aria-label="Putanja">
       <ol>
-        <li><a routerLink="/">Noro</a></li>
+        <li><a routerLink="/design">Noro</a></li>
         <li aria-current="page">{{ page().path ? page().title : 'Pregled' }}</li>
       </ol>
     </nav>

@@ -38,7 +38,7 @@ import { DayPipe } from '../../ui/day';
         @for (item of items(); track item.id; let index = $index) {
           @let open = preview() === item.id;
           <li #entry (keydown)="navigate($event, index)" [class.open]="open" (focusin)="workspace.lastAlert.set(item.id)">
-            <a #row class="noro-list-item" [state]="{sourceAlert: item.id}" routerLink="/app/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
+            <a #row class="noro-list-item" [state]="{sourceAlert: item.id}" routerLink="/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
               @let status = item.feedback ? 'Odgovoreno' : 'Bez odgovora';
               <span class="status" [class.answered]="item.feedback" role="img" [attr.aria-label]="status" [title]="status">
                 <noro-icon [name]="item.feedback ? 'checkedCircle' : 'warning'" />
@@ -63,7 +63,7 @@ import { DayPipe } from '../../ui/day';
             <div class="noro-empty">
               @if (!parcels.items().length) {
                 <strong role="status">Ovde ćeš videti promene na parcelama koje pratiš.</strong>
-                <a class="noro-button" routerLink="/app/parcels">Dodaj prvu parcelu</a>
+                <a class="noro-button" routerLink="/parcels">Dodaj prvu parcelu</a>
               } @else if (filter()) {
                 <strong role="status">Nema upozorenja za izabranu parcelu.</strong>
                 <button type="button" class="noro-button" (click)="filterBy('all')">Prikaži sve parcele</button>
@@ -215,6 +215,6 @@ export class Alerts {
   }
 
   protected filterBy(value: string) {
-    void this.router.navigate(['/app/alerts'], { queryParams: { parcel: value === 'all' ? null : value } });
+    void this.router.navigate(['/alerts'], { queryParams: { parcel: value === 'all' ? null : value } });
   }
 }

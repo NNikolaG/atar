@@ -15,7 +15,7 @@ import { Icon } from '../../ui/icon';
       <h1>Podešavanja</h1>
     </ng-template>
     <nav class="noro-tab-list" aria-label="Podešavanja">
-      <a routerLink="/app/account" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Nalog</a>
+      <a routerLink="/account" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Nalog</a>
       <a routerLink="appearance" routerLinkActive="active" ariaCurrentWhenActive="page">Izgled</a>
       <a routerLink="plan" routerLinkActive="active" ariaCurrentWhenActive="page">Paket</a>
     </nav>

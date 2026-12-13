@@ -39,6 +39,6 @@ export class FirstParcel {
   protected readonly formats = boundaryFormats;
 
   protected open(file: File | null) {
-    if (file) void this.router.navigate(['/app/parcels/import'], { info: file });
+    if (file) void this.router.navigate(['/parcels/import'], { info: file });
   }
 }

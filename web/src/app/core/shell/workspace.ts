@@ -12,8 +12,8 @@ interface RecentParcel {
 @Injectable()
 export class Workspace {
   private readonly router = inject(Router);
-  readonly map = signal(this.router.parseUrl('/app/parcels'));
-  readonly inbox = signal(this.router.parseUrl('/app/alerts'));
+  readonly map = signal(this.router.parseUrl('/parcels'));
+  readonly inbox = signal(this.router.parseUrl('/alerts'));
   readonly returnTo = signal(this.map());
   readonly showList = signal(true);
   readonly showDetails = signal(true);
@@ -35,7 +35,7 @@ export class Workspace {
       if (!(event instanceof NavigationEnd)) return;
       const url = this.router.parseUrl(event.urlAfterRedirects);
       const path = url.root.children['primary']?.segments.map(segment => segment.path).join('/');
-      if (path === 'app/parcels') {
+      if (path === 'parcels') {
         const id = url.queryParamMap.get('id');
         if (id !== this.map().queryParamMap.get('id')) {
           this.search.set('');
@@ -46,26 +46,26 @@ export class Workspace {
           this.sourceAlert.set(alert);
           this.lastAlert.set(alert);
         }
-        this.map.set(this.router.createUrlTree(['/app/parcels'], {
+        this.map.set(this.router.createUrlTree(['/parcels'], {
           queryParams: { id, day: url.queryParamMap.get('day') },
         }));
         this.returnTo.set(this.map());
-      } else if (path === 'app/alerts') {
+      } else if (path === 'alerts') {
         const parcel = url.queryParamMap.get('parcel');
         if (parcel !== this.inbox().queryParamMap.get('parcel')) {
           this.sourceAlert.set(null);
           this.lastAlert.set(null);
           this.preview.set(null);
         }
-        this.inbox.set(this.router.createUrlTree(['/app/alerts'], { queryParams: { parcel } }));
+        this.inbox.set(this.router.createUrlTree(['/alerts'], { queryParams: { parcel } }));
         this.returnTo.set(this.inbox());
       }
     });
   }
 
   destination(path: string) {
-    if (path === '/app/parcels') return this.map();
-    if (path === '/app/alerts') return this.inbox();
+    if (path === '/parcels') return this.map();
+    if (path === '/alerts') return this.inbox();
     return this.router.parseUrl(path);
   }
 }

@@ -33,7 +33,7 @@ class Start {}
 describe('Workspace navigation', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: 'app', component: TestShell, children: [
+      providers: [provideRouter([{ path: '', component: TestShell, children: [
         { path: 'account', component: Start },
         { path: 'alerts', component: Alerts },
         { path: 'parcels', component: Parcels },
@@ -54,7 +54,7 @@ describe('Workspace navigation', () => {
     const request = new Subject<readonly Parcel[]>();
     const list = vi.spyOn(TestBed.inject(ParcelsApi), 'list')
       .mockReturnValueOnce(request).mockReturnValueOnce(of([]));
-    const harness = await RouterTestingHarness.create('/app/parcels');
+    const harness = await RouterTestingHarness.create('/parcels');
     const root = harness.routeNativeElement!;
     expect(root.querySelector('.noro-skeleton')).toBeTruthy();
     expect(root.querySelector('noro-parcel-map')).toBeNull();
@@ -72,7 +72,7 @@ describe('Workspace navigation', () => {
     const api = TestBed.inject(ParcelsApi);
     const list = vi.spyOn(api, 'list');
     vi.spyOn(api, 'updateBoundary').mockReturnValueOnce(of({ ...sampleParcels[1], area: 10 }));
-    const harness = await RouterTestingHarness.create(`/app/parcels?id=forest&day=${sampleDay(15)}`);
+    const harness = await RouterTestingHarness.create(`/parcels?id=forest&day=${sampleDay(15)}`);
     const root = harness.routeNativeElement!;
     const map = root.querySelector('noro-parcel-map');
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
@@ -96,11 +96,11 @@ describe('Workspace navigation', () => {
   it('distinguishes pending alerts from empty results and preserves the preview across retries', async () => {
     const request = new Subject<readonly AlertRecord[]>();
     const load = vi.spyOn(TestBed.inject(ParcelsApi), 'alerts').mockReturnValueOnce(request);
-    const harness = await RouterTestingHarness.create('/app/parcels?id=meadow');
+    const harness = await RouterTestingHarness.create('/parcels?id=meadow');
     const root = harness.routeNativeElement!;
     expect(root.textContent).toContain('Učitavanje upozorenja');
     expect(root.textContent).not.toContain('Nema zabeleženih');
-    await harness.navigateByUrl('/app/alerts?parcel=meadow');
+    await harness.navigateByUrl('/alerts?parcel=meadow');
     expect(load).toHaveBeenCalledTimes(1);
     request.next(sampleAlerts);
     request.complete();
@@ -119,12 +119,12 @@ describe('Workspace navigation', () => {
     root.querySelector<HTMLButtonElement>('noro-collection-status button')!.click();
     await harness.fixture.whenStable();
     expect(root.querySelector('noro-alert-preview')).toBe(preview);
-    await harness.navigateByUrl('/app/alerts?parcel=field');
+    await harness.navigateByUrl('/alerts?parcel=field');
     expect(root.textContent).toContain('Nema upozorenja za izabranu parcelu');
   });
 
   it('moves an open preview with the keyboard and closes it without leaving the row', async () => {
-    const harness = await RouterTestingHarness.create('/app/alerts');
+    const harness = await RouterTestingHarness.create('/alerts');
     const root = harness.routeNativeElement!;
     const rows = root.querySelectorAll<HTMLAnchorElement>('noro-alerts li a');
     const press = (key: string) => {
@@ -145,7 +145,7 @@ describe('Workspace navigation', () => {
   it('waits for parcel geometry and avoids comparing changes against a newer boundary', async () => {
     const request = new Subject<readonly Parcel[]>();
     vi.spyOn(TestBed.inject(ParcelsApi), 'list').mockReturnValueOnce(request);
-    const harness = await RouterTestingHarness.create('/app/alerts');
+    const harness = await RouterTestingHarness.create('/alerts');
     const root = harness.routeNativeElement!;
     expect(root.textContent).not.toContain('Nema zabeleženih upozorenja');
     request.next(sampleParcels.map(parcel => ({ ...parcel, geometryUpdatedAt: '2099-01-01T00:00:00Z' })));
@@ -160,7 +160,7 @@ describe('Workspace navigation', () => {
   });
 
   it('moves focus within filtered results without changing the selected parcel', async () => {
-    const harness = await RouterTestingHarness.create('/app/parcels?id=forest&day=' + sampleDay(18));
+    const harness = await RouterTestingHarness.create('/parcels?id=forest&day=' + sampleDay(18));
     const root = harness.routeNativeElement!;
     const search = root.querySelector<HTMLInputElement>('input[type="search"]')!;
     search.value = 'kolasin';
@@ -177,54 +177,54 @@ describe('Workspace navigation', () => {
     press('Home');
     press('ArrowUp');
     expect(document.activeElement).toBe(search);
-    expect(TestBed.inject(Router).url).toBe('/app/parcels?id=forest&day=' + sampleDay(18));
+    expect(TestBed.inject(Router).url).toBe('/parcels?id=forest&day=' + sampleDay(18));
   });
 
   it('remembers the preview and last date per parcel while the inbox filter stays the same', async () => {
-    const harness = await RouterTestingHarness.create('/app/alerts?parcel=meadow');
+    const harness = await RouterTestingHarness.create('/alerts?parcel=meadow');
     const workspace = harness.routeDebugElement!.injector.get(Workspace);
     const root = harness.routeNativeElement!;
     root.querySelector<HTMLButtonElement>('noro-alerts li button')!.click();
     harness.detectChanges();
     expect(root.querySelector('noro-alert-preview')?.textContent).toContain('2,5%');
-    await TestBed.inject(Router).navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(18), { state: { sourceAlert: 'east' } });
-    await harness.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(15));
-    await harness.navigateByUrl('/app/parcels?id=forest');
+    await TestBed.inject(Router).navigateByUrl('/parcels?id=meadow&day=' + sampleDay(18), { state: { sourceAlert: 'east' } });
+    await harness.navigateByUrl('/parcels?id=meadow&day=' + sampleDay(15));
+    await harness.navigateByUrl('/parcels?id=forest');
     expect(workspace.recent().map(({id, day}) => [id, day])).toEqual([['forest', sampleDay(21)], ['meadow', sampleDay(15)]]);
     await harness.navigateByUrl(workspace.inbox().toString());
     expect(root.querySelector('noro-alert-preview')).not.toBeNull();
     expect(document.activeElement).toBe(root.querySelector('noro-alerts li a'));
-    await harness.navigateByUrl('/app/alerts');
+    await harness.navigateByUrl('/alerts');
     expect(root.querySelector('noro-alert-preview')).toBeNull();
     expect(workspace.lastAlert()).toBeNull();
   });
 
   it('resumes both views through account navigation and clears stale context on a new selection', async () => {
-    const harness = await RouterTestingHarness.create('/app/alerts?parcel=meadow');
+    const harness = await RouterTestingHarness.create('/alerts?parcel=meadow');
     const workspace = harness.routeDebugElement!.injector.get(Workspace);
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(18), { state: { sourceAlert: 'east' } });
+    await router.navigateByUrl('/parcels?id=meadow&day=' + sampleDay(18), { state: { sourceAlert: 'east' } });
     workspace.search.set('livada');
     workspace.showDetails.set(false);
-    await harness.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(15));
-    await harness.navigateByUrl('/app/account');
-    expect(workspace.destination('/app/alerts').toString()).toBe('/app/alerts?parcel=meadow');
-    expect(workspace.destination('/app/parcels').toString()).toBe('/app/parcels?id=meadow&day=' + sampleDay(15));
+    await harness.navigateByUrl('/parcels?id=meadow&day=' + sampleDay(15));
+    await harness.navigateByUrl('/account');
+    expect(workspace.destination('/alerts').toString()).toBe('/alerts?parcel=meadow');
+    expect(workspace.destination('/parcels').toString()).toBe('/parcels?id=meadow&day=' + sampleDay(15));
     await harness.navigateByUrl(workspace.map().toString());
     const root = harness.routeNativeElement!;
     expect(root.querySelector<HTMLInputElement>('input[type="search"]')?.value).toBe('livada');
     expect(root.querySelector('#parcel-details')).toBeNull();
     expect(root.querySelector('a[aria-label="Nazad na upozorenja"]')?.getAttribute('href'))
-      .toBe('/app/alerts?parcel=meadow');
-    await harness.navigateByUrl('/app/parcels?id=forest');
+      .toBe('/alerts?parcel=meadow');
+    await harness.navigateByUrl('/parcels?id=forest');
     expect(workspace.sourceAlert()).toBeNull();
     expect(workspace.search()).toBe('');
-    await harness.navigateByUrl('/app/alerts');
-    expect(workspace.inbox().toString()).toBe('/app/alerts');
+    await harness.navigateByUrl('/alerts');
+    expect(workspace.inbox().toString()).toBe('/alerts');
   });
 
   it('saves an answer from the preview and restores the saved one when saving fails', async () => {
-    const harness = await RouterTestingHarness.create('/app/alerts?parcel=meadow');
+    const harness = await RouterTestingHarness.create('/alerts?parcel=meadow');
     const root = harness.routeNativeElement!;
     const store = harness.routeDebugElement!.injector.get(ParcelsStore);
     const save = vi.spyOn(TestBed.inject(ParcelsApi), 'setFeedback');
@@ -250,14 +250,14 @@ describe('Workspace navigation', () => {
   });
 
   it('renders the toolbar and date when entering an existing shell and changing parcels', async () => {
-    const harness = await RouterTestingHarness.create('/app/alerts');
-    await harness.navigateByUrl('/app/parcels?id=meadow&day=' + sampleDay(18));
+    const harness = await RouterTestingHarness.create('/alerts');
+    await harness.navigateByUrl('/parcels?id=meadow&day=' + sampleDay(18));
     const root = harness.routeNativeElement!;
     expect(root.querySelector('h1')?.textContent).toBe('Gornja livada');
     expect(root.querySelector('output')?.textContent).toContain('Do 18. oktobra');
     // Do 18. oktobra upozorenja imaju livada i voćnjak (15. oktobra).
     expect(root.querySelectorAll('nav [role="img"]')).toHaveLength(2);
-    await harness.navigateByUrl('/app/parcels?id=forest&day=invalid');
+    await harness.navigateByUrl('/parcels?id=forest&day=invalid');
     expect(root.querySelector('h1')?.textContent).toBe('Crni bor');
     expect(root.querySelector('output')?.textContent).toContain('Do 21. oktobra');
   });
@@ -271,7 +271,7 @@ describe('Workspace navigation', () => {
       .mockReturnValueOnce(throwError(() => full))
       .mockReturnValueOnce(of({ ...sampleParcels[0], pausedBy: 'user' }))
       .mockReturnValueOnce(of({ ...paused, pausedBy: null }));
-    const harness = await RouterTestingHarness.create(`/app/parcels?id=${paused.id}`);
+    const harness = await RouterTestingHarness.create(`/parcels?id=${paused.id}`);
     const root = harness.routeNativeElement!;
     const details = () => root.querySelector('section.details')!;
     const toggle = async () => {
@@ -284,13 +284,13 @@ describe('Workspace navigation', () => {
     expect(monitoring).toHaveBeenLastCalledWith(paused.id, true);
     expect(details().textContent).toContain('Pauzirano');
 
-    await harness.navigateByUrl(`/app/parcels?id=${sampleParcels[0].id}`);
+    await harness.navigateByUrl(`/parcels?id=${sampleParcels[0].id}`);
     await toggle();
     expect(monitoring).toHaveBeenLastCalledWith(sampleParcels[0].id, false);
     expect(details().textContent).toContain('Pauzirano');
     expect(details().textContent).not.toContain('Ne staje u paket');
 
-    await harness.navigateByUrl(`/app/parcels?id=${paused.id}`);
+    await harness.navigateByUrl(`/parcels?id=${paused.id}`);
     await toggle();
     expect(monitoring).toHaveBeenLastCalledWith(paused.id, true);
     expect(details().textContent).toContain('Aktivno');

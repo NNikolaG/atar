@@ -142,7 +142,7 @@ export class Parcels {
 
   protected async action(value: string, id: string) {
     if (value === 'alerts') {
-      await this.router.navigate(['/app/alerts'], { queryParams: { parcel: id } });
+      await this.router.navigate(['/alerts'], { queryParams: { parcel: id } });
       return;
     }
     if (this.selected()?.id !== id) {
@@ -220,6 +220,6 @@ export class Parcels {
 
   protected pick(id: string) {
     this.query.set('');
-    void this.router.navigate(['/app/parcels'], { queryParams: { id }, queryParamsHandling: 'merge' });
+    void this.router.navigate(['/parcels'], { queryParams: { id }, queryParamsHandling: 'merge' });
   }
 }

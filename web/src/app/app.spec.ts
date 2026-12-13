@@ -46,12 +46,13 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', async () => {
+  it('opens the design gallery separately', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    await TestBed.inject(Router).navigateByUrl('/');
+    await TestBed.inject(Router).navigateByUrl('/design');
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('aside a[href="/design/tokens"]')).toBeTruthy();
     expect(compiled.querySelector('h1')?.textContent).toContain('Kontrole');
   });
 
@@ -60,7 +61,7 @@ describe('App', () => {
     const root: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/components/button');
+    await router.navigateByUrl('/design/components/button');
     await fixture.whenStable();
     expect(root.querySelector('h1')?.textContent).toBe('Dugme');
     expect(root.querySelectorAll('aside [aria-current="page"]')).toHaveLength(1);
@@ -68,10 +69,45 @@ describe('App', () => {
     root.querySelector<HTMLInputElement>('noro-specimen input[role="switch"]')!.click();
     await fixture.whenStable();
     expect(root.querySelectorAll('noro-specimen button:disabled')).toHaveLength(4);
-    await router.navigateByUrl('/tokens');
+    await router.navigateByUrl('/design/tokens');
     await fixture.whenStable();
     expect(root.querySelector('noro-token-gallery')).toBeTruthy();
     expect(root.querySelector('noro-specimen')).toBeNull();
+  });
+
+  it('returns to protected screens after login and rejects unrelated destinations', async () => {
+    const router = TestBed.inject(Router);
+    const current = vi.spyOn(TestBed.inject(Auth), 'current');
+    try {
+      current.mockResolvedValue(null);
+      await router.navigateByUrl('/design');
+      expect(current).not.toHaveBeenCalled();
+      await router.navigateByUrl('/app/alerts?parcel=forest');
+      expect(router.parseUrl(router.url).queryParams['next']).toBe('/alerts?parcel=forest');
+      await router.navigateByUrl('/design');
+      current.mockResolvedValue(user);
+      for (const [next, expected] of [
+        ['/alerts?parcel=forest', '/alerts?parcel=forest'],
+        ['/app/account/plan', '/account/plan'],
+        ['//example.com', '/parcels'],
+        ['/login', '/parcels'],
+      ]) {
+        await router.navigate(['/login'], { queryParams: { next } });
+        expect(router.url).toBe(expected);
+      }
+    } finally {
+      current.mockRestore();
+    }
+  });
+
+  it('preserves old workspace links including filters and fragments', async () => {
+    const router = TestBed.inject(Router);
+    for (const path of ['/alerts?parcel=forest', '/parcels?id=meadow&day=2026-10-15#map', '/account/plan']) {
+      await router.navigateByUrl('/app' + path);
+      expect(router.url).toBe(path);
+    }
+    await router.navigateByUrl('/app');
+    expect(router.url).toBe('/parcels');
   });
 
   it('opens parcels by URL and keeps the shell while switching to alerts', async () => {
@@ -79,9 +115,9 @@ describe('App', () => {
     const root: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
     const router = TestBed.inject(Router);
-    await router.navigateByUrl('/app');
+    await router.navigateByUrl('/');
     await fixture.whenStable();
-    expect(router.url).toBe('/app/parcels');
+    expect(router.url).toBe('/parcels');
     const shell = root.querySelector('noro-shell');
     expect(shell).toBeTruthy();
     const plan = root.querySelector('aside .plan')!;
@@ -93,10 +129,10 @@ describe('App', () => {
     search.dispatchEvent(new Event('input'));
     await fixture.whenStable();
     expect(root.querySelectorAll('noro-parcels nav a')).toHaveLength(1);
-    await router.navigateByUrl('/app/parcels?id=forest');
+    await router.navigateByUrl('/parcels?id=forest');
     await fixture.whenStable();
     expect(root.querySelector('header h1')?.textContent).toBe('Crni bor');
-    await router.navigateByUrl('/app/alerts?parcel=forest');
+    await router.navigateByUrl('/alerts?parcel=forest');
     await fixture.whenStable();
     expect(root.querySelector('noro-shell')).toBe(shell);
     expect(root.querySelectorAll('noro-alerts li')).toHaveLength(1);
@@ -109,16 +145,16 @@ describe('App', () => {
     const root: HTMLElement = fixture.nativeElement;
     const router = TestBed.inject(Router);
     fixture.detectChanges();
-    for (const url of ['/app/parcels?id=meadow&day=2026-10-15', '/app/alerts?parcel=forest']) {
+    for (const url of ['/parcels?id=meadow&day=2026-10-15', '/alerts?parcel=forest']) {
       await router.navigateByUrl(url);
       await fixture.whenStable();
       root.querySelector<HTMLAnchorElement>('aside .plan')!.click();
       await fixture.whenStable();
-      expect(router.url).toBe('/app/account/plan');
+      expect(router.url).toBe('/account/plan');
       expect(root.querySelector('main [aria-current=page]')?.textContent).toBe('Paket');
       expect(Array.from(root.querySelectorAll('meter'), meter => [meter.value, meter.max]))
         .toEqual([[3, 10], [5, 50]]);
-      await router.navigateByUrl('/app/account/appearance');
+      await router.navigateByUrl('/account/appearance');
       await fixture.whenStable();
       expect(root.querySelector('header a')?.getAttribute('href')).toBe(url);
       root.querySelector<HTMLAnchorElement>('header a')!.click();
@@ -133,7 +169,7 @@ describe('App', () => {
     const theme = TestBed.inject(Theme);
     const initial = theme.value();
     fixture.detectChanges();
-    await TestBed.inject(Router).navigateByUrl('/app/account/appearance');
+    await TestBed.inject(Router).navigateByUrl('/account/appearance');
     await fixture.whenStable();
     try {
       for (const mode of ['dark', 'light', 'system']) {
@@ -157,7 +193,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const root: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
-    await TestBed.inject(Router).navigateByUrl('/app/account/plan');
+    await TestBed.inject(Router).navigateByUrl('/account/plan');
     await fixture.whenStable();
     expect(root.querySelector('main [role=alert]')?.textContent).toContain('nisu učitani');
     root.querySelector<HTMLButtonElement>('main button')!.click();
@@ -172,7 +208,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const root: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
-    await TestBed.inject(Router).navigateByUrl('/app/parcels?id=meadow');
+    await TestBed.inject(Router).navigateByUrl('/parcels?id=meadow');
     await fixture.whenStable();
     const map = root.querySelector('noro-parcel-map');
     const click = async (label: string) => {

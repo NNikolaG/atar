@@ -9,16 +9,19 @@ import { AuthApi, type Credentials, type Registration, type User } from './auth-
 export type RefreshResult = 'refreshed' | 'ended';
 
 /** Gde aplikacija počinje posle prijave. */
-export const homeUrl = '/app';
+export const homeUrl = '/parcels';
+
+function isWorkspaceUrl(url: string): boolean {
+  return /^\/(?:parcels(?:\/import)?|alerts|account(?:\/(?:appearance|plan))?)(?:[?#]|$)/.test(url);
+}
 
 /**
  * Povratna adresa iz `?next=` sme da vodi samo unutar aplikacije, da link za prijavu ne bi
  * mogao da pošalje korisnika na tuđi sajt (otvoreno preusmeravanje).
  */
 export function safeNext(next: string | null | undefined): string {
-  return next && (next === homeUrl || next.startsWith(homeUrl + '/') || next.startsWith(homeUrl + '?'))
-    ? next
-    : homeUrl;
+  const url = next?.replace(/^\/app(?=\/)/, '');
+  return url && isWorkspaceUrl(url) ? url : homeUrl;
 }
 
 /**
@@ -134,6 +137,6 @@ export class Auth {
     const url = this.router.url;
     if (!wasSignedIn) return;
     this.notices.error('Sesija je istekla. Prijavi se ponovo.');
-    if (url.startsWith(homeUrl)) void this.router.navigate(['/login'], { queryParams: { next: url } });
+    if (isWorkspaceUrl(url)) void this.router.navigate(['/login'], { queryParams: { next: url } });
   }
 }

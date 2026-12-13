@@ -179,7 +179,7 @@ export class ParcelImport {
     this.failures.set(failures);
     if (created.length) this.plan.reload();
     if (created.length && !this.chosen()) {
-      const opened = await this.router.navigate(['/app/parcels'], { queryParams: { id: created[0] } });
+      const opened = await this.router.navigate(['/parcels'], { queryParams: { id: created[0] } });
       if (opened) this.notices.success(created.length === 1 ? 'Parcela je sačuvana.' : 'Parcele su sačuvane.');
     }
     return undefined;

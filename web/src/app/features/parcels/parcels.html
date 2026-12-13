@@ -119,7 +119,7 @@
       <noro-collection-status [state]="alerts" [compact]="true" loadingMessage="Učitavanje upozorenja…"
         errorMessage="Upozorenja nisu učitana." staleMessage="Upozorenja nisu osvežena." />
       @if (alert(); as item) {
-        <a class="notice noro-list-item" routerLink="/app/alerts" [queryParams]="{parcel: current.id}">
+        <a class="notice noro-list-item" routerLink="/alerts" [queryParams]="{parcel: current.id}">
           <noro-icon name="warning" />
           <span>{{ item.title }}</span>
           <noro-icon name="next" />

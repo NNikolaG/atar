@@ -19,7 +19,7 @@ function setup(verifyEmail: AuthApi['verifyEmail'], me: () => ReturnType<AuthApi
     providers: [
       provideRouter([
         { path: 'verify-email', component: VerifyEmail },
-        { path: 'app', component: Stub },
+        { path: 'parcels', component: Stub },
         { path: 'login', component: Stub },
       ]),
       { provide: AuthApi, useValue: { verifyEmail, me } satisfies Partial<AuthApi> },
@@ -35,7 +35,7 @@ describe('VerifyEmail', () => {
     const auth = TestBed.inject(Auth);
 
     await RouterTestingHarness.create('/verify-email?token=noro_ec_abc');
-    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/app'));
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/parcels'));
     expect(auth.user()?.email).toBe('petar.novi@example.com');
   });
 

@@ -50,24 +50,24 @@ export class Shell {
   }));
   /** Broj stoji samo tamo gde nešto čeka korisnika (upozorenja), kao inbox; ukupan broj parcela je šum. */
   protected readonly links = computed(() => [
-    { value: '/app/parcels', label: 'Parcele', count: null, icon: 'parcels' as const },
-    { value: '/app/alerts', label: 'Upozorenja', count: this.store.unanswered(), icon: 'alerts' as const },
+    { value: '/parcels', label: 'Parcele', count: null, icon: 'parcels' as const },
+    { value: '/alerts', label: 'Upozorenja', count: this.store.unanswered(), icon: 'alerts' as const },
   ]);
   protected readonly commands = computed<readonly Command[]>(() => [
     ...this.links().map(({ value, label, icon }) => ({ value, label, icon, group: 'Navigacija' })),
     { value: '/', label: 'Dizajn sistem', icon: 'catalog', group: 'Navigacija' },
     ...this.store.all().map(parcel => ({
-      value: '/app/parcels?id=' + parcel.id, label: parcel.name,
+      value: '/parcels?id=' + parcel.id, label: parcel.name,
       detail: [parcel.type, parcel.place].filter(Boolean).join(' · '), icon: this.links()[0].icon, group: 'Parcele',
     })),
-    { value: '/app/parcels/import', label: 'Uvezi parcele iz datoteke (KML, KMZ, GeoJSON, shapefile)', group: 'Radni prostor' },
+    { value: '/parcels/import', label: 'Uvezi parcele iz datoteke (KML, KMZ, GeoJSON, shapefile)', group: 'Radni prostor' },
     { value: 'refresh', label: 'Osveži parcele i upozorenja', group: 'Radni prostor' },
     ...this.theme.options
       .filter(option => option.value !== this.theme.value())
       .map(option => ({ value: option.value, label: 'Tema: ' + option.label, icon: 'theme' as const, group: 'Podešavanja' })),
-    { value: '/app/account', label: 'Nalog: ime, lozinka i uređaji', icon: 'account', group: 'Nalog' },
-    { value: '/app/account/appearance', label: 'Izgled i tema', icon: 'theme', group: 'Podešavanja' },
-    { value: '/app/account/plan', label: 'Paket i potrošnja', group: 'Podešavanja' },
+    { value: '/account', label: 'Nalog: ime, lozinka i uređaji', icon: 'account', group: 'Nalog' },
+    { value: '/account/appearance', label: 'Izgled i tema', icon: 'theme', group: 'Podešavanja' },
+    { value: '/account/plan', label: 'Paket i potrošnja', group: 'Podešavanja' },
     { value: 'logout', label: 'Odjavi se', icon: 'logout', group: 'Nalog' },
   ]);
 

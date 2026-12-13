@@ -27,7 +27,7 @@ export class Gallery {
   protected readonly page = signal(overview);
   protected readonly commands = computed(() => [
     ...pages.map(item => ({
-      value: '/' + item.path,
+      value: item.path ? '/design/' + item.path : '/design',
       label: item === overview ? 'Prikaži komponente' : item.path === 'tokens' ? 'Prikaži tokene' : item.title,
       group: 'Stranice',
     })),
