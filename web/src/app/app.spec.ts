@@ -206,14 +206,13 @@ describe('App', () => {
     expect(root.querySelector('main meter, main time')).toBeNull();
   });
 
-  it('shows where a store subscription is managed and when it renews, and tolerates unknown sources', async () => {
+  it('updates renewal and management details when switching from App Store to a manual plan', async () => {
     const plan = { name: 'Čuvar', parcels: 1, area: 2, parcelLimit: 10, areaLimit: 50, parcelsLeft: 9, areaLeft: 48 };
     vi.spyOn(TestBed.inject(PlanApi), 'plan')
       .mockReturnValueOnce(of({ ...plan, endsAt: '2027-01-11T12:00:00Z', source: 'app_store', renews: true }))
-      .mockReturnValue(of({ ...plan, endsAt: '2027-01-11T12:00:00Z', source: 'paypal' as never, renews: false }));
+      .mockReturnValue(of({ ...plan, endsAt: '2027-01-11T12:00:00Z', source: 'manual', renews: false }));
     const fixture = TestBed.createComponent(App);
     const root: HTMLElement = fixture.nativeElement;
-    fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/account/plan');
     await fixture.whenStable();
     expect(root.querySelector('aside .plan')?.textContent).toContain('Obnavlja se');

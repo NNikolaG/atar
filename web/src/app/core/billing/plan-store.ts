@@ -2,15 +2,17 @@ import { computed, inject, Injectable } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
 import { ParcelsStore } from '../parcels/parcels-store';
-import { PlanApi } from './plan-api';
+import { PlanApi, type PlanSource } from './plan-api';
 
 const date = new Intl.DateTimeFormat('sr-Latn', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /**
- * Gde se pretplatom upravlja (otkazivanje, promena paketa): tamo gde je kupljena. Izvor koji nije
- * ovde (proba, dodeljen paket ili nov izvor iz API-ja) nema mesto za upravljanje.
+ * Gde se pretplatom upravlja (otkazivanje, promena paketa): tamo gde je kupljena. Za probu,
+ * dodeljen paket i nepoznat izvor iz novije verzije API-ja ne prikazujemo uputstvo.
  */
-const management: Readonly<Record<string, string>> = {
+const management: Readonly<Record<NonNullable<PlanSource>, string | null>> = {
+  trial: null,
+  manual: null,
   web: 'Pretplatom upravljaš na vebu.',
   app_store: 'Pretplatom upravljaš u App Store-u na svom iPhone-u.',
   google_play: 'Pretplatom upravljaš u Google Play-u na svom Android telefonu.',
