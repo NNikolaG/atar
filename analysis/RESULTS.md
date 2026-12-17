@@ -1,6 +1,6 @@
 # Faza 0: rezultat
 
-Stanje 13. 12. 2026. Ponavljanje: `uv run python -m noro_analysis.parcels` (parcele veće od promene), `uv run python -m noro_analysis.s2`, `uv run python -m noro_analysis.s1`, pa `uv run python -m noro_analysis.evaluate`.
+Stanje 17. 12. 2026. Ponavljanje: `uv run python -m noro_analysis.parcels` (parcele veće od promene), `uv run python -m noro_analysis.s2`, `uv run python -m noro_analysis.s1`, pa `uv run python -m noro_analysis.evaluate`.
 
 ## Na čemu je provereno
 
@@ -15,7 +15,7 @@ Stanje 13. 12. 2026. Ponavljanje: `uv run python -m noro_analysis.parcels` (parc
 
 Za svaki slučaj su preuzete serije od dve godine pre događaja do godinu posle:
 - **Sentinel-2:** percentili NDVI i NBR na parceli (p2–p90), sa udelom piksela bez oblaka. 34.482 snimka za prvih 96 slučajeva (~1.700 PU), još ~1.450 PU za parcele. Prvih 96 nema p2 i p5 (dodati kasnije).
-- **Sentinel-1:** VV i VH u dB, sa korekcijom terena, posebno za uzlazni i silazni prolaz. 45.829 snimaka, ~2.500 PU. Za parcele još nije preuzet.
+- **Sentinel-1:** VV i VH u dB, sa korekcijom terena, posebno za uzlazni i silazni prolaz. 174.090 snimaka sa parcelama; ~2.500 PU za prvih 96 slučajeva i ~1.850 PU za parcele.
 
 ## Detektor
 
@@ -68,14 +68,15 @@ Hansen poligon je tačno granica gubitka. Vlasnik prati celu parcelu, a seča č
 - Ne pravi se ako bi bila veća od 60 ha, ako okolina nije šuma, ili ako je gubitak okružen gubitkom iz susednih godina. Ostale su zato češće usamljene seče usred šume.
 - Mirne šume su proširene sa 4 ha na kvadrat od 36 ha. Četiri su otpale, jer veći kvadrat zahvata gubitak.
 
-Rezultat, samo optika (radar za parcele još nije preuzet):
+Rezultat:
 
-| Grupa | Samo medijana | Medijana + deo parcele (`PARTIAL`) |
-| --- | --- | --- |
-| Seča na 30% parcele | 9 / 33 | 22 / 33 |
-| Seča na 10% parcele | 3 / 28 | 9 / 28 |
-| Mirna šuma 36 ha, lažna upozorenja | 0 u 32 godine | 2 u 32 godine |
-| Prvih 96 slučajeva | vidi gore | Isti pogoci; 4 upozorenja pre prozora više |
+| Grupa | Optika, samo medijana | Optika + deo parcele (`PARTIAL`) | + radar (ceo detektor) |
+| --- | --- | --- | --- |
+| Seča na 30% parcele | 9 / 33 | 22 / 33 | 22 / 33 |
+| Seča na 10% parcele | 3 / 28 | 9 / 28 | 11 / 28 |
+| Upozorenja pre prozora na parcelama sa sečom | | 4 | 6 |
+| Mirna šuma 36 ha, lažna upozorenja | 0 u 32 godine | 2 u 32 godine | 2 u 32 godine |
+| Prvih 96 slučajeva | vidi gore | Isti pogoci; 4 upozorenja pre prozora više | |
 
 - **Medijana ne vidi seču na delu parcele.** Sa 30% parcele pogođeno je 9 od 33, sa 10% samo 3 od 28.
 - **Zašto razlika, a ne sam niži percentil.** Sam p10 (tri potvrde) hvata više: 27 od 33 i 17 od 28. Ali diže i lažna upozorenja: 5 na mirnim šumama (3 na velikim, 2 na malim, gde razlika nema nijedno) i 3 više pred požarima. Lažna su u sušnom avgustu i septembru 2024. i u proleće, kad cela parcela posmeđi ili još nije olistala. Seča spusti samo donji deo parcele, a suša i doba godine pomere celu parcelu, pa se razlika p10 − p50 ne menja. Razlika p25 − p50 vidi manje seča na 10% parcele (8 od 28), a p5 − p50 je opisana dole.
@@ -84,6 +85,8 @@ Rezultat, samo optika (radar za parcele još nije preuzet):
   - Drugo (`stable-forest-19-600m`, maj 2025) se do jula oporavi, pa je verovatno kasno listanje ili mraz.
 - **Četiri nova upozorenja pre prozora** na prvih 96 slučajeva su sva u letu godine pre Hansen godine, na samom gubitku. Mogu biti početak seče, ali i suša na delu parcele; ne zna se.
 - **Seča na 10% parcele se ne vidi pouzdano** (9 od 28), a na parceli manjoj od 2 ha nijednom. Razlika p5 − p50 vidi 18 od 28, sa isto lažnih na mirnim šumama, ali sa 8 upozorenja pre prozora na parcelama sa sečom umesto 3. Osim toga prvih 96 slučajeva nema p5, pa nije provereno da ne diže lažna upozorenja na malim parcelama. Za to treba ponovo preuzeti Sentinel-2 za njih (~1.700 PU).
+- **Radar na parcelama malo dodaje.** Zimsku seču na 10% parcele vidi u dva slučaja koje optika promaši (`loss-2018-0_1-0_3ha-01-p10` u martu 2019, `loss-2020-0_3-1ha-06-p10` u februaru 2020). Kod `loss-2018-0_3-1ha-01` (30% i 10%) javi seču u februaru 2018, šest meseci pre optike, ali na obe parcele doda i po jedno upozorenje pre prozora, isto kao na samom gubitku. Na mirnim šumama od 36 ha radar ne dodaje lažna upozorenja.
+- **Radarsko pravilo za deo parcele ne pomaže.** VH p10 − p50 i p25 − p50 (prag 2–4 dB, tri ili četiri potvrde) ne vide nijednu seču više od medijane VH, osim p10 − p50 sa 2 dB i tri potvrde: jedna seča na 30% parcele više i dve seče od 0,1–0,3 ha više (9 od 10), ali i po jedno upozorenje pre prozora više na 10% parcele i na sečama od 0,1–0,3 ha. Sa četiri potvrde ta dobit nestaje, pa je to šum na granici praga, a ne signal; `RADAR` ostaje isti.
 
 ## Zašto ova podešavanja
 
@@ -125,5 +128,6 @@ Uslov faze 0 je ispunjen za požare i seče od 0,3 ha naviše. Većina poznatih 
 Za fazu 1 to znači:
 1. **Upozorenje samo iz radara zimi** šalje se kao "moguća promena", a optika ga u proleće potvrdi ili obori. Lažni su uglavnom baš takvi zimski radarski signali.
 2. **Seča ispod 0,3 ha** je u prozoru viđena u 7 od 10 slučajeva, ostale ranije, ali sa najslabijim signalom. Korisniku zato ostaje "moguća promena, proverite na terenu", kao u planu.
-3. **Seča na trećini parcele** se vidi u dve trećine slučajeva (22 od 33), uz pravilo za deo parcele. **Seča na desetini parcele** se vidi u trećini (9 od 28), pa korisniku ne treba obećavati da vidimo malu seču na velikoj parceli. Poštena poruka je ona iz plana: koliko je seča velika, a ne koliko je parcela velika.
-4. **Sledeće:** radar za parcele (da li zimska seča na delu parcele stiže pre proleća) i p5 za prvih 96 slučajeva (da li p5 − p50 sme da zameni p10 − p50).
+3. **Seča na trećini parcele** se vidi u dve trećine slučajeva (22 od 33), uz pravilo za deo parcele. **Seča na desetini parcele** se vidi u trećini (11 od 28 sa radarom), pa korisniku ne treba obećavati da vidimo malu seču na velikoj parceli. Poštena poruka je ona iz plana: koliko je seča velika, a ne koliko je parcela velika.
+4. **Radar ne rešava seču na delu parcele.** Uz radar se seča na desetini parcele vidi u 11 od 28 slučajeva, a radarsko pravilo za deo parcele nije bolje od šuma.
+5. **Sledeće:** p5 za prvih 96 slučajeva (da li p5 − p50 sme da zameni p10 − p50, ~1.700 PU, sledećeg meseca).
