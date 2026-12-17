@@ -48,7 +48,7 @@ func TestDetectorMatchesAnalysis(t *testing.T) {
 	}
 
 	for id, want := range expected {
-		got := DetectParcel(byCase[id], Optical, Radar, &Partial)
+		got, _ := DetectParcel(byCase[id], Optical, Radar, &Partial)
 		if len(got) != len(want) {
 			t.Errorf("%s: %d upozorenja, očekivano %d: %+v", id, len(got), len(want), got)
 			continue

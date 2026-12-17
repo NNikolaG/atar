@@ -12,6 +12,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Prvi sumnjiv satelitski snimak se odmah vidi u aplikaciji kao „moguća promena”, bez obaveštenja. Kad je sledeći snimci potvrde, postaje upozorenje i tek tada stiže mejl; ako sledeći snimak ne pokaže promenu, moguća promena se odbacuje.
+
 - Paket pokazuje da li se pretplata obnavlja („Obnavlja se …”) ili važi do datuma, i gde se pretplatom upravlja kad je kupljena na vebu, u App Store-u ili Google Play-u.
 
 - Početna adresa otvara parcele. Adrese radnog prostora više nemaju prefiks `/app`, a galerija dizajn sistema je na `/design`. Stari linkovi do radnog prostora i dalje rade.

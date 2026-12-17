@@ -23,6 +23,8 @@ import (
 //     u vegetaciji važi InSeason, van nje OffSeason (NaN: indeks se tada ne gleda).
 //  4. Upozorenje ide kad je Confirmations gledanih snimaka zaredom sumnjivo.
 //  5. Posle upozorenja osnovica kreće iznova od prvog sumnjivog snimka.
+//  6. Sumnjivi snimci na kraju serije, kojih je još manje od Confirmations, su kandidat:
+//     moguća promena koja čeka potvrdu (odluka 0017).
 
 // Limit je prag pada za jedan indeks (NDVI i NBR u jedinicama indeksa, VV i VH u dB).
 type Limit struct {
@@ -75,7 +77,8 @@ const SameChangeDays = 183
 type Detection struct {
 	LastClear time.Time          // poslednji gledani snimak pre promene; nula ako ga nema
 	FirstSeen time.Time          // prvi sumnjiv snimak
-	Confirmed time.Time          // snimak koji je potvrdio promenu; tada ide upozorenje
+	LastSeen  time.Time          // poslednji sumnjiv snimak
+	Confirmed time.Time          // snimak koji je potvrdio promenu; tada ide upozorenje. Nula kod kandidata
 	Drops     map[string]float64 // srednji pad po indeksu na potvrdnim snimcima
 	Sensors   []string           // serije čiji su snimci potvrdili promenu
 }
@@ -92,8 +95,9 @@ func (d Detection) Radar() bool {
 
 // DetectParcel su promene na parceli iz optike (cela parcela i njen deo) i radara, svaki sa
 // svojim podešavanjima; partial nil isključuje pravilo za deo parcele. Ista promena viđena na
-// više načina je jedna, sa prvim datumom i svim senzorima.
-func DetectParcel(samples []observations.Sample, optical, radar Settings, partial *Settings) []Detection {
+// više načina je jedna, sa prvim datumom i svim senzorima. Drugi rezultat je kandidat: moguća
+// promena koju nijedno pravilo još nije potvrdilo (nil ako je nema).
+func DetectParcel(samples []observations.Sample, optical, radar Settings, partial *Settings) ([]Detection, *Detection) {
 	var fromOptical, fromRadar []observations.Sample
 	for _, s := range samples {
 		if s.Sensor == observations.SensorS2 {
@@ -102,48 +106,90 @@ func DetectParcel(samples []observations.Sample, optical, radar Settings, partia
 			fromRadar = append(fromRadar, s)
 		}
 	}
-	found := append(Detect(fromOptical, optical), Detect(fromRadar, radar)...)
+	var found, pending []Detection
+	collect := func(samples []observations.Sample, s Settings) {
+		f, p := Detect(samples, s)
+		found = append(found, f...)
+		if p != nil {
+			pending = append(pending, *p)
+		}
+	}
+	collect(fromOptical, optical)
+	collect(fromRadar, radar)
 	if partial != nil {
-		found = append(found, Detect(fromOptical, *partial)...)
+		collect(fromOptical, *partial)
 	}
 	sort.SliceStable(found, func(i, j int) bool { return found[i].Confirmed.Before(found[j].Confirmed) })
 
 	var merged []Detection
 	for _, d := range found {
 		if n := len(merged); n > 0 && days(merged[n-1].Confirmed, d.Confirmed) <= SameChangeDays {
-			last := merged[n-1]
-			drops := map[string]float64{}
-			for k, v := range d.Drops {
-				drops[k] = v
-			}
-			for k, v := range last.Drops {
-				drops[k] = v
-			}
-			lastClear := last.LastClear
-			if d.FirstSeen.Before(last.FirstSeen) {
-				lastClear = d.LastClear
-			}
-			merged[n-1] = Detection{
-				LastClear: lastClear, FirstSeen: minTime(last.FirstSeen, d.FirstSeen), Confirmed: last.Confirmed,
-				Drops: drops, Sensors: unique(append(slices.Clone(last.Sensors), d.Sensors...)),
-			}
+			merged[n-1] = merge(merged[n-1], d)
 			continue
 		}
 		merged = append(merged, d)
 	}
 
-	return merged
+	return merged, candidate(merged, pending)
 }
 
-// Detect su promene jedne grupe serija, hronološki. Posle promene stanje posle nje je nova
-// normala: osnovica se gradi samo od snimaka od prvog sumnjivog nadalje.
-func Detect(samples []observations.Sample, s Settings) []Detection {
+// candidate spaja nepotvrđene nizove svih pravila u jednu moguću promenu. Niz koji počinje
+// u roku SameChangeDays od poslednje potvrđene promene je ta ista promena, pa nije kandidat.
+func candidate(found []Detection, pending []Detection) *Detection {
+	var out *Detection
+	for _, p := range pending {
+		if n := len(found); n > 0 && days(found[n-1].Confirmed, p.FirstSeen) <= SameChangeDays {
+			continue
+		}
+		if out == nil {
+			out = &p
+			continue
+		}
+		m := merge(*out, p)
+		out = &m
+	}
+
+	return out
+}
+
+// merge je ista promena viđena na dva načina: prvi datum, svi senzori i padovi. Potvrda je od
+// prve (a).
+func merge(a, b Detection) Detection {
+	drops := map[string]float64{}
+	for k, v := range b.Drops {
+		drops[k] = v
+	}
+	for k, v := range a.Drops {
+		drops[k] = v
+	}
+	lastClear := a.LastClear
+	if b.FirstSeen.Before(a.FirstSeen) {
+		lastClear = b.LastClear
+	}
+	lastSeen := a.LastSeen
+	if b.LastSeen.After(lastSeen) {
+		lastSeen = b.LastSeen
+	}
+
+	return Detection{
+		LastClear: lastClear, FirstSeen: minTime(a.FirstSeen, b.FirstSeen), LastSeen: lastSeen, Confirmed: a.Confirmed,
+		Drops: drops, Sensors: unique(append(slices.Clone(a.Sensors), b.Sensors...)),
+	}
+}
+
+// Detect su promene jedne grupe serija, hronološki, i nepotvrđen niz na kraju serije (nil ako
+// ga nema). Posle promene stanje posle nje je nova normala: osnovica se gradi samo od snimaka
+// od prvog sumnjivog nadalje.
+func Detect(samples []observations.Sample, s Settings) ([]Detection, *Detection) {
 	var found []Detection
 	part := samples
 	for {
-		d, ok := firstDetection(part, s)
-		if !ok || (len(found) > 0 && !d.FirstSeen.After(found[len(found)-1].FirstSeen)) {
-			return found
+		d, ok, pending := firstDetection(part, s)
+		if !ok {
+			return found, pending
+		}
+		if len(found) > 0 && !d.FirstSeen.After(found[len(found)-1].FirstSeen) {
+			return found, nil
 		}
 		found = append(found, d)
 		part = slices.DeleteFunc(slices.Clone(samples), func(x observations.Sample) bool { return x.Acquired.Before(d.FirstSeen) })
@@ -220,7 +266,9 @@ func anomalies(samples []observations.Sample, s Settings) []anomaly {
 	return out
 }
 
-func firstDetection(samples []observations.Sample, s Settings) (Detection, bool) {
+// firstDetection je prva potvrđena promena; kad je nema, treći rezultat je nepotvrđen niz
+// sumnjivih snimaka na kraju serije.
+func firstDetection(samples []observations.Sample, s Settings) (Detection, bool, *Detection) {
 	type row struct {
 		anomaly
 		watched    []bool
@@ -245,19 +293,9 @@ func firstDetection(samples []observations.Sample, s Settings) (Detection, bool)
 		}
 	}
 
-	run := 0
-	for i, r := range rows {
-		if !r.suspicious {
-			run = 0
-			continue
-		}
-		run++
-		if run < s.Confirmations {
-			continue
-		}
-		span := rows[i-run+1 : i+1]
-		d := Detection{FirstSeen: span[0].acquired, Confirmed: r.acquired, Drops: map[string]float64{}}
-		if before := i - run; before >= 0 {
+	summarize := func(span []row, before int) Detection {
+		d := Detection{FirstSeen: span[0].acquired, LastSeen: span[len(span)-1].acquired, Drops: map[string]float64{}}
+		if before >= 0 {
 			d.LastClear = rows[before].acquired
 		}
 		for k, l := range s.Limits {
@@ -276,10 +314,32 @@ func firstDetection(samples []observations.Sample, s Settings) (Detection, bool)
 		}
 		d.Sensors = unique(d.Sensors)
 
-		return d, true
+		return d
 	}
 
-	return Detection{}, false
+	run := 0
+	for i, r := range rows {
+		if !r.suspicious {
+			run = 0
+			continue
+		}
+		run++
+		if run < s.Confirmations {
+			continue
+		}
+		d := summarize(rows[i-run+1:i+1], i-run)
+		d.Confirmed = r.acquired
+
+		return d, true, nil
+	}
+	if run > 0 {
+		n := len(rows)
+		p := summarize(rows[n-run:], n-run-1)
+
+		return Detection{}, false, &p
+	}
+
+	return Detection{}, false, nil
 }
 
 // seasonGap je razmak u danima u godini, preko kraja godine (kao u analysis/: modulo 365).

@@ -29,9 +29,10 @@ func Of(user *models.User) *model.Builder[models.Alert] {
 	return model.Query[models.Alert]().WhereIn("parcel_id", owned).Latest("created_at").Latest("public_id")
 }
 
-// Unanswered je broj upozorenja bez odgovora, za sve parcele korisnika.
+// Unanswered je broj potvrđenih upozorenja bez odgovora, za sve parcele korisnika. Kandidati
+// se ne broje: oni su tihi (odluka 0017).
 func Unanswered(ctx context.Context, user *models.User) (int, error) {
-	return Of(user).WhereNull("feedback").Count(ctx)
+	return Of(user).WhereEq("status", "confirmed").WhereNull("feedback").Count(ctx)
 }
 
 // Find vraća upozorenje sa parcele korisnika; tuđe ili nepostojeće je ErrNotFound.
@@ -61,6 +62,7 @@ type View struct {
 	ID           uuid.UUID        `json:"id"`
 	Parcel       ParcelRef        `json:"parcel"`
 	Kind         string           `json:"kind"`
+	Status       string           `json:"status"`
 	Confidence   string           `json:"confidence"`
 	Evidence     []string         `json:"evidence"`
 	AreaHa       float64          `json:"area_ha"`
@@ -92,7 +94,7 @@ func NewView(a models.Alert) View {
 
 	return View{
 		ID: a.PublicID, Parcel: ParcelRef{ID: a.Parcel.PublicID, Name: a.Parcel.Name},
-		Kind: a.Kind, Confidence: a.Confidence, Evidence: evidence, AreaHa: a.AreaHa,
+		Kind: a.Kind, Status: a.Status, Confidence: a.Confidence, Evidence: evidence, AreaHa: a.AreaHa,
 		Zone: a.Zone, Geometry: a.Geometry, Center: a.Center, Position: a.Position,
 		ObservedFrom: a.ObservedFrom.UTC(), ObservedTo: a.ObservedTo.UTC(), Feedback: a.Feedback,
 		CreatedAt: a.CreatedAt.UTC(),

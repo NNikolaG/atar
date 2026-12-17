@@ -46,10 +46,12 @@ type alertBody struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
 	} `json:"parcel"`
+	Status       string    `json:"status"`
 	Confidence   string    `json:"confidence"`
 	Zone         string    `json:"zone"`
 	Evidence     []string  `json:"evidence"`
 	ObservedFrom time.Time `json:"observed_from"`
+	ObservedTo   time.Time `json:"observed_to"`
 	AreaHa       float64   `json:"area_ha"`
 	Position     string    `json:"position"`
 	Feedback     *string   `json:"feedback"`
@@ -288,7 +290,7 @@ func insertAlert(t *testing.T, client *laraveltest.Client, parcelID, observedTo 
 	}
 
 	a := models.Alert{
-		ParcelID: p.ID, Kind: "vegetation_loss", Confidence: "medium", Optical: true, Radar: true,
+		ParcelID: p.ID, Kind: "vegetation_loss", Status: "confirmed", Confidence: "medium", Optical: true, Radar: true,
 		Geometry: zone, Position: "north", ObservedFrom: to.AddDate(0, 0, -10), ObservedTo: to,
 		CreatedAt: to.Add(time.Hour),
 	}
@@ -346,12 +348,13 @@ func TestSampleParcelsCoverWhatScreensShow(t *testing.T) {
 	}
 
 	alerts := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList]()
-	if len(alerts.Data) != 8 || alerts.Meta.UnansweredCount != 3 {
-		t.Errorf("očekivano 8 upozorenja, 3 bez odgovora: %d, %+v", len(alerts.Data), alerts.Meta)
+	if len(alerts.Data) != 10 || alerts.Meta.UnansweredCount != 3 {
+		t.Errorf("očekivano 10 upozorenja, 3 potvrđena bez odgovora: %d, %+v", len(alerts.Data), alerts.Meta)
 	}
-	feedback := map[string]int{}
+	feedback, statuses := map[string]int{}, map[string]int{}
 	previousBoundary := 0
 	for _, a := range alerts.Data {
+		statuses[a.Status]++
 		if a.Feedback != nil {
 			feedback[*a.Feedback]++
 		}
@@ -361,6 +364,9 @@ func TestSampleParcelsCoverWhatScreensShow(t *testing.T) {
 	}
 	if feedback["confirmed"] == 0 || feedback["false_alarm"] == 0 || feedback["own_activity"] == 0 {
 		t.Errorf("očekivani svi odgovori: %v", feedback)
+	}
+	if statuses["candidate"] != 1 || statuses["dismissed"] != 1 {
+		t.Errorf("ekrani treba da vide jednu moguću promenu i jednu odbačenu: %v", statuses)
 	}
 	if previousBoundary != 1 {
 		t.Errorf("tačno jedno upozorenje treba da se odnosi na prethodnu granicu, a ima ih %d", previousBoundary)

@@ -1,6 +1,7 @@
 package commands
 
 import (
+	"cmp"
 	"context"
 	_ "embed"
 	"encoding/json"
@@ -73,6 +74,7 @@ type sampleParcel struct {
 }
 
 type sampleAlert struct {
+	Status       string           `json:"status"` // prazno: confirmed
 	Zone         geo.MultiPolygon `json:"zone"`
 	Confidence   string           `json:"confidence"`
 	Evidence     []string         `json:"evidence"`
@@ -206,11 +208,15 @@ func insertSampleAlert(ctx context.Context, p *models.Parcel, sa sampleAlert) er
 	if err != nil {
 		return err
 	}
+	status := cmp.Or(sa.Status, "confirmed")
 	a := models.Alert{
-		ParcelID: p.ID, Kind: "vegetation_loss", Confidence: sa.Confidence,
+		ParcelID: p.ID, Kind: "vegetation_loss", Status: status, Confidence: sa.Confidence,
 		Optical: slices.Contains(sa.Evidence, "optical"), Radar: slices.Contains(sa.Evidence, "radar"),
 		Geometry: sa.Zone, Position: position, ObservedFrom: sa.ObservedFrom.Time, ObservedTo: sa.ObservedTo.Time,
 		CreatedAt: sa.ObservedTo.Add(6 * time.Hour),
+	}
+	if status != "confirmed" {
+		a.Zone = "parcel" // kandidat je uvek cela parcela, kao iz obrade
 	}
 	if sa.Feedback != nil {
 		answered := sa.ObservedTo.AddDate(0, 0, 3)

@@ -103,3 +103,86 @@ func TestTheDetectorTurnsChangesIntoAlertsOnce(t *testing.T) {
 		t.Errorf("promena pre dodavanja parcele nije upozorenje, a nastalo je %d", n)
 	}
 }
+
+// Upozorenje u dva nivoa (odluka 0017): prvi sumnjiv snimak je tiha moguća promena, bez mejla
+// i van broja neodgovorenih. Čist snimak posle njega je odbacuje. Kad sledeći snimak potvrdi
+// promenu, isti kandidat postaje upozorenje i tek tada ide mejl.
+func TestAPossibleChangeWaitsQuietlyForConfirmation(t *testing.T) {
+	client := tests.New(t)
+	emails := mailtest.New(client)
+	as := owner(client, "kandidat@example.com")
+	parcel := createParcel(t, as, "Grab", rectangle(19.84, 45.15, 0.005, 0.003))
+	ctx := client.Context()
+	if _, err := db.Exec(ctx, "update users set email_verified_at = now(); update parcels set created_at = '2025-10-01'"); err != nil {
+		t.Fatal(err)
+	}
+	p, err := model.Query[models.Parcel]().WhereEq("public_id", parcel.ID).First(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	calm := map[string][2]float64{"ndvi": {0.8, 0.8}, "nbr": {0.5, 0.5}}
+	if err := observations.Save(ctx, p.ID, series("s2", 5, day("2026-06-30"), time.Time{}, calm)); err != nil {
+		t.Fatal(err)
+	}
+	sent := len(emails.QueuedEmails())
+	shot := func(date string, ndvi, nbr float64) {
+		t.Helper()
+		var out []observations.Sample
+		for index, v := range map[string]float64{"ndvi": ndvi, "nbr": nbr} {
+			out = append(out, observations.Sample{Sensor: "s2", Acquired: day(date), Index: index, P50: &v, Pixels: 100, ValidFraction: 1, ResolutionM: 10})
+		}
+		if err := observations.Save(ctx, p.ID, out); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := alerts.Evaluate(ctx, "http://web.test", p.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+	only := func(status string) alertBody {
+		t.Helper()
+		list := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList]()
+		var found []alertBody
+		for _, a := range list.Data {
+			if a.Status == status {
+				found = append(found, a)
+			}
+		}
+		if len(found) != 1 {
+			t.Fatalf("očekivano jedno upozorenje %s: %+v", status, list.Data)
+		}
+		return found[0]
+	}
+
+	shot("2026-07-05", 0.3, 0.1)
+	first := only("candidate")
+	if list := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList](); list.Meta.UnansweredCount != 0 || len(emails.QueuedEmails()) != sent {
+		t.Fatalf("moguća promena je tiha: %d neodgovorenih, %d mejlova", list.Meta.UnansweredCount, len(emails.QueuedEmails())-sent)
+	}
+
+	shot("2026-07-10", 0.8, 0.5)
+	if dismissed := only("dismissed"); dismissed.ID != first.ID {
+		t.Errorf("čist snimak odbacuje istu moguću promenu: %s, a bila je %s", dismissed.ID, first.ID)
+	}
+
+	shot("2026-07-15", 0.3, 0.1)
+	second := only("candidate")
+	if second.ID == first.ID {
+		t.Errorf("nov sumnjiv snimak posle čistog je nova moguća promena")
+	}
+	shot("2026-07-20", 0.3, 0.1)
+	confirmed := only("confirmed")
+	if confirmed.ID != second.ID || !confirmed.ObservedTo.Equal(day("2026-07-20")) {
+		t.Errorf("potvrda pretvara istu moguću promenu u upozorenje do snimka potvrde: %+v, kandidat %s", confirmed, second.ID)
+	}
+	if list := as.GetJSON("/v1/alerts").AssertOK().JSON[alertList](); len(list.Data) != 2 || list.Meta.UnansweredCount != 1 {
+		t.Errorf("odbačena i potvrđena, a bez odgovora samo potvrđena: %d, %+v", len(list.Data), list.Meta)
+	}
+	if len(emails.QueuedEmails()) != sent+1 {
+		t.Errorf("tek potvrda šalje mejl: %d", len(emails.QueuedEmails())-sent)
+	}
+
+	shot("2026-07-20", 0.3, 0.1)
+	if len(emails.QueuedEmails()) != sent+1 {
+		t.Errorf("ponovljena obrada ne šalje novi mejl")
+	}
+}

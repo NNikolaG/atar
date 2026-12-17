@@ -1185,6 +1185,9 @@ paths:
         Sva upozorenja svih parcela, ili jedne uz `parcel_id`. Za tuđu, nepostojeću ili neispravnu
         `parcel_id` lista je prazna. `meta.unanswered_count` je broj upozorenja bez odgovora (za navigaciju); za sam
         broj pozovi sa `limit=1`.
+
+        Lista ima sva tri stanja iz `Alert.status`: kandidate (moguća promena), potvrđena i
+        odbačena upozorenja. Klijent odlučuje kako prikazuje odbačene.
       parameters:
         - name: parcel_id
           in: query
@@ -2121,7 +2124,7 @@ components:
 
     Alert:
       type: object
-      required: [id, parcel, kind, confidence, evidence, zone, area_ha, geometry, center, position, observed_from, observed_to, feedback, created_at]
+      required: [id, parcel, kind, status, confidence, evidence, zone, area_ha, geometry, center, position, observed_from, observed_to, feedback, created_at]
       properties:
         id:
           $ref: '#/components/schemas/PublicId'
@@ -2137,6 +2140,18 @@ components:
           type: string
           enum: [vegetation_loss]
           description: Vrsta promene; kasnije dolazi i fire. Klijent mora da podnese nepoznatu vrednost
+        status:
+          type: string
+          enum: [candidate, confirmed, dismissed]
+          description: |
+            Nivo upozorenja (odluka 0017).
+            - candidate: moguća promena. Satelit je video sumnjiv snimak, ali pravilo još čeka
+              potvrdu sledećim snimcima. Vidi se samo u aplikaciji, bez push poruke i mejla, i
+              ne ulazi u `unanswered_count`. Lažnih je oko jedan godišnje po parceli.
+            - confirmed: upozorenje. Vlasnik dobija obaveštenje.
+            - dismissed: kandidat koji sledeći upotrebljiv snimak nije potvrdio.
+            Kad se kandidat potvrdi, isto upozorenje (isti `id`) prelazi u confirmed, a
+            `observed_to` postaje snimak potvrde. Parcela ima najviše jednog kandidata.
         confidence:
           type: string
           enum: [low, medium, high]
@@ -2178,11 +2193,13 @@ components:
         observed_from:
           type: string
           format: date-time
-          description: Poslednji čist snimak pre promene
+          description: Poslednji čist snimak pre promene (bez njega prvi sumnjiv, pa može biti jednak `observed_to`)
         observed_to:
           type: string
           format: date-time
-          description: Snimak na kome se promena vidi; vremenska traka koristi ovaj datum
+          description: |
+            Snimak na kome se promena vidi; vremenska traka koristi ovaj datum. Kod potvrđenog
+            upozorenja to je snimak potvrde, a kod kandidata poslednji sumnjiv snimak.
         feedback:
           oneOf:
             - $ref: '#/components/schemas/AlertFeedback'
@@ -2202,7 +2219,7 @@ components:
             unanswered_count:
               type: integer
               minimum: 0
-              description: Upozorenja bez odgovora, za sve parcele (ne zavisi od parcel_id ni stranice)
+              description: Potvrđena upozorenja bez odgovora, za sve parcele (ne zavisi od parcel_id ni stranice)
 
     PageMeta:
       type: object

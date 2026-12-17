@@ -19,3 +19,4 @@ Svaka važnija tehnička odluka je jedan kratak fajl: kontekst, odluka, posledic
 | 0013 | [Detektor promene u Go-u, merenja u godišnjim particijama](0013-detektor-u-go.md) | Prihvaćeno; menja deo 0003 o SQL detektoru |
 | 0015 | [Naplata na svakoj platformi, jedna pretplata po nalogu](0015-naplata-po-platformi-ista-pretplata.md) | Prihvaćeno; koraci 1–4, 7 (Paddle) i 9 urađeni |
 | 0016 | [Paddle kao veb procesor, IPS kasnije](0016-paddle-za-veb.md) | Prihvaćeno; dopunjuje 0015; webhook urađen |
+| 0017 | [Upozorenje u dva nivoa: moguća promena, pa potvrda](0017-upozorenje-u-dva-nivoa.md) | Prihvaćeno; dopunjuje 0013; API urađen |

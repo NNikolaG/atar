@@ -14,6 +14,7 @@ type Alert struct {
 	PublicID     uuid.UUID        `json:"-" db:",default"`
 	ParcelID     int64            `json:"-"`
 	Kind         string           `json:"-"`
+	Status       string           `json:"-"`
 	Confidence   string           `json:"-"`
 	Optical      bool             `json:"-"`
 	Radar        bool             `json:"-"`
