@@ -1,3 +1,4 @@
+import { adminHome } from './admin-access';
 import { inject } from '@angular/core';
 import { type CanActivateFn, Router } from '@angular/router';
 
@@ -20,10 +21,10 @@ export const signedOut: CanActivateFn = async route => {
 };
 
 /** API proverava ovlašćenje pri svakom zahtevu. Ovde usmeravamo korisnika pre otvaranja panela. */
-export const superadmin: CanActivateFn = async (_route, state) => {
+export const adminGuard: CanActivateFn = async (_route, state) => {
   const auth = inject(Auth);
   const router = inject(Router);
   const user = await auth.current();
   if (!user) return router.createUrlTree(['/login'], { queryParams: { next: state.url } });
-  return user.role === 'superadmin' || router.parseUrl('/parcels');
+  return !!adminHome(user) || router.parseUrl('/parcels');
 };

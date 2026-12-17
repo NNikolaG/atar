@@ -1,0 +1,98 @@
+<h2>Pristup nalogu</h2>
+<div class="line">
+  <div>
+    {{ roles[user().role] }}
+    @if (self()) { · Tvoj nalog }
+    <small>
+      @if (user().role === 'superadmin') { Sve dozvole, uključujući upravljanje pristupom }
+      @else {
+        @for (key of user().permissions; track key) {
+          {{ labels[key] }}@if (!$last) { · }
+        } @empty { Bez pristupa administraciji }
+      }
+    </small>
+  </div>
+  @if (manage() && user().email_verified) {
+    <button class="noro-button" (click)="open('edit')"><noro-icon name="edit" />Uredi pristup</button>
+  } @else if (manage()) { <small>Za dodelu dozvola je potreban potvrđen email.</small> }
+</div>
+<div class="line">
+  <span [class.suspended]="user().suspended">{{ user().suspended ? 'Suspendovan' : 'Aktivan' }}</span>
+  <div class="actions">
+    @if (revoke() && !user().suspended) {
+      <button class="noro-button" data-variant="ghost" (click)="open('sessions')">
+        <noro-icon name="logout" />Odjavi sa svih uređaja
+      </button>
+    }
+    @if (manage()) {
+      <button class="noro-button" (click)="open('status')">
+        <noro-icon [name]="user().suspended ? 'play' : 'pause'" />
+        {{ user().suspended ? 'Aktiviraj nalog' : 'Suspenduj nalog' }}
+      </button>
+    }
+  </div>
+</div>
+<span role="status">{{ message() }}</span>
+<dialog #confirmation class="noro-dialog" aria-labelledby="access-title" (cancel)="pending() && $event.preventDefault()">
+  <h2 id="access-title">
+    @switch (action()) {
+      @case ('edit') { {{ review() ? 'Potvrdi izmene' : 'Uloga i dozvole' }} }
+      @case ('status') { {{ user().suspended ? 'Aktiviraj nalog' : 'Suspenduj nalog' }} }
+      @case ('sessions') { Odjavi sa svih uređaja }
+    }
+  </h2>
+  <p>{{ user().email }}</p>
+  @if (!review()) {
+    <fieldset>
+      <legend>Uloga</legend>
+      <label><input type="radio" value="user" [formField]="fields.role" />Korisnik</label>
+      <label><input type="radio" value="superadmin" [formField]="fields.role" />Superadministrator</label>
+    </fieldset>
+    @if (superadmin()) {
+      <p>Potpun pristup svim nalozima i ovlašćenje da menja tuđe uloge i dozvole.</p>
+    } @else {
+      <fieldset>
+        <legend>Administrativne dozvole</legend>
+        @for (key of permissions; track key) {
+          @if (key !== 'sessions.revoke' || fields.grants['users.read']().value()) {
+            <label><input type="checkbox" [formField]="fields.grants[key]" />{{ labels[key] }}</label>
+          }
+        }
+      </fieldset>
+    }
+  } @else {
+    @switch (action()) {
+      @case ('edit') {
+        <p>{{ roles[user().role] }} → {{ roles[proposed().role] }}</p>
+        @if (superadmin()) {
+          <strong>Ovaj nalog dobija punu kontrolu nad svim korisnicima i njihovim dozvolama.</strong>
+        } @else {
+          <ul>
+            @for (key of proposed().permissions; track key) {
+              <li>{{ labels[key] }}</li>
+            } @empty { <li>Bez pristupa administraciji</li> }
+          </ul>
+        }
+        <p>Izmena završava sve aktivne sesije ovog naloga.</p>
+      }
+      @case ('status') {
+        <p>{{ user().suspended ? 'Korisnik će ponovo moći da se prijavi sa postojećim dozvolama.' :
+          'Korisnik će biti odjavljen sa svih uređaja. Prijava će biti blokirana do ponovne aktivacije.' }}</p>
+        <p>Ova radnja ne menja pretplatu.</p>
+      }
+      @case ('sessions') { <p>Korisnik će morati ponovo da se prijavi na svakom uređaju.</p> }
+    }
+  }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  <footer class="actions">
+    <button class="noro-button" data-variant="ghost" [disabled]="pending()" (click)="confirmation.close()">Otkaži</button>
+    @if (conflict()) {
+      <button class="noro-button" (click)="confirmation.close(); refresh.emit()">Učitaj ponovo</button>
+    } @else if (!review()) {
+      <button class="noro-button" data-variant="primary" [disabled]="!changed()" (click)="review.set(true)">Pregledaj izmene</button>
+    } @else {
+      <button class="noro-button" [attr.data-variant]="action() === 'status' && !user().suspended ? 'danger' : 'primary'"
+        [disabled]="pending()" (click)="confirm()">{{ pending() ? 'Sačekaj…' : 'Potvrdi' }}</button>
+    }
+  </footer>
+</dialog>

@@ -331,7 +331,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova */
+        /**
+         * Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova
+         * @description Potrebna je dozvola overview.read. Polje upcoming je prazno bez dozvole subscriptions.read.
+         */
         get: operations["getAdminOverview"];
         put?: never;
         post?: never;
@@ -348,7 +351,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Nalozi po imenu ili emailu */
+        /**
+         * Nalozi po imenu ili emailu
+         * @description Potrebna je dozvola users.read.
+         */
         get: operations["listAdminUsers"];
         put?: never;
         post?: never;
@@ -365,11 +371,56 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Nalog i važeći paket */
+        /**
+         * Nalog i važeći paket
+         * @description Potrebna je dozvola users.read.
+         */
         get: operations["getAdminUser"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{userId}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Promeni ulogu, dozvole i suspenziju drugog naloga
+         * @description Samo superadministrator. Izmena opoziva postojeće sesije. Privilegije zahtevaju potvrđen
+         *     email. Superadministrator ima sve dozvole implicitno, lista ostaje prazna. sessions.revoke
+         *     zahteva users.read. expected sadrži prethodno stanje da se izbegne prepisivanje tuđih izmena.
+         */
+        put: operations["updateAdminAccess"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{userId}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Odjavi sve uređaje drugog naloga
+         * @description Potrebna je dozvola sessions.revoke. Samo superadministrator može da odjavi privilegovane naloge.
+         */
+        delete: operations["revokeAdminUserSessions"];
         options?: never;
         head?: never;
         patch?: never;
@@ -382,7 +433,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pretplate po imenu ili emailu vlasnika */
+        /**
+         * Pretplate po imenu ili emailu vlasnika
+         * @description Potrebna je dozvola subscriptions.read.
+         */
         get: operations["listAdminSubscriptions"];
         put?: never;
         post?: never;
@@ -399,7 +453,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Detalji pretplate */
+        /**
+         * Detalji pretplate
+         * @description Potrebna je dozvola subscriptions.read.
+         */
         get: operations["getAdminSubscription"];
         put?: never;
         post?: never;
@@ -416,7 +473,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Dnevnik pristupa po imenu ili emailu administratora */
+        /**
+         * Dnevnik pristupa po imenu ili emailu administratora
+         * @description Potrebna je dozvola audit.read.
+         */
         get: operations["listAdminAuditEntries"];
         put?: never;
         post?: never;
@@ -831,6 +891,8 @@ export interface components {
             action: string;
             /** Format: uuid */
             target_id: string | null;
+            before?: components["schemas"]["AdminAccess"] | null;
+            after?: components["schemas"]["AdminAccess"] | null;
             /** Format: date-time */
             created_at: string;
         };
@@ -846,7 +908,21 @@ export interface components {
             data: components["schemas"]["AdminAuditEntry"][];
             meta: components["schemas"]["PageMeta"];
         };
+        /** @enum {string} */
+        AdminPermission: "overview.read" | "users.read" | "subscriptions.read" | "audit.read" | "sessions.revoke";
+        AdminPermissions: components["schemas"]["AdminPermission"][];
+        AdminAccess: {
+            /** @enum {string} */
+            role: "user" | "superadmin";
+            permissions: components["schemas"]["AdminPermissions"];
+            suspended: boolean;
+        };
+        AdminAccessUpdate: components["schemas"]["AdminAccess"] & {
+            expected: components["schemas"]["AdminAccess"];
+        };
         User: {
+            permissions: components["schemas"]["AdminPermissions"];
+            suspended: boolean;
             /** @enum {string} */
             role: "user" | "superadmin";
             id: components["schemas"]["PublicId"];
@@ -1779,7 +1855,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
-            /** @description Samo superadministrator ima pristup */
+            /** @description Nedostaje odgovarajuća dozvola */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1799,6 +1875,7 @@ export interface operations {
                 limit?: components["parameters"]["Limit"];
                 q?: string;
                 sort?: "newest" | "oldest";
+                suspended?: boolean;
                 role?: "user" | "superadmin";
             };
             header?: never;
@@ -1817,7 +1894,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
-            /** @description Samo superadministrator ima pristup */
+            /** @description Nedostaje odgovarajuća dozvola */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1850,7 +1927,82 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
-            /** @description Samo superadministrator ima pristup */
+            /** @description Nedostaje odgovarajuća dozvola */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    updateAdminAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["schemas"]["PublicId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminAccessUpdate"];
+            };
+        };
+        responses: {
+            /** @description Nalog nakon promene */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            /** @description Nemaš pravo da menjaš pristup ovom nalogu */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Pristup je u međuvremenu promenjen (access-conflict) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    revokeAdminUserSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["schemas"]["PublicId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sve sesije su opozvane */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nemaš pravo da odjaviš ovaj nalog */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1890,7 +2042,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
-            /** @description Samo superadministrator ima pristup */
+            /** @description Nedostaje odgovarajuća dozvola */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1923,7 +2075,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
-            /** @description Samo superadministrator ima pristup */
+            /** @description Nedostaje odgovarajuća dozvola */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1960,7 +2112,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthenticated"];
-            /** @description Samo superadministrator ima pristup */
+            /** @description Nedostaje odgovarajuća dozvola */
             403: {
                 headers: {
                     [name: string]: unknown;

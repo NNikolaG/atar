@@ -1,3 +1,4 @@
+import { adminHome } from '../auth/admin-access';
 import { Menu, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
@@ -31,6 +32,7 @@ import { PageToolbar } from './page-toolbar';
   },
 })
 export class Shell {
+  protected readonly adminHome = adminHome;
   private readonly router = inject(Router);
   private readonly window = inject(DOCUMENT).defaultView;
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');

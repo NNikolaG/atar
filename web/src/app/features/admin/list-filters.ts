@@ -16,12 +16,17 @@ function options(all: string, labels: Record<string, string>) {
 export class ListFilters {
   readonly section = input.required<'users' | 'subscriptions' | 'audit-log'>();
   readonly apply = output<Record<string, string>>();
-  private readonly initial = { q: '', sort: 'newest', source: '', status: '', role: '' };
+  private readonly initial = { q: '', sort: 'newest', source: '', status: '', role: '', suspended: '' };
   private readonly values = signal(this.initial);
   protected readonly fields = form(this.values, path => maxLength(path.q, 120));
   protected readonly sources = options('Svi izvori', sources);
   protected readonly statuses = options('Sva stanja', statuses);
   protected readonly roles = options('Sve uloge', roles);
+  protected readonly states = [
+    { value: '', label: 'Svi nalozi' },
+    { value: 'false', label: 'Aktivni' },
+    { value: 'true', label: 'Suspendovani' },
+  ];
   protected readonly order = [
     { value: 'newest', label: 'Najnoviji prvo' },
     { value: 'oldest', label: 'Najstariji prvo' },

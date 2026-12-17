@@ -1,11 +1,12 @@
 import { Component, input } from '@angular/core';
+import { Avatar } from '../../ui/avatar/avatar';
 import { RouterLink } from '@angular/router';
 import type { Schema } from './admin-data';
 import { date, sources, statuses } from './labels';
 
 @Component({
   selector: 'noro-subscription-list',
-  imports: [RouterLink],
+  imports: [Avatar, RouterLink],
   templateUrl: './subscription-list.html',
   styleUrl: './content.scss',
 })

@@ -5,8 +5,10 @@
   <div class="rows">
     @for (row of page.result.value().data; track row.user.id) {
       <a class="row with-owner" [routerLink]="['/admin/users', row.user.id]">
-        <span>{{ row.user.name }}<small>{{ row.user.email }}</small></span>
-        <span>{{ roles[row.user.role] }}<small>{{ row.user.email_verified ? 'Email potvrđen' : 'Email nije potvrđen' }}</small></span>
+        <span class="person"><noro-avatar aria-hidden="true" [name]="row.user.name" /><span>{{ row.user.name }}<small>{{ row.user.email }}</small></span></span>
+        <span>{{ roles[row.user.role] }}<small>@if (row.user.suspended) { <strong>Suspendovan</strong> }
+          @else if (row.user.permissions.length) { Dozvole · {{ row.user.permissions.length }} }
+          @else { {{ row.user.email_verified ? 'Email potvrđen' : 'Email nije potvrđen' }} }</small></span>
         <span>{{ row.plan.plan.name }}<small>Praćene parcele · {{ row.plan.usage.parcels }}</small></span>
         <span><small>Registracija</small>{{ date(row.user.created_at) }}</span>
       </a>

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { signedIn, signedOut, superadmin } from './core/auth/auth-guards';
+import { signedIn, signedOut, adminGuard } from './core/auth/auth-guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'parcels' },
@@ -8,7 +8,7 @@ export const routes: Routes = [
   { path: 'app', redirectTo: '' },
   {
     path: 'admin',
-    canActivate: [superadmin],
+    canActivate: [adminGuard],
     loadChildren: () => import('./features/admin/admin.routes').then(m => m.adminRoutes),
   },
   {

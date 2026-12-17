@@ -28,7 +28,7 @@ describe('DeleteAccountForm', () => {
       ],
     });
     const auth = TestBed.inject(Auth);
-    auth.user.set({ id: '1', name: 'Petar', email: 'petar@example.com', role: 'user', email_verified: true, created_at: '2026-12-12T09:30:00Z' });
+    auth.user.set({ id: '1', name: 'Petar', email: 'petar@example.com', role: 'user', permissions: [], suspended: false, email_verified: true, created_at: '2026-12-12T09:30:00Z' });
     auth.status.set('signed-in');
 
     const fixture = TestBed.createComponent(DeleteAccountForm);

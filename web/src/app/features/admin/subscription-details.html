@@ -3,7 +3,7 @@
 @if (subscription.hasValue()) {
   @let item = subscription.value();
   <h1>Pretplata · {{ item.plan_name }}</h1>
-  <p><a [routerLink]="['/admin/users', item.user.id]">{{ item.user.name }} · {{ item.user.email }}</a></p>
+  <p>@if (can('users.read')) { <a [routerLink]="['/admin/users', item.user.id]">{{ item.user.name }} · {{ item.user.email }}</a> } @else { {{ item.user.name }} · {{ item.user.email }} }</p>
   <dl class="details">
     <div><dt>Stanje</dt><dd>{{ statuses[item.status] ?? item.status }}</dd></div>
     <div><dt>Izvor</dt><dd>{{ sources[item.source] ?? item.source }}</dd></div>

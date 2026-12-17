@@ -1,16 +1,16 @@
-@if (auth.user()?.role === 'superadmin') {
+@if (home(); as start) {
   <header>
-    <div>
-      <a routerLink="/admin" class="brand"><i class="noro-mark" aria-hidden="true"></i>Noro</a>
-      <span>Administracija</span>
-      <a class="noro-button" data-variant="ghost" routerLink="/parcels">Nazad na parcele</a>
-    </div>
+    <a [routerLink]="start" class="brand"><i class="noro-mark" aria-hidden="true"></i>Noro</a>
+    <span>Administracija</span>
     <nav aria-label="Administracija">
-      @for (section of sections; track section.path) {
+      @for (section of sections(); track section.path) {
         <a [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page"
-          [routerLinkActiveOptions]="{ exact: section.path === '/admin' }">{{ section.label }}</a>
+          [routerLinkActiveOptions]="{ exact: section.path === '/admin' }">
+          <noro-icon [name]="section.icon" />{{ section.label }}
+        </a>
       }
     </nav>
+    <a class="back" routerLink="/parcels"><noro-icon name="back" />Parcele</a>
   </header>
   <main><router-outlet /></main>
 } @else {

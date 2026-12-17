@@ -74,6 +74,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
+- U administraciji superadministrator može da menja uloge, dodeli pojedinačne dozvole, suspenduje ili aktivira nalog i odjavi korisnika sa svih uređaja. Dnevnik prikazuje pristup pre i posle izmene. Korisnik sa ograničenim pristupom vidi samo dozvoljene odeljke.
 - Superadministrator u odeljku „Administracija” vidi naloge, potrošnju, istoriju pretplata, predstojeće obnove i dnevnik pristupa. Promena uloge iz konzole odjavljuje sve uređaje tog naloga.
 
 - Na prijavi možeš da pogledaš primere seče u šumi, požara na njivi i poplave na livadi. Na širokim ekranima forma i ilustracija zauzimaju po pola ekrana. Primere možeš da pauziraš ili promeniš ručno. Izgled aplikacije možeš da izabereš i pre prijave.

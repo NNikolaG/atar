@@ -8,6 +8,7 @@ import { routes } from '../../app.routes';
 import { Auth, safeNext } from '../../core/auth/auth';
 import type { User } from '../../core/auth/auth-api';
 import { problemInterceptor } from '../../core/http/problem-interceptor';
+import { adminRoutes } from './admin.routes';
 import type { Schema } from './admin-data';
 
 @Component({ template: '' })
@@ -15,7 +16,7 @@ class LandingPage {}
 
 const operator: User = {
   id: '0193b3a0-7c5e-7a10-9f2a-6c1d2e3f4a5b', name: 'Petar', email: 'petar@example.com',
-  email_verified: true, role: 'superadmin', created_at: '2026-12-12T09:30:00Z',
+  email_verified: true, role: 'superadmin', permissions: [], suspended: false, created_at: '2026-12-12T09:30:00Z',
 };
 const item: Schema['AdminSubscription'] = {
   id: '0193b3a0-7c5e-7a10-9f2a-6c1d2e3f4a5c', user: operator, plan_code: 'cuvar',
@@ -32,7 +33,7 @@ describe('Administracija', () => {
     user.set(operator);
     TestBed.configureTestingModule({ providers: [
       provideRouter([
-        ...routes.filter(route => route.path === 'admin'),
+        { ...routes.find(route => route.path === 'admin'), loadChildren: () => adminRoutes },
         { path: 'login', component: LandingPage },
         { path: 'parcels', component: LandingPage },
       ]),
@@ -52,6 +53,13 @@ describe('Administracija', () => {
     expect(router.url).toMatch(/^\/login\?/);
     expect(safeNext(router.parseUrl(router.url).queryParams['next'])).toBe('/admin/subscriptions');
     expect(safeNext('//example.org/admin')).toBe('/parcels');
+  });
+
+  it('blocks a suspended administrator even with an existing session', async () => {
+    user.set({ ...operator, suspended: true });
+    await harness.navigateByUrl('/admin');
+    expect(TestBed.inject(Router).url).toBe('/parcels');
+    http.expectNone(req => req.url.startsWith('/api/v1/admin/'));
   });
 
   it('keeps ordinary users out of detail routes without requesting admin data', async () => {
@@ -75,6 +83,16 @@ describe('Administracija', () => {
     user.set({ ...operator, role: 'user' });
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.textContent).not.toContain(operator.email);
+  });
+
+  it('clears a revoked section while another section remains accessible', async () => {
+    (await open('/subscriptions')).flush({ data: [item], meta: { next_cursor: null } });
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.textContent).toContain(operator.email);
+    user.set({ ...operator, role: 'user', permissions: ['overview.read'] });
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.textContent).not.toContain(operator.email);
+    expect(harness.routeNativeElement?.querySelectorAll('header nav a')).toHaveLength(1);
   });
 
   it('restarts pagination on search and hides previous data on 403', async () => {
@@ -104,5 +122,91 @@ describe('Administracija', () => {
     expect(text).toContain('Otkazana');
     expect(text).toContain('sub_12');
     expect(text).not.toContain('Sledeća obnova');
+  });
+
+  const target: User = { ...operator, id: item.id, role: 'user', email: 'ana@example.com' };
+  const plan = { plan: { name: 'Čuvar' }, usage: { parcels: 1, area_ha: 1 }, limits: { parcels: 2, area_ha: 2 } };
+
+  async function details(person = target) {
+    (await open('/users/' + person.id)).flush({ user: person, plan });
+    http.match(req => req.url.endsWith('/subscriptions')).forEach(req => req.flush({ data: [], meta: {} }));
+    await harness.fixture.whenStable();
+    const root = harness.routeNativeElement!;
+    const dialog = root.querySelector('dialog')!;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; };
+    return root;
+  }
+
+  function click(root: Element, label: string) {
+    const button = Array.from(root.querySelectorAll('button')).find(b => b.textContent?.trim() === label);
+    expect(button, label).toBeTruthy();
+    button!.click();
+    TestBed.tick();
+  }
+
+  it('redirects a restricted reader to their first permitted section', async () => {
+    user.set({ ...target, permissions: ['audit.read'] });
+    await harness.navigateByUrl('/admin/users');
+    TestBed.tick();
+    expect(TestBed.inject(Router).url).toBe('/admin/audit-log');
+    http.expectOne('/api/v1/admin/audit-log').flush({ data: [], meta: {} });
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement?.querySelectorAll('header nav a')).toHaveLength(1);
+  });
+
+  it('never requests subscription history or offers changes with only users.read', async () => {
+    user.set({ ...operator, role: 'user', permissions: ['users.read'] });
+    (await open('/users/' + target.id)).flush({ user: target, plan });
+    await harness.fixture.whenStable();
+    http.expectNone(req => req.url.endsWith('/subscriptions'));
+    expect(harness.routeNativeElement?.querySelector('noro-user-access .line button')).toBeNull();
+  });
+
+  it('keeps administrators from changing their own access', async () => {
+    const root = await details(operator);
+    expect(root.querySelector('noro-user-access .line button')).toBeNull();
+  });
+
+  it('reviews permission changes before submitting the previous and new state', async () => {
+    const root = await details();
+    click(root, 'Uredi pristup');
+    root.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+    TestBed.tick();
+    click(root, 'Pregledaj izmene');
+    http.expectNone(req => req.method === 'PUT');
+    click(root, 'Potvrdi');
+    const req = http.expectOne({ method: 'PUT', url: '/api/v1/admin/users/' + target.id + '/access' });
+    const expected = { role: 'user', suspended: false, permissions: [] };
+    expect(req.request.body).toEqual({ ...expected, permissions: ['overview.read'], expected });
+    req.flush({ user: { ...target, permissions: ['overview.read'] }, plan });
+    await harness.fixture.whenStable();
+    expect(root.querySelector('.line')?.textContent).toContain('Statistika naloga');
+  });
+
+  it('requires a reload after a concurrent access change', async () => {
+    const root = await details();
+    click(root, 'Suspenduj nalog');
+    click(root, 'Potvrdi');
+    const req = http.expectOne(r => r.method === 'PUT');
+    expect(req.request.body.suspended).toBe(true);
+    req.flush({ title: 'Promena', type: '/problems/access-conflict', status: 409 }, { status: 409, statusText: 'Conflict' });
+    await harness.fixture.whenStable();
+    click(root, 'Učitaj ponovo');
+    http.expectOne('/api/v1/admin/users/' + target.id).flush({ user: { ...target, suspended: true }, plan });
+    await harness.fixture.whenStable();
+    expect(root.textContent).toContain('Aktiviraj nalog');
+  });
+
+  it('allows delegated session revocation only against an ordinary user', async () => {
+    user.set({ ...operator, role: 'user', permissions: ['users.read', 'sessions.revoke'] });
+    const root = await details();
+    click(root, 'Odjavi sa svih uređaja');
+    click(root, 'Potvrdi');
+    http.expectOne({ method: 'DELETE', url: '/api/v1/admin/users/' + target.id + '/sessions' }).flush(null);
+    await harness.fixture.whenStable();
+    expect(root.textContent).toContain('Sve sesije su završene.');
+    const privileged = await details({ ...target, id: 'different', permissions: ['overview.read'] });
+    expect(privileged.querySelector('noro-user-access .line button')).toBeNull();
   });
 });

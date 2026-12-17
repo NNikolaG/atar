@@ -6,6 +6,7 @@
   </label>
   @if (section() === 'users') {
     <noro-select label="Uloga" [options]="roles" [formField]="fields.role" />
+    <noro-select label="Pristup" [options]="states" [formField]="fields.suspended" />
   } @else if (section() === 'subscriptions') {
     <noro-select label="Izvor" [options]="sources" [formField]="fields.source" />
     <noro-select label="Stanje" [options]="statuses" [formField]="fields.status" />

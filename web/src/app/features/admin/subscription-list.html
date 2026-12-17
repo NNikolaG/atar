@@ -3,7 +3,7 @@
     @for (item of rows(); track item.id) {
       <a class="row" [class.with-owner]="showOwner()" [routerLink]="['/admin/subscriptions', item.id]">
         @if (showOwner()) {
-          <span>{{ item.user.name }}<small>{{ item.user.email }}</small></span>
+          <span class="person"><noro-avatar aria-hidden="true" [name]="item.user.name" /><span>{{ item.user.name }}<small>{{ item.user.email }}</small></span></span>
         }
         <span>{{ item.plan_name }}<small>{{ sources[item.source] ?? item.source }}</small></span>
         <span class="state" [class.active]="item.status === 'active'">{{ statuses[item.status] ?? item.status }}</span>

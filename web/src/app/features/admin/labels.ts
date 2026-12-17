@@ -18,3 +18,11 @@ const timestamp = new Intl.DateTimeFormat('sr-Latn', { dateStyle: 'medium', time
 export function date(value: string | null) {
   return value ? timestamp.format(new Date(value)) : '—';
 }
+
+export const permissionLabels: Record<Schema['AdminPermission'], string> = {
+  'overview.read': 'Statistika naloga i pretplata',
+  'users.read': 'Nalozi, paketi i korišćenje',
+  'sessions.revoke': 'Odjava korisnika bez administrativnih dozvola',
+  'subscriptions.read': 'Pretplate, obnove i istorija paketa',
+  'audit.read': 'Dnevnik aktivnosti administratora',
+};

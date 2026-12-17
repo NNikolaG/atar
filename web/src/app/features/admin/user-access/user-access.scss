@@ -1,0 +1,17 @@
+:host { display: block; margin-block-end: var(--noro-gap-section); font: var(--noro-label); }
+h2 { font: var(--noro-panel-title); margin: 0 0 var(--noro-gap-stack); }
+small, legend { display: block; font: var(--noro-caption); color: var(--noro-text-muted); }
+.line, .actions, label { display: flex; align-items: center; gap: var(--noro-gap-inline); }
+.line, .actions { flex-wrap: wrap; }
+.line {
+  justify-content: space-between;
+  border-block-start: 1px solid var(--noro-hairline);
+  padding-block: var(--noro-gap-stack);
+  > div:first-child { flex: 1 1 14rem; }
+}
+.line + .line { border-block-end: 1px solid var(--noro-hairline); }
+.suspended, [role=alert] { color: var(--noro-error); }
+fieldset { padding: 0; border: none; margin: var(--noro-gap-panel) 0; min-inline-size: 0; }
+label { min-height: var(--noro-control-height); cursor: pointer; }
+input { accent-color: var(--noro-action); }
+footer { justify-content: flex-end; margin-block-start: var(--noro-gap-panel); }

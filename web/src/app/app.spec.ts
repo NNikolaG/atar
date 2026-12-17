@@ -15,7 +15,7 @@ import { Theme } from './core/theme';
 
 const user: User = {
   id: '0193b3a0-7c5e-7a10-9f2a-6c1d2e3f4a5b', name: 'Petar Petrović', email: 'petar@example.com',
-  role: 'user', email_verified: true, created_at: '2026-12-12T09:30:00Z',
+  role: 'user', permissions: [], suspended: false, email_verified: true, created_at: '2026-12-12T09:30:00Z',
 };
 
 /** Prijavljen korisnik bez API-ja; tok prijave proverava api-interceptor.spec.ts. */

@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { Avatar } from '../../ui/avatar/avatar';
 import { RouterLink } from '@angular/router';
 import { adminPage, type Schema } from './admin-data';
 import { date, roles } from './labels';
@@ -8,7 +9,7 @@ import { PageControls } from './page-controls';
 
 @Component({
   selector: 'noro-users',
-  imports: [RouterLink, ListFilters, LoadStatus, PageControls],
+  imports: [Avatar, RouterLink, ListFilters, LoadStatus, PageControls],
   templateUrl: './users.html',
   styleUrl: './content.scss',
 })
