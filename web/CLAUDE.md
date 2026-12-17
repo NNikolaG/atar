@@ -39,8 +39,6 @@ Pravila:
 
 ## Angular pravila (generisao Angular CLI)
 
-You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
-
 ## TypeScript Best Practices
 
 - Use strict type checking
@@ -65,7 +63,6 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 ## Components
 
-- Keep components small and focused on a single responsibility
 - Use `input()` and `output()` functions instead of decorators
 - Use `model()` for two-way bound properties with `[(prop)]` syntax instead of pairing `input()` with `output()`
 - Use `computed()` for derived state
@@ -80,20 +77,15 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 ## State Management
 
-- Use signals for local component state
-- Use `computed()` for derived state
-- Keep state transformations pure and predictable
 - Do NOT use `mutate` on signals, use `update` or `set` instead
 
 ## Templates
 
-- Keep templates simple and avoid complex logic
 - Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`
 - Use the async pipe to handle observables
 - Do not assume globals like (`new Date()`) are available.
 
 ## Services
 
-- Design services around a single responsibility
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
