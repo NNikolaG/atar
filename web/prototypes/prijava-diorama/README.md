@@ -4,7 +4,7 @@ Samostalne HTML skice. Otvaraju se direktno u pregledaču i nisu deo Angular bui
 
 ## Fajlovi
 
-- `masa.html`: **pravac koji je odobren.** Šuma je jedna masa krošnji sa talasastim obodom i zidom okrenutim ka nama, a seča je rupa u masi. Prekidač „Stabla” je ostao samo za poređenje i ne ide dalje. Masa ovde još nije konačna.
+- `masa.html`: **pravac koji je odobren.** Šuma je jedna masa krošnji sa talasastim obodom i zidom okrenutim ka nama, a seča je rupa u masi. Prekidač „Stabla” je ostao samo za poređenje i ne ide dalje.
 
 ## Odluke
 
@@ -13,11 +13,8 @@ Samostalne HTML skice. Otvaraju se direktno u pregledaču i nisu deo Angular bui
 - Granice parcela su prava podela terena, bez preklapanja: svaku ivicu dele dve susedne parcele.
 - Naša parcela je velika i u fokusu, a suseda je malo i izbledeli su.
 
-## Sledeći korak (slajd 1)
+## Pregled slajdova
 
-Polazi se od mase iz `masa.html`, jer je to pravac, ali i nju treba doraditi do savršenstva. Treba popraviti:
-- **masu**: obod krošnji, zid okrenut ka nama, stabla na ivici, znakove drveta i čistinu od seče;
-- **oblik parcele**, da bude realniji i manje pravilan;
-- **detalje okoline**: potok, susedne parcele.
-
-Ostali slajdovi dolaze tek kad slajd 1 bude gotov.
+- [Šuma i seča](masa.html#suma) prikazuje krošnje, čistinu sa panjevima i potok.
+- [Njiva i požar](masa.html#njiva) prikazuje pšenicu uz dve međe i požnjeveni deo sa balama. Trag požara je na strništu.
+- Livada uz reku i poplava je sledeća skica.

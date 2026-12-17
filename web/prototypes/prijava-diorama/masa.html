@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="sr-Latn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,6 +26,9 @@ h3{font-size:17px;margin:0 0 4px}
 p{margin:0 0 12px;max-width:68ch}
 .band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
+.captions{display:grid}
+.captions>div{grid-area:1/1}
+.captions [aria-hidden=true]{visibility:hidden}
 .lead{color:var(--muted);font-size:17px}
 .small{font-size:13px;color:var(--muted)}
 input:focus-visible,button:focus-visible{outline:2px solid var(--action);outline-offset:2px}
@@ -42,40 +45,68 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--action);outline
 .stage>svg{position:absolute;inset:0;width:100%;height:100%}
 .coord{position:absolute;left:14px;top:12px;font:12px/1.4 var(--mono);color:var(--muted)}
 .slides{display:flex;gap:6px;align-items:center;margin-top:12px;font-size:14px;color:var(--muted)}
+.slides a{display:flex;align-items:center;gap:7px;min-height:40px;color:inherit;text-decoration:none;font-weight:500;padding-inline:5px}
+.slides a[aria-current]{color:var(--text)}
+.slides a:focus-visible{outline:2px solid var(--action)}
+.slides a:hover{color:var(--action)}
 .slides i{width:22px;height:4px;border-radius:2px;background:var(--divider)}
-.slides i.on{background:var(--text)}
+.slides a[aria-current] i{background:var(--text)}
 
 /* crtež */
-.nb{stroke:var(--ln);stroke-width:.8;stroke-linejoin:round}
+.surroundings{opacity:.74;stroke-linecap:round;stroke-linejoin:round}
+.nb,.ripple,.grass,.road,.lane{fill:none;stroke:var(--ln);stroke-width:1}
 .own{fill:none;stroke:var(--text);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.water{fill:none;stroke:var(--ln3);stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-.bank{fill:none;stroke:var(--ln);stroke-width:.9;stroke-linejoin:round}
-.ripple{fill:none;stroke:var(--ln);stroke-width:.8;stroke-linecap:round}
-.road{fill:none;stroke:var(--ln2);stroke-width:.9;stroke-dasharray:5 3}
-.trail{fill:none;stroke:var(--ln);stroke-width:.9;stroke-dasharray:2 3}
+.water{fill:color-mix(in srgb,var(--text) 8%,var(--surface));stroke:var(--ln);stroke-width:1}
+.lane{stroke:var(--surface);stroke-width:12}
+.road{stroke-width:.9}
+.track{stroke:var(--ln2);stroke-dasharray:5 4}
 .tr{fill:var(--surface);stroke:var(--tree);stroke-width:.8;stroke-linejoin:round}
 .tk{stroke:var(--tree);stroke-width:.85;stroke-linecap:round;fill:none}
 .sd{stroke:var(--shade);stroke-width:.7;stroke-linecap:round;fill:none}
 .gs{fill:var(--ln3)}
 .cut{fill:var(--surface);stroke:var(--tree);stroke-width:.8}
 .canopy{fill:var(--surface);stroke:var(--tree);stroke-width:1;stroke-linejoin:round}
-.wall{fill:color-mix(in srgb,var(--text) 5%,var(--surface));stroke:color-mix(in srgb,var(--text) 5%,var(--surface));stroke-width:.6}
-.edge{stroke:var(--tree);stroke-width:.8;stroke-linecap:round}
+.reflection{fill:var(--s3);opacity:.09}
+.contact{stroke:var(--ln3);stroke-width:5;stroke-linejoin:round;fill:none}
+.bridge{stroke:var(--shade);stroke-linejoin:round;stroke-linecap:round;fill:var(--surface)}
+.furrows{stroke:var(--ln2);stroke-width:.8;fill:none}
+.wall{fill:color-mix(in srgb,var(--text) 9%,var(--surface))}
+.edge{fill:none;stroke:var(--shade);stroke-width:.9;stroke-linejoin:round}
 .mk{fill:none;stroke:var(--tree);stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}
 .modes{position:absolute;right:12px;top:10px;display:flex;border:1px solid var(--divider);border-radius:8px;overflow:hidden;background:var(--surface)}
 .modes button{font:500 13px var(--sans);color:var(--muted);background:none;border:0;padding:6px 12px;min-height:32px;cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--text);color:var(--surface)}
-.zone{stroke:var(--s3);stroke-width:1.2;stroke-dasharray:4 3}
+.zone{stroke:var(--s3);stroke-width:1;stroke-dasharray:4 3}
 .pin .r{fill:var(--surface);stroke:var(--s3);stroke-width:1.6}
 .pin .i{fill:none;stroke:var(--s3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .pin .st{stroke:var(--text);stroke-width:1}
 .pin .gnd{fill:var(--text)}
-.pulse{fill:none;stroke:var(--s3);stroke-width:1.5;animation:pulse 2s ease-out 3}
-@keyframes pulse{from{r:13;opacity:.8}to{r:26;opacity:0}}
+/* Uvod se pušta samo na prvom prikazu mase. */
+.cover{opacity:0;fill:var(--surface);stroke:var(--surface);stroke-width:3;stroke-linejoin:round}
+@media(prefers-reduced-motion:no-preference){
+ .intro .own{stroke-dasharray:1;animation:trace 560ms cubic-bezier(.42,0,.25,1) both}
+ .intro .harvest{animation:reap 560ms 200ms cubic-bezier(.3,.6,.2,1) backwards}
+ .intro .wood{animation:appear 260ms 260ms ease-out backwards}
+ .intro .roof{animation:rise 470ms 260ms cubic-bezier(.2,.72,.2,1) backwards}
+ .intro .cover{animation:open 260ms 700ms ease-in-out backwards}
+ .intro .burn,.intro #scene>.zone{animation:appear 220ms 730ms ease-out backwards}
+ .intro #pins{animation:land 340ms 960ms cubic-bezier(.2,.8,.25,1) backwards}
+}
+@keyframes reap{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+.swath{fill:none;stroke:var(--ln2);stroke-width:1;stroke-linecap:round}
+.stubble{fill:none;stroke:var(--tree);stroke-width:.75;stroke-linecap:round}
+.bale{stroke:var(--tree);stroke-width:1;fill:var(--surface);stroke-linejoin:round}
+[hidden]{display:none!important}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes appear{from{opacity:0}}
+@keyframes rise{from{transform:translateY(12px)}}
+@keyframes open{from{opacity:1}to{opacity:0}}
+@keyframes land{from{opacity:0;transform:translateY(-13px)}to{opacity:1;transform:translateY(0)}}
 
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(16px,3vw,40px)}
 ul.t{padding-left:18px;margin:0}ul.t li{margin-bottom:8px;max-width:62ch}
 ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
+@media(max-width:600px){.coord{display:none}.modes{top:4px;right:4px}.modes button{font-size:11px;padding:3px 7px;min-height:24px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -83,9 +114,17 @@ ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
 
 <header class="band" style="padding-bottom:0">
 <div class="wrap">
-<p class="small">Noro · ekran za prijavu · slajd 1 od 3 · 13. decembar 2026.</p>
-<h1>Slajd 1: seča u tvojoj šumi, dve varijante</h1>
-<p class="lead">Tvoja parcela je sada veća i u središtu kadra, a okolnih parcela je manje (8 umesto 16). Šumu možeš da gledaš na dva načina, prekidačem u uglu scene: kao <strong>masu</strong>, jedno telo krošnji sa ivicom od stabala i par znakova drveta, ili kao pojedinačna <strong>stabla</strong>.</p>
+<p class="small">Noro · ekran za prijavu · slajd <span id="number">1</span> od 3</p>
+<div class="captions" aria-live="polite">
+  <div id="forest-caption">
+    <h1>Seča u tvojoj šumi</h1>
+    <p class="lead">Šumska parcela između puta i potoka. Crvena šrafura označava deo šume na kojem je otkrivena seča.</p>
+  </div>
+  <div id="field-caption" aria-hidden="true">
+    <h1>Požar na tvojoj njivi</h1>
+    <p class="lead">Na njivi uz poljski put otkriven je trag požara. Crvena šrafura označava zahvaćeni deo strništa.</p>
+  </div>
+</div>
 
 <div class="hero">
   <form class="login" id="mock" aria-label="Skica forme za prijavu">
@@ -99,13 +138,19 @@ ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
     <div class="stage">
       <svg id="svg" viewBox="0 0 780 470" aria-hidden="true" focusable="false">
         <defs>
+          <g id="bale">
+            <ellipse class="gs" cx="4" cy="0" rx="14" ry="4"/>
+            <path class="bale" d="M-8 -13l12-4c9-3 13 10 6 13L-3 0Z"/>
+            <path class="sd" d="M-2 -15q8 1 7 12M2 -16q8 1 7 11"/>
+            <ellipse class="bale" cx="-6" cy="-6.5" rx="6.4" ry="7"/>
+            <path class="sd" d="M-6 -6c-2-2 2-3 2 0 0 4-6 3-6-1 0-6 9-6 8 1"/>
+          </g>
           <radialGradient id="fade" cx="50%" cy="50%" r="60%"><stop offset="55%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/></radialGradient>
           <mask id="vig"><rect width="780" height="470" fill="url(#fade)"/></mask>
           <pattern id="ha" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line y2="6" style="stroke:var(--ln3)" stroke-width="1"/></pattern>
           <pattern id="hb" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><line y2="6" style="stroke:var(--ln3)" stroke-width="1"/></pattern>
           <pattern id="hc" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(80)"><line y2="8" style="stroke:var(--ln3)" stroke-width="1"/></pattern>
-          <pattern id="hd" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(10)"><line y2="5" style="stroke:var(--ln3)" stroke-width="1"/></pattern>
-          <pattern id="z3" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line y2="5" style="stroke:var(--s3)" stroke-width="1.1"/></pattern>
+          <pattern id="z3" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" style="fill:var(--s3)" opacity=".065"/><line y2="7" style="stroke:var(--s3)" stroke-width="1.1" opacity=".78"/></pattern>
         </defs>
         <g mask="url(#vig)" id="scene"></g>
         <g id="pins"></g>
@@ -113,14 +158,17 @@ ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
       <div class="modes" role="group" aria-label="Kako crtamo šumu"><button type="button" data-mode="mass" aria-pressed="true">Masa</button><button type="button" data-mode="trees" aria-pressed="false">Stabla</button></div>
       <div class="coord">44.2961° N · 20.5418° E · Sentinel-2 · 12. dec</div>
     </div>
-    <div class="slides" aria-label="Slajd 1 od 3"><i class="on"></i><i></i><i></i><span style="margin-left:6px">Šuma · seča. Sledeći: njiva, reka.</span></div>
+    <nav class="slides" aria-label="Slajdovi">
+      <a href="#suma"><i></i>Šuma · seča</a>
+      <a href="#njiva"><i></i>Njiva · požar</a>
+    </nav>
     <p class="small" style="margin-top:8px">Mesto i parcela su izmišljeni primer.</p>
   </div>
 </div>
 </div>
 </header>
 
-<section class="band">
+<section class="band" id="forest-notes">
 <div class="wrap cols">
 <div>
 <h2>Masa</h2>
@@ -132,14 +180,18 @@ ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
 </ul>
 </div>
 <div>
-<h2>Stabla</h2>
-<p>Isto kao prošli put, samo na većoj parceli. Pojedinačna stabla daju više teksture, ali je crtež gušći, a na manjem ekranu se drveće stapa u šum.</p>
-<p>Moj predlog je masa: mirnija je uz formu za prijavu, a rupa od seče se vidi odmah. Uz to je na ostalim slajdovima lakše crtati isto tako (njiva kao jedna površina, reka kao jedna traka).</p>
-<p class="small">Sledeći slajdovi: njiva u ravnici sa požarom strništa, livada uz reku sa poplavom. Ikone stanja su privremene.</p>
+<h2>Okolina</h2>
+<p>Put prolazi iznad šume. Ispod šume su dve livade koje se spuštaju do potoka. Na drugoj obali počinje njiva.</p>
 </div>
 </div>
 </section>
 
+<section class="band" id="field-notes" hidden>
+<div class="wrap cols">
+<div><h2>Trag požara</h2><p>Uz dve međe još stoji pšenica. Između nje i bala slame vidi se gde je vatra zahvatila strnište.</p></div>
+<div><h2>Okolina</h2><p>Drvored prati poljski put uz severnu među. Susedne njive razlikuju se po pravcu obrade.</p></div>
+</div>
+</section>
 <script>
 {
 const SECA="M2.5 13.5h11M5 13.5v-5M11 13.5v-5M5 8.5c0 .7 1.3 1.25 3 1.25s3-.55 3-1.25-1.3-1.25-3-1.25-3 .55-3 1.25ZM8 8.5l1-1";
@@ -151,58 +203,66 @@ const L=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 let seed=3;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const inside=(pt,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const [xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>pt[1])!=(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)c=!c}return c};
 const area=P=>P.reduce((s,p,i)=>{const q=P[(i+1)%P.length];return s+p[0]*q[1]-q[0]*p[1]},0)/2;
-const mean=P=>P.reduce((s,p)=>[s[0]+p[0]/P.length,s[1]+p[1]/P.length],[0,0]);
+/* Međne tačke su zadate u kadru. Krošnje i seču računamo u ravni tla. */
+function unproject([x,y]){
+ const u=(x-384)/Z,v=(y-250)/(SY*Z);
+ return [345+u*C+v*S,225-u*S+v*C]
+}
+const line=points=>"M"+points.map(([x,y])=>f(x)+" "+f(y)).join("L");
+const reverse=points=>[...points].reverse();
+const ring=(...sides)=>sides.flatMap(side=>side.slice(0,-1));
 
-/* 1. Podela terena: malo krupnih ćelija; tvoja parcela su dve srednje. */
-const R=[[-260,-200],[960,-200],[960,660],[-260,660]];
-const SITES=[];
-const band=(y0,y1,xs,b)=>xs.forEach(x=>SITES.push({p:[x+(rnd()-.5)*50,y0+rnd()*(y1-y0)],b}));
-band(-60,0,[20,330,640],"n");
-band(200,250,[-150,215,480,850],"m");
-band(460,520,[60,380,700],"s");
-function clip(poly,a,b){const m=L(a,b,.5),d=[b[0]-a[0],b[1]-a[1]],side=p=>(p[0]-m[0])*d[0]+(p[1]-m[1])*d[1];const out=[];
- for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],sp=side(p),sq=side(q);if(sp<=0)out.push(p);if((sp<0)!=(sq<0)&&sp!=0&&sq!=0){out.push(L(p,q,sp/(sp-sq)))}}return out}
-const cells=SITES.map((s,i)=>SITES.reduce((poly,o,j)=>i==j?poly:clip(poly,s.p,o.p),R));
-
-/* 2. Lomljene ivice: lom zavisi samo od ivice, pa ga dele obe susedne ćelije. */
-const key=p=>Math.round(p[0])+":"+Math.round(p[1]);
-function bend(p,q){const [a,b]=key(p)<key(q)?[p,q]:[q,p];const k=key(a)+"|"+key(b);let h=0;for(const ch of k)h=(h*31+ch.charCodeAt(0))%9973;
- const len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<40)return [];const n=[-(b[1]-a[1])/len,(b[0]-a[0])/len];
- const o1=((h%97)/97-.5)*len*.14,o2=(((h>>3)%89)/89-.5)*len*.1;
- const m1=L(a,b,.35),m2=L(a,b,.7),r=[[m1[0]+n[0]*o1,m1[1]+n[1]*o1],[m2[0]+n[0]*o2,m2[1]+n[1]*o2]];
- return key(p)<key(q)?r:r.reverse()}
-const edgesOf=c=>c.map((p,i)=>{const q=c[(i+1)%c.length];return {k:[key(p),key(q)].sort().join("|"),line:[p,...bend(p,q),q]}});
-const polys=cells.map(c=>edgesOf(c).flatMap(e=>e.line.slice(0,-1)));
-
-/* 3. Tvoja parcela: dve susedne ćelije srednjeg pojasa, spojene u jedan obod. */
-const mids=SITES.map((s,i)=>s.b=="m"?i:-1).filter(i=>i>=0);
-const A=mids[2],Bc=mids[1];
-const eA=edgesOf(cells[A]),eB=edgesOf(cells[Bc]);
-const shared=new Set(eA.map(e=>e.k).filter(k=>eB.some(e=>e.k==k)));
-const ownEdges=[...eA,...eB].filter(e=>!shared.has(e.k));
-function ringOf(edges){const rest=[...edges];let e=rest.shift();const out=[...e.line.slice(0,-1)];let end=e.line.at(-1);
- while(rest.length){let i=rest.findIndex(x=>key(x.line[0])==key(end));
-  if(i<0)i=rest.reduce((bi,x,j)=>Math.hypot(x.line[0][0]-end[0],x.line[0][1]-end[1])<Math.hypot(rest[bi].line[0][0]-end[0],rest[bi].line[0][1]-end[1])?j:bi,0);
-  e=rest.splice(i,1)[0];out.push(...e.line.slice(0,-1));end=e.line.at(-1)}return out}
-const OWN=ringOf(ownEdges);
+/* Pet međa šume. Svaki sused preuzima svoju među obrnutim redom. */
+const west=[108,268],elbow=[312,175],ridge=[557,98],east=[661,222],foot=[296,353];
+const upperLeft=[west,[180,221],[229,212],[248,188],elbow];
+const upperRight=[elbow,[374,159],[412,132],[504,115],ridge];
+const flank=[ridge,[602,131],[627,176],east];
+const lowerRight=[east,[611,263],[551,270],[492,293],[415,285],[386,293],[358,327],foot];
+const lowerLeft=[foot,[227,347],[161,356],[142,316],west];
+const outline=ring(upperLeft,upperRight,flank,lowerRight,lowerLeft);
+const OWN=outline.map(unproject);
 const inOwn=p=>inside(p,OWN);
+
+/* Put prolazi iznad gornje međe, a potok razdvaja livadu i njivu. */
+const nw=[-60,-60],north=[148,-60],ne=[840,-60],se=[840,530],sw=[-60,530];
+const start=[-60,226],end=[840,149];
+const approach=[start,[32,239],west],fork=[elbow,[265,104],north];
+const spur=[ridge,[647,46],ne],exit=[east,[728,200],end];
+const road="M-60 226L32 239Q69 245 107 227L188 192Q212 184 229 166L246 149Q262 134 291 129L357 117Q377 113 406 101L541 67Q582 58 647 46L840 -60";
+const bends=[
+ [[-60,381],[55,348],[76,419],[190,399]],
+ [[190,399],[238,391],[260,419],[333,388]],
+ [[333,388],[400,360],[387,331],[473,345]],
+ [[473,345],[573,361],[524,310],[641,305]],
+ [[641,305],[710,302],[717,243],[840,264]]
+];
+const stream=bends.flatMap(([a,b,c,d])=>Array.from({length:40},(_,i)=>{
+ const t=i/40;
+ return L(L(L(a,b,t),L(b,c,t),t),L(L(b,c,t),L(c,d,t),t),t)
+}));
+stream.push(bends.at(-1).at(-1));
+const bankLeft=stream[0],bankRight=stream.at(-1);
+const ditch=[foot,[311,374],stream[80]];
+const fields=[
+ ["ha",ring(reverse(upperLeft),reverse(approach),[start,nw,north],reverse(fork))],
+ ["hc",ring(reverse(upperRight),fork,[north,ne],reverse(spur))],
+ ["hb",ring(reverse(flank),spur,[ne,end],reverse(exit))],
+ [null,ring(reverse(lowerLeft),ditch,reverse(stream.slice(0,81)),[bankLeft,start],approach)],
+ [null,ring(reverse(lowerRight),exit,[end,bankRight],reverse(stream.slice(80)),reverse(ditch))],
+ ["hc",ring(stream,[bankRight,se,sw,bankLeft])]
+];
 function inset(P,d){const n=P.length,sg=area(P)>0?1:-1;
  return P.map((p,i)=>{const a=P[(i-1+n)%n],b=P[(i+1)%n];
   const nn=(u,v)=>{const l=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return [-(v[1]-u[1])/l*sg,(v[0]-u[0])/l*sg]};
   const n1=nn(a,p),n2=nn(p,b),m=[n1[0]+n2[0],n1[1]+n2[1]],ml=Math.hypot(m[0],m[1])||1,cs=(m[0]*n1[0]+m[1]*n1[1])/ml,k=d/Math.max(cs,.6);
   return [p[0]+m[0]/ml*k,p[1]+m[1]/ml*k]})}
 
-/* 4. Put i potok: ivice između pojaseva, poređane sleva nadesno. */
-function chain(b1,b2){const segs=[];SITES.forEach((s,i)=>{if(s.b!=b1)return;edgesOf(cells[i]).forEach(e=>{SITES.forEach((o,j)=>{if(o.b==b2&&edgesOf(cells[j]).some(x=>x.k==e.k))segs.push(e.line)})})});
- const all=segs.map(l=>l[0][0]<l.at(-1)[0]?l:[...l].reverse()).sort((a,b)=>a[0][0]-b[0][0]);return all.flat()}
-const road=chain("n","m"),stream=chain("m","s");
-const path=(a,dy=0)=>"M"+a.map(p=>{const q=pr(p);return f(q[0])+" "+f(q[1]+dy)}).join("L");
-
-/* 5. Zona seče: deo ćelije A, skupljen ka njenom severoistočnom uglu. */
-const cA=mean(polys[A]);
-const ne=polys[A].reduce((b,p)=>(p[0]-p[1])>(b[0]-b[1])?p:b);
-const ZONE=polys[A].map(p=>L(L(cA,ne,.38),p,.46));
-const zc=mean(ZONE);
+/* Uzak usek na zapadu prelazi u širu čistinu na istoku. */
+const ZONE=[
+ [449,207],[473,182],[501,170],[526,177],[544,175],[556,185],[581,188],
+ [592,204],[574,219],[568,242],[540,248],[514,239],[494,244],[475,237],[467,214]
+].map(unproject);
+const zc=unproject([526,211]);
 
 /* 6. Drveće, panjevi, oborena stabla. */
 function conifer([x,y],h,w){let s=`<ellipse class="gs" cx="${f(x+w*.6)}" cy="${f(y+.6)}" rx="${f(w*1.3)}" ry="${f(w*.42)}"/><line class="tk" x1="${f(x)}" y1="${f(y)}" x2="${f(x)}" y2="${f(y-3)}"/>`;
@@ -224,16 +284,56 @@ function grid(step,ok){const out=[];for(let y=-120;y<560;y+=step)for(let x=-160;
 const deep=(p,r)=>[[r,0],[-r,0],[0,r],[0,-r]].every(([a,b])=>inOwn([p[0]+a,p[1]+b]));
 
 /* 7a. Zajedničko tlo: susedi, potok, put, obod, zona seče. */
-const H=["ha","hc","hb","hd"];
-function ground(){let s=SITES.map((st,i)=>i==A||i==Bc?"":`<polygon class="nb" fill="url(#${H[i%4]})" points="${pts(polys[i])}"/>`).join("");
- s+=`<path class="water" d="${path(stream)}"/><path class="bank" d="${path(stream,-4)}"/><path class="bank" d="${path(stream,4)}"/>`;
- [.15,.38,.62,.85].forEach(t=>{const q=pr(stream[Math.floor(t*(stream.length-1))]);s+=`<path class="ripple" d="M${f(q[0])} ${f(q[1])}q3 -2 6 0t6 0"/>`});
- s+=`<path class="road" d="${path(road,-3)}"/><path class="road" d="${path(road,3)}"/>`;
- s+=`<polygon fill="url(#z3)" class="zone" points="${pts(ZONE)}"/>`;
- s+=`<path class="own" d="${path([...OWN,OWN[0]])}"/>`;
- const near=road.reduce((b,p)=>Math.hypot(p[0]-ne[0],p[1]-ne[1])<Math.hypot(b[0]-ne[0],b[1]-ne[1])?p:b);
- s+=`<path class="trail" d="${path([zc,L(zc,near,.5),near])}"/>`;
- return s}
+function crossing(){
+ const lane="M648 46Q615 61 636 93L690 159Q706 183 680 221L660 251Q647 268 658 290L672 314Q688 337 743 356L820 382";
+ let s='<path class="lane" d="'+lane+'"/>';
+ for(const dx of [-4,4]){
+  s+='<path class="road" transform="translate('+dx+' 0)" d="'+lane+'"/>';
+ }
+ return s
+}
+function banks(){
+ let s='<g class="bridge" transform="translate(665 302) skewX(30) rotate(-14)">';
+ s+='<rect x="-6" y="-13" width="12" height="26"/>';
+ for(let y=-10;y<=10;y+=4)s+='<path d="M-6 '+y+'h12"/>';
+ s+='<path fill="none" d="M-6 -13V13M6 -13V13M-8 -17V9l2 4M-8 -17l2 4M-8 -4l2 4M4 -17V9l2 4M4 -17l2 4M4 -4l2 4"/></g>';
+ for(const i of [46,48,93,127,128,129,158]){
+  const [x,y]=stream[i];
+  s+='<ellipse class="bridge" cx="'+f(x)+'" cy="'+f(y+Math.sin(i)*3)+'" rx="'+f(1.9+Math.sin(i))+'" ry="1.2"/>';
+ }
+ return s
+}
+function ground(){
+ let s='<g class="surroundings">';
+ for(const [texture,field] of fields){
+  if(texture)s+='<path fill="url(#'+texture+')" d="'+line(field)+'Z"/>';
+ }
+ for(const edge of [fork,exit,ditch,approach,spur])s+='<path class="nb" d="'+line(edge)+'"/>';
+ s+='<path class="lane" d="'+road+'"/>';
+ for(const dy of [-5,0,5]){
+  s+='<path class="road '+(dy?'':'track')+'" transform="translate(0 '+dy+')" d="'+road+'"/>';
+ }
+ for(const y of [0,5,19,24]){
+  s+='<path class="furrows" transform="translate(0 '+y+')" d="M310 449Q391 384 462 389T636 354"/>';
+ }
+ s+=crossing();
+ // Promenljiva širina korita. Kratki potezi prate tok na unutrašnjoj strani zavoja.
+ const offset=(i,k)=>{
+  const [x,y]=stream[i],r=5.5+1.4*Math.sin(i*.17)+.9*Math.sin(i*.39);
+  return [x,y+r*k]
+ };
+ const bank=k=>stream.map((_,i)=>offset(i,k));
+ s+='<path class="water" d="'+line([...bank(-1),...reverse(bank(1))])+'Z"/>';
+ for(const [i,n,k] of [[17,6,.3],[35,8,-.4],[39,4,.26],[70,5,.3],[86,9,-.3],[91,4,.4],[113,6,.3],[130,7,-.3],[151,8,.4],[155,5,-.25],[173,8,.3]]){
+  s+='<path class="ripple" d="'+line(Array.from({length:n},(_,j)=>offset(i+j,k)))+'"/>';
+ }
+ for(const [x,y] of [[97,372],[110,375],[236,381],[339,369],[351,362],[426,328],[491,332],[510,330],[579,304],[627,293],[644,291],[421,349],[448,355]]){
+  s+='<path class="grass" d="M'+x+' '+y+'l-2 -3m4 3l1 -5m2 5l2 -2"/>';
+ }
+ s+=banks();
+ s+='</g><polygon fill="url(#z3)" class="zone" points="'+pts(ZONE)+'"/>';
+ return s+'<path class="own" pathLength="1" d="'+line(outline)+'Z"/>'
+}
 
 /* 7b. Varijanta „stabla”: svako drvo nacrtano. */
 function trees(){seed=11;const T=grid(18,p=>deep(p,8)).map(p=>({p,h:15+rnd()*10,w:3.6+rnd()*1.8,con:rnd()<.6,cut:inside(p,ZONE)}));
@@ -242,37 +342,212 @@ function trees(){seed=11;const T=grid(18,p=>deep(p,8)).map(p=>({p,h:15+rnd()*10,
   s+=t.con?conifer(q,t.h,t.w):broad(q,t.h*.92,t.w)}
  return s}
 
-/* 7c. Varijanta „masa”: krošnje kao jedno telo sa ivicom od stabala, par znakova drveta na vrhu. */
-const HT=13;
-function resample(P,step){const out=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/step));for(let k=0;k<n;k++)out.push(L(a,b,k/n))}return out}
-function body(ring,hole){/* ring u ravni; hole=true znači da je to čistina unutar mase */
- const Q=resample(ring.map(pr),hole?8:11),sg=(area(Q)>0?-1:1)*(hole?-1:1);let top="",wall="",trunks="";
- Q.forEach((a,i)=>{const b=Q[(i+1)%Q.length],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,n=[-(b[1]-a[1])/l*sg,(b[0]-a[0])/l*sg],m=L(a,b,.5);
-  const bump=(hole?3:4)+rnd()*3;top+=(i?"":`M${f(a[0])} ${f(a[1]-HT)}`)+`Q${f(m[0]+n[0]*bump)} ${f(m[1]-HT+n[1]*bump)} ${f(b[0])} ${f(b[1]-HT)}`;
-  if(n[1]>.12){wall+=`<path class="wall" d="M${f(a[0])} ${f(a[1]-HT)}L${f(b[0])} ${f(b[1]-HT)}L${f(b[0])} ${f(b[1])}L${f(a[0])} ${f(a[1])}Z"/>`;
-   const tx=m[0]+(rnd()-.5)*4,ty=m[1]+.5;if(rnd()<.55)trunks+=`<line class="tk" x1="${f(tx)}" y1="${f(ty-HT+3+rnd()*4)}" x2="${f(tx)}" y2="${f(ty)}"/>`;
-   wall+=`<path class="edge" d="M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}"/>`}});
- return {top:top+"Z",wall:wall+trunks}}
-function mark([x,y],con){return con
- ?`<path class="mk" d="M${f(x)} ${f(y)}v-3M${f(x-4)} ${f(y-3)}L${f(x)} ${f(y-12.5)}L${f(x+4)} ${f(y-3)}Z"/>`
- :`<path class="mk" d="M${f(x)} ${f(y)}v-3.5"/><circle class="mk" cx="${f(x)}" cy="${f(y-7.6)}" r="4.2"/>`}
-function mass(){seed=17;const outer=inset(OWN,16),clear=ZONE;
- const o=body(outer,false),h=body(clear,true);
- let s="";
- const cut=grid(22,p=>inside(p,ZONE)&&deep(p,4)).sort((a,b)=>pr(a)[1]-pr(b)[1]);
- cut.forEach(p=>{const q=pr(p);s+=rnd()<.3?log(q,10+rnd()*6,(rnd()-.5)*1.2):stump(q,4.4)});
- s+=o.wall+h.wall+`<path class="canopy" fill-rule="evenodd" d="${o.top}${h.top}"/>`;
- const M=[];grid(46,p=>inside(p,inset(OWN,46))&&!inside(p,inset(ZONE,-34))).forEach(p=>{if(M.every(m=>Math.hypot(m[0]-p[0],m[1]-p[1])>52))M.push(p)});
- M.sort((a,b)=>pr(a)[1]-pr(b)[1]).forEach(p=>{const q=pr(p);s+=mark([q[0],q[1]-HT-2],rnd()<.6)});
- return s}
+/* 7c. Jedna krošnja sa otvorom. Prednja strana spoljnog oboda i
+   zadnja strana čistine okrenute su ka posmatraču. */
+const canopyHeight=17;
+const point=([x,y])=>f(x)+" "+f(y);
+function forest(ring,hole){
+ const base=ring.map(pr);
+ const roof=base.map(([x,y])=>[x,y-canopyHeight+2.6*Math.sin(x/21)+rnd()*2]);
+ let top="M"+point(roof[0]),trunks="",echoes="";
+ // Od zapadnog do istočnog vrha otvora, odnosno obrnuto na spoljnoj ivici.
+ const left=base.findIndex(([x])=>x===Math.min(...base.map(p=>p[0])));
+ const right=base.findIndex(([x])=>x===Math.max(...base.map(p=>p[0])));
+ const visible=points=>hole?points.slice(left,right+1):points.slice(right).concat(points.slice(0,left+1));
+ const front=visible(base);
+ const rim=visible(roof);
+ const face=line(front)+"L"+line(reverse(rim)).slice(1)+"Z";
+ roof.forEach((a,i)=>{
+  const j=(i+1)%roof.length,b=roof[j];
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const nx=(b[1]-a[1])/length*(hole?-1:1),ny=(a[0]-b[0])/length*(hole?-1:1);
+  const along=(t,d)=>{
+   const [x,y]=L(a,b,t);
+   return [x+d*nx,y+d*ny]
+  };
+  // Deonice različite širine i visine prekidaju ritam oboda.
+  const count=Math.max(1,Math.round(length/(hole?9:13+4*Math.sin(a[0]/24))));
+  let u=0;
+  for(let k=1;k<=count;k++){
+   const v=k===count?1:(k+rnd()*.44-.22)/count;
+   const lift=(hole?1.8:2.7)+rnd()*(hole?1.8:5.4);
+   const arc=(t,d)=>point(along(u+t*(v-u),d));
+   top+="C"+arc(.12,lift*.8)+" "+arc(.62,lift)+" "+arc(1,k===count?0:rnd()*2-1);
+   if(!hole&&rnd()<.21){
+    echoes+="M"+arc(.26,-4)+"Q"+arc(.71,-.8)+" "+arc(1.12,-5);
+   }
+   if(ny>.2){
+    const [x,y]=L(base[i],base[j],u+(v-u)*(.28+rnd()*.48));
+    const lean=rnd()*1.8-.9;
+    trunks+="M"+point([x,y])+"l"+f(lean)+" -12m"+f(-lean*.55)+" 7l"+(rnd()<.5?-2.6:2.6)+" -3";
+    if(rnd()<.4)trunks+="M"+point([x+3,y-2])+"v-8";
+   }
+   u=v;
+  }
+ });
+ const depth=hole?'<path class="reflection" d="'+face+'"/>':'<path class="contact" d="'+line(front)+'"/>';
+ const wall='<path class="wall" d="'+face+'"/>'+depth+'<path class="tk" d="'+trunks+'"/><path class="edge" d="'+line(front)+'"/>';
+ return {top:top+"Z",wall,echoes}
+}
+
+function mass(){
+ seed=17;
+ const outer=forest(inset(OWN,19),false),inner=forest(ZONE,true);
+ // Panjevi i oborena stabla u grupama, sa slobodnim prostorom oko oznake.
+ let s='<g class="wood">'+outer.wall+inner.wall;
+ for(const p of [[478,205],[494,194],[510,201],[487,215],[515,215],[540,211],[565,202],[552,219]]){
+  s+=stump(p,6.5);
+ }
+ s+=log([492,211],19,-.63)+log([498,216],15,-.58)+log([542,201],15,-.6)+log([531,218],17,-.68);
+ s+='<g class="roof">';
+ s+='<path class="canopy" fill-rule="evenodd" d="'+outer.top+inner.top+'"/>';
+ s+='<path class="cover" d="'+inner.top+'"/>';
+ s+='<path class="sd" d="'+outer.echoes+'"/>';
+ s+='<path class="sd" d="M202 286q5-7 13-5q7-7 14-3M286 231q6-8 15-6q4-5 9-4M367 200q6-8 13-6q5-7 13-5M357 282q7-10 17-7M486 161q7-6 12-4"/>';
+ // Kartografski znaci za četinare i lišćare u istoj debljini poteza.
+ const fir="M0 0v-4M0-16l-4 7h2l-3.5 6h11L2-9h2Z";
+ const oak="M0 0v-7m0 3l2-2M-1-4C-7-3-8-10-5-11C-5-16 2-18 4-13C9-11 6-3 1-4Z";
+ const groves=[
+  [183,265,1],[225,309,0],[212,312,1],[247,245,0],[260,248,1],[305,295,1],[339,210,1],
+  [344,257,0],[415,183,1],[420,244,1],[433,247,1],[472,145,0],
+  [487,256,0],[553,145,1],[608,209,1],[275,184,1],[435,132,1],[582,127,1]
+ ];
+ for(const [x,y,pine] of groves){
+  s+='<path class="mk" style="fill:var(--surface)" transform="translate('+x+' '+y+')" d="'+(pine?fir:oak)+'"/>';
+ }
+ return s+'</g></g>'
+}
+
+/* Slajd 2. Lokalna osa u prati trag kombajna, v ide popreko njive.
+   Susede, put i međe izvodimo iz istih tačaka u ravni oranice. */
+// Klasje se uzdiže iznad strništa. Prednju ivicu čine kratke vlati.
+function wheat(plot){
+ const base=[[.05,.055],[.95,.055],[.95,.283],[.403,.283],[.403,.608],[.355,.608],[.355,.945],[.05,.945]].map(plot);
+ const high=base.map(([x,y])=>[x,y-11]);
+ const front=base.slice(1);
+ const face=front.concat(reverse(high.slice(1)));
+ let blades="",rim="M"+point(high[0]);
+ for(let i=0;i<base.length;i++){
+  const a=base[i],b=base[(i+1)%base.length];
+  const n=Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])/4);
+  for(let k=1;k<=n;k++){
+   const [x,y]=L(a,b,k/n);
+   const h=10+rnd()*2.4;
+   rim+="l1 -1.5L"+point([x,y-h]);
+   if(i>0&&i<base.length-1)blades+="M"+point([x,y])+"l"+f(rnd()*3)+" "+f(2-h);
+  }
+ }
+ let s='<path class="contact" d="'+line(front)+'"/><path class="wall" d="'+line(face)+'Z"/>';
+ s+='<path class="sd" d="'+blades+'"/><path class="edge" d="'+line(front)+'"/>';
+ s+='<path class="canopy" d="'+rim+'Z"/>';
+ for(const v of [.161,.192,.713,.744]){
+  const end=v>.3?.33:.92;
+  s+='<path class="furrows" transform="translate(0 -11)" d="'+line([[.073,v],[end,v]].map(plot))+'"/>';
+ }
+ for(const [u,v] of [[.115,.207],[.297,.159],[.526,.209],[.884,.225],[.217,.396],[.324,.53],[.111,.617],[.244,.843]]){
+  const [x,y]=plot([u,v]);
+  s+='<path class="mk" transform="translate('+f(x)+' '+f(y-11)+') rotate(12)" d="M0 0v-13m0 9q-4-1-4-5q4 1 4 5q4-1 4-5q-4 1-4 5m0-5q-4-1-4-5q4 1 4 5q4-1 4-5q-4 1-4 5m0-4q-3-3 0-6q3 3 0 6Z"/>';
+ }
+ return s
+}
+
+function farmland(){
+ const plot=([u,v])=>[102+433*u+123*v,244-156*u+148*v];
+ const a=[0,0],b=[1,0],c=[1,1],d=[0,1],e=[.6,0],g=[.34,1];
+ const top=[.6,-1.7],bottom=[.34,2.7],nw=[-1,-1.7],ne=[2,-1.7],sw=[-1,2.7],se=[2,2.7];
+ const l=[-1,0],r=[2,0],ll=[-1,1],rr=[2,1];
+ const shape=points=>line(points.map(plot));
+ const neighbors=[
+  ["hc",[l,nw,top,e,a]],["ha",[e,top,ne,r,b]],
+  ["hb",[l,a,d,ll]],["hc",[b,r,rr,c]],
+  ["ha",[ll,d,g,bottom,sw]],["hb",[g,c,rr,se,bottom]]
+ ];
+ let s='<g class="surroundings">';
+ for(const [pattern,poly] of neighbors)s+='<path fill="url(#'+pattern+')" d="'+shape(poly)+'Z"/>';
+ for(const edge of [[l,a],[b,r],[ll,d],[c,rr],[e,top],[g,bottom]]){
+  s+='<path class="nb" d="'+shape(edge)+'"/>';
+ }
+ // Poljski put sa dva kolotraga i drvoredom uz severnu među.
+ for(const v of [-.137,-.116,-.158]){
+  s+='<path class="'+(v===-.137?'lane':'road')+'" d="'+shape([[-.7,v],[1.1,v],[1.55,v-.12]])+'"/>';
+ }
+ seed=83;
+ for(const u of [.07,.135,.19,.43,.49,.55,.62,.86,.927]){
+  const p=plot([u,-.061]);
+  s+=broad(p,22+rnd()*14,6+rnd()*3);
+ }
+ for(const v of [1.1,1.125,1.27,1.295]){
+  s+='<path class="furrows" d="'+shape([[-.6,v],[.3,v],[.34,v+.04]])+'"/>';
+ }
+ s+='</g><path class="own" pathLength="1" d="'+shape([a,e,b,c,g,d])+'Z"/>';
+ // Ovratine ostaju slobodne za okretanje kombajna.
+ s+='<g class="harvest">';
+ for(const k of [.023,.04]){
+  s+='<path class="sd" d="'+shape([[k,k],[1-k,k],[1-k,1-k],[k,1-k]])+'Z"/>';
+ }
+ for(let i=0;i<11;i++){
+  const v=.085+i*.083;
+  const row=shape([[.065,v],[.29,v-.003],[.63,v+.006],[.935,v]])+
+            shape([[.065,v+.022],[.29,v+.018],[.63,v+.027],[.935,v+.022]]);
+  s+='<path class="swath" d="'+row+'"/>';
+  let straw="";
+  for(let j=0;j<29;j++){
+   if(rnd()<.38)continue;
+   const [x,y]=plot([.08+j*.03+rnd()*.012,v+.028]);
+   straw+="M"+point([x,y])+"l-1 -3m4 2v-4";
+   if(rnd()<.35)straw+="m3 3l1 -3";
+  }
+  s+='<path class="stubble" d="'+straw+'"/>';
+ }
+ s+=wheat(plot);
+ const bales=[[.443,.807],[.615,.854],[.86,.828]];
+ for(const [u,v] of bales){
+  const [x,y]=plot([u,v]);
+  s+='<use href="#bale" x="'+f(x)+'" y="'+f(y)+'"/>';
+ }
+ s+='</g>';
+ // Nepravilan trag vatre prekida redove. Nagorela strnjika ostaje u zoni.
+ const fire="M369 233l18-14 24-6-5-5 31-13 19-3 15-11 28-2 25-12 23 5-8 8 20 5-6 9 20 6-17 12-31 7 5 4-26 9-20-1-35 15-21-1-13 6-25-3 8-8Z";
+ s+='<g class="burn"><path fill="var(--surface)" d="'+fire+'"/><path class="zone" fill="url(#z3)" d="'+fire+'"/>';
+ for(const [x,y] of [[405,228],[427,231],[436,212],[458,204],[452,233],[486,197],[503,213],[520,190],[534,205]]){
+  s+='<path class="tk" d="M'+x+' '+y+'l6 -2m-2 0l-2 -3m6 2l4-1"/>';
+ }
+ return s+'</g>'
+}
 
 const scene=document.getElementById("scene");
-function render(mode){scene.innerHTML=ground()+(mode=="trees"?trees():mass());
- document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode==mode))}
+const svg=document.getElementById("svg");
+const coord=document.querySelector(".coord");
+const forestCoord=coord.textContent;
+const flame="M8 14c-3 0-5-2-5-5 0-1.6.7-3 2-4-.1 1.5.7 2.4 1.5 2.8C8 6.1 8.4 4 7.6 1.5 11 3.5 13 6.2 13 9c0 3-2 5-5 5Z";
+function render(mode){
+ svg.classList.remove("intro");
+ scene.innerHTML=mode==="wheat"
+  ?farmland()
+  :ground()+(mode==="trees"?trees():mass());
+ document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+}
+function slide(){
+ const field=location.hash==="#njiva";
+ coord.textContent=field?"45.4126° N · 19.7632° E · Sentinel-2 · 18. jul":forestCoord;
+ document.getElementById("forest-caption").setAttribute("aria-hidden",String(field));
+ document.getElementById("field-caption").setAttribute("aria-hidden",String(!field));
+ document.getElementById("number").textContent=field?"2":"1";
+ document.getElementById("forest-notes").hidden=field;
+ document.getElementById("field-notes").hidden=!field;
+ document.querySelector('[data-mode="mass"]').parentElement.hidden=field;
+ document.querySelectorAll(".slides a").forEach(a=>{
+  if(a.hash===(field?"#njiva":"#suma"))a.setAttribute("aria-current","page");
+  else a.removeAttribute("aria-current");
+ });
+ render(field?"wheat":"mass");
+ const at=field?[473,214]:pr(zc);
+ document.getElementById("pins").innerHTML=`<g class="pin" transform="translate(${f(at[0])},${f(at[1]-7)})"><ellipse class="gnd" rx="2.2" ry="1.3"/><line class="st" y2="-55"/><circle class="r" cy="-68" r="13"/><g transform="translate(-8,-76)"><path class="i" d="${field?flame:SECA}"/></g></g>`;
+ svg.classList.add("intro");
+}
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.mode)));
-render("mass");
-const at=pr(zc);
-document.getElementById("pins").innerHTML=`<g class="pin" transform="translate(${f(at[0])},${f(at[1]-26)})"><ellipse class="gnd" rx="2.2" ry="1.3"/><line class="st" y2="-20"/><circle class="pulse" cy="-33" r="13"/><circle class="r" cy="-33" r="13"/><g transform="translate(-8,-41)"><path class="i" d="${SECA}"/></g></g>`;
+window.addEventListener("hashchange",slide);
+slide();
 document.getElementById("mock").addEventListener("submit",e=>e.preventDefault());
 }
 </script>
