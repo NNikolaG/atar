@@ -7,5 +7,6 @@ var All = []laravel.Command{
 	&SampleParcels{},
 	&ImportMunicipalities{},
 	&GrantPlan{},
+	&PlanProduct{},
 	&SetRole{},
 }

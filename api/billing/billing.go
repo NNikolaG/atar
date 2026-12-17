@@ -105,6 +105,23 @@ func Grant(ctx context.Context, user *models.User, planCode string, until *time.
 	return FitMonitoring(ctx, user)
 }
 
+// LinkProduct vezuje šifru proizvoda kod izvora naplate za paket, da Record nađe paket. Ista
+// šifra vezana ponovo prelazi na novi paket.
+func LinkProduct(ctx context.Context, source, planCode, productID string) error {
+	res, err := db.Exec(ctx, `
+		insert into plan_products (plan_id, source, product_id)
+		select id, ?, ? from plans where code = ?
+		on conflict (source, product_id) do update set plan_id = excluded.plan_id`, source, productID, planCode)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err != nil || n == 0 {
+		return fmt.Errorf("nema paketa %q", planCode)
+	}
+
+	return nil
+}
+
 // StartTrial daje probni period paketa koji ga nudi (plans.trial_days), jednom po nalogu.
 // Bez takvog paketa ne radi ništa.
 func StartTrial(ctx context.Context, user *models.User) error {

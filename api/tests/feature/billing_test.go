@@ -209,12 +209,14 @@ func userByEmail(t *testing.T, client *laraveltest.Client, email string) models.
 
 func storeProducts(t *testing.T, client *laraveltest.Client) {
 	t.Helper()
-	if _, err := db.Exec(client.Context(), `
-		insert into plan_products (plan_id, source, product_id)
-		select id, 'app_store', 'noro.' || code || '.yearly' from plans where code in ('cuvar', 'imanje')
-		union all
-		select id, 'paddle', 'pri_' || code from plans where code = 'cuvar'`); err != nil {
-		t.Fatal(err)
+	for _, p := range [][3]string{
+		{"app_store", "cuvar", "noro.cuvar.yearly"},
+		{"app_store", "imanje", "noro.imanje.yearly"},
+		{"paddle", "cuvar", "pri_cuvar"},
+	} {
+		if err := billing.LinkProduct(client.Context(), p[0], p[1], p[2]); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 
