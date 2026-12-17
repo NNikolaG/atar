@@ -38,7 +38,7 @@ Datum: 12. 12. 2026.
 - Probni period nudi paket čija kolona `trial_days` nije prazna: sada Čuvar, 30 dana. Paket i trajanje menjaju se migracijom.
 - Počinje uz potvrdu emaila, a ne uz registraciju: tako nov email ne daje odmah nov probni period, a upozorenja ionako stižu na tu adresu.
 
-**Mobilne aplikacije (odlučeno 12. 12. 2026):**
+**Mobilne aplikacije (odlučeno 12. 12. 2026; zamenjeno odlukom 0014 od 17. 12. 2026, naplata samo na vebu):**
 
 - Pretplata se kupuje i u aplikacijama (App Store, Google Play), a ne samo na vebu.
 - Uvek se vezuje za nalog, pa važi svuda: na vebu, na telefonu i na drugom uređaju.
