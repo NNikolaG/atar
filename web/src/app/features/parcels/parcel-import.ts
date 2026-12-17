@@ -125,7 +125,7 @@ export class ParcelImport {
 
   protected readonly form = form(this.model, path => {
     applyEach(path.rows, row => {
-      disabled(row, ({ valueOf }) => valueOf(row.locked));
+      disabled(row, { when: ({ valueOf }) => valueOf(row.locked) });
       required(row.name, { message: 'Unesi ime parcele.', when: ({ valueOf }) => valueOf(row.selected) });
       maxLength(row.name, 100, { message: 'Ime može imati najviše 100 znakova.' });
     });

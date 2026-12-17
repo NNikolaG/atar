@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import {
   LucideArrowLeft, LucideBell, LucideCalendar, LucideCheck,
-  LucideChevronDown, LucideChevronLeft, LucideChevronRight, LucideCircleAlert,
+  LucideChevronDown, LucideChevronLeft, LucideChevronRight, LucideCircleExclamationPoint,
   LucideCircleCheck, LucideContrast, LucideCopy, LucideDownload,
   LucideDynamicIcon, LucideEllipsis, LucideEye, LucideEyeOff,
   LucideInfo, LucideLayers, LucideLayoutGrid, LucideList,
@@ -51,7 +51,7 @@ const icons = {
   star: LucideStar,
   starFilled: LucideStar,
   theme: LucideContrast,
-  warning: LucideCircleAlert,
+  warning: LucideCircleExclamationPoint,
   zoomIn: LucideZoomIn,
 };
 
