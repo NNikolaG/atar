@@ -44,7 +44,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--action);outline
 .stage{position:relative;aspect-ratio:780/470;background:var(--surface);border:1px solid var(--divider);border-radius:12px;overflow:hidden}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%}
 .coord{position:absolute;left:14px;top:12px;font:12px/1.4 var(--mono);color:var(--muted)}
-.slides{display:flex;gap:6px;align-items:center;margin-top:12px;font-size:14px;color:var(--muted)}
+.slides{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px;color:var(--muted)}
 .slides a{display:flex;align-items:center;gap:7px;min-height:40px;color:inherit;text-decoration:none;font-weight:500;padding-inline:5px}
 .slides a[aria-current]{color:var(--text)}
 .slides a:focus-visible{outline:2px solid var(--action)}
@@ -89,7 +89,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--action);outline
  .intro .wood{animation:appear 260ms 260ms ease-out backwards}
  .intro .roof{animation:rise 470ms 260ms cubic-bezier(.2,.72,.2,1) backwards}
  .intro .cover{animation:open 260ms 700ms ease-in-out backwards}
- .intro .burn,.intro #scene>.zone{animation:appear 220ms 730ms ease-out backwards}
+ .intro .flood, .intro .burn,.intro #scene>.zone{animation:appear 220ms 730ms ease-out backwards}
  .intro #pins{animation:land 340ms 960ms cubic-bezier(.2,.8,.25,1) backwards}
 }
 @keyframes reap{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
@@ -106,6 +106,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--action);outline
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(16px,3vw,40px)}
 ul.t{padding-left:18px;margin:0}ul.t li{margin-bottom:8px;max-width:62ch}
 ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
+@media(max-width:480px){.slides a{flex:1;flex-direction:column;text-align:center;font-size:12px;padding-inline:0}.slides{align-items:flex-start}}
 @media(max-width:600px){.coord{display:none}.modes{top:4px;right:4px}.modes button{font-size:11px;padding:3px 7px;min-height:24px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -123,6 +124,10 @@ ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
   <div id="field-caption" aria-hidden="true">
     <h1>Požar na tvojoj njivi</h1>
     <p class="lead">Na njivi uz poljski put otkriven je trag požara. Crvena šrafura označava zahvaćeni deo strništa.</p>
+  </div>
+  <div id="river-caption" aria-hidden="true">
+    <h1>Poplava na tvojoj livadi</h1>
+    <p class="lead">Reka se izlila na livadu. Crvena šrafura označava deo parcele koji je pod vodom.</p>
   </div>
 </div>
 
@@ -161,8 +166,9 @@ ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
     <nav class="slides" aria-label="Slajdovi">
       <a href="#suma"><i></i>Šuma · seča</a>
       <a href="#njiva"><i></i>Njiva · požar</a>
+      <a href="#reka"><i></i>Livada · poplava</a>
     </nav>
-    <p class="small" style="margin-top:8px">Mesto i parcela su izmišljeni primer.</p>
+    <p class="small" style="margin-top:8px">Prikaz je ilustrativan.</p>
   </div>
 </div>
 </div>
@@ -190,6 +196,12 @@ ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
 <div class="wrap cols">
 <div><h2>Trag požara</h2><p>Uz dve međe još stoji pšenica. Između nje i bala slame vidi se gde je vatra zahvatila strnište.</p></div>
 <div><h2>Okolina</h2><p>Drvored prati poljski put uz severnu među. Susedne njive razlikuju se po pravcu obrade.</p></div>
+</div>
+</section>
+<section class="band" id="river-notes" hidden>
+<div class="wrap cols">
+<div><h2>Dokle je stigla voda</h2><p>Linija parcele prati obalu. Voda je prešla tu granicu i prekrila najniži deo livade.</p></div>
+<div><h2>Uz obalu</h2><p>Trska je ostala vidljiva na oba kraja livade. Kratke linije na vodi prate tok reke.</p></div>
 </div>
 </section>
 <script>
@@ -515,6 +527,77 @@ function farmland(){
  return s+'</g>'
 }
 
+function meadow(){
+ seed=97;
+ // Jedna linija obale određuje i među livade i početak poplave.
+ const bank=x=>356-.31*(x-246)+17*Math.sin((x-250)/52)+6*Math.sin(x/29);
+ const curve=(start,end,y)=>Array.from({length:(end-start)/2+1},(_,i)=>{
+  const x=start+2*i;
+  return [x,y(x)];
+ });
+ const upstream=curve(-30,246,bank),shore=curve(246,650,bank),downstream=curve(650,810,bank);
+ const near=upstream.slice(0,-1).concat(shore,downstream.slice(1));
+ const opposite=x=>bank(x-48)+44+9*Math.sin(x/68);
+ const far=curve(-30,810,opposite);
+ const west=[106,237],bend=[318,143],east=[526,87];
+ const crest=[west,[168,203],[226,192],bend,[397,129],east];
+ const side=[east,[561,138],[607,170],shore.at(-1)];
+ const left=[shore[0],[194,321],west];
+ const parcel=ring(crest,side,reverse(shore),left);
+ const plot=line(parcel)+"Z";
+ const outerLeft=[-30,105],outerRight=[810,-17],split=[172,-100];
+ const neighbors=[
+  ["hb",[outerLeft,[-30,-100],split,...reverse(crest.slice(0,4))]],
+  ["ha",[split,[810,-100],outerRight,...reverse(crest.slice(3))]],
+  ["hc",[outerLeft,...reverse(left),...reverse(upstream.slice(0,-1))]],
+  ["hb",[outerRight,...reverse(downstream),...reverse(side.slice(0,-1))]],
+  ["ha",[...far,[810,550],[-30,550]]]
+ ];
+ let s='<g class="surroundings">';
+ for(const [texture,poly] of neighbors)s+='<path fill="url(#'+texture+')" d="'+line(poly)+'Z"/>';
+ for(const edge of [[outerLeft,west],[split,bend],[east,outerRight]])s+='<path class="nb" d="'+line(edge)+'"/>';
+ s+='<path class="water" d="'+line(near.concat(reverse(far)))+'Z"/>';
+ for(const fraction of [.09,.2,.87]){
+  for(let x=0;x<755;x+=124){
+   const start=x+2*Math.floor(rnd()*30);
+   const trail=curve(start,start+42+2*Math.floor(rnd()*26),u=>bank(u)*(1-fraction)+opposite(u)*fraction);
+   s+='<path class="ripple" d="'+line(trail)+'"/>';
+  }
+ }
+ for(const x of [142,198,275,313,382,435,474,533,650,712]){
+  const y=(bank(x)+opposite(x))/2;
+  s+='<path class="ripple" d="M'+point([x-10,y])+'h14m4 0h4m-17 4h9"/>';
+ }
+ for(const [x,y,h,w] of [[113,217,42,10],[136,203,55,12],[157,193,34,8],[587,137,46,10],[611,152,61,11],[635,166,40,9],[568,opposite(568)+6,36,10],[597,opposite(597)+10,48,12],[619,opposite(619)+13,31,8]]){
+  s+=broad([x,y],h,w);
+ }
+ s+='</g>';
+ const inlet=shore.filter(([x])=>x>=318&&x<=594);
+ const tide=inlet.map(([x,y],i)=>{
+  const t=i/(inlet.length-1);
+  return [x,y-Math.sin(Math.PI*t)**.75*(88+13*Math.sin(x/18)+4*Math.sin(x/6)+2*Math.cos(x/3))];
+ });
+ const flood=line(tide.concat(reverse(inlet)))+"Z";
+ let grass="",tufts="";
+ for(let y=100;y<380;y+=10){
+  for(let x=115;x<640;x+=16){
+   const p=[x+rnd()*15,y+rnd()*9];
+   if(!inside(p,parcel)||!inside([p[0],p[1]-13],parcel)||rnd()<.44)continue;
+   if(rnd()<.1)tufts+="M"+point(p)+"q-1 -5 -5 -7m6 7q0 -7 2 -11m0 11q1 -4 5 -6";
+   else grass+="M"+point(p)+"l-2 -3m4 3l1 -5m2 4l2 -2";
+  }
+ }
+ s+='<g class="wood"><path class="sd" d="'+grass+'"/><path class="mk" d="'+tufts+'"/>';
+ for(const x of [262,272,302,311,603,612,627]){
+  s+='<path class="tk" d="M'+x+' '+f(bank(x)-3)+'q-1 -9 -6 -13m7 13v-18m-1 0v4m2 17q1 -9 5 -12"/>';
+ }
+ s+='</g><g class="flood"><path class="water" d="'+flood+'"/><path class="zone" fill="url(#z3)" d="'+flood+'"/>';
+ for(const [x,y] of [[364,281],[394,252],[412,268],[438,235],[471,248],[491,212],[513,214]]){
+  s+='<path class="mk" d="M'+x+' '+y+'h17m-10 4h14m4 0h3"/>';
+ }
+ return s+'</g><path class="own" pathLength="1" d="'+plot+'"/>';
+}
+
 const scene=document.getElementById("scene");
 const svg=document.getElementById("svg");
 const coord=document.querySelector(".coord");
@@ -522,27 +605,33 @@ const forestCoord=coord.textContent;
 const flame="M8 14c-3 0-5-2-5-5 0-1.6.7-3 2-4-.1 1.5.7 2.4 1.5 2.8C8 6.1 8.4 4 7.6 1.5 11 3.5 13 6.2 13 9c0 3-2 5-5 5Z";
 function render(mode){
  svg.classList.remove("intro");
- scene.innerHTML=mode==="wheat"
+ scene.innerHTML=mode==="river"?meadow():mode==="wheat"
   ?farmland()
   :ground()+(mode==="trees"?trees():mass());
  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
 }
+const waves="M2 5q1.5-1.5 3 0t3 0t3 0t3 0M2 8.5q1.5-1.5 3 0t3 0t3 0t3 0M2 12q1.5-1.5 3 0t3 0t3 0t3 0";
+const slides=[
+ {hash:"#suma",id:"forest",mode:"mass",label:forestCoord,at:pr(zc),icon:SECA},
+ {hash:"#njiva",id:"field",mode:"wheat",label:"45.4126° N · 19.7632° E · Sentinel-2 · 18. jul",at:[473,214],icon:flame},
+ {hash:"#reka",id:"river",mode:"river",label:"Livada · izlivanje reke",at:[447,259],icon:waves}
+];
 function slide(){
- const field=location.hash==="#njiva";
- coord.textContent=field?"45.4126° N · 19.7632° E · Sentinel-2 · 18. jul":forestCoord;
- document.getElementById("forest-caption").setAttribute("aria-hidden",String(field));
- document.getElementById("field-caption").setAttribute("aria-hidden",String(!field));
- document.getElementById("number").textContent=field?"2":"1";
- document.getElementById("forest-notes").hidden=field;
- document.getElementById("field-notes").hidden=!field;
- document.querySelector('[data-mode="mass"]').parentElement.hidden=field;
+ const active=slides.find(item=>item.hash===location.hash)??slides[0];
+ const {at,icon}=active;
+ coord.textContent=active.label;
+ document.getElementById("number").textContent=slides.indexOf(active)+1;
+ for(const item of slides){
+  document.getElementById(item.id+"-caption").setAttribute("aria-hidden",String(item!==active));
+  document.getElementById(item.id+"-notes").hidden=item!==active;
+ }
+ document.querySelector(".modes").hidden=active.id!=="forest";
  document.querySelectorAll(".slides a").forEach(a=>{
-  if(a.hash===(field?"#njiva":"#suma"))a.setAttribute("aria-current","page");
+  if(a.hash===active.hash)a.setAttribute("aria-current","page");
   else a.removeAttribute("aria-current");
  });
- render(field?"wheat":"mass");
- const at=field?[473,214]:pr(zc);
- document.getElementById("pins").innerHTML=`<g class="pin" transform="translate(${f(at[0])},${f(at[1]-7)})"><ellipse class="gnd" rx="2.2" ry="1.3"/><line class="st" y2="-55"/><circle class="r" cy="-68" r="13"/><g transform="translate(-8,-76)"><path class="i" d="${field?flame:SECA}"/></g></g>`;
+ render(active.mode);
+ document.getElementById("pins").innerHTML=`<g class="pin" transform="translate(${f(at[0])},${f(at[1]-7)})"><ellipse class="gnd" rx="2.2" ry="1.3"/><line class="st" y2="-55"/><circle class="r" cy="-68" r="13"/><g transform="translate(-8,-76)"><path class="i" d="${icon}"/></g></g>`;
  svg.classList.add("intro");
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.mode)));

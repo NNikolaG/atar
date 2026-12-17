@@ -17,4 +17,4 @@ Samostalne HTML skice. Otvaraju se direktno u pregledaču i nisu deo Angular bui
 
 - [Šuma i seča](masa.html#suma) prikazuje krošnje, čistinu sa panjevima i potok.
 - [Njiva i požar](masa.html#njiva) prikazuje pšenicu uz dve međe i požnjeveni deo sa balama. Trag požara je na strništu.
-- Livada uz reku i poplava je sledeća skica.
+- [Livada i poplava](masa.html#reka) prikazuje izlivanje reke preko donje međe.
