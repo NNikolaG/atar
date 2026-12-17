@@ -4,6 +4,10 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ## [Neobjavljeno]
 
+### Ispravljeno
+
+- Ako server ne odgovori pri otvaranju aplikacije, prijavljen korisnik više ne ostaje na ekranu prijave. Aplikacija ponovo proverava sesiju pri sledećem prelasku na drugi ekran.
+
 ### Izmenjeno
 
 - Početna adresa otvara parcele. Adrese radnog prostora više nemaju prefiks `/app`, a galerija dizajn sistema je na `/design`. Stari linkovi do radnog prostora i dalje rade.

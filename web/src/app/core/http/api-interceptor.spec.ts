@@ -83,4 +83,16 @@ describe('apiInterceptor', () => {
     expect((error as ApiError).is('unauthenticated')).toBe(true);
     expect(TestBed.inject(Auth).status()).toBe('signed-out');
   });
+
+  it('asks again who is signed in after the API was unreachable on first load', async () => {
+    const auth = TestBed.inject(Auth);
+    const first = auth.current();
+    backend.expectOne('/api/v1/me').flush(null, { status: 503, statusText: 'Service Unavailable' });
+    expect(await first).toBeNull();
+
+    const second = auth.current();
+    backend.expectOne('/api/v1/me').flush(user);
+    expect(await second).toEqual(user);
+    expect(auth.signedIn()).toBe(true);
+  });
 });

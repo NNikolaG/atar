@@ -47,10 +47,10 @@ export class Auth {
     return this.loading ??= firstValueFrom(this.api.me()).then(
       user => this.accept(user),
       () => {
-        // 401 je već prošao kroz osvežavanje u apiInterceptor-u. Za grešku mreže ne pamtimo
-        // ishod, pa sledeća navigacija pita ponovo.
+        // 401 je već prošao kroz osvežavanje u apiInterceptor-u, a istekla sesija je tamo
+        // završena (status `signed-out`). Za grešku mreže ili servera status ostaje `unknown`,
+        // pa sledeća navigacija pita ponovo.
         this.loading = null;
-        if (this.status() === 'unknown') this.status.set('signed-out');
         return null;
       },
     );
