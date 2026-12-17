@@ -37,6 +37,13 @@ Zamenjuje odluku 0014 (naplata samo na vebu). Nastavlja se na odluku 0012 (paket
 
 Ključevi i sertifikati (App Store Connect API ključ, Google servisni nalog, tajna veb procesora) idu samo u `.env`, nikad u git.
 
+**Urađeno (17. 12. 2026): koraci 1, 2, 3 i 9.** Pri tome je odlučeno:
+
+- **Kupovina ostaje nalogu koji ju je kupio.** Ista kupovina (isti `originalTransactionId` ili `purchaseToken`) stigla za drugi nalog se odbija (`billing.ErrOwnedByOther`), na primer kad se neko na istom telefonu prijavi drugim nalogom i vrati kupovine. Prenos na drugi nalog može se dodati kasnije.
+- **Redosled događaja određuje vreme kod izvora**, ne vreme prijema (`subscriptions.source_event_at`). Paddle ne garantuje redosled i šalje isti događaj više puta, a Apple ponavlja neuspelo obaveštenje do 72 sata kasnije sa istim `signedDate`. Stariji ili ponovljen događaj ne menja pretplatu.
+- **Pretplata važi** u svom periodu dok je stanje `active`, `grace_period` ili `canceled`; `expired` i `refunded` je završavaju odmah, ma kakav bio `ends_at`. Stanje u kojem izvor uskraćuje pristup, a pretplata se može vratiti (Google "on hold"), upisuje se kao `expired`; kad se plaćanje sredi, noviji događaj je ponovo aktivira.
+- **Klijenti ne vide ime veb procesora.** `GET /me/plan` vraća `source: web` za veb procesor, pa promena procesora ne traži nove verzije aplikacija.
+
 **Posledice:**
 
 - Tri integracije naplate umesto jedne, ali na jednom backendu i u jednoj tabeli. Aplikacije prolaze pravila prodavnica.

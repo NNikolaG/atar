@@ -23,19 +23,21 @@ var ErrLimitExceeded = problem.New(http.StatusForbidden, "plan-limit-exceeded", 
 
 // Status je paket korisnika i njegova potrošnja (funkcija baze billing_status).
 type Status struct {
-	PlanCode   string
-	PlanName   string
-	MaxParcels *int
-	MaxAreaHa  *float64
-	EndsAt     *time.Time
-	Parcels    int
-	AreaHa     float64
+	PlanCode           string
+	PlanName           string
+	MaxParcels         *int
+	MaxAreaHa          *float64
+	EndsAt             *time.Time
+	Source             *string
+	SubscriptionStatus *string
+	Parcels            int
+	AreaHa             float64
 }
 
 func StatusOf(ctx context.Context, userID int64) (Status, error) {
 	return db.SelectOne[Status](ctx, `
 		select plan_code, plan_name, max_parcels, max_area_ha::float8 as max_area_ha, ends_at,
-		       parcels, area_ha::float8 as area_ha
+		       source, status as subscription_status, parcels, area_ha::float8 as area_ha
 		from billing_status(?)`, userID)
 }
 
@@ -117,6 +119,71 @@ func StartTrial(ctx context.Context, user *models.User) error {
 	return FitMonitoring(ctx, user)
 }
 
+var (
+	ErrUnknownProduct = errors.New("billing: nepoznata šifra proizvoda")
+	ErrOwnedByOther   = errors.New("billing: pretplata pripada drugom nalogu")
+)
+
+// Event je stanje pretplate kod izvora naplate (paddle, app_store, google_play), svedeno na isti
+// oblik za sve izvore. Status je jedno od stanja iz subscriptions.status, a OccurredAt vreme
+// događaja kod izvora, po kome se prepoznaju ponovljeni i zakasneli događaji.
+type Event struct {
+	Source     string
+	ExternalID string
+	ProductID  string
+	Status     string
+	StartsAt   time.Time
+	EndsAt     *time.Time
+	OccurredAt time.Time
+}
+
+// Record upisuje stanje pretplate iz izvora naplate (odluka 0015): prvi događaj pravi pretplatu,
+// a svaki noviji je menja. Ponovljen ili stariji događaj ne menja ništa i nije greška. Pretplata
+// ostaje nalogu koji ju je kupio; ista kupovina za drugi nalog vraća ErrOwnedByOther.
+func Record(ctx context.Context, user *models.User, e Event) error {
+	planIDs, err := db.Select[int64](ctx,
+		"select plan_id from plan_products where source = ? and product_id = ?", e.Source, e.ProductID)
+	if err != nil {
+		return err
+	}
+	if len(planIDs) == 0 {
+		return fmt.Errorf("%w: %s %q", ErrUnknownProduct, e.Source, e.ProductID)
+	}
+
+	written, err := db.Select[int64](ctx, `
+		insert into subscriptions (user_id, plan_id, source, external_id, status, starts_at, ends_at, source_event_at)
+		values (?, ?, ?, ?, ?, ?, ?, ?)
+		on conflict (source, external_id) do update
+		set plan_id = excluded.plan_id, status = excluded.status, starts_at = excluded.starts_at,
+		    ends_at = excluded.ends_at, source_event_at = excluded.source_event_at, updated_at = now()
+		where subscriptions.user_id = excluded.user_id and subscriptions.source_event_at < excluded.source_event_at
+		returning id`,
+		user.ID, planIDs[0], e.Source, e.ExternalID, e.Status, e.StartsAt, e.EndsAt, e.OccurredAt)
+	if err != nil {
+		return err
+	}
+	if len(written) == 0 {
+		return ensureOwner(ctx, user, e)
+	}
+
+	return FitMonitoring(ctx, user)
+}
+
+// ensureOwner objašnjava upis koji nije promenio red: pretplata drugog naloga je greška, a ponovljen
+// ili zakasneo događaj nije.
+func ensureOwner(ctx context.Context, user *models.User, e Event) error {
+	owner, err := db.SelectOne[int64](ctx,
+		"select user_id from subscriptions where source = ? and external_id = ?", e.Source, e.ExternalID)
+	if err != nil {
+		return err
+	}
+	if owner != user.ID {
+		return fmt.Errorf("%w: %s %q", ErrOwnedByOther, e.Source, e.ExternalID)
+	}
+
+	return nil
+}
+
 // FitMonitoring usklađuje nadzor korisnika sa paketom (funkcija baze billing_fit_monitoring)
 // i javlja mejlom koje parcele su pauzirane. Zove se kad se paket promeni: posle nove
 // pretplate odmah, a posle isteka iz rasporeda (FitAllMonitoring).
@@ -190,6 +257,8 @@ type View struct {
 	Limits Limits     `json:"limits"`
 	Usage  Usage      `json:"usage"`
 	EndsAt *time.Time `json:"ends_at"`
+	Source *string    `json:"source"`
+	Renews bool       `json:"renews"`
 }
 
 type PlanRef struct {
@@ -212,6 +281,8 @@ func NewView(s Status) View {
 		Plan:   PlanRef{Code: s.PlanCode, Name: s.PlanName},
 		Limits: Limits{Parcels: s.MaxParcels, AreaHa: s.MaxAreaHa},
 		Usage:  Usage{Parcels: s.Parcels, AreaHa: s.AreaHa},
+		Source: clientSource(s.Source),
+		Renews: s.renews(),
 	}
 	if s.EndsAt != nil {
 		t := s.EndsAt.UTC()
@@ -219,4 +290,28 @@ func NewView(s Status) View {
 	}
 
 	return v
+}
+
+// clientSource je izvor pretplate za klijente: za veb procesor samo "web", da klijenti ne
+// zavise od toga koji procesor naplaćuje.
+func clientSource(source *string) *string {
+	if source == nil || *source != "paddle" {
+		return source
+	}
+	web := "web"
+
+	return &web
+}
+
+// renews je pretplata iz izvora naplate koja nije otkazana; ručne i probne se ne obnavljaju.
+func (s Status) renews() bool {
+	if s.Source == nil || s.SubscriptionStatus == nil {
+		return false
+	}
+	switch *s.Source {
+	case "manual", "trial":
+		return false
+	}
+
+	return *s.SubscriptionStatus == "active" || *s.SubscriptionStatus == "grace_period"
 }

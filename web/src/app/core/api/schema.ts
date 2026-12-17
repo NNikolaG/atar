@@ -343,6 +343,9 @@ export interface paths {
          *
          *     Potvrda emaila (`verifyEmail`) jednom po nalogu daje probni period paketa koji ga nudi
          *     (sada Čuvar, 30 dana); tada je `ends_at` kraj probnog perioda.
+         *
+         *     Pretplata se kupuje na vebu, u App Store-u ili u Google Play-u i važi na svim platformama
+         *     (odluka 0015). Od više pretplata važi najbolji paket; `source` i `renews` su od nje.
          */
         get: operations["getMyPlan"];
         put?: never;
@@ -640,9 +643,26 @@ export interface components {
             };
             /**
              * Format: date-time
-             * @description Kad paket prestaje da važi; `null` za besplatan paket i pretplatu bez kraja
+             * @description Kad paket prestaje da važi; `null` za besplatan paket i pretplatu bez kraja. Za
+             *     pretplatu koja se obnavlja (`renews`) to je kraj tekućeg perioda, a ne kraj pretplate.
              */
             ends_at: string | null;
+            /**
+             * @description Odakle je pretplata koja daje paket; `null` za besplatan paket. Klijent po ovome
+             *     pokazuje gde se pretplatom upravlja (otkazivanje, promena paketa): `web` na vebu,
+             *     `app_store` u App Store-u, `google_play` u Google Play-u. Dugme za kupovinu na drugoj
+             *     platformi se ne prikazuje. `trial` je probni period, a `manual` paket dodeljen mimo
+             *     naplate (faktura, poklon). Mogu se dodati nove vrednosti; nepoznatu prikaži kao paket
+             *     bez mesta za upravljanje.
+             * @example app_store
+             * @enum {string|null}
+             */
+            source: "trial" | "manual" | "web" | "app_store" | "google_play" | null;
+            /**
+             * @description Da li se pretplata sama obnavlja na kraju perioda (`ends_at`). `false` za besplatan
+             *     paket, probni period, dodeljen paket i pretplatu otkazanu do kraja perioda.
+             */
+            renews: boolean;
         };
         User: {
             id: components["schemas"]["PublicId"];
@@ -1585,7 +1605,9 @@ export interface operations {
                      *         "parcels": 1,
                      *         "area_ha": 7.25
                      *       },
-                     *       "ends_at": null
+                     *       "ends_at": null,
+                     *       "source": null,
+                     *       "renews": false
                      *     }
                      */
                     "application/json": components["schemas"]["PlanStatus"];

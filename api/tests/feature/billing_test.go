@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -9,8 +10,10 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/mailtest"
+	"go.laravel.com/model"
 
 	"app/billing"
+	"app/models"
 	"app/tests"
 )
 
@@ -28,6 +31,16 @@ type planBody struct {
 		AreaHa  float64 `json:"area_ha"`
 	} `json:"usage"`
 	EndsAt *time.Time `json:"ends_at"`
+	Source *string    `json:"source"`
+	Renews bool       `json:"renews"`
+}
+
+func sourceOf(p planBody) string {
+	if p.Source == nil {
+		return "null"
+	}
+
+	return *p.Source
 }
 
 func myPlan(as *laraveltest.Client) planBody {
@@ -42,7 +55,8 @@ func TestPlanLimitsComeFromThePlanAndOutliveTheSubscription(t *testing.T) {
 
 	free := myPlan(as)
 	if free.Plan.Code != "free" || free.Plan.Name != "Besplatno" || free.Limits.Parcels == nil || *free.Limits.Parcels != 1 ||
-		free.Limits.AreaHa == nil || *free.Limits.AreaHa != 10 || free.Usage.Parcels != 0 || free.EndsAt != nil {
+		free.Limits.AreaHa == nil || *free.Limits.AreaHa != 10 || free.Usage.Parcels != 0 || free.EndsAt != nil ||
+		free.Source != nil || free.Renews {
 		t.Fatalf("nov nalog mora imati besplatan paket: %+v", free)
 	}
 
@@ -60,8 +74,9 @@ func TestPlanLimitsComeFromThePlanAndOutliveTheSubscription(t *testing.T) {
 	client.Command("billing:grant --email=paket@example.com --plan=cuvar --until=" + until).AssertSuccessful()
 	cuvar := myPlan(as)
 	if cuvar.Plan.Code != "cuvar" || cuvar.Limits.Parcels != nil || *cuvar.Limits.AreaHa != 50 || cuvar.EndsAt == nil ||
-		cuvar.EndsAt.Format(time.DateOnly) != time.Now().AddDate(1, 0, 1).UTC().Format(time.DateOnly) {
-		t.Fatalf("Čuvar je bez ograničenja broja parcela, do 50 ha, do kraja dana --until: %+v", cuvar)
+		cuvar.EndsAt.Format(time.DateOnly) != time.Now().AddDate(1, 0, 1).UTC().Format(time.DateOnly) ||
+		sourceOf(cuvar) != "manual" || cuvar.Renews {
+		t.Fatalf("dodeljen Čuvar je bez ograničenja broja parcela, do 50 ha, do kraja dana --until, bez obnavljanja: %+v", cuvar)
 	}
 	createParcel(t, as, "Druga", rectangle(19.90, 45.15, 0.002, 0.002))
 	tooBig := as.PostJSON("/v1/parcels", map[string]any{"name": "Velika", "land_type": "forest", "geometry": rectangle(19.95, 45.15, 0.01, 0.006)})
@@ -103,7 +118,7 @@ func TestConfirmingTheEmailStartsTheTrial(t *testing.T) {
 	client.NewBrowser().PostJSON("/v1/auth/email/verify", map[string]any{"token": lastEmailToken(t, emails)}).AssertNoContent()
 
 	trial := myPlan(as)
-	if trial.Plan.Code != "cuvar" || trial.EndsAt == nil {
+	if trial.Plan.Code != "cuvar" || trial.EndsAt == nil || sourceOf(trial) != "trial" || trial.Renews {
 		t.Fatalf("posle potvrde važi Čuvar sa krajem probnog perioda: %+v", trial)
 	}
 	if days := time.Until(*trial.EndsAt).Hours() / 24; days < 29.9 || days > 30 {
@@ -179,5 +194,128 @@ func TestMonitoringShrinksToThePlanAndTheUserChoosesWhatStays(t *testing.T) {
 		if got := monitoring(t, as, id); got != w {
 			t.Errorf("posle većeg paketa parcela %s: nadzor %q, očekivano %q", id, got, w)
 		}
+	}
+}
+
+func userByEmail(t *testing.T, client *laraveltest.Client, email string) models.User {
+	t.Helper()
+	user, err := model.Query[models.User]().WhereEq("email", email).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return user
+}
+
+func storeProducts(t *testing.T, client *laraveltest.Client) {
+	t.Helper()
+	if _, err := db.Exec(client.Context(), `
+		insert into plan_products (plan_id, source, product_id)
+		select id, 'app_store', 'noro.' || code || '.yearly' from plans where code in ('cuvar', 'imanje')
+		union all
+		select id, 'paddle', 'pri_' || code from plans where code = 'cuvar'`); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Pretplata iz prodavnice prati ono što javlja izvor: obnavlja se dok nije otkazana, promena
+// paketa menja istu pretplatu, a vraćen novac je odmah završava i nadzor se svodi na besplatan
+// paket. Ponovljen i zakasneo događaj ne menjaju ništa.
+func TestAStoreSubscriptionFollowsWhatTheSourceReports(t *testing.T) {
+	client := tests.New(t)
+	emails := mailtest.New(client)
+	storeProducts(t, client)
+	as := freeOwner(client, "kupac@example.com")
+	user := userByEmail(t, client, "kupac@example.com")
+	ctx := client.Context()
+
+	start := time.Now().Add(-time.Minute)
+	yearEnd := start.AddDate(1, 0, 0)
+	event := func(product, status string, at time.Duration) billing.Event {
+		return billing.Event{Source: "app_store", ExternalID: "2000000123", ProductID: product, Status: status,
+			StartsAt: start, EndsAt: &yearEnd, OccurredAt: start.Add(at)}
+	}
+
+	if err := billing.Record(ctx, &user, event("noro.nepoznat", "active", 0)); !errors.Is(err, billing.ErrUnknownProduct) {
+		t.Fatalf("nepoznat proizvod mora biti greška, a ne %v", err)
+	}
+	client.AssertDatabaseCount("subscriptions", 0)
+
+	if err := billing.Record(ctx, &user, event("noro.cuvar.yearly", "active", 0)); err != nil {
+		t.Fatal(err)
+	}
+	if got := myPlan(as); got.Plan.Code != "cuvar" || sourceOf(got) != "app_store" || !got.Renews ||
+		got.EndsAt == nil || !got.EndsAt.Equal(yearEnd.Truncate(time.Microsecond)) {
+		t.Fatalf("kupljen Čuvar važi do kraja perioda i obnavlja se: %+v", got)
+	}
+	createParcel(t, as, "Bukva", rectangle(19.84, 45.15, 0.002, 0.002))
+	createParcel(t, as, "Cer", rectangle(19.88, 45.15, 0.003, 0.003))
+
+	if err := billing.Record(ctx, &user, event("noro.cuvar.yearly", "canceled", 2*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	for _, late := range []billing.Event{event("noro.cuvar.yearly", "canceled", 2*time.Hour), event("noro.cuvar.yearly", "active", time.Hour)} {
+		if err := billing.Record(ctx, &user, late); err != nil {
+			t.Fatalf("zakasneo ili ponovljen događaj nije greška: %v", err)
+		}
+	}
+	if got := myPlan(as); got.Plan.Code != "cuvar" || got.Renews {
+		t.Fatalf("otkazan Čuvar važi do kraja perioda i ne obnavlja se, a stariji događaj to ne menja: %+v", got)
+	}
+
+	if err := billing.Record(ctx, &user, event("noro.imanje.yearly", "active", 3*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if got := myPlan(as); got.Plan.Code != "imanje" || !got.Renews {
+		t.Fatalf("prelazak na Imanje u prodavnici menja paket: %+v", got)
+	}
+	client.AssertDatabaseCount("subscriptions", 1)
+
+	if err := billing.Record(ctx, &user, event("noro.imanje.yearly", "refunded", 4*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if got := myPlan(as); got.Plan.Code != "free" || got.Source != nil || got.Renews || got.Usage.Parcels != 1 {
+		t.Fatalf("vraćen novac odmah vraća besplatan paket i pauzira ono što ne staje: %+v", got)
+	}
+	if queued := emails.QueuedEmails(); len(queued) == 0 || !strings.Contains(queued[len(queued)-1].Text, "- Cer\n") {
+		t.Error("posle vraćenog novca korisnik dobija mejl sa pauziranim parcelama")
+	}
+
+	webEnd := time.Now().AddDate(0, 1, 0)
+	web := billing.Event{Source: "paddle", ExternalID: "sub_01", ProductID: "pri_cuvar", Status: "active",
+		StartsAt: time.Now().Add(-time.Minute), EndsAt: &webEnd, OccurredAt: time.Now()}
+	if err := billing.Record(ctx, &user, web); err != nil {
+		t.Fatal(err)
+	}
+	if got := myPlan(as); got.Plan.Code != "cuvar" || sourceOf(got) != "web" || !got.Renews || got.Usage.Parcels != 2 {
+		t.Fatalf("pretplata sa veba se klijentima prikazuje kao web i nastavlja pauzirane parcele: %+v", got)
+	}
+}
+
+// Ista kupovina iz prodavnice ne otključava drugi nalog: pretplata ostaje nalogu koji ju je kupio.
+func TestAStorePurchaseStaysWithTheAccountThatBoughtIt(t *testing.T) {
+	client := tests.New(t)
+	storeProducts(t, client)
+	buyer := freeOwner(client, "prvi@example.com")
+	other := freeOwner(client, "drugi@example.com")
+	buyerUser := userByEmail(t, client, "prvi@example.com")
+	otherUser := userByEmail(t, client, "drugi@example.com")
+
+	end := time.Now().AddDate(1, 0, 0)
+	purchase := billing.Event{Source: "app_store", ExternalID: "2000000456", ProductID: "noro.cuvar.yearly", Status: "active",
+		StartsAt: time.Now().Add(-time.Minute), EndsAt: &end, OccurredAt: time.Now()}
+	if err := billing.Record(client.Context(), &buyerUser, purchase); err != nil {
+		t.Fatal(err)
+	}
+
+	purchase.OccurredAt = purchase.OccurredAt.Add(time.Hour)
+	if err := billing.Record(client.Context(), &otherUser, purchase); !errors.Is(err, billing.ErrOwnedByOther) {
+		t.Fatalf("ista kupovina za drugi nalog mora biti greška, a ne %v", err)
+	}
+	if got := myPlan(buyer).Plan.Code; got != "cuvar" {
+		t.Errorf("kupac zadržava Čuvar, a ima %s", got)
+	}
+	if got := myPlan(other).Plan.Code; got != "free" {
+		t.Errorf("drugi nalog ostaje na besplatnom paketu, a ima %s", got)
 	}
 }
