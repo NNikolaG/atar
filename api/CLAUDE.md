@@ -27,6 +27,12 @@ Probni nalog sa parcelama i upozorenjima na stvarnim mestima (požar kod Kraljev
 make seed
 ```
 
+Administracija (`/v1/admin/*`) je dostupna samo ulozi `superadmin`. Novi nalog ima ulogu `user`. Ulogu menja samo operater iz konzole. Za dodelu je potreban potvrđen email. Za opoziv upotrebi `--role=user`. Obe promene odjavljuju sve uređaje tog naloga. Promene uloge i pregledi kroz admin API beleže se u `admin_access_logs`.
+
+```
+docker compose -f infra/compose.yaml --profile api run --rm api go run . admin:role --email=... --role=superadmin
+```
+
 Paket mimo naplate u aplikaciji (faktura, poklon, probni korisnik), odluka `../docs/odluke/0012-paketi-kao-podaci.md`:
 
 ```

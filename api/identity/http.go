@@ -131,6 +131,7 @@ func (m Authenticate) Handle(r *web.Request, next web.Next) *web.Response {
 
 // UserView je User iz ugovora.
 type UserView struct {
+	Role          string    `json:"role"`
 	ID            uuid.UUID `json:"id"`
 	Name          string    `json:"name"`
 	Email         string    `json:"email"`
@@ -139,7 +140,7 @@ type UserView struct {
 }
 
 func NewUserView(u models.User) UserView {
-	return UserView{ID: u.PublicID, Name: u.Name, Email: u.Email, EmailVerified: u.EmailVerifiedAt != nil, CreatedAt: u.CreatedAt.UTC()}
+	return UserView{Role: u.Role, ID: u.PublicID, Name: u.Name, Email: u.Email, EmailVerified: u.EmailVerifiedAt != nil, CreatedAt: u.CreatedAt.UTC()}
 }
 
 // SessionView je Session iz ugovora.

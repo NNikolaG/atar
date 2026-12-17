@@ -4,6 +4,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 
+	"app/handlers/admin"
 	"app/handlers/alertfeedback"
 	"app/handlers/alerts"
 	"app/handlers/emailchange"
@@ -41,6 +42,14 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Middleware(authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/auth/logout", logout.Store)
 		route.Get("/me", me.Show)
+		route.Middleware(admin.RequireSuperadmin{}).Group(func(route *routing.Router) {
+			route.Get("/admin/overview", admin.Overview)
+			route.Get("/admin/users", admin.Users)
+			route.Get("/admin/users/{userId}", admin.User)
+			route.Get("/admin/subscriptions", admin.Subscriptions)
+			route.Get("/admin/subscriptions/{subscriptionId}", admin.Subscription)
+			route.Get("/admin/audit-log", admin.AuditLog)
+		})
 		route.Patch("/me", me.Update)
 		route.Delete("/me", me.Destroy)
 		route.Put("/me/password", password.Update)

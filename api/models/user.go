@@ -12,6 +12,7 @@ import (
 
 // User: interni ID ne izlazi iz baze, klijent vidi samo PublicID.
 type User struct {
+	Role            string     `json:"role" db:",default"`
 	ID              int64      `json:"-"`
 	PublicID        uuid.UUID  `json:"id" db:",default"`
 	Name            string     `json:"name"`

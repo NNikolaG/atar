@@ -64,6 +64,8 @@ servers:
   - url: http://localhost:4200/api/v1
     description: Lokalno, kroz Angular proxy (ovako zove veb)
 tags:
+  - name: admin
+    description: Pregled za superadministratore. Svaki pristup se evidentira.
   - name: system
     description: Stanje API-ja
   - name: identity
@@ -636,6 +638,181 @@ paths:
         default:
           $ref: '#/components/responses/Problem'
 
+  /admin/overview:
+    get:
+      tags: [admin]
+      operationId: getAdminOverview
+      summary: Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova
+      responses:
+        '200':
+          description: Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminOverview'}
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Samo superadministrator ima pristup
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /admin/users:
+    get:
+      tags: [admin]
+      operationId: listAdminUsers
+      summary: Nalozi po imenu ili emailu
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: q
+          in: query
+          schema: {type: string, maxLength: 120}
+        - name: sort
+          in: query
+          schema: {type: string, enum: [newest, oldest], default: newest}
+        - name: role
+          in: query
+          schema: {type: string, enum: [user, superadmin]}
+      responses:
+        '200':
+          description: Nalozi po imenu ili emailu
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUserPage'}
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Samo superadministrator ima pristup
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /admin/users/{userId}:
+    get:
+      tags: [admin]
+      operationId: getAdminUser
+      summary: Nalog i važeći paket
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/PublicId'}
+      responses:
+        '200':
+          description: Nalog i važeći paket
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUser'}
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Samo superadministrator ima pristup
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /admin/subscriptions:
+    get:
+      tags: [admin]
+      operationId: listAdminSubscriptions
+      summary: Pretplate po imenu ili emailu vlasnika
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: q
+          in: query
+          schema: {type: string, maxLength: 120}
+        - name: sort
+          in: query
+          schema: {type: string, enum: [newest, oldest, ends_at], default: newest}
+        - name: user_id
+          in: query
+          schema: {$ref: '#/components/schemas/PublicId'}
+        - name: status
+          in: query
+          schema: {type: string, enum: [active, grace_period, canceled, expired, refunded]}
+        - name: source
+          in: query
+          schema: {type: string, enum: [manual, trial, paddle, app_store, google_play]}
+      responses:
+        '200':
+          description: Pretplate po imenu ili emailu vlasnika
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminSubscriptionPage'}
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Samo superadministrator ima pristup
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /admin/subscriptions/{subscriptionId}:
+    get:
+      tags: [admin]
+      operationId: getAdminSubscription
+      summary: Detalji pretplate
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/PublicId'}
+      responses:
+        '200':
+          description: Detalji pretplate
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminSubscription'}
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Samo superadministrator ima pristup
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /admin/audit-log:
+    get:
+      tags: [admin]
+      operationId: listAdminAuditEntries
+      summary: Dnevnik pristupa po imenu ili emailu administratora
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - name: q
+          in: query
+          schema: {type: string, maxLength: 120}
+        - name: sort
+          in: query
+          schema: {type: string, enum: [newest, oldest], default: newest}
+      responses:
+        '200':
+          description: Dnevnik pristupa po imenu ili emailu administratora
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminAuditEntryPage'}
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          description: Samo superadministrator ima pristup
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default:
+          $ref: '#/components/responses/Problem'
+
   /me/plan:
     get:
       tags: [billing]
@@ -1201,6 +1378,7 @@ components:
                   name: Petar Petrović
                   email: petar@example.com
                   email_verified: false
+                  role: user
                   created_at: '2026-12-12T09:30:00Z'
                 session:
                   id: 0193b3a0-7c60-7b21-8e3f-1a2b3c4d5e6f
@@ -1217,6 +1395,7 @@ components:
                   name: Petar Petrović
                   email: petar@example.com
                   email_verified: true
+                  role: user
                   created_at: '2026-12-12T09:30:00Z'
                 session:
                   id: 0193b3a0-7c60-7b21-8e3f-1a2b3c4d5e6f
@@ -1504,10 +1683,77 @@ components:
             Da li se pretplata sama obnavlja na kraju perioda (`ends_at`). `false` za besplatan
             paket, probni period, dodeljen paket i pretplatu otkazanu do kraja perioda.
 
+    AdminUser:
+      type: object
+      required: [user, plan]
+      properties:
+        user: {$ref: '#/components/schemas/User'}
+        plan: {$ref: '#/components/schemas/PlanStatus'}
+
+    AdminSubscription:
+      type: object
+      required: [id, user, plan_code, plan_name, source, status, renews, starts_at, ends_at, external_id, source_event_at, created_at]
+      properties:
+        id: {$ref: '#/components/schemas/PublicId'}
+        user: {$ref: '#/components/schemas/User'}
+        plan_code: {type: string}
+        plan_name: {type: string}
+        source: {type: string, enum: [manual, trial, paddle, app_store, google_play]}
+        status: {type: string, enum: [active, grace_period, canceled, expired, refunded]}
+        renews: {type: boolean}
+        starts_at: {type: string, format: date-time}
+        ends_at: {type: [string, 'null'], format: date-time}
+        external_id: {type: [string, 'null'], description: Identifikator kod izvora. Za Google Play se token ne izlaže.}
+        source_event_at: {type: [string, 'null'], format: date-time}
+        created_at: {type: string, format: date-time}
+
+    AdminOverview:
+      type: object
+      required: [users, active_subscriptions, renewals_30d, upcoming]
+      properties:
+        users: {type: integer, minimum: 0}
+        active_subscriptions: {type: integer, minimum: 0}
+        renewals_30d: {type: integer, minimum: 0}
+        upcoming: {type: array, items: {$ref: '#/components/schemas/AdminSubscription'}}
+
+    AdminAuditEntry:
+      type: object
+      required: [id, actor, action, target_id, created_at]
+      properties:
+        id: {$ref: '#/components/schemas/PublicId'}
+        actor: {oneOf: [{$ref: '#/components/schemas/User'}, {type: 'null'}]}
+        action: {type: string}
+        target_id: {type: [string, 'null'], format: uuid}
+        created_at: {type: string, format: date-time}
+
+    AdminUserPage:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/AdminUser'}}
+        meta: {$ref: '#/components/schemas/PageMeta'}
+
+    AdminSubscriptionPage:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/AdminSubscription'}}
+        meta: {$ref: '#/components/schemas/PageMeta'}
+
+    AdminAuditEntryPage:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {type: array, items: {$ref: '#/components/schemas/AdminAuditEntry'}}
+        meta: {$ref: '#/components/schemas/PageMeta'}
+
     User:
       type: object
-      required: [id, name, email, email_verified, created_at]
+      required: [id, name, email, email_verified, created_at, role]
       properties:
+        role:
+          type: string
+          enum: [user, superadmin]
         id:
           $ref: '#/components/schemas/PublicId'
         name:

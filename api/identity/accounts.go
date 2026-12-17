@@ -67,7 +67,7 @@ func Register(ctx context.Context, cfg Config, ip, name, email, password string,
 	}
 
 	issued, err := db.TransactionValue(ctx, func(ctx context.Context) (*Issued, error) {
-		user := models.User{Name: strings.TrimSpace(name), Email: email, Password: hashed}
+		user := models.User{Role: "user", Name: strings.TrimSpace(name), Email: email, Password: hashed}
 		if err := model.Create(ctx, &user); err != nil {
 			return nil, err
 		}
