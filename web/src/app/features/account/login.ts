@@ -3,17 +3,22 @@ import { email, form, FormField, FormRoot, required } from '@angular/forms/signa
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { Auth, safeNext } from '../../core/auth/auth';
+import { Theme } from '../../core/theme';
+import { Icon } from '../../ui/icon';
 import { FieldFeedback } from '../../ui/field-feedback';
+import { ParcelDiorama } from '../../ui/parcel-diorama';
 import { PasswordField } from '../../ui/password-field';
 import { fieldErrors, focusFirstError } from './account-form';
 
 @Component({
   selector: 'noro-login',
-  imports: [FormField, FormRoot, FieldFeedback, PasswordField, RouterLink],
+  imports: [Icon, FormField, FormRoot, FieldFeedback, ParcelDiorama, PasswordField, RouterLink],
   templateUrl: './login.html',
-  styleUrl: './account.scss',
+  styleUrls: ['./account.scss', './login.scss'],
 })
 export class Login {
+  protected readonly theme = inject(Theme);
+  protected readonly themeIcons = { system: 'desktop', light: 'sun', dark: 'moon' } as const;
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   private readonly next = inject(ActivatedRoute).snapshot.queryParamMap.get('next');
