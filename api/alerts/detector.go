@@ -36,7 +36,7 @@ type Settings struct {
 	Season    []time.Month // meseci vegetacije, u kojima važi Limit.InSeason
 	Statistic string       // mean, p2 ... p90
 	// RelativeTo: ako je zadato, meri se razlika Statistic − RelativeTo istog snimka (npr.
-	// p10 − p50: koliko je donji deo parcele ispod njene sredine). Seča na delu parcele spusti
+	// p5 − p50: koliko je donji deo parcele ispod njene sredine). Seča na delu parcele spusti
 	// samo donji deo, a suša, žutilo i izmaglica pomere celu parcelu.
 	RelativeTo       string
 	MinValidFraction float64
@@ -47,8 +47,8 @@ type Settings struct {
 }
 
 // Podešavanja iz faze 0. Optika: pad od 0,2 u maju–septembru, dva snimka zaredom. Deo
-// parcele: donjih 10% parcele padne 0,2 više od njene medijane, tri snimka zaredom (seča na
-// 10–30% parcele ne pomeri medijanu). Radar: pad VH od 2,5 dB cele godine, tri snimka zaredom
+// parcele: donjih 5% parcele padne 0,2 više od njene medijane, četiri snimka zaredom (seča na
+// 10–30% parcele ne pomeri medijanu; analysis/RESULTS.md, "Seča na delu parcele"). Radar: pad VH od 2,5 dB cele godine, tri snimka zaredom
 // iz oba prolaza.
 var (
 	Optical = Settings{
@@ -59,7 +59,7 @@ var (
 	Partial = Settings{
 		Limits:    Optical.Limits,
 		Season:    Optical.Season,
-		Statistic: "p10", RelativeTo: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 3,
+		Statistic: "p5", RelativeTo: "p50", MinValidFraction: 0.8, MaxShadow: 1, SeasonDays: 30, MinBaseline: 3, Confirmations: 4,
 	}
 	Radar = Settings{
 		Limits:    []Limit{{"vh", 2.5, 2.5}},

@@ -70,7 +70,7 @@ func TestDetectorMatchesAnalysis(t *testing.T) {
 	}
 }
 
-// readSamples čita merenja u obliku iz analysis/ (case_id, sensor, acquired, index, p10, p50,
+// readSamples čita merenja u obliku iz analysis/ (case_id, sensor, acquired, index, p5, p10, p50,
 // valid_fraction, scl_shadow; kolone po imenu), po slučaju.
 func readSamples(t *testing.T, path string) map[string][]observations.Sample {
 	t.Helper()
@@ -117,7 +117,7 @@ func readSamples(t *testing.T, path string) map[string][]observations.Sample {
 		id := row[col["case_id"]]
 		out[id] = append(out[id], observations.Sample{
 			Sensor: row[col["sensor"]], Acquired: acquired, Index: row[col["index"]],
-			P10: optional(row, "p10"), P50: optional(row, "p50"),
+			P5: optional(row, "p5"), P10: optional(row, "p10"), P50: optional(row, "p50"),
 			ValidFraction: *valid, SclShadow: optional(row, "scl_shadow"),
 		})
 	}
