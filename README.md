@@ -23,6 +23,7 @@ Lokalno pokretanje: `make up && make migrate`, pa `make web`.
 
 - [Plan proizvoda](docs/plan-proizvoda.md): servisi i redosled, funkcionalnosti, paketi, naplata, arhitektura i organizacija koda, faze, pristup tržištu, licence i izvori.
 - [Podaci i atribucije](NOTICE.md): izvori podataka i šta aplikacija mora da navede.
+- [Pravni dokumenti](docs/pravno/README.md): nacrti politike privatnosti i uslova korišćenja, sa otvorenim pitanjima.
 - [Promene](CHANGELOG.md)
 
 ## Trenutna faza
