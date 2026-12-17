@@ -13,7 +13,7 @@ Nastavlja se na odluku 0012 (paketi kao podaci).
 **Odluka:**
 
 - **Svaki klijent ima svoju naplatu.**
-  - Veb: procesor plaćanja za veb, još nije izabran (Paddle je bio predlog).
+  - Veb: procesor plaćanja za veb. Izabran je Paddle (odluka 0016).
   - iOS: Apple In-App Purchase (StoreKit 2), automatski obnovljive pretplate.
   - Android: Google Play Billing, pretplate.
 - **Jedna pretplata po nalogu na backendu.** Svaki izvor upisuje u postojeću tabelu `subscriptions` (izvori `paddle` ili drugi veb procesor, `app_store`, `google_play`). Važi najbolji paket po `rank`, kao u 0012. Paket kupljen bilo gde važi svuda: na vebu, na iOS-u i na Androidu.
@@ -31,7 +31,7 @@ Nastavlja se na odluku 0012 (paketi kao podaci).
 4. **Sirovi događaji.** Svako primljeno obaveštenje čuva se neizmenjeno (tabela ili S3 `raw/billing/`), da istorija može ponovo da se obradi i da se nađe greška.
 5. **Apple:** ruta za App Store Server Notifications V2. Potpis (JWS) se proverava Appleovim sertifikatima, a stanje se po potrebi dopunjuje iz App Store Server API-ja. `external_id` je `originalTransactionId`.
 6. **Google:** ruta za Real-time developer notifications (Pub/Sub push). Za svako obaveštenje stanje se čita iz Play Developer API-ja (`purchases.subscriptionsv2`), a nova kupovina se potvrđuje (acknowledge) u roku koji Google traži. `external_id` je `purchaseToken`.
-7. **Veb procesor:** ruta za njegove webhook-ove, sa proverom potpisa. Pravi se kad se procesor izabere.
+7. **Veb procesor:** ruta za njegove webhook-ove, sa proverom potpisa. Procesor je Paddle (odluka 0016).
 8. **Vraćanje kupovina:** ruta preko koje aplikacija pošalje potvrdu kupovine (Apple transakciju, Google `purchaseToken`) kad korisnik promeni uređaj ili obaveštenje kasni. Server je proveri kod izvora i upiše kroz korak 1.
 9. **`GET /me/plan`** dobija izvor važeće pretplate i da li se obnavlja. Izmena ide prvo u `contracts/openapi.yaml`.
 
@@ -52,7 +52,7 @@ Ključevi i sertifikati (App Store Connect API ključ, Google servisni nalog, ta
 
 **Otvoreno:**
 
-- Izbor veb procesora.
+- ~~Izbor veb procesora.~~ Rešeno odlukom 0016: Paddle.
 - Cene i provizije: da li cena u aplikacijama ostaje ista i kako usmeravati ka vebu tamo gde je dozvoljeno (u američkoj prodavnici link ka vebu sme od 2025).
 - Pravila prodavnica se menjaju i razlikuju po zemljama; proveriti pre objave mobilnih aplikacija.
 

@@ -47,7 +47,7 @@ Datum: 12. 12. 2026.
   - Google: Play Developer API i Real-time developer notifications.
 - Svaka pretplata se upisuje u `subscriptions` sa izvorom `app_store` ili `google_play` i brojem transakcije u `external_id`.
 - Prema Apple pravilu 3.1.3(b), aplikacija sme da pusti pretplatu kupljenu na vebu samo ako istu pretplatu nudi i kao kupovinu u aplikaciji. To se slaže sa ovom odlukom.
-- Provizija prodavnica je veća nego na vebu: Paddle (predlog za veb) uzima 5% + 0,50 $, Apple za male programere 15%, Google za pretplate 10% (za Srbiju proveriti datum prelaska na novu tarifu). Da li će cena u aplikaciji biti viša odlučuje se uz cenovnik.
+- Provizija prodavnica je veća nego na vebu: Paddle (veb, odluka 0016) uzima 5% + 0,50 $, Apple za male programere 15%, Google za pretplate 10% (za Srbiju proveriti datum prelaska na novu tarifu). Da li će cena u aplikaciji biti viša odlučuje se uz cenovnik.
 
 **Šta nas košta koje pravo** (procena za odluku o paketima, 12. 12. 2026):
 

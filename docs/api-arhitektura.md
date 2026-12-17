@@ -69,7 +69,7 @@ api/
 │   ├── gfw/                   #   Global Forest Watch upozorenja → observations
 │   ├── skywatch/ up42/ skyfi/ #   snimci visoke rezolucije → imagery (faza 2)
 │   ├── appstore/ googleplay/  #   obaveštenja prodavnica o pretplatama → billing
-│   ├── <veb procesor>/        #   webhook-ovi veb naplate → billing (procesor nije izabran)
+│   ├── <veb procesor>/        #   webhook-ovi veb naplate → billing (Paddle, odluka 0016)
 │   └── apns/ fcm/             #   push → notifications (faza 2)
 ├── platform/                  # zajednička tehnika, bez poslovnih pravila
 │   ├── geo/                   #   GeoJSON tip (Scanner/Valuer), granice Srbije, validacija
@@ -169,7 +169,7 @@ func New(env *config.Env, app *laravel.App) Services {
 | Global Forest Watch | Integrisana upozorenja o krčenju | observations | `EventSource` | API ključ; za proveru i poređenje | 1 |
 | Open-Meteo | Vreme za izveštaj o šteti | reports | `WeatherProvider` | Besplatno samo za nekomercijalnu upotrebu; **proveriti** uslove pre faze 2 | 2 |
 | SkyWatch, UP42, SkyFi | Pretraga, cena i porudžbina snimka visoke rezolucije | imagery | `ImageryVendor` | Ugovor i licenca po provajderu | 2 |
-| Veb procesor plaćanja (predlog Paddle) | Pretplate, webhook-ovi | billing | `billing.Record` | API ključ, potpis webhook-a | kad dođe naplata |
+| Veb procesor plaćanja: Paddle (odluka 0016) | Pretplate, webhook-ovi | billing | `billing.Record` | API ključ, potpis webhook-a | kad dođe naplata |
 | App Store Server Notifications V2, App Store Server API | Pretplate iz iOS aplikacije | billing | `billing.Record` | App Store Connect API ključ, JWS potpis | 2 |
 | Google Play RTDN, Play Developer API | Pretplate iz Android aplikacije | billing | `billing.Record` | Servisni nalog, Pub/Sub push | 2 |
 | E-pošta (Resend ili SES, ugrađeno u Laravel Go) | Slanje upozorenja | notifications | Laravel Go mail | API ključ | 1 |

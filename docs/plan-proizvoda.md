@@ -7,7 +7,7 @@ Gradimo jedan proizvod (API, obrada satelitskih podataka, veb i nativne mobilne 
 - **Prvi servis:** nadzor parcele i šume na besplatnim Sentinel podacima; u Srbiji niko to ne prodaje po parceli.
 - **Naplata:** besplatna jedna parcela, paket Čuvar 39 € godišnje, paket Imanje 119 € godišnje, snimci visoke rezolucije kao doplata od 29 €.
 - **Trošak:** podaci su besplatni, a za prve korisnike dovoljan je besplatan server (Oracle Cloud); plaćeni server od oko 100 € mesečno treba tek za obradu cele Srbije.
-- **Naplata iz Srbije:** na vebu procesor plaćanja (predlog Paddle, jer Stripe ne radi sa srpskim firmama), u aplikacijama App Store i Google Play, faktura za firme i opštine. Jedna pretplata po nalogu važi svuda (odluka `docs/odluke/0015-naplata-po-platformi-ista-pretplata.md`).
+- **Naplata iz Srbije:** na vebu Paddle (odluka `docs/odluke/0016-paddle-za-veb.md`; Stripe ne radi sa srpskim firmama), domaći IPS kasnije, u aplikacijama App Store i Google Play, faktura za firme i opštine. Jedna pretplata po nalogu važi svuda (odluka `docs/odluke/0015-naplata-po-platformi-ista-pretplata.md`).
 - **Glavni rizik:** licenca za prikaz komercijalnih snimaka korisniku; doplata čeka pisanu potvrdu provajdera.
 - **Prvi korak:** dve nedelje provere algoritma na poznatim sečama, pa MVP na vebu za 6–8 nedelja.
 
@@ -271,7 +271,7 @@ Za pretplate na vebu najlakši put je Paddle, jer je on prodavac prema kupcu i s
 
 ### Predlog
 
-1. **Prva verzija:** procesor plaćanja na vebu (predlog Paddle), za godišnje i mesečne pretplate i doplate za snimke.
+1. **Prva verzija:** procesor plaćanja na vebu Paddle (odluka 0016), za godišnje i mesečne pretplate i doplate za snimke.
 2. **Kad domaći kupci počnu da traže dinare:** ugovor sa bankom ili Monrijem za kartice i IPS QR. IPS nema automatsko ponavljanje plaćanja, pa je tu godišnja pretplata pravilo.
 3. **Firme i javni sektor:** predračun i faktura; za opštine iznos ispod praga javne nabavke ubrzava prvi ugovor.
 4. **Mobilna aplikacija:** pretplata se kupuje i u aplikaciji, preko Apple In-App Purchase i Google Play Billing. Apple dozvoljava naplatu samo na vebu jedino "reader" aplikacijama (pravilo 3.1.3), a Noro to nije. Pretplata je vezana za nalog i važi na svim platformama, ma gde je kupljena (odluka `docs/odluke/0015-naplata-po-platformi-ista-pretplata.md`).
