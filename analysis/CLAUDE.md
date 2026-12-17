@@ -47,7 +47,7 @@ Granica ne sme da bude nacrtana sa Sentinel-2, jer bi ocena merila samu sebe: EM
 - Cena se množi brojem snimaka sa podacima (dan bez snimka se ne naplaćuje): ~0,033 PU po snimku za mali poligon sa 6 ulaznih kanala, ~0,08 PU za okvir od 6.000 piksela. Zato se meri najveći deo granice slučaja, a veliki poligoni na grubljoj mreži (do 128×128 piksela okvira).
 - `sampleCount` broji piksele okvira, a pikseli van poligona su u `noDataCount`; udeo validnih se računa prema broju piksela poligona.
 - SCL senka oblaka (3) i tamna površina (2) se ne maskiraju: prvi dan posle požara Gabrovnica je pola zgarišta bilo označeno kao senka. Prava senka oblaka ipak spušta NDVI, pa detektor gleda `scl_shadow`.
-- Percentili p2 i p5 su dodati posle prvog preuzimanja; u kešu prvih 96 slučajeva ih nema (NaN). Histogram indeksa za celu godinu API odbija ("calculation results are too large").
+- Percentili p2 i p5 su dodati posle prvog preuzimanja. Keš bez njih ne važi (`s2.has_percentiles`), pa se takav slučaj preuzme ponovo. Histogram indeksa za celu godinu API odbija ("calculation results are too large").
 - Tekuća godina se traži "do danas", pa keš za nju važi 30 dana (`s2.cache_valid`); bez toga bi pokretanje narednog dana ponovo platilo celu godinu.
 - Server ponekad prekine vezu ili vrati 500 ("Too many execution errors") usred dugog preuzimanja; `cdse.Client` tada pokuša ponovo.
 - Statistika uključuje i piksele koje granica samo dodiruje: 0–8% piksela više od površine Hansen poligona, do 25% kod razuđenih granica požara. Zato `valid_fraction` može da pređe 1 (odseca se na 1).
@@ -58,7 +58,7 @@ Granica ne sme da bude nacrtana sa Sentinel-2, jer bi ocena merila samu sebe: EM
 
 `noro_analysis.detector.detect_parcel(samples)` vraća upozorenja za jednu parcelu iz optike i radara:
 - Optika javlja pad NDVI ili NBR u odnosu na isto doba prethodnih godina, na dva snimka zaredom, samo u maju–septembru.
-- Za seču na delu parcele optika gleda i p10 − p50 (koliko je donji deo parcele ispod sredine), na tri snimka zaredom (`PARTIAL`).
+- Za seču na delu parcele optika gleda i p5 − p50 (koliko je donji deo parcele ispod sredine), na četiri snimka zaredom (`PARTIAL`).
 - Radar javlja pad VH od 2,5 dB, cele godine, na tri snimka zaredom.
 - Ista promena koju vide oba senzora je jedno upozorenje.
 

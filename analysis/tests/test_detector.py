@@ -54,4 +54,4 @@ def test_clearing_on_a_third_of_the_parcel_is_seen_only_below_its_median():
     assert detect(samples, OPTICAL) == []
     alerts = detect_parcel(samples)
 
-    assert [(a.first_seen, a.confirmed) for a in alerts] == [(date(2022, 6, 5), date(2022, 6, 15))]
+    assert [(a.first_seen, a.confirmed) for a in alerts] == [(date(2022, 5, 21), date(2022, 6, 15))]

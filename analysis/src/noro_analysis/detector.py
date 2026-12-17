@@ -168,12 +168,12 @@ def _first_alert(samples: pd.DataFrame, settings: Settings) -> Alert | None:
 
 
 # Podešavanja izabrana u fazi 0 (RESULTS.md). Optika: pad od 0,2 u vegetaciji, dva
-# snimka zaredom. Deo parcele: donjih 10% parcele padne 0,2 više od njene medijane, tri
+# snimka zaredom. Deo parcele: donjih 5% parcele padne 0,2 više od njene medijane, četiri
 # snimka zaredom (seča na 10–30% parcele ne pomeri medijanu). Radar: pad VH od 2,5 dB
 # cele godine, tri snimka zaredom iz oba prolaza (zimi smrznuto tlo i sneg spuste VH
 # mirne šume i do 3 dB na jednom snimku).
 OPTICAL = Settings()
-PARTIAL = Settings(statistic="p10", relative_to="p50", confirmations=3)
+PARTIAL = Settings(statistic="p5", relative_to="p50", confirmations=4)
 RADAR = Settings(thresholds={"vh": 2.5}, off_season={"vh": 2.5}, confirmations=3)
 SAME_CHANGE_DAYS = 183
 
