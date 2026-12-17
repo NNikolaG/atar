@@ -43,7 +43,7 @@ Domeni su zajednički rečnik: isti naziv pojma u bazi, u `openapi.yaml` (tag) i
 | Domen | Odgovornost | Glavni pojmovi | Faza |
 | --- | --- | --- | --- |
 | `identity` | Nalog, prijava, sesije, uređaji | user, session, device | 1 |
-| `billing` | Paketi, pretplate, Paddle, prava (koliko parcela, koji moduli, koliko često) | plan, subscription, entitlement | 1 |
+| `billing` | Paketi, pretplate (veb procesor, App Store, Google Play), prava (koliko parcela, koji moduli, koliko često) | plan, subscription, entitlement | 1 |
 | `parcels` | Parcele i grupe, crtanje, uvoz KML/GeoJSON, deljenje | parcel, parcel_group, parcel_share | 1 |
 | `observations` | Satelitski podaci po parceli: scene, vremenske serije indeksa, sličice | scene, observation, thumbnail | 1 |
 | `alerts` | Otkrivanje promene, pragovi, životni ciklus upozorenja | alert, detector, threshold | 1 |

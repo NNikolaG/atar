@@ -6,7 +6,7 @@ Projekat za `api/` (Laravel Go). Opšta arhitektura i domeni su u `arhitektura.m
 
 Tri pravila drže projekat čistim i kad broj izvora podataka raste:
 
-1. **Domen u sredini, sve ostalo oko njega.** Domen (`parcels`, `observations`, `alerts` ...) zna pravila posla i ne zna za HTTP, Laravel Go handler-e, Sentinel Hub ni Paddle.
+1. **Domen u sredini, sve ostalo oko njega.** Domen (`parcels`, `observations`, `alerts` ...) zna pravila posla i ne zna za HTTP, Laravel Go handler-e, Sentinel Hub ni procesor plaćanja.
 2. **Svaki spoljni izvor je adapter iza interfejsa koji definiše domen.** Domen kaže "treba mi statistika indeksa za poligon u periodu", a adapter zna da je to Sentinel Hub Statistical API sa OAuth tokenom. Novi provajder je novi adapter, bez izmena u domenu.
 3. **Zavisnosti idu samo ka unutra.** HTTP, poslovi i komande zovu domen; adapteri implementiraju interfejse domena; domen ne uvozi ništa od toga. Pravilo proverava `golangci-lint` (depguard) u CI-ju.
 
@@ -23,7 +23,7 @@ flowchart TB
     P{{interfejsi: ports.go}}
   end
   subgraph Izlaz["Izlazni sloj"]
-    S[sources/&lt;provajder&gt;<br/>Sentinel Hub, STAC, FIRMS, GFW,<br/>SkyWatch, UP42, Paddle, APNs, FCM]
+    S[sources/&lt;provajder&gt;<br/>Sentinel Hub, STAC, FIRMS, GFW,<br/>SkyWatch, UP42, naplata, APNs, FCM]
     ST[store.go u domenu<br/>SQL i funkcije iz database/functions]
     PL[platform/<br/>S3, GeoJSON tip,<br/>kvote, problem+json]
   end
@@ -68,7 +68,8 @@ api/
 │   ├── firms/                 #   NASA FIRMS požari → observations
 │   ├── gfw/                   #   Global Forest Watch upozorenja → observations
 │   ├── skywatch/ up42/ skyfi/ #   snimci visoke rezolucije → imagery (faza 2)
-│   ├── paddle/                #   pretplate i webhook-ovi → billing
+│   ├── appstore/ googleplay/  #   obaveštenja prodavnica o pretplatama → billing
+│   ├── <veb procesor>/        #   webhook-ovi veb naplate → billing (procesor nije izabran)
 │   └── apns/ fcm/             #   push → notifications (faza 2)
 ├── platform/                  # zajednička tehnika, bez poslovnih pravila
 │   ├── geo/                   #   GeoJSON tip (Scanner/Valuer), granice Srbije, validacija
@@ -168,7 +169,9 @@ func New(env *config.Env, app *laravel.App) Services {
 | Global Forest Watch | Integrisana upozorenja o krčenju | observations | `EventSource` | API ključ; za proveru i poređenje | 1 |
 | Open-Meteo | Vreme za izveštaj o šteti | reports | `WeatherProvider` | Besplatno samo za nekomercijalnu upotrebu; **proveriti** uslove pre faze 2 | 2 |
 | SkyWatch, UP42, SkyFi | Pretraga, cena i porudžbina snimka visoke rezolucije | imagery | `ImageryVendor` | Ugovor i licenca po provajderu | 2 |
-| Paddle | Pretplate, webhook-ovi | billing | `PaymentProvider` | API ključ, potpis webhook-a | 1 |
+| Veb procesor plaćanja (predlog Paddle) | Pretplate, webhook-ovi | billing | `billing.Record` | API ključ, potpis webhook-a | kad dođe naplata |
+| App Store Server Notifications V2, App Store Server API | Pretplate iz iOS aplikacije | billing | `billing.Record` | App Store Connect API ključ, JWS potpis | 2 |
+| Google Play RTDN, Play Developer API | Pretplate iz Android aplikacije | billing | `billing.Record` | Servisni nalog, Pub/Sub push | 2 |
 | E-pošta (Resend ili SES, ugrađeno u Laravel Go) | Slanje upozorenja | notifications | Laravel Go mail | API ključ | 1 |
 | APNs, FCM | Push | notifications | `PushSender` | Sertifikat ili ključ | 2 |
 
@@ -230,7 +233,7 @@ Nazivi u tabeli su imena redova (`queue.Options{Queue: ...}`), pa radnik može d
 | SQL | Funkcije iz `database/functions/` | Test kopija baze (`laraveltest.RefreshDatabase`), šema iz SQL migracija |
 | HTTP | Rute, prava, greške | Laravel Go feature testovi + provera odgovora protiv `openapi.yaml` |
 
-Nijedan test ne zove pravi CDSE, Paddle ni FIRMS; pravi pozivi idu samo kroz ručnu komandu (`laravel sources:check`).
+Nijedan test ne zove pravi CDSE, naplatu ni FIRMS; pravi pozivi idu samo kroz ručnu komandu (`laravel sources:check`).
 
 ## Šta probni projekat treba da potvrdi
 

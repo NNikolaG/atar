@@ -7,7 +7,7 @@ Gradimo jedan proizvod (API, obrada satelitskih podataka, veb i nativne mobilne 
 - **Prvi servis:** nadzor parcele i šume na besplatnim Sentinel podacima; u Srbiji niko to ne prodaje po parceli.
 - **Naplata:** besplatna jedna parcela, paket Čuvar 39 € godišnje, paket Imanje 119 € godišnje, snimci visoke rezolucije kao doplata od 29 €.
 - **Trošak:** podaci su besplatni, a za prve korisnike dovoljan je besplatan server (Oracle Cloud); plaćeni server od oko 100 € mesečno treba tek za obradu cele Srbije.
-- **Naplata iz Srbije:** Paddle na vebu (Stripe ne radi sa srpskim firmama), faktura za firme i opštine.
+- **Naplata iz Srbije:** na vebu procesor plaćanja (predlog Paddle, jer Stripe ne radi sa srpskim firmama), u aplikacijama App Store i Google Play, faktura za firme i opštine. Jedna pretplata po nalogu važi svuda (odluka `docs/odluke/0015-naplata-po-platformi-ista-pretplata.md`).
 - **Glavni rizik:** licenca za prikaz komercijalnih snimaka korisniku; doplata čeka pisanu potvrdu provajdera.
 - **Prvi korak:** dve nedelje provere algoritma na poznatim sečama, pa MVP na vebu za 6–8 nedelja.
 
@@ -271,10 +271,10 @@ Za pretplate na vebu najlakši put je Paddle, jer je on prodavac prema kupcu i s
 
 ### Predlog
 
-1. **Prva verzija:** Paddle na vebu, za godišnje i mesečne pretplate i doplate za snimke.
+1. **Prva verzija:** procesor plaćanja na vebu (predlog Paddle), za godišnje i mesečne pretplate i doplate za snimke.
 2. **Kad domaći kupci počnu da traže dinare:** ugovor sa bankom ili Monrijem za kartice i IPS QR. IPS nema automatsko ponavljanje plaćanja, pa je tu godišnja pretplata pravilo.
 3. **Firme i javni sektor:** predračun i faktura; za opštine iznos ispod praga javne nabavke ubrzava prvi ugovor.
-4. **Mobilna aplikacija:** prodavnice aplikacija traže svoju naplatu za digitalne pretplate kupljene unutar aplikacije. Najjednostavnije je da se pretplata kupuje na vebu, a mobilna aplikacija samo koristi nalog; uslove Apple i Google prodavnice proveriti pre objave.
+4. **Mobilna aplikacija:** pretplata se kupuje i u aplikaciji, preko Apple In-App Purchase i Google Play Billing. Apple dozvoljava naplatu samo na vebu jedino "reader" aplikacijama (pravilo 3.1.3), a Noro to nije. Pretplata je vezana za nalog i važi na svim platformama, ma gde je kupljena (odluka `docs/odluke/0015-naplata-po-platformi-ista-pretplata.md`).
 5. **PayPal** nije dobar izbor: prilivi se automatski menjaju u dinare, a NBS nema nadzor nad njegovim radom u Srbiji ([zuniclaw.com, ažurirano oktobra 2025](https://zuniclaw.com/paypal-u-srbiji)).
 
 ## Arhitektura
@@ -439,7 +439,7 @@ Prvo se proverava da li upozorenja o seči pogađaju stvarne slučajeve, pa tek 
 | Faza | Šta se pravi | Okvirno trajanje | Kada se ide dalje |
 | --- | --- | --- | --- |
 | 0. Provera ideje | Skripta koja na 5–10 poznatih slučajeva seče u Srbiji (iz vesti i Global Forest Watch upozorenja) računa promenu iz Sentinel-1 i Sentinel-2 | 2 nedelje | Kad algoritam vidi većinu poznatih seča, a lažnih upozorenja je malo |
-| 1. MVP na vebu | Nalog, crtanje ili otpremanje parcele (KML/GeoJSON), upozorenja e-poštom, osnovni PDF izveštaj, paketi Besplatno i Čuvar preko Paddle-a, politika privatnosti | 6–8 nedelja | Kad prvih 50 korisnika ima aktivne parcele i bar nekoliko plaća |
+| 1. MVP na vebu | Nalog, crtanje ili otpremanje parcele (KML/GeoJSON), upozorenja e-poštom, osnovni PDF izveštaj, paketi Besplatno i Čuvar (do prve naplate daju se ručno), politika privatnosti | 6–8 nedelja | Kad prvih 50 korisnika ima aktivne parcele i bar nekoliko plaća |
 | 2. Mobilna i doplate | Nativne aplikacije, Android pa iOS (Kotlin i Swift), push obaveštenja, paket Imanje, deljenje parcele, istorija od 2017, doplata za arhivski snimak visoke rezolucije, mejl adresa po parceli za kamere, ručna prijava sa terena | 4–6 nedelja | Doplata se pušta tek posle pisane potvrde provajdera da snimak sme da se isporuči korisniku |
 | 3. Firme i opštine | Grupe parcela, API, webhook za druge izvore nadzora, panel promena za opštinu, izveštaji za osiguranje | 6–8 nedelja | Pilot sa jednom opštinom ili jednim udruženjem šumovlasnika |
 | 4. InSAR pilot | Mapa pomeranja tla za jednu trasu, klizište ili rudnik | 2–3 meseca učenja i obrade | Kad postoji kupac spreman da plati pilot i stručni partner za proveru na terenu |

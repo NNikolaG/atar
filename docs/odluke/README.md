@@ -1,6 +1,6 @@
 # Odluke (ADR)
 
-Svaka važnija tehnička odluka je jedan kratak fajl: kontekst, odluka, posledice. Odluka se ne briše; kad se promeni, piše se nova koja zamenjuje staru.
+Svaka važnija tehnička odluka je jedan kratak fajl: kontekst, odluka, posledice. Odluka koja je primenjena se ne briše; kad se promeni, piše se nova koja zamenjuje staru. Odluka koja se pokaže netačnom pre nego što je primenjena briše se, a važeća odluka sama nosi razlog.
 
 | Br. | Odluka | Status |
 | --- | --- | --- |
@@ -17,5 +17,4 @@ Svaka važnija tehnička odluka je jedan kratak fajl: kontekst, odluka, posledic
 | 0011 | [Mesto parcele iz granica opština OpenStreetMap-a](0011-opstine-iz-osm.md) | Prihvaćeno |
 | 0012 | [Paketi kao podaci, ograničenja iz API-ja](0012-paketi-kao-podaci.md) | Prihvaćeno; deo o mobilnim aplikacijama menja 0015 |
 | 0013 | [Detektor promene u Go-u, merenja u godišnjim particijama](0013-detektor-u-go.md) | Prihvaćeno; menja deo 0003 o SQL detektoru |
-| 0014 | [Naplata samo na vebu, aplikacije samo čitaju paket](0014-naplata-samo-na-vebu.md) | Zamenjeno (0015) |
-| 0015 | [Naplata na svakoj platformi, jedna pretplata po nalogu](0015-naplata-po-platformi-ista-pretplata.md) | Prihvaćeno; menja 0014; koraci 1–3 i 9 urađeni |
+| 0015 | [Naplata na svakoj platformi, jedna pretplata po nalogu](0015-naplata-po-platformi-ista-pretplata.md) | Prihvaćeno; koraci 1–3 i 9 urađeni |

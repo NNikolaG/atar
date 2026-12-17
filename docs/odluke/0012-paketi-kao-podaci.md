@@ -6,7 +6,7 @@ Datum: 12. 12. 2026.
 
 - Paketi (koliko parcela i hektara, koji izvori, kako često) još nisu konačni. Biraće se zajedno sa cenama, posle razgovora sa prvim kupcima.
 - Isti nalog radi na vebu i u mobilnim aplikacijama.
-- Pretplata može da stigne iz više izvora: Paddle na vebu, App Store, Google Play, faktura za firme i opštine.
+- Pretplata može da stigne iz više izvora: procesor plaćanja na vebu, App Store, Google Play, faktura za firme i opštine.
 - Ako bi ograničenja bila u kodu klijenata, svaka izmena paketa tražila bi novu verziju aplikacija u prodavnicama.
 
 **Odluka:**
@@ -38,7 +38,7 @@ Datum: 12. 12. 2026.
 - Probni period nudi paket čija kolona `trial_days` nije prazna: sada Čuvar, 30 dana. Paket i trajanje menjaju se migracijom.
 - Počinje uz potvrdu emaila, a ne uz registraciju: tako nov email ne daje odmah nov probni period, a upozorenja ionako stižu na tu adresu.
 
-**Mobilne aplikacije (odlučeno 12. 12. 2026; odlukom 0015 od 17. 12. 2026 potvrđeno: kupovina i u aplikacijama, jedna pretplata po nalogu):**
+**Mobilne aplikacije (odlučeno 12. 12. 2026; razrađeno odlukom 0015 od 17. 12. 2026):**
 
 - Pretplata se kupuje i u aplikacijama (App Store, Google Play), a ne samo na vebu.
 - Uvek se vezuje za nalog, pa važi svuda: na vebu, na telefonu i na drugom uređaju.
@@ -47,7 +47,7 @@ Datum: 12. 12. 2026.
   - Google: Play Developer API i Real-time developer notifications.
 - Svaka pretplata se upisuje u `subscriptions` sa izvorom `app_store` ili `google_play` i brojem transakcije u `external_id`.
 - Prema Apple pravilu 3.1.3(b), aplikacija sme da pusti pretplatu kupljenu na vebu samo ako istu pretplatu nudi i kao kupovinu u aplikaciji. To se slaže sa ovom odlukom.
-- Provizija prodavnica je veća nego na vebu: Paddle uzima 5% + 0,50 $, Apple za male programere 15%, Google za pretplate 10% (za Srbiju proveriti datum prelaska na novu tarifu). Da li će cena u aplikaciji biti viša odlučuje se uz cenovnik.
+- Provizija prodavnica je veća nego na vebu: Paddle (predlog za veb) uzima 5% + 0,50 $, Apple za male programere 15%, Google za pretplate 10% (za Srbiju proveriti datum prelaska na novu tarifu). Da li će cena u aplikaciji biti viša odlučuje se uz cenovnik.
 
 **Šta nas košta koje pravo** (procena za odluku o paketima, 12. 12. 2026):
 

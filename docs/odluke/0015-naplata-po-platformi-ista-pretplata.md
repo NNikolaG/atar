@@ -2,11 +2,11 @@
 
 Datum: 17. 12. 2026.
 
-Zamenjuje odluku 0014 (naplata samo na vebu). Nastavlja se na odluku 0012 (paketi kao podaci).
+Nastavlja se na odluku 0012 (paketi kao podaci).
 
 **Kontekst:**
 
-- Odluka 0014 je predvidela naplatu samo na vebu, po uzoru na Spotify. Apple to dozvoljava samo "reader" aplikacijama (časopisi, novine, knjige, audio, muzika, video; pravilo 3.1.3(a)). Za ostale važi 3.1.3(b): ono što je kupljeno na vebu sme da se otključa u aplikaciji samo ako može da se kupi i u aplikaciji. Noro nije reader aplikacija.
+- Naplata samo na vebu, po uzoru na Spotify, nije moguća. Apple to dozvoljava samo "reader" aplikacijama (časopisi, novine, knjige, audio, muzika, video; pravilo 3.1.3(a)). Za ostale važi 3.1.3(b): ono što je kupljeno na vebu sme da se otključa u aplikaciji samo ako može da se kupi i u aplikaciji. Noro nije reader aplikacija.
 - Korisnik koji je platio ne sme da plaća ponovo kad pređe na drugi uređaj ili platformu.
 - Naplata nije deo MVP-a. Pre prvog naplaćivanja paketi se daju ručno (`billing:grant`).
 
