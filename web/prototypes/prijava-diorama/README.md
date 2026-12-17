@@ -1,10 +1,10 @@
 # Diorama za ekran prijave (skica)
 
-Samostalne HTML skice. Otvaraju se direktno u pregledaču i nisu deo Angular builda. Kad pravac bude gotov, prave se kao `ui/` komponenta: SVG iz podataka, boje iz `--noro-*` tokena, `@defer` posle forme, `aria-hidden`, bez animacije uz `prefers-reduced-motion`.
+Skica i Angular prijava koriste istu geometriju iz `scenes.js`. Posle izmene crteža iz ovog foldera pokreni `node export.mjs` i sačuvaj i generisane fajlove iz `web/public/dioramas/`. Komponenta `noro-parcel-diorama` učitava samo izabrani SVG. Uvodna animacija pojedinačnih slojeva ostaje u skici.
 
 ## Fajlovi
 
-- `masa.html`: **pravac koji je odobren.** Šuma je jedna masa krošnji sa talasastim obodom i zidom okrenutim ka nama, a seča je rupa u masi. Prekidač „Stabla” je ostao samo za poređenje i ne ide dalje.
+- `masa.html`: **pravac koji je odobren.** Šuma je jedna masa krošnji sa talasastim obodom i zidom okrenutim ka nama, a seča je rupa u masi. Prostorna verzija je podrazumevana.
 
 ## Odluke
 

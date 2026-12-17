@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-/** Okvir za ekrane bez prijave: naziv proizvoda i jedna uska kolona, bez navigacije aplikacije. */
+/** Okvir za ekrane bez prijave: naziv proizvoda i forma, bez navigacije aplikacije. */
 @Component({
   selector: 'noro-account-frame',
   imports: [RouterOutlet],
@@ -28,6 +28,17 @@ import { RouterOutlet } from '@angular/router';
       inline-size: min(100%, var(--noro-account-width));
       padding-block-start: min(12dvh, 6rem);
       @media (max-width: 35rem) { padding-block-start: 0; }
+    }
+    @media (min-width: 58rem) {
+      main:has(noro-login) {
+        inline-size: min(100%, var(--noro-workspace-width));
+        grid-template-columns: var(--noro-account-width) minmax(0, 1fr);
+        grid-template-rows: 1fr auto auto 1fr;
+        column-gap: var(--noro-gap-section);
+        padding-block-start: min(7dvh, 4rem);
+        .brand { grid-area: 2 / 1; }
+        router-outlet { display: none; }
+      }
     }
     .brand {
       display: flex;

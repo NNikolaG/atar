@@ -72,6 +72,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
+- Na prijavi možeš da pogledaš primere seče u šumi, požara na njivi i poplave na livadi.
+
 - Upozorenje za koje se zna samo da se parcela promenila, ali ne i gde, prikazuje se kao „Cela parcela”, bez površine i bez zone na mapi.
 
 - U podešavanjima naloga možeš da preuzmeš sve svoje podatke (profil, paket, uređaje, parcele i upozorenja) kao JSON fajl.

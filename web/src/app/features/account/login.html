@@ -1,27 +1,36 @@
-<header>
-  <h1>Prijava</h1>
-  <p>Prati promene na svojim parcelama.</p>
-</header>
-<form [formRoot]="form">
-  <div class="noro-field">
-    <label for="email">Email</label>
-    <input id="email" class="noro-input" type="email" autocomplete="username" inputmode="email" spellcheck="false"
-      [formField]="form.email" #email="noroField">
-    <span class="noro-field-error" [id]="email.errorId">{{ email.message() }}</span>
-  </div>
-  <div class="noro-field">
-    <div class="label-row">
-      <label for="password">Lozinka</label>
-      <a routerLink="/forgot-password">Zaboravljena lozinka?</a>
+<div class="credentials">
+  <header>
+    <h1>Prijava</h1>
+    <p>Prati promene na svojim parcelama.</p>
+  </header>
+  <form [formRoot]="form">
+    <div class="noro-field">
+      <label for="email">Email</label>
+      <input id="email" class="noro-input" type="email" autocomplete="username" inputmode="email" spellcheck="false"
+        [formField]="form.email" #email="noroField">
+      <span class="noro-field-error" [id]="email.errorId">{{ email.message() }}</span>
     </div>
-    <noro-password-field>
-      <input id="password" class="noro-input" type="password" autocomplete="current-password"
-        [formField]="form.password" #password="noroField">
-    </noro-password-field>
-    <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
-  </div>
-  <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
-    {{ form().submitting() ? 'Prijavljivanje…' : 'Prijavi se' }}
-  </button>
-</form>
-<p class="alt">Nemaš nalog? <a routerLink="/register">Napravi nalog</a></p>
+    <div class="noro-field">
+      <div class="label-row">
+        <label for="password">Lozinka</label>
+        <a routerLink="/forgot-password">Zaboravljena lozinka?</a>
+      </div>
+      <noro-password-field>
+        <input id="password" class="noro-input" type="password" autocomplete="current-password"
+          [formField]="form.password" #password="noroField">
+      </noro-password-field>
+      <span class="noro-field-error" [id]="password.errorId">{{ password.message() }}</span>
+    </div>
+    <button class="noro-button" data-variant="primary" type="submit" [attr.aria-disabled]="form().submitting()">
+      {{ form().submitting() ? 'Prijavljivanje…' : 'Prijavi se' }}
+    </button>
+  </form>
+  <p class="alt">Nemaš nalog? <a routerLink="/register">Napravi nalog</a></p>
+</div>
+<div class="examples">
+  @defer (on idle) {
+    <noro-parcel-diorama />
+  } @placeholder {
+    <div class="loading" aria-hidden="true"></div>
+  }
+</div>
