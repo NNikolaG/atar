@@ -2,6 +2,8 @@
 
 Datum: 17. 12. 2026.
 
+**Status: zamenjeno odlukom 0015 istog dana.** Apple ne dozvoljava ovaj model aplikacijama koje nisu "reader" aplikacije, pa svaka platforma ima svoju naplatu.
+
 Menja deo odluke 0012 "Mobilne aplikacije", po kome se pretplata kupuje i u aplikacijama.
 
 **Kontekst:**
