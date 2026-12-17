@@ -68,7 +68,7 @@
   </dialog>
 
   <ng-template #list>
-    <noro-parcel-list [parcels]="parcels()" [selected]="current" [changeIds]="changeIds()" [(query)]="query"
+    <noro-parcel-list [parcels]="parcels()" [selected]="current" [changeIds]="changeIds()" [candidateIds]="candidateIds()" [(query)]="query"
       (picked)="sheet.open && sheet.close()" (action)="action($event.value, $event.id)" />
   </ng-template>
 
@@ -119,10 +119,11 @@
       <noro-collection-status [state]="alerts" [compact]="true" loadingMessage="Učitavanje upozorenja…"
         errorMessage="Upozorenja nisu učitana." staleMessage="Upozorenja nisu osvežena." />
       @if (alert(); as item) {
-        <a class="notice noro-list-item" routerLink="/alerts" [queryParams]="{parcel: current.id}">
-          <noro-icon name="warning" />
+        <a class="notice noro-list-item" [class.candidate]="item.status === 'candidate'" routerLink="/alerts" [queryParams]="{parcel: current.id}">
+          <noro-icon [name]="item.status === 'candidate' ? 'pending' : 'warning'" />
           <span>{{ item.title }}</span>
           <noro-icon name="next" />
+          @if (item.status === 'candidate') { <span class="noro-caption">Čeka potvrdu sledećim snimkom</span> }
           <span class="noro-caption">{{ item.location }}@if (item.area !== null) { · {{ item.area | hectares }} }</span>
           <span class="noro-caption">{{ item.date | day }}</span>
           @if (stale()) { <span class="noro-caption">Upozorenje se odnosi na prethodnu granicu.</span> }

@@ -12,6 +12,12 @@ export const landTypes: Readonly<Record<LandType, string>> = {
 /** `plan`: parcela ne staje u paket i nastavlja se sama kad paket opet dozvoli; `user`: samo korisnik je nastavlja. */
 export type PausedBy = NonNullable<components['schemas']['Parcel']['monitoring_paused_by']>;
 
+/**
+ * Nivo upozorenja (odluka 0017): `candidate` je moguća promena koja čeka potvrdu sledećim
+ * snimkom, `confirmed` pravo upozorenje, a `dismissed` kandidat koji nije potvrđen.
+ */
+export type AlertStatus = components['schemas']['Alert']['status'];
+
 /** Odgovor korisnika: „tačno”, „lažna uzbuna” ili „moja seča”. */
 export type AlertFeedback = components['schemas']['AlertFeedback'];
 
@@ -47,6 +53,7 @@ export interface AlertRecord {
   readonly id: string;
   readonly parcelId: string;
   readonly title: string;
+  readonly status: AlertStatus;
   /** Dan snimka koji pokazuje promenu, YYYY-MM-DD. */
   readonly date: string;
   /** Površina promene u hektarima; null kad API zna samo da se parcela promenila, ne i gde. */

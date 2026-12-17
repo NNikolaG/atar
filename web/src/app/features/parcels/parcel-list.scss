@@ -61,6 +61,7 @@ nav .noro-list-item {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     span { display: flex; color: var(--noro-warning); }
+    .candidate { color: var(--noro-metadata); }
   }
 }
 .import { margin: var(--noro-gap-inline); }

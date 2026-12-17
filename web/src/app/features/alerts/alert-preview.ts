@@ -15,12 +15,17 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
     @if (sketch(); as shape) {
       <svg viewBox="0 0 100 100" role="img" [attr.aria-label]="'Položaj promene · ' + item().location">
         <path [attr.d]="shape.boundary" />
-        <path class="change" [attr.d]="shape.change" />
+        <path class="change" [class.quiet]="item().status !== 'confirmed'" [attr.d]="shape.change" />
       </svg>
     }
     <div>
       <div>{{ parcel.name }}@if (parcel.place) { · {{ parcel.place }} }</div>
       <div class="noro-caption">{{ parcel.type }} · {{ parcel.area | hectares }}</div>
+      @if (item().status === 'candidate') {
+        <div class="share">Satelit je video moguću promenu. Proveravamo je sledećim snimkom i javićemo ti ako se potvrdi.</div>
+      } @else if (item().status === 'dismissed') {
+        <div class="share">Sledeći snimak nije potvrdio promenu.</div>
+      }
       @if (stale()) {
         <div class="share">Upozorenje se odnosi na prethodnu granicu.</div>
       } @else if (share(); as value) {
@@ -29,9 +34,9 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
         <div class="share">Parcela se promenila, ali mesto promene još nije izmereno.</div>
       }
       <fieldset class="noro-radio-group" [disabled]="saving()">
-        <legend>Da li je upozorenje tačno?</legend>
+        <legend>{{ item().status === 'confirmed' ? 'Da li je upozorenje tačno?' : 'Da li se na parceli nešto promenilo?' }}</legend>
         <div class="noro-segments">
-          @for (option of answers; track option.value) {
+          @for (option of answers(); track option.value) {
             <label>
               <input #option type="radio" [name]="'feedback-' + item().id" [value]="option.value"
                 [checked]="choice() === option.value" (change)="answer(option.value)">
@@ -68,6 +73,7 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
     }
     .noro-segments label { flex: auto; }
     .change { stroke: var(--noro-warning); fill: var(--noro-warning); }
+    .change.quiet { stroke: var(--noro-metadata); fill: none; stroke-dasharray: 3 2; }
     :host > div { flex: 1; min-inline-size: 0; }
     .share { margin-block-start: var(--noro-gap-inline); }
     fieldset { margin-block-start: var(--noro-gap-stack); }
@@ -76,11 +82,15 @@ const percent = new Intl.NumberFormat('sr-Latn', { style: 'percent', maximumSign
 export class AlertPreview {
   private readonly store = inject(ParcelsStore);
   readonly item = input.required<ParcelAlert>();
-  protected readonly answers: readonly { value: AlertFeedback; label: string }[] = [
-    { value: 'confirmed', label: 'Tačno' },
-    { value: 'false_alarm', label: 'Lažna uzbuna' },
-    { value: 'own_activity', label: 'Moja seča' },
-  ];
+  /** Kod moguće promene korisnik ne ocenjuje upozorenje, nego kaže da li se nešto promenilo. */
+  protected readonly answers = computed<readonly { value: AlertFeedback; label: string }[]>(() => {
+    const confirmed = this.item().status === 'confirmed';
+    return [
+      { value: 'confirmed', label: confirmed ? 'Tačno' : 'Da' },
+      { value: 'false_alarm', label: confirmed ? 'Lažna uzbuna' : 'Ne' },
+      { value: 'own_activity', label: 'Moja seča' },
+    ];
+  });
   /** Izbor se vidi odmah; ako čuvanje ne uspe, vraća se sačuvani odgovor (grešku prikazuje problemInterceptor). */
   protected readonly choice = linkedSignal(() => this.item().feedback);
   protected readonly saving = signal(false);

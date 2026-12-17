@@ -10,11 +10,12 @@ type Alert = components['schemas']['Alert'];
 
 const square: Alert['geometry'] = { type: 'MultiPolygon', coordinates: [[[[20, 44], [20.01, 44], [20.01, 44.01], [20, 44]]]] };
 
-function alert(id: string, zone: string, position: Alert['position']): Alert {
+function alert(id: string, zone: string, position: Alert['position'], extra: Partial<Alert> = {}): Alert {
   return {
-    id, parcel: { id: 'p1', name: 'Šuma' }, kind: 'vegetation_loss', confidence: 'medium', evidence: ['optical'],
+    id, parcel: { id: 'p1', name: 'Šuma' }, kind: 'vegetation_loss', status: 'confirmed', confidence: 'medium', evidence: ['optical'],
     zone: zone as Alert['zone'], area_ha: 4.2, geometry: square, center: { type: 'Point', coordinates: [20.005, 44.005] },
     position, observed_from: '2026-12-01', observed_to: '2026-12-03', feedback: null, created_at: '2026-12-04T06:00:00Z',
+    ...extra,
   };
 }
 
@@ -31,5 +32,28 @@ describe('ParcelsApi', () => {
 
     expect(measured).toMatchObject({ area: 4.2, location: 'Severni deo', zone: square });
     for (const item of [whole, unknown]) expect(item).toMatchObject({ area: null, location: 'Cela parcela', zone: null });
+  });
+
+  it('keeps "Moguća promena" for unconfirmed changes and asks a field check for weak confirmed alerts', async () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const result = firstValueFrom(TestBed.inject(ParcelsApi).alerts());
+    TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/alerts')).flush({
+      data: [
+        alert('candidate', 'detected', 'north', { status: 'candidate', confidence: 'low', evidence: ['radar'] }),
+        alert('dismissed', 'detected', 'north', { status: 'dismissed', confidence: 'high' }),
+        alert('weak', 'detected', 'north', { confidence: 'low', evidence: ['radar'] }),
+        // API pre odluke 0017 ne šalje status: to su potvrđena upozorenja.
+        { ...alert('old', 'detected', 'north'), status: undefined } as unknown as Alert,
+      ],
+      meta: { next_cursor: null },
+    });
+    const titles = (await result).map(item => [item.status, item.title]);
+
+    expect(titles).toEqual([
+      ['candidate', 'Moguća promena'],
+      ['dismissed', 'Moguća promena'],
+      ['confirmed', 'Gubitak vegetacije, proveri na terenu'],
+      ['confirmed', 'Verovatan gubitak vegetacije'],
+    ]);
   });
 });

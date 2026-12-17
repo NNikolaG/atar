@@ -659,6 +659,9 @@ export interface paths {
          * @description Sva upozorenja svih parcela, ili jedne uz `parcel_id`. Za tuđu, nepostojeću ili neispravnu
          *     `parcel_id` lista je prazna. `meta.unanswered_count` je broj upozorenja bez odgovora (za navigaciju); za sam
          *     broj pozovi sa `limit=1`.
+         *
+         *     Lista ima sva tri stanja iz `Alert.status`: kandidate (moguća promena), potvrđena i
+         *     odbačena upozorenja. Klijent odlučuje kako prikazuje odbačene.
          */
         get: operations["listAlerts"];
         put?: never;
@@ -1094,6 +1097,18 @@ export interface components {
              */
             kind: "vegetation_loss";
             /**
+             * @description Nivo upozorenja (odluka 0017).
+             *     - candidate: moguća promena. Satelit je video sumnjiv snimak, ali pravilo još čeka
+             *       potvrdu sledećim snimcima. Vidi se samo u aplikaciji, bez push poruke i mejla, i
+             *       ne ulazi u `unanswered_count`. Lažnih je oko jedan godišnje po parceli.
+             *     - confirmed: upozorenje. Vlasnik dobija obaveštenje.
+             *     - dismissed: kandidat koji sledeći upotrebljiv snimak nije potvrdio.
+             *     Kad se kandidat potvrdi, isto upozorenje (isti `id`) prelazi u confirmed, a
+             *     `observed_to` postaje snimak potvrde. Parcela ima najviše jednog kandidata.
+             * @enum {string}
+             */
+            status: "candidate" | "confirmed" | "dismissed";
+            /**
              * @description low: moguća promena, proveriti na terenu (vidi je samo radar, npr. zimi, ili je parcela
              *     manja od 0,3 ha); medium: verovatna (vidi je optika); high: pouzdana (vide je i optika i
              *     radar). Kad drugi senzor kasnije potvrdi istu promenu, isto upozorenje dobija viši nivo
@@ -1125,12 +1140,13 @@ export interface components {
             position: "north" | "north_east" | "east" | "south_east" | "south" | "south_west" | "west" | "north_west" | "center";
             /**
              * Format: date-time
-             * @description Poslednji čist snimak pre promene
+             * @description Poslednji čist snimak pre promene (bez njega prvi sumnjiv, pa može biti jednak `observed_to`)
              */
             observed_from: string;
             /**
              * Format: date-time
-             * @description Snimak na kome se promena vidi; vremenska traka koristi ovaj datum
+             * @description Snimak na kome se promena vidi; vremenska traka koristi ovaj datum. Kod potvrđenog
+             *     upozorenja to je snimak potvrde, a kod kandidata poslednji sumnjiv snimak.
              */
             observed_to: string;
             /** @description Odgovor korisnika; null dok ne odgovori */
@@ -1142,7 +1158,7 @@ export interface components {
             created_at: string;
         };
         AlertPageMeta: components["schemas"]["PageMeta"] & {
-            /** @description Upozorenja bez odgovora, za sve parcele (ne zavisi od parcel_id ni stranice) */
+            /** @description Potvrđena upozorenja bez odgovora, za sve parcele (ne zavisi od parcel_id ni stranice) */
             unanswered_count: number;
         };
         PageMeta: {

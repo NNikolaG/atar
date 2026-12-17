@@ -7,7 +7,7 @@ import type { components } from '../api/schema';
 import { apiBase } from '../http/problem';
 import type { Point } from '../../ui/parcel-map/map-data';
 import { landTypes } from './parcel';
-import type { AlertFeedback, AlertRecord, ImportedBoundary, NewParcel, Parcel, ParcelImport } from './parcel';
+import type { AlertFeedback, AlertRecord, AlertStatus, ImportedBoundary, NewParcel, Parcel, ParcelImport } from './parcel';
 import { sketchShape } from './sketch';
 
 type Schemas = components['schemas'];
@@ -24,11 +24,14 @@ const positions: Record<Schemas['Alert']['position'], string> = {
 };
 
 // Nove vrste (npr. požar) mogu da stignu pre novog izdanja veba, pa nepoznata vrsta ima opšti naziv.
+// „Moguća promena” je rezervisana za kandidata (odluka 0017), pa slaba pouzdanost traži proveru na terenu.
 const kinds: Record<string, readonly [high: string, medium: string, low: string]> = {
-  vegetation_loss: ['Gubitak vegetacije', 'Verovatan gubitak vegetacije', 'Moguć gubitak vegetacije'],
-  fire: ['Požar', 'Verovatan požar', 'Moguć požar'],
+  vegetation_loss: ['Gubitak vegetacije', 'Verovatan gubitak vegetacije', 'Gubitak vegetacije, proveri na terenu'],
+  fire: ['Požar', 'Verovatan požar', 'Požar, proveri na terenu'],
 };
-const otherKind = ['Promena na parceli', 'Verovatna promena', 'Moguća promena'] as const;
+const otherKind = ['Promena na parceli', 'Verovatna promena', 'Promena, proveri na terenu'] as const;
+/** Kandidat i odbačen kandidat se uvek zovu isto; vrsta i pouzdanost se vide tek posle potvrde. */
+const candidateTitle = 'Moguća promena';
 const confidence = { high: 0, medium: 1, low: 2 } as const;
 
 function multiPolygon(geometry: Schemas['MultiPolygon']): MultiPolygon {
@@ -53,15 +56,26 @@ function toParcel(parcel: Schemas['Parcel']): Parcel {
   };
 }
 
+/**
+ * Samo izričit kandidat je tih. Odgovor bez statusa (API pre odluke 0017) ili sa nepoznatim
+ * statusom je upozorenje kao ranije, da se prava promena nikad ne prikaže kao nepotvrđena.
+ */
+function statusOf(alert: Schemas['Alert']): AlertStatus {
+  const status: string | undefined = alert.status;
+  return status === 'candidate' || status === 'dismissed' ? status : 'confirmed';
+}
+
 function toAlert(alert: Schemas['Alert']): AlertRecord {
   const titles = kinds[alert.kind] ?? otherKind;
+  const status = statusOf(alert);
   // Bez izmerene zone geometrija je granica parcele, a površina njena površina: to nije promena.
   // Nepoznata vrednost se tretira isto, da veb nikad ne tvrdi više nego što API zna.
   const measured = alert.zone === 'detected';
   return {
     id: alert.id,
     parcelId: alert.parcel.id,
-    title: titles[confidence[alert.confidence] ?? 2],
+    title: status === 'confirmed' ? titles[confidence[alert.confidence] ?? 2] : candidateTitle,
+    status,
     date: alert.observed_to.slice(0, 10),
     area: measured ? alert.area_ha : null,
     location: measured ? positions[alert.position] ?? 'Na parceli' : 'Cela parcela',

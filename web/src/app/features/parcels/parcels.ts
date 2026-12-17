@@ -68,8 +68,10 @@ export class Parcels {
   private readonly notices = inject(Notices);
   protected readonly saving = signal(false);
   protected readonly switching = signal(false);
+  /** Nepotvrđena moguća promena se ne vidi na mapi; ostaje u istoriji upozorenja parcele. */
+  private readonly current = computed(() => this.alerts.items().filter(a => a.status !== 'dismissed'));
   /** Koraci vremenske trake su dani upozorenja, dok API ne počne da šalje dane snimaka. */
-  protected readonly days = computed(() => [...new Set(this.alerts.items().map(a => a.date))].sort());
+  protected readonly days = computed(() => [...new Set(this.current().map(a => a.date))].sort());
   protected readonly index = linkedSignal(() => {
     const days = this.days();
     const index = days.indexOf(this.params()?.get('day') ?? '');
@@ -78,13 +80,18 @@ export class Parcels {
   protected readonly day = computed<string | undefined>(() => this.days()[this.index()]);
   protected readonly visibleAlerts = computed(() => {
     const day = this.day();
-    return day ? this.alerts.items().filter(a => a.date <= day) : [];
+    return day ? this.current().filter(a => a.date <= day) : [];
   });
-  protected readonly changeIds = computed(() => this.visibleAlerts().map(a => a.parcel.id));
-  /** Mapa prikazuje zonu najnovijeg vidljivog upozorenja svake parcele. */
+  private readonly confirmedAlerts = computed(() => this.visibleAlerts().filter(a => a.status === 'confirmed'));
+  protected readonly changeIds = computed(() => this.confirmedAlerts().map(a => a.parcel.id));
+  protected readonly candidateIds = computed(() => this.visibleAlerts().filter(a => a.status === 'candidate').map(a => a.parcel.id));
+  /**
+   * Mapa prikazuje zonu najnovijeg potvrđenog upozorenja svake parcele. Moguća promena nema zonu
+   * na mapi, da tiha oznaka ne izgleda kao uzbuna (odluka 0017).
+   */
   protected readonly mapParcels = computed(() => {
     const zones = new Map<string, NonNullable<ParcelAlert['zone']> | undefined>();
-    for (const alert of this.visibleAlerts()) {
+    for (const alert of this.confirmedAlerts()) {
       if (!zones.has(alert.parcel.id)) zones.set(alert.parcel.id, staleZone(alert) ? undefined : alert.zone ?? undefined);
     }
     return this.parcels().map(parcel => ({ ...parcel, change: zones.get(parcel.id) }));
@@ -96,22 +103,24 @@ export class Parcels {
     const polygons = this.selected()?.boundary.coordinates;
     return polygons?.length === 1 && polygons[0].length === 1;
   });
+  /** Najnovije upozorenje izabrane parcele, i kad je to moguća promena koja čeka potvrdu. */
   protected readonly alert = computed(() => this.visibleAlerts().find(a => a.parcel.id === this.selected()?.id));
   /** Granica je menjana posle otkrivanja promene, pa se zona odnosi na prethodnu granicu. */
   protected readonly stale = computed(() => {
     const alert = this.alert();
     return !!alert && staleZone(alert);
   });
+  /** Opis zone na mapi, za isto upozorenje čija se zona crta. */
   protected readonly changeSummary = computed(() => {
-    const alert = this.alert();
-    if (!alert || this.stale()) return undefined;
+    const alert = this.confirmedAlerts().find(a => a.parcel.id === this.selected()?.id);
+    if (!alert || staleZone(alert)) return undefined;
     if (alert.area === null) return 'Mesto promene nije izmereno';
     const share = alert.parcel.area > 0 ? ' · ' + percent.format(alert.area / alert.parcel.area) : '';
     return formatHectares(alert.area) + share;
   });
   protected readonly parcelDays = computed(() => {
     const id = this.selected()?.id;
-    return new Set(this.alerts.items().filter(a => a.parcel.id === id).map(a => a.date));
+    return new Set(this.current().filter(a => a.parcel.id === id).map(a => a.date));
   });
 
   constructor() {

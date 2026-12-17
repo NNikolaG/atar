@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import {
   LucideArrowRight, LucideMoon, LucideSatellite, LucideSun,
   LucideArrowLeft, LucideBell, LucideCalendar, LucideCheck,
-  LucideChevronDown, LucideChevronLeft, LucideChevronRight, LucideCircleExclamationPoint,
+  LucideChevronDown, LucideChevronLeft, LucideChevronRight, LucideCircleDashed, LucideCircleExclamationPoint, LucideClock,
   LucideCircleCheck, LucideContrast, LucideCopy, LucideDownload,
   LucideDynamicIcon, LucideEllipsis, LucideEye, LucideEyeOff,
   LucideInfo, LucideLayers, LucideLayoutGrid, LucideList,
@@ -45,6 +45,7 @@ const icons = {
   next: LucideChevronRight,
   parcels: LucideMap,
   pause: LucidePause,
+  pending: LucideClock,
   play: LucidePlay,
   plus: LucidePlus,
   previous: LucideChevronLeft,
@@ -56,6 +57,7 @@ const icons = {
   starFilled: LucideStar,
   sun: LucideSun,
   theme: LucideContrast,
+  unconfirmed: LucideCircleDashed,
   warning: LucideCircleExclamationPoint,
   zoomIn: LucideZoomIn,
 };

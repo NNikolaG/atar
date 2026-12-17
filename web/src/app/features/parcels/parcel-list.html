@@ -15,6 +15,8 @@
         <span class="area noro-inline">
           @if (changeIds().includes(parcel.id)) {
             <span role="img" aria-label="Ima upozorenja" title="Ima upozorenja"><noro-icon name="warning" /></span>
+          } @else if (candidateIds().includes(parcel.id)) {
+            <span class="candidate" role="img" aria-label="Moguća promena, čeka potvrdu" title="Moguća promena, čeka potvrdu"><noro-icon name="pending" /></span>
           }
           {{ parcel.area | hectares }}
         </span>

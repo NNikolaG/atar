@@ -9,7 +9,7 @@ import type { User } from './core/auth/auth-api';
 import { PlanApi } from './core/billing/plan-api';
 import { PlanStore } from './core/billing/plan-store';
 import { ParcelsApi } from './core/parcels/parcels-api';
-import { sampleAlerts, sampleParcels } from './core/parcels/sample';
+import { sampleAlerts, sampleDay, sampleParcels } from './core/parcels/sample';
 import { of, throwError } from 'rxjs';
 import { Theme } from './core/theme';
 
@@ -244,5 +244,37 @@ describe('App', () => {
     await click('Detalji parcele');
     expect(root.querySelector('h1')?.textContent).toBe('Gornja livada');
     expect(root.querySelector('noro-parcel-map')).toBe(map);
+  });
+
+  it('shows a possible change quietly and keeps an unconfirmed one only in the parcel history', async () => {
+    const [north, east] = sampleAlerts;
+    vi.spyOn(TestBed.inject(ParcelsApi), 'alerts').mockReturnValue(of([
+      { ...north, id: 'candidate', parcelId: 'orchard', title: 'Moguća promena', status: 'candidate', date: sampleDay(24) },
+      { ...east, id: 'dismissed', title: 'Moguća promena', status: 'dismissed', date: sampleDay(20) },
+      north, east,
+    ]));
+    const fixture = TestBed.createComponent(App);
+    const root: HTMLElement = fixture.nativeElement;
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+
+    await router.navigateByUrl('/alerts');
+    await fixture.whenStable();
+    // Bedž broji samo potvrđena upozorenja bez odgovora.
+    expect(root.querySelector('nav[aria-label="Glavna navigacija"] a[href="/alerts"] span')?.textContent).toBe('2');
+    const rows = Array.from(root.querySelectorAll('noro-alerts li'), row => row.textContent ?? '');
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toContain('Moguća promena');
+    expect(rows[0]).toContain('čeka potvrdu');
+    expect(rows.some(row => row.includes('nije potvrđeno'))).toBe(false);
+
+    await router.navigateByUrl('/alerts?parcel=meadow');
+    await fixture.whenStable();
+    expect(Array.from(root.querySelectorAll('noro-alerts li'), row => row.textContent).join()).toContain('nije potvrđeno');
+
+    await router.navigateByUrl('/parcels?id=orchard');
+    await fixture.whenStable();
+    expect(root.querySelector('.notice')?.textContent).toContain('Čeka potvrdu');
+    expect(root.querySelector('noro-parcel-list [aria-label="Moguća promena, čeka potvrdu"]')).not.toBeNull();
   });
 });

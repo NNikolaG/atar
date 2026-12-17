@@ -37,14 +37,18 @@ import { DayPipe } from '../../ui/day';
       <ul>
         @for (item of items(); track item.id; let index = $index) {
           @let open = preview() === item.id;
-          <li #entry (keydown)="navigate($event, index)" [class.open]="open" (focusin)="workspace.lastAlert.set(item.id)">
+          <li #entry (keydown)="navigate($event, index)" [class.open]="open" [class.dismissed]="item.status === 'dismissed'" (focusin)="workspace.lastAlert.set(item.id)">
             <a #row class="noro-list-item" [state]="{sourceAlert: item.id}" routerLink="/parcels" [queryParams]="{id: item.parcel.id, day: item.date}">
-              @let status = item.feedback ? 'Odgovoreno' : 'Bez odgovora';
-              <span class="status" [class.answered]="item.feedback" role="img" [attr.aria-label]="status" [title]="status">
-                <noro-icon [name]="item.feedback ? 'checkedCircle' : 'warning'" />
+              @let status = item.status === 'candidate' ? 'Čeka potvrdu' : item.status === 'dismissed' ? 'Nije potvrđeno'
+                : item.feedback ? 'Odgovoreno' : 'Bez odgovora';
+              <span class="status" [class.quiet]="item.feedback || item.status !== 'confirmed'" role="img" [attr.aria-label]="status" [title]="status">
+                <noro-icon [name]="item.status === 'candidate' ? 'pending' : item.status === 'dismissed' ? 'unconfirmed' : item.feedback ? 'checkedCircle' : 'warning'" />
               </span>
               <span class="title">{{ item.title }}</span>
-              <span class="meta">@if (!filter()) { {{ item.parcel.name }} · }{{ item.location }}</span>
+              <span class="meta">
+                @if (!filter()) { {{ item.parcel.name }} · }{{ item.location }}
+                @if (item.status === 'candidate') { · čeka potvrdu sledećim snimkom } @else if (item.status === 'dismissed') { · nije potvrđeno }
+              </span>
               <span class="area">@if (item.area !== null) { {{ item.area | hectares }} }</span>
               <span class="day">{{ item.date | day:'short' }}</span>
             </a>
@@ -110,7 +114,8 @@ import { DayPipe } from '../../ui/day';
       row-gap: var(--noro-gap-tight);
     }
     .status { display: flex; color: var(--noro-warning); }
-    .answered { color: var(--noro-metadata); }
+    .quiet { color: var(--noro-metadata); }
+    .dismissed .title { color: var(--noro-text-muted); }
     .meta, .area, .day { color: var(--noro-metadata); font: var(--noro-caption); }
     .area, .day { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .day { padding-inline-start: var(--noro-gap-control); }
@@ -144,7 +149,14 @@ export class Alerts {
       ...Array.from(names, ([value, label]) => ({ value, label })),
     ];
   });
-  protected readonly items = computed(() => this.alerts.items().filter(a => !this.filter() || a.parcel.id === this.filter()));
+  /**
+   * Nepotvrđena moguća promena ostaje samo u istoriji parcele (lista filtrirana po parceli), da glavna
+   * lista ne raste od lažnih kandidata.
+   */
+  protected readonly items = computed(() => {
+    const parcel = this.filter();
+    return this.alerts.items().filter(a => parcel ? a.parcel.id === parcel : a.status !== 'dismissed');
+  });
 
   protected readonly workspace = inject(Workspace);
   protected readonly preview = this.workspace.preview;

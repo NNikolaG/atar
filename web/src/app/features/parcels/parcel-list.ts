@@ -17,6 +17,8 @@ export class ParcelList {
   readonly parcels = input.required<readonly Parcel[]>();
   readonly selected = input.required<Parcel>();
   readonly changeIds = input.required<readonly string[]>();
+  /** Parcele sa mogućom promenom koja čeka potvrdu; tiša oznaka od upozorenja. */
+  readonly candidateIds = input<readonly string[]>([]);
   readonly query = model.required<string>();
   readonly picked = output<void>();
   readonly action = output<{ value: string; id: string }>();

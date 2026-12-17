@@ -66,6 +66,8 @@ dd { margin-inline-start: auto; }
   inline-size: auto;
   padding: var(--noro-gap-inline);
   noro-icon:first-child { color: var(--noro-warning); }
+  // Moguća promena je tiha oznaka, ne uzbuna (odluka 0017).
+  &.candidate noro-icon:first-child { color: var(--noro-metadata); }
   noro-icon:last-of-type, .noro-caption { color: var(--noro-metadata); }
   .noro-caption { grid-column: 2 / -1; }
 }

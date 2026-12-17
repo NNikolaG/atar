@@ -40,8 +40,8 @@ export class ParcelsStore {
     })),
   };
 
-  /** Upozorenja koja čekaju odgovor korisnika, za broj u navigaciji. */
-  readonly unanswered = computed(() => this.alerts.items().filter(alert => alert.feedback === null).length);
+  /** Potvrđena upozorenja bez odgovora, za broj u navigaciji; moguća promena ne pali bedž (odluka 0017). */
+  readonly unanswered = computed(() => this.alerts.items().filter(alert => alert.status === 'confirmed' && alert.feedback === null).length);
 
   find(id: string | null | undefined): Parcel | undefined {
     return id ? this.byId().get(id) : undefined;
