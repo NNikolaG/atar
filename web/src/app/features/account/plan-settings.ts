@@ -13,7 +13,7 @@ import { Icon } from '../../ui/icon';
     @if (plan.current(); as item) {
       <header>
         <h2>{{ item.name }}</h2>
-        @if (plan.expiry(); as date) { <p>Važi do <time [attr.datetime]="item.endsAt">{{ date }}</time></p> }
+        @if (plan.expiry(); as end) { <p>{{ end.label }} <time [attr.datetime]="end.at">{{ end.date }}</time></p> }
       </header>
       <dl>
         <div>
@@ -35,6 +35,7 @@ import { Icon } from '../../ui/icon';
         @if (item.areaLeft === 0 || item.parcelsLeft === 0) { Paket je popunjen. }
         Pauzirane parcele ne zauzimaju mesto u paketu.
       </p>
+      @if (plan.managedIn(); as where) { <p class="noro-caption">{{ where }}</p> }
       <a class="noro-button" data-variant="ghost" [routerLink]="workspace.map()">Pregledaj parcele <noro-icon name="next" /></a>
     } @else if (plan.status.error()) {
       <p role="alert">Podaci o paketu nisu učitani.</p>

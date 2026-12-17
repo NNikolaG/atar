@@ -18,7 +18,13 @@ export interface Plan {
   readonly areaLeft: number | null;
   /** ISO vreme kad paket prestaje da važi; null kad nema kraja. */
   readonly endsAt: string | null;
+  readonly source: PlanSource;
+  /** Pretplata se sama obnavlja na kraju `endsAt`, pa je to kraj perioda, a ne paketa. */
+  readonly renews: boolean;
 }
+
+/** Odakle je pretplata; null je besplatan paket. API može dodati nove vrednosti, pa se ne pretpostavlja da su ovo sve. */
+export type PlanSource = components['schemas']['PlanStatus']['source'];
 
 const left = (limit: number | null, used: number) => limit === null ? null : Math.max(0, limit - used);
 
@@ -37,6 +43,8 @@ export class PlanApi {
       parcelsLeft: left(status.limits.parcels, status.usage.parcels),
       areaLeft: left(status.limits.area_ha, status.usage.area_ha),
       endsAt: status.ends_at,
+      source: status.source,
+      renews: status.renews,
     })));
   }
 }

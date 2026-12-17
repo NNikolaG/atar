@@ -69,7 +69,7 @@
         @if (plan.current(); as item) {
           {{ item.name }}
           <span class="noro-caption">Praćene parcele · {{ item.parcels }}@if (item.parcelLimit !== null) { od {{ item.parcelLimit }} }</span>
-          @if (plan.expiry(); as date) { <span class="noro-caption">Važi do {{ date }}</span> }
+          @if (plan.expiry(); as end) { <span class="noro-caption">{{ end.label }} {{ end.date }}</span> }
         } @else { Paket i potrošnja }
       </span>
       <noro-icon name="next" />

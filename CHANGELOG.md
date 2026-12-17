@@ -10,6 +10,8 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Izmenjeno
 
+- Paket pokazuje da li se pretplata obnavlja („Obnavlja se …”) ili važi do datuma, i gde se pretplatom upravlja kad je kupljena na vebu, u App Store-u ili Google Play-u.
+
 - Početna adresa otvara parcele. Adrese radnog prostora više nemaju prefiks `/app`, a galerija dizajn sistema je na `/design`. Stari linkovi do radnog prostora i dalje rade.
 
 - Navigacija, komande mape, obrasci i obaveštenja sada koriste isti skup Lucide ikona.
