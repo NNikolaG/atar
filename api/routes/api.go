@@ -14,6 +14,7 @@ import (
 	"app/handlers/logout"
 	"app/handlers/me"
 	"app/handlers/othersessions"
+	"app/handlers/paddlewebhook"
 	"app/handlers/parcelimport"
 	"app/handlers/parcels"
 	"app/handlers/password"
@@ -34,6 +35,8 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Post("/auth/password/forgot", passwordreset.Store)
 	route.Post("/auth/password/reset", passwordreset.Update)
 	route.Post("/auth/email/verify", emailverification.Update)
+
+	route.Post("/webhooks/paddle", paddlewebhook.Store)
 
 	route.Middleware(authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/auth/logout", logout.Store)

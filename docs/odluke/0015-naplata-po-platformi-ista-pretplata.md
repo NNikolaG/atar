@@ -44,6 +44,14 @@ Ključevi i sertifikati (App Store Connect API ključ, Google servisni nalog, ta
 - **Pretplata važi** u svom periodu dok je stanje `active`, `grace_period` ili `canceled`; `expired` i `refunded` je završavaju odmah, ma kakav bio `ends_at`. Stanje u kojem izvor uskraćuje pristup, a pretplata se može vratiti (Google "on hold"), upisuje se kao `expired`; kad se plaćanje sredi, noviji događaj je ponovo aktivira.
 - **Klijenti ne vide ime veb procesora.** `GET /me/plan` vraća `source: web` za veb procesor, pa promena procesora ne traži nove verzije aplikacija.
 
+**Urađeno (17. 12. 2026): koraci 4 i 7, za Paddle** (odluka 0016). Ruta je `POST /v1/webhooks/paddle`. Pri tome je odlučeno:
+
+- **Sirova obaveštenja su u tabeli `billing_events`**, jedan red po `(source, event_id)`, sa vremenom obrade i greškom. Ponovljeno obaveštenje se ne obrađuje ponovo.
+- **Obaveštenje koje ne može da se primeni ni kad stigne ponovo** (nepoznat proizvod, nepoznat nalog, kupovina drugog naloga) dobija odgovor 200 i beleži se uz grešku. Ostale greške vraćaju 5xx, pa izvor šalje ponovo; tako i povraćaj novca koji stigne pre pretplate na koju se odnosi.
+- **Vraćen novac važi dok izvor ne javi novi, kasniji period.** Događaj koji samo ponavlja plaćeni period ne vraća pretplatu (Paddle povraćajem ne otkazuje pretplatu). Pun povraćaj i chargeback se računaju, delimičan ne.
+- **Paddle stanja:** `active` i `trialing` su aktivna, a sa zakazanim otkazivanjem ili pauzom otkazana do kraja perioda; `past_due` je period odlaganja (Paddle preporučuje da pristup ostane dok ponovo naplaćuje); `paused` i `canceled` su istekla. Nalog se prepoznaje po `custom_data.user_id`, javnom ID-u naloga koji veb šalje pri otvaranju checkout-a.
+- **Potpis sme da kasni do 5 minuta**, više od Paddle-ovih 5 sekundi, zbog razlike satova; ponovljen događaj se svakako prepoznaje po `event_id`.
+
 **Posledice:**
 
 - Tri integracije naplate umesto jedne, ali na jednom backendu i u jednoj tabeli. Aplikacije prolaze pravila prodavnica.

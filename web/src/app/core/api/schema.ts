@@ -545,6 +545,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/webhooks/paddle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Obaveštenje Paddle-a o pretplati ili povraćaju novca
+         * @description Zove ga samo Paddle (veb naplata, odluka 0016), ne klijenti. Telo je Paddle-ov događaj
+         *     (`event_id`, `event_type`, `occurred_at`, `data`); API proverava zaglavlje
+         *     `Paddle-Signature` tajnom iz `PADDLE_WEBHOOK_SECRET` i čuva svaki događaj neizmenjen.
+         *     Ponovljen događaj (isti `event_id`) se ne obrađuje ponovo.
+         *
+         *     Pretplata se vezuje za nalog po `custom_data.user_id` (javni ID naloga), koji veb šalje
+         *     pri otvaranju Paddle checkout-a. Odgovor 200 znači da je događaj primljen, i kad ga
+         *     API ne može primeniti (nepoznat proizvod ili nalog): ponavljanje tada ne pomaže, pa se
+         *     greška beleži uz događaj. Ostale greške vraćaju 5xx, pa Paddle šalje ponovo.
+         */
+        post: operations["receivePaddleWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1988,6 +2016,70 @@ export interface operations {
             403: components["responses"]["CsrfHeaderMissing"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["ValidationFailed"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    receivePaddleWebhook: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description `ts=<unix vreme>;h1=<HMAC-SHA256 nad "ts:telo">`, jedan ili više `h1` */
+                "Paddle-Signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    event_id: string;
+                    event_type: string;
+                    /** Format: date-time */
+                    occurred_at: string;
+                    data: Record<string, never>;
+                } & {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Događaj je primljen */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        received: true;
+                    };
+                };
+            };
+            /** @description Telo nije Paddle-ov događaj */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Potpis nedostaje ili nije ispravan */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "type": "/problems/invalid-signature",
+                     *       "title": "Potpis obaveštenja nije ispravan",
+                     *       "status": 401
+                     *     }
+                     */
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

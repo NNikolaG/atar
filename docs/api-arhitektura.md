@@ -69,7 +69,7 @@ api/
 │   ├── gfw/                   #   Global Forest Watch upozorenja → observations
 │   ├── skywatch/ up42/ skyfi/ #   snimci visoke rezolucije → imagery (faza 2)
 │   ├── appstore/ googleplay/  #   obaveštenja prodavnica o pretplatama → billing
-│   ├── <veb procesor>/        #   webhook-ovi veb naplate → billing (Paddle, odluka 0016)
+│   ├── paddle/                #   webhook-ovi veb naplate → billing (odluka 0016)
 │   └── apns/ fcm/             #   push → notifications (faza 2)
 ├── platform/                  # zajednička tehnika, bez poslovnih pravila
 │   ├── geo/                   #   GeoJSON tip (Scanner/Valuer), granice Srbije, validacija

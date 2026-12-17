@@ -139,7 +139,9 @@ type Event struct {
 
 // Record upisuje stanje pretplate iz izvora naplate (odluka 0015): prvi događaj pravi pretplatu,
 // a svaki noviji je menja. Ponovljen ili stariji događaj ne menja ništa i nije greška. Pretplata
-// ostaje nalogu koji ju je kupio; ista kupovina za drugi nalog vraća ErrOwnedByOther.
+// sa vraćenim novcem ponovo važi tek za novi, kasniji period (nova naplata), ne posle događaja
+// koji samo ponavlja plaćeni period. Pretplata ostaje nalogu koji ju je kupio; ista kupovina za
+// drugi nalog vraća ErrOwnedByOther.
 func Record(ctx context.Context, user *models.User, e Event) error {
 	planIDs, err := db.Select[int64](ctx,
 		"select plan_id from plan_products where source = ? and product_id = ?", e.Source, e.ProductID)
@@ -157,6 +159,7 @@ func Record(ctx context.Context, user *models.User, e Event) error {
 		set plan_id = excluded.plan_id, status = excluded.status, starts_at = excluded.starts_at,
 		    ends_at = excluded.ends_at, source_event_at = excluded.source_event_at, updated_at = now()
 		where subscriptions.user_id = excluded.user_id and subscriptions.source_event_at < excluded.source_event_at
+		  and (subscriptions.status <> 'refunded' or excluded.ends_at > subscriptions.ends_at)
 		returning id`,
 		user.ID, planIDs[0], e.Source, e.ExternalID, e.Status, e.StartsAt, e.EndsAt, e.OccurredAt)
 	if err != nil {

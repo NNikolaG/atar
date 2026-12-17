@@ -15,6 +15,9 @@ import (
 type Services struct {
 	Identity   identity.Config
 	Monitoring Monitoring
+	// PaddleWebhookSecret je tajna Paddle-ovog odredišta za webhook-ove (pdl_ntfset_...); bez nje
+	// API odbija svako obaveštenje Paddle-a.
+	PaddleWebhookSecret string
 }
 
 // Monitoring je nadzor parcela sa satelita. Isključen je dok se ne uključi u .env
@@ -44,6 +47,7 @@ func New(env *config.Env, app *laravel.App) Services {
 				MonthlyPU:       float64(env.Int("CDSE_MONTHLY_PU", 9000)),
 			},
 		},
+		PaddleWebhookSecret: env.String("PADDLE_WEBHOOK_SECRET", ""),
 	}
 }
 

@@ -49,6 +49,7 @@ info:
     | `/problems/validation-failed` | 422 | Neispravan unos; poruke po polju su u `errors` |
     | `/problems/invalid-credentials` | 401 | Pogrešan email ili lozinka (namerno se ne kaže šta) |
     | `/problems/unauthenticated` | 401 | Nema važećeg pristupnog tokena; probaj `refresh` |
+    | `/problems/invalid-signature` | 401 | Obaveštenje izvora naplate nema ispravan potpis |
     | `/problems/invalid-refresh-token` | 401 | Token za osvežavanje ne važi; nova prijava |
     | `/problems/csrf-header-missing` | 403 | Veb zahtev bez `X-Noro-Client: web` |
     | `/problems/forbidden` | 403 | Prijavljen, ali bez prava na ovu radnju |
@@ -1028,6 +1029,78 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/ValidationFailed'
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /webhooks/paddle:
+    post:
+      tags: [billing]
+      operationId: receivePaddleWebhook
+      summary: Obaveštenje Paddle-a o pretplati ili povraćaju novca
+      description: |
+        Zove ga samo Paddle (veb naplata, odluka 0016), ne klijenti. Telo je Paddle-ov događaj
+        (`event_id`, `event_type`, `occurred_at`, `data`); API proverava zaglavlje
+        `Paddle-Signature` tajnom iz `PADDLE_WEBHOOK_SECRET` i čuva svaki događaj neizmenjen.
+        Ponovljen događaj (isti `event_id`) se ne obrađuje ponovo.
+
+        Pretplata se vezuje za nalog po `custom_data.user_id` (javni ID naloga), koji veb šalje
+        pri otvaranju Paddle checkout-a. Odgovor 200 znači da je događaj primljen, i kad ga
+        API ne može primeniti (nepoznat proizvod ili nalog): ponavljanje tada ne pomaže, pa se
+        greška beleži uz događaj. Ostale greške vraćaju 5xx, pa Paddle šalje ponovo.
+      security: []
+      parameters:
+        - name: Paddle-Signature
+          in: header
+          required: true
+          description: '`ts=<unix vreme>;h1=<HMAC-SHA256 nad "ts:telo">`, jedan ili više `h1`'
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [event_id, event_type, occurred_at, data]
+              properties:
+                event_id:
+                  type: string
+                event_type:
+                  type: string
+                occurred_at:
+                  type: string
+                  format: date-time
+                data:
+                  type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Događaj je primljen
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [received]
+                properties:
+                  received:
+                    type: boolean
+                    enum: [true]
+        '400':
+          description: Telo nije Paddle-ov događaj
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Potpis nedostaje ili nije ispravan
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: /problems/invalid-signature
+                title: Potpis obaveštenja nije ispravan
+                status: 401
         default:
           $ref: '#/components/responses/Problem'
 
