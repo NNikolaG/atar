@@ -1,0 +1,23 @@
+.comparison{max-width:1800px;margin:auto;padding:clamp(16px,3vw,56px)}
+.comparison header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.comparison h1{font-size:clamp(26px,3vw,38px);margin:0}
+.comparison a{color:var(--muted);font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.pair figure{margin:0}
+.pair figcaption{font:13px var(--mono);margin-bottom:10px}
+@media(max-width:900px){.pair{grid-template-columns:1fr}}
+.study{--iso-surface:var(--surface);--iso-ink:var(--text);--iso-accent:var(--s3);
+ --top:light-dark(var(--surface),color-mix(in srgb,var(--iso-ink) 5%,var(--surface)));
+ --left:light-dark(color-mix(in srgb,var(--iso-ink) 6%,var(--surface)),var(--surface));
+ --right:light-dark(color-mix(in srgb,var(--iso-ink) 11%,var(--surface)),var(--canvas));
+ fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1;fill-rule:evenodd}
+.study .shadow{fill:var(--ln3)}
+.study .soft{fill:var(--left)}
+.study .deep{fill:var(--right)}
+.study .solid{fill:var(--top);stroke:var(--tree)}
+.study .ink{stroke:var(--tree)}
+.study .detail{stroke:var(--shade)}
+@media(prefers-reduced-motion:no-preference){
+ .intro .study{animation:appear 240ms 210ms backwards}
+ .intro .crown{animation:rise 360ms 210ms cubic-bezier(.2,.72,.2,1) backwards}
+}

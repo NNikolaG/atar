@@ -90,7 +90,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--action);outline
  .intro .roof{animation:rise 470ms 260ms cubic-bezier(.2,.72,.2,1) backwards}
  .intro .cover{animation:open 260ms 700ms ease-in-out backwards}
  .intro .flood, .intro .burn,.intro #scene>.zone{animation:appear 220ms 730ms ease-out backwards}
- .intro #pins{animation:land 340ms 960ms cubic-bezier(.2,.8,.25,1) backwards}
+ .intro #pins,.intro #study-pin{animation:land 340ms 960ms cubic-bezier(.2,.8,.25,1) backwards}
 }
 @keyframes reap{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
 .swath{fill:none;stroke:var(--ln2);stroke-width:1;stroke-linecap:round}
@@ -110,6 +110,8 @@ ol.q{padding-left:22px;max-width:72ch}ol.q li{margin-bottom:10px}
 @media(max-width:600px){.coord{display:none}.modes{top:4px;right:4px}.modes button{font-size:11px;padding:3px 7px;min-height:24px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="forest-study.css">
+<script src="forest-study.js"></script>
 </head>
 <body>
 
@@ -616,8 +618,8 @@ const slides=[
  {hash:"#njiva",id:"field",mode:"wheat",label:"45.4126° N · 19.7632° E · Sentinel-2 · 18. jul",at:[473,214],icon:flame},
  {hash:"#reka",id:"river",mode:"river",label:"Livada · izlivanje reke",at:[447,259],icon:waves}
 ];
-function slide(){
- const active=slides.find(item=>item.hash===location.hash)??slides[0];
+function slide(compare=false){
+ const active=compare===true?slides[0]:slides.find(item=>item.hash===location.hash)??slides[0];
  const {at,icon}=active;
  coord.textContent=active.label;
  document.getElementById("number").textContent=slides.indexOf(active)+1;
@@ -635,9 +637,34 @@ function slide(){
  svg.classList.add("intro");
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>render(b.dataset.mode)));
-window.addEventListener("hashchange",slide);
-slide();
-document.getElementById("mock").addEventListener("submit",e=>e.preventDefault());
+if(new URLSearchParams(location.search).has("compare")){
+ slide(true);
+ const original=document.querySelector(".stage");
+ original.querySelector(".modes").remove();
+ coord.remove();
+ const comparison=document.createElement("main");
+ comparison.className="comparison";
+ comparison.innerHTML=`<header><h1>Seča u šumi</h1><a href="masa.html#suma">Nazad na prijavu</a></header>
+ <div class="pair"><figure><figcaption>01 · Postojeća šuma</figcaption></figure>
+ <figure><figcaption>02 · Prostorna šuma</figcaption><div class="stage"><svg viewBox="0 0 780 470" class="intro" aria-hidden="true"><g mask="url(#vig)"></g></svg></div></figure></div>`;
+
+ const figures=comparison.querySelectorAll("figure");
+ figures[0].append(original);
+ document.body.replaceChildren(comparison);
+ seed=17;
+ const study=drawForestStudy({outline,cut:ZONE.map(pr),center:pr(zc),terrain:ground(),inset,inside,random:rnd});
+ const second=figures[1].querySelector("svg");
+ second.querySelector("g").innerHTML=study.scene;
+ const pin=document.getElementById("pins").cloneNode(true);
+ pin.id="study-pin";
+ pin.firstElementChild.setAttribute("transform","translate("+study.anchor[0]+" "+(study.anchor[1]-7)+")");
+ second.append(pin);
+ svg.classList.add("intro");
+}else{
+ window.addEventListener("hashchange",()=>slide());
+ slide();
+ document.getElementById("mock").addEventListener("submit",e=>e.preventDefault());
+}
 }
 </script>
 </body>
