@@ -1,0 +1,87 @@
+:host {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-block: var(--noro-login-inset);
+  gap: var(--noro-gap-panel);
+}
+header, .controls, figcaption { margin-inline: var(--noro-login-inset); }
+header, header span, .controls {
+  display: flex;
+  align-items: center;
+  gap: var(--noro-gap-inline);
+}
+header {
+  justify-content: space-between;
+  min-block-size: var(--noro-control-height);
+  font: var(--noro-label);
+  color: var(--noro-text-muted);
+}
+small { font: var(--noro-code); }
+figure {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  margin: 0;
+}
+.scene { display: grid; place-items: center; }
+img { display: block; inline-size: min(100%, max(24rem, 166dvh - 31rem)); height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: reveal var(--noro-motion-panel); }
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(var(--noro-gap-tight)); } }
+figcaption {
+  max-inline-size: 52ch;
+  font: var(--noro-body);
+  color: var(--noro-text-muted);
+  text-wrap: pretty;
+}
+strong {
+  display: block;
+  margin-block-end: var(--noro-gap-inline);
+  font: var(--noro-display);
+  letter-spacing: -.035em;
+  color: var(--noro-text);
+}
+.controls { gap: var(--noro-gap-panel); }
+button { order: 1; }
+.slides {
+  display: flex;
+  flex: 1;
+  gap: var(--noro-gap-control);
+}
+label {
+  display: grid;
+  align-content: center;
+  position: relative;
+  flex: 1;
+  gap: var(--noro-gap-inline);
+  min-block-size: var(--noro-control-height);
+  font: var(--noro-label);
+  color: var(--noro-metadata);
+  &:hover, &:has(:checked) { color: var(--noro-text); }
+  &:has(:focus-visible) { outline: var(--noro-focus-width) solid var(--noro-focus); }
+  &:has(:checked) .track { background: color-mix(in srgb, var(--noro-action) 32%, transparent); }
+}
+input { width: 100%; height: 100%; position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.track {
+  height: 3px;
+  background: var(--noro-divider);
+  border-radius: var(--noro-pill-radius);
+  overflow: hidden;
+}
+i {
+  display: block;
+  background: var(--noro-action);
+  height: 100%;
+  transform-origin: left;
+  animation: progress var(--noro-motion-slide) forwards;
+  &.stopped { animation-play-state: paused; }
+}
+label:has(.stopped) .track { background: var(--noro-action); }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 35rem) {
+  strong { font: var(--noro-heading); }
+  .controls { gap: var(--noro-gap-inline); }
+}
+@media (forced-colors: active) {
+  label:has(:checked) { text-decoration: underline; }
+}

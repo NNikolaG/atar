@@ -72,7 +72,7 @@ Ovde se beleže promene koje vide korisnici. Format: [Keep a Changelog](https://
 
 ### Dodato
 
-- Na prijavi možeš da pogledaš primere seče u šumi, požara na njivi i poplave na livadi.
+- Na prijavi možeš da pogledaš primere seče u šumi, požara na njivi i poplave na livadi. Na širokim ekranima forma i ilustracija zauzimaju po pola ekrana. Primere možeš da pauziraš ili promeniš ručno. Izgled aplikacije možeš da izabereš i pre prijave.
 
 - Upozorenje za koje se zna samo da se parcela promenila, ali ne i gde, prikazuje se kao „Cela parcela”, bez površine i bez zone na mapi.
 

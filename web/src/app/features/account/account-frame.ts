@@ -29,15 +29,31 @@ import { RouterOutlet } from '@angular/router';
       padding-block-start: min(12dvh, 6rem);
       @media (max-width: 35rem) { padding-block-start: 0; }
     }
-    @media (min-width: 58rem) {
-      main:has(noro-login) {
-        inline-size: min(100%, var(--noro-workspace-width));
-        grid-template-columns: var(--noro-account-width) minmax(0, 1fr);
-        grid-template-rows: 1fr auto auto 1fr;
-        column-gap: var(--noro-gap-section);
-        padding-block-start: min(7dvh, 4rem);
-        .brand { grid-area: 2 / 1; }
-        router-outlet { display: none; }
+    :host:has(noro-login) {
+      padding: 0;
+      place-items: stretch;
+    }
+    main:has(noro-login) {
+      --login-width: min(var(--noro-login-width), 100% - 2 * var(--noro-gap-panel));
+      inline-size: 100%;
+      padding: 0;
+      justify-items: center;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      .brand {
+        grid-area: 1 / 1;
+        justify-self: start;
+        align-self: start;
+        margin: var(--noro-login-inset) 0 0 var(--noro-login-inset);
+        font: var(--noro-heading);
+        letter-spacing: -.04em;
+        --noro-mark-size: 2rem;
+      }
+      router-outlet { display: none; }
+      @media (min-width: 58rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: 1fr auto 1fr;
+        column-gap: 0;
       }
     }
     .brand {

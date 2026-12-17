@@ -1,0 +1,36 @@
+<header>
+  <span><noro-icon name="satellite" /> Primer upozorenja</span>
+  <small aria-hidden="true">0{{ index() + 1 }} / 0{{ examples.length }}</small>
+</header>
+<figure>
+  <div class="scene">
+    @for (slide of [current()]; track slide.src) {
+      <img [src]="slide.src" width="780" height="470" alt="" animate.enter="enter">
+    }
+  </div>
+  <figcaption [attr.aria-live]="paused() ? 'polite' : 'off'" aria-atomic="true">
+    <strong>{{ current().title }}</strong>
+    {{ current().description }}
+  </figcaption>
+</figure>
+<div class="controls">
+  <button class="noro-button" data-icon-only data-variant="ghost" type="button"
+    [attr.aria-label]="paused() ? 'Pokreni smenu slajdova' : 'Pauziraj smenu slajdova'"
+    (click)="paused.set(!paused())">
+    <noro-icon [name]="paused() ? 'play' : 'pause'" />
+  </button>
+  <div class="slides" role="radiogroup" aria-label="Izaberi primer">
+    @for (example of examples; track example.src; let i = $index) {
+      <label>
+        <input type="radio" name="parcel-example" [checked]="index() === i"
+          (change)="select(i)" (click)="paused.set(true)" (focus)="paused.set(true)">
+        <span class="track">
+          @if (index() === i) {
+            <i [class.stopped]="paused() || hidden()" (animationend)="advance()"></i>
+          }
+        </span>
+        {{ example.label }}
+      </label>
+    }
+  </div>
+</div>
