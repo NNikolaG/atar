@@ -13,28 +13,29 @@
     </small>
   </div>
   @if (manage() && user().email_verified) {
-    <button class="noro-button" (click)="open('edit')"><noro-icon name="edit" />Uredi pristup</button>
+    <button class="noro-button" data-variant="ghost" (click)="open('edit')"><noro-icon name="edit" />Uredi pristup</button>
   } @else if (manage()) { <small>Za dodelu dozvola je potreban potvrđen email.</small> }
 </div>
-<div class="line">
-  <span [class.suspended]="user().suspended">{{ user().suspended ? 'Suspendovan' : 'Aktivan' }}</span>
-  <div class="actions">
-    @if (revoke() && !user().suspended) {
-      <button class="noro-button" data-variant="ghost" (click)="open('sessions')">
-        <noro-icon name="logout" />Odjavi sa svih uređaja
-      </button>
-    }
-    @if (manage()) {
-      <button class="noro-button" (click)="open('status')">
-        <noro-icon [name]="user().suspended ? 'play' : 'pause'" />
-        {{ user().suspended ? 'Aktiviraj nalog' : 'Suspenduj nalog' }}
-      </button>
-    }
+@if (revoke() && !user().suspended) {
+  <div class="line">
+    <span>Sesije</span>
+    <button class="noro-button" data-variant="ghost" (click)="open('sessions')">
+      <noro-icon name="logout" />Odjavi sa svih uređaja
+    </button>
   </div>
+}
+<div class="line">
+  <span class="status" [class.suspended]="user().suspended">{{ user().suspended ? 'Suspendovan' : 'Aktivan' }}</span>
+  @if (manage()) {
+    <button class="noro-button" data-variant="ghost" (click)="open('status')">
+      <noro-icon [name]="user().suspended ? 'play' : 'pause'" />
+      {{ user().suspended ? 'Aktiviraj nalog' : 'Suspenduj nalog' }}
+    </button>
+  }
 </div>
 <span role="status">{{ message() }}</span>
 <dialog #confirmation class="noro-dialog" aria-labelledby="access-title" (cancel)="pending() && $event.preventDefault()">
-  <h2 id="access-title">
+  <h2 id="access-title" #title tabindex="-1">
     @switch (action()) {
       @case ('edit') { {{ review() ? 'Potvrdi izmene' : 'Uloga i dozvole' }} }
       @case ('status') { {{ user().suspended ? 'Aktiviraj nalog' : 'Suspenduj nalog' }} }
@@ -89,7 +90,7 @@
     @if (conflict()) {
       <button class="noro-button" (click)="confirmation.close(); refresh.emit()">Učitaj ponovo</button>
     } @else if (!review()) {
-      <button class="noro-button" data-variant="primary" [disabled]="!changed()" (click)="review.set(true)">Pregledaj izmene</button>
+      <button class="noro-button" data-variant="primary" [disabled]="!changed()" (click)="review.set(true); title.focus()">Pregledaj izmene</button>
     } @else {
       <button class="noro-button" [attr.data-variant]="action() === 'status' && !user().suspended ? 'danger' : 'primary'"
         [disabled]="pending()" (click)="confirm()">{{ pending() ? 'Sačekaj…' : 'Potvrdi' }}</button>
