@@ -5,7 +5,10 @@ import { TestBed } from '@angular/core/testing';
 import type { components } from '../api/schema';
 import { apiBase } from '../http/problem';
 import { ParcelsStore } from '../parcels/parcels-store';
+import { Subject } from 'rxjs';
+
 import { PlanStore } from './plan-store';
+import { WebCheckout } from './web-checkout';
 
 type PlanStatus = components['schemas']['PlanStatus'];
 // Novija verzija API-ja može poslati izvor koji generisani klijent još ne poznaje.
@@ -21,11 +24,15 @@ const status = {
 } satisfies PlanStatus;
 
 describe('PlanStore', () => {
+  let completed: Subject<void>;
+
   beforeEach(() => {
+    completed = new Subject<void>();
     TestBed.configureTestingModule({
       providers: [
         provideHttpClientTesting(),
         PlanStore,
+        { provide: WebCheckout, useValue: { available: true, completed } satisfies Partial<WebCheckout> },
         { provide: ParcelsStore, useValue: { monitoringRevision: signal(0) } satisfies Partial<ParcelsStore> },
       ],
     });
@@ -61,5 +68,46 @@ describe('PlanStore', () => {
     const store = await load({ ...status, source });
     expect(store.managedIn()).toBeNull();
     expect(store.expiry()?.label).toBe('Obnavlja se');
+  });
+
+  describe('after a web payment', () => {
+    afterEach(() => vi.useRealTimers());
+
+    async function poll(response: PlanResponse) {
+      await vi.advanceTimersByTimeAsync(1500);
+      TestBed.inject(HttpTestingController).expectOne(`${apiBase}/me/plan`).flush(response);
+      await vi.advanceTimersByTimeAsync(0);
+    }
+
+    it('offers purchase without a paid plan and waits for the webhook before showing the web plan', async () => {
+      const store = await load({ ...status, source: 'trial', renews: false });
+      vi.useFakeTimers();
+      expect(store.purchasable()).toBe(true);
+
+      completed.next();
+      expect(store.activation()).toBe('waiting');
+      await poll({ ...status, source: 'trial', renews: false });
+      expect(store.activation()).toBe('waiting');
+      await poll({ ...status, plan: { code: 'imanje', name: 'Imanje' }, source: 'web', renews: true });
+
+      expect(store.activation()).toBe('active');
+      expect(store.current()?.name).toBe('Imanje');
+      expect(store.purchasable()).toBe(false);
+      await vi.advanceTimersByTimeAsync(10_000);
+    });
+
+    it('says the plan is still activating when the webhook is late, until a later check finds it', async () => {
+      const store = await load({ ...status, source: null, renews: false, ends_at: null });
+      vi.useFakeTimers();
+      completed.next();
+      for (let attempt = 0; attempt < 6; attempt++) await poll({ ...status, source: null, renews: false, ends_at: null });
+      expect(store.activation()).toBe('pending');
+
+      store.status.reload();
+      TestBed.tick();
+      TestBed.inject(HttpTestingController).expectOne(`${apiBase}/me/plan`).flush({ ...status, source: 'web' });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(store.activation()).toBe('active');
+    });
   });
 });

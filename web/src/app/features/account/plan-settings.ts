@@ -5,10 +5,11 @@ import { PlanStore } from '../../core/billing/plan-store';
 import { Workspace } from '../../core/shell/workspace';
 import { HectaresPipe } from '../../ui/hectares';
 import { Icon } from '../../ui/icon';
+import { PlanPurchase } from './plan-purchase';
 
 @Component({
   selector: 'noro-plan-settings',
-  imports: [HectaresPipe, Icon, RouterLink],
+  imports: [HectaresPipe, Icon, PlanPurchase, RouterLink],
   template: `
     @if (plan.current(); as item) {
       <header>
@@ -36,6 +37,17 @@ import { Icon } from '../../ui/icon';
         Pauzirane parcele ne zauzimaju mesto u paketu.
       </p>
       @if (plan.managedIn(); as where) { <p class="noro-caption">{{ where }}</p> }
+      <p class="activation" role="status">
+        @switch (plan.activation()) {
+          @case ('waiting') { Plaćanje je primljeno. Paket se aktivira… }
+          @case ('active') { Paket {{ item.name }} je aktivan. }
+          @case ('pending') {
+            Plaćanje je primljeno, paket se aktivira. To može potrajati minut.
+            <button type="button" class="link" (click)="plan.status.reload()">Proveri ponovo</button>
+          }
+        }
+      </p>
+      @if (plan.purchasable()) { <noro-plan-purchase /> }
       <a class="noro-button" data-variant="ghost" [routerLink]="workspace.map()">Pregledaj parcele <noro-icon name="next" /></a>
     } @else if (plan.status.error()) {
       <p role="alert">Podaci o paketu nisu učitani.</p>
@@ -65,6 +77,7 @@ import { Icon } from '../../ui/icon';
       &::-moz-meter-bar { background: var(--noro-progress-fill); }
     }
     .noro-button { justify-self: start; }
+    .activation:empty { display: none; }
     a { margin-inline-start: calc(-1 * var(--noro-control-padding)); text-decoration: none; gap: var(--noro-gap-inline); }
   `,
 })
