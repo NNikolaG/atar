@@ -39,7 +39,7 @@ UTM_34N = 32634
 CRS_URL = f"http://www.opengis.net/def/crs/EPSG/0/{UTM_34N}"
 RESOLUTIONS_M = (10, 20, 30, 60, 120)
 MAX_BBOX_PIXELS = 128 * 128
-# p2 i p5 su dodati posle prvog preuzimanja: u kešu starijih slučajeva ih nema (NaN).
+# p2 i p5 su dodati posle prvog preuzimanja; keš bez njih se preuzima ponovo.
 # Niski percentili hvataju promenu na manjem delu parcele (`noro_analysis.parcels`).
 PERCENTILES = (2, 5, 10, 25, 50, 75, 90)
 BASELINE_YEARS = 2  # osnovica: isto doba godine u prethodnim godinama
@@ -166,11 +166,21 @@ def parse(response: dict, case_id: str, res: int, pixels: int) -> list[Sample]:
     return samples
 
 
+def has_percentiles(response: dict) -> bool:
+    """Odgovor ima sve `PERCENTILES` (stariji keš nema p2 i p5)."""
+    for item in response.get("data", []):
+        if "error" not in item:
+            pct = item["outputs"]["index"]["bands"]["B0"]["stats"].get("percentiles", {})
+            return all(f"{k}.0" in pct for k in PERCENTILES)
+    return True
+
+
 def cache_valid(cached: dict | None, key: dict) -> bool:
     """Keš važi za isti zahtev. Tekuća godina ide "do danas", pa se kraj pomera svaki
     dan; keš sa ranijim krajem važi dok nije stariji od `CACHE_DAYS` (bez toga bi
-    svako pokretanje narednog dana ponovo plaćalo celu godinu)."""
-    if not cached:
+    svako pokretanje narednog dana ponovo plaćalo celu godinu). Keš bez svih
+    percentila ne važi."""
+    if not cached or not has_percentiles(cached["response"]):
         return False
     old = cached["request"]
     if old == key:
