@@ -17,10 +17,11 @@ import (
 	"app/platform/problem"
 )
 
-type RequireSuperadmin struct{}
+// Bez delegirane dozvole pristup ima samo superadministrator.
+type Require string
 
-func (RequireSuperadmin) Handle(r *web.Request, next web.Next) *web.Response {
-	if r.User[models.User]().Role != "superadmin" {
+func (permission Require) Handle(r *web.Request, next web.Next) *web.Response {
+	if !r.User[models.User]().Allows(string(permission)) {
 		return web.Fail(problem.New(http.StatusForbidden, "forbidden", "Nemaš pristup administraciji"))
 	}
 	return next(r).WithHeader("Cache-Control", "private, no-store")
@@ -35,9 +36,9 @@ func logAccess(r *web.Request, action, target string) error {
 	return err
 }
 
-const account = `jsonb_build_object(
- 'id',u.public_id,'name',u.name,'email',u.email,'role',u.role,
- 'email_verified',u.email_verified_at is not null,'created_at',u.created_at)`
+const account = `(admin_access_state(u) || jsonb_build_object(
+ 'id',u.public_id,'name',u.name,'email',u.email,
+ 'email_verified',u.email_verified_at is not null,'created_at',u.created_at))`
 
 const valid = `s.status in ('active','grace_period','canceled')
  and s.starts_at <= now() and (s.ends_at is null or s.ends_at > now())`
@@ -63,6 +64,7 @@ const user = `jsonb_build_object('user',` + account + `,'plan',
  'renews',coalesce(b.status in ('active','grace_period') and b.source not in ('manual','trial'),false))
  from billing_status(u.id) b))`
 const audit = `jsonb_build_object('id',a.public_id,'actor',case when u.id is not null then ` + account + ` end,
+ 'before',a.access_before,'after',a.access_after,
  'action',a.action,'target_id',a.target_id,'created_at',a.created_at)`
 
 func Overview(r *web.Request) *web.Response {
@@ -72,14 +74,14 @@ func Overview(r *web.Request) *web.Response {
 	raw, err := db.SelectOne[string](r, `
   with upcoming as (
     select `+subscription+` as item `+subscriptionFrom+`
-    where `+renews+` and s.starts_at <= now() and s.ends_at is not null
+    where ? and `+renews+` and s.starts_at <= now() and s.ends_at is not null
     order by s.ends_at,s.public_id limit 10
   )
   select jsonb_build_object('users',(select count(*) from users),
    'active_subscriptions',count(*),
    'renewals_30d',count(*) filter (where `+renews+` and s.ends_at <= now()+interval '30 days'),
    'upcoming',coalesce((select jsonb_agg(item) from upcoming),'[]'))::text
-  from subscriptions s where `+valid)
+  from subscriptions s where `+valid, r.User[models.User]().Allows(models.ReadSubscriptions))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -131,6 +133,14 @@ func (res resource) index(r *web.Request, action string) *web.Response {
 	if res == users && params.Get("role") != "" {
 		filters += " and u.role=?"
 		args = append(args, params.Get("role"))
+	}
+	if res == users && params.Get("suspended") != "" {
+		value := params.Get("suspended")
+		if value != "true" && value != "false" {
+			return web.Fail(invalid)
+		}
+		filters += " and u.suspended=?"
+		args = append(args, value == "true")
 	}
 	if res == subscriptions {
 		if target = params.Get("user_id"); target != "" {

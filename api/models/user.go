@@ -12,16 +12,22 @@ import (
 
 // User: interni ID ne izlazi iz baze, klijent vidi samo PublicID.
 type User struct {
-	Role            string     `json:"role" db:",default"`
-	ID              int64      `json:"-"`
-	PublicID        uuid.UUID  `json:"id" db:",default"`
-	Name            string     `json:"name"`
-	Email           string     `json:"email"`
-	EmailVerifiedAt *time.Time `json:"email_verified_at"`
-	Password        string     `json:"-"`
-	RememberToken   *string    `json:"-"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	Suspended         bool       `json:"suspended"`
+	ReadOverview      bool       `json:"-"`
+	ReadUsers         bool       `json:"-"`
+	ReadSubscriptions bool       `json:"-"`
+	ReadAudit         bool       `json:"-"`
+	RevokeSessions    bool       `json:"-"`
+	Role              string     `json:"role" db:",default"`
+	ID                int64      `json:"-"`
+	PublicID          uuid.UUID  `json:"id" db:",default"`
+	Name              string     `json:"name"`
+	Email             string     `json:"email"`
+	EmailVerifiedAt   *time.Time `json:"email_verified_at"`
+	Password          string     `json:"-"`
+	RememberToken     *string    `json:"-"`
+	CreatedAt         time.Time  `json:"created_at"`
+	UpdatedAt         time.Time  `json:"updated_at"`
 }
 
 func (u User) AuthIdentifier() string {

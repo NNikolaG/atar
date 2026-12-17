@@ -27,7 +27,9 @@ Probni nalog sa parcelama i upozorenjima na stvarnim mestima (požar kod Kraljev
 make seed
 ```
 
-Administracija (`/v1/admin/*`) je dostupna samo ulozi `superadmin`. Novi nalog ima ulogu `user`. Ulogu menja samo operater iz konzole. Za dodelu je potreban potvrđen email. Za opoziv upotrebi `--role=user`. Obe promene odjavljuju sve uređaje tog naloga. Promene uloge i pregledi kroz admin API beleže se u `admin_access_logs`.
+Administracija (`/v1/admin/*`) ima zasebne dozvole za pregled statistike, korisnika, pretplata i dnevnika pristupa. Novi nalog ima ulogu `user` bez dozvola. Za odjavu svih uređaja običnog korisnika potrebne su dozvole `sessions.revoke` i `users.read`. Samo `superadmin` može odjaviti privilegovani nalog i menjati ulogu, dozvole ili suspenziju. Tuđe promene se ne prepisuju (`expected`, odgovor 409). Nije dozvoljeno upravljanje sopstvenim pristupom kroz panel. Poslednji aktivni superadministrator mora ostati aktivan.
+
+Prvog superadministratora dodeli iz konzole. Za opoziv upotrebi `--role=user`. Prava se daju samo nalozima sa potvrđenim emailom. Svaka izmena prava ili suspenzije odjavljuje sve uređaje tog naloga. Dnevnik `admin_access_logs` beleži preglede i promene pristupa sa prethodnim i novim pravima.
 
 ```
 docker compose -f infra/compose.yaml --profile api run --rm api go run . admin:role --email=... --role=superadmin

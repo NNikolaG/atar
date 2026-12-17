@@ -117,7 +117,7 @@ func Login(ctx context.Context, ip, email, password string, client Client) (*Iss
 	if found {
 		hash = user.Password
 	}
-	if !CheckPassword(password, hash) || !found {
+	if !CheckPassword(password, hash) || !found || user.Suspended {
 		for _, l := range limits {
 			if err := rate.Hit(ctx, l.key, l.limit); err != nil {
 				return nil, err
@@ -130,7 +130,20 @@ func Login(ctx context.Context, ip, email, password string, client Client) (*Iss
 		_ = rate.Clear(ctx, l.key)
 	}
 
-	return startSession(ctx, user, client)
+	// Uskladi prijavu sa promenom prava i opozivom svih prethodnih sesija.
+	return db.TransactionValue(ctx, func(ctx context.Context) (*Issued, error) {
+		current, err := model.Query[models.User]().WhereEq("id", user.ID).LockForUpdate().First(ctx)
+		if db.IsNotFound(err) {
+			return nil, ErrInvalidCredentials
+		}
+		if err != nil {
+			return nil, err
+		}
+		if current.Suspended || current.Password != user.Password || current.Email != email {
+			return nil, ErrInvalidCredentials
+		}
+		return startSession(ctx, current, client)
+	})
 }
 
 // ChangePassword menja lozinku uz trenutnu; podrazumevano odjavljuje druge uređaje (ASVS 7.4.3).
@@ -190,6 +203,12 @@ func DeleteAccount(ctx context.Context, user *models.User, password string) erro
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := LockAccess(ctx); err != nil {
+			return err
+		}
+		if err := KeepSuperadmin(ctx, user.ID); err != nil {
+			return err
+		}
 		if _, err := model.Query[models.User]().WhereEq("id", user.ID).Delete(ctx); err != nil {
 			return err
 		}
@@ -309,6 +328,9 @@ func (j SendPasswordResetLink) Handle(ctx context.Context) error {
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
+		if user.Suspended {
+			return nil
+		}
 		token, err := issueUserToken(ctx, user, purposePasswordReset, user.Email, passwordResetTTL)
 		if err != nil {
 			return err
@@ -451,6 +473,9 @@ func useUserToken(ctx context.Context, token, purpose string) (*models.UserToken
 		return nil, nil, err
 	}
 
+	if user.Suspended {
+		return nil, nil, invalidToken()
+	}
 	return &t, &user, nil
 }
 

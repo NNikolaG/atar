@@ -120,6 +120,20 @@ func AuthenticateToken(ctx context.Context, accessToken string) (*models.User, *
 		return nil, nil, err
 	}
 
+	if user.Suspended {
+		return nil, nil, ErrUnauthenticated
+	}
+	// Povišena prava ne sme dobiti stara sesija pročitana neposredno pre opoziva.
+	if user.Role == "superadmin" || len(user.Permissions()) > 0 {
+		ok, err := active(ctx).WhereEq("id", session.ID).WhereEq("access_token_hash", hashToken(accessToken)).Exists(ctx)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !ok {
+			return nil, nil, ErrUnauthenticated
+		}
+	}
+
 	if now.Sub(session.LastUsedAt) >= lastUsedStep {
 		if err := model.Update(ctx, &session, db.Values{"last_used_at": now}); err != nil {
 			laravel.Report(ctx, err) // zahtev ide dalje; ovo je samo evidencija
@@ -165,6 +179,9 @@ func Refresh(ctx context.Context, refreshToken string, client Client) (*Issued, 
 			return nil, err
 		}
 
+		if user.Suspended {
+			return nil, ErrInvalidRefresh
+		}
 		return &Issued{User: user, Session: session, AccessToken: access, RefreshToken: refresh}, nil
 	})
 	if errors.Is(err, errNotCurrent) {

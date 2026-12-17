@@ -77,6 +77,16 @@ func TestAdminAccess(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertProblem(t, admin.Get(base+"overview"), 403, "forbidden")
+	if _, err := db.Exec(ctx, "update users set read_overview=true where email='admin@example.com'"); err != nil {
+		t.Fatal(err)
+	}
+	summary := admin.Get(base + "overview").AssertOK().JSON[struct {
+		Upcoming []entry `json:"upcoming"`
+		Renewals int     `json:"renewals_30d"`
+	}]()
+	if summary.Renewals != 1 || len(summary.Upcoming) != 0 {
+		t.Fatal("Statistika bez dozvole za pretplate ne sme sadržati korisnike", summary)
+	}
 }
 
 func TestAdminRoleCommand(t *testing.T) {
@@ -93,6 +103,12 @@ func TestAdminRoleCommand(t *testing.T) {
 	session := login(client.NewBrowser(), "operator@example.com", strongPassword).AssertOK().JSON[authSession]()
 	fresh := client.NewBrowser().WithToken(session.Tokens.AccessToken)
 	fresh.Get("/v1/admin/audit-log").AssertOK()
+	client.Command("admin:role --email=operator@example.com --role=user").AssertFailed()
+	other := freeOwner(client, "other@example.com")
+	if _, err := db.Exec(client.Context(), "update users set email_verified_at=now(),role='superadmin' where email='other@example.com'"); err != nil {
+		t.Fatal(err)
+	}
+	other.Get("/v1/admin/users").AssertOK()
 	client.Command("admin:role --email=operator@example.com --role=user").AssertSuccessful()
 	assertProblem(t, fresh.Get("/v1/admin/users"), 401, "unauthenticated")
 }

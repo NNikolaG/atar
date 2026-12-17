@@ -65,7 +65,7 @@ servers:
     description: Lokalno, kroz Angular proxy (ovako zove veb)
 tags:
   - name: admin
-    description: Pregled za superadministratore. Svaki pristup se evidentira.
+    description: Superadministrator ima sva prava. Ostali imaju samo izričito dodeljene dozvole. Svaki pristup se evidentira.
   - name: system
     description: Stanje API-ja
   - name: identity
@@ -640,6 +640,7 @@ paths:
 
   /admin/overview:
     get:
+      description: Potrebna je dozvola overview.read. Polje upcoming je prazno bez dozvole subscriptions.read.
       tags: [admin]
       operationId: getAdminOverview
       summary: Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova
@@ -652,7 +653,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
-          description: Samo superadministrator ima pristup
+          description: Nedostaje odgovarajuća dozvola
           content:
             application/problem+json:
               schema: {$ref: '#/components/schemas/Problem'}
@@ -661,6 +662,7 @@ paths:
 
   /admin/users:
     get:
+      description: Potrebna je dozvola users.read.
       tags: [admin]
       operationId: listAdminUsers
       summary: Nalozi po imenu ili emailu
@@ -673,6 +675,9 @@ paths:
         - name: sort
           in: query
           schema: {type: string, enum: [newest, oldest], default: newest}
+        - name: suspended
+          in: query
+          schema: {type: boolean}
         - name: role
           in: query
           schema: {type: string, enum: [user, superadmin]}
@@ -685,7 +690,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
-          description: Samo superadministrator ima pristup
+          description: Nedostaje odgovarajuća dozvola
           content:
             application/problem+json:
               schema: {$ref: '#/components/schemas/Problem'}
@@ -694,6 +699,7 @@ paths:
 
   /admin/users/{userId}:
     get:
+      description: Potrebna je dozvola users.read.
       tags: [admin]
       operationId: getAdminUser
       summary: Nalog i važeći paket
@@ -711,7 +717,67 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
-          description: Samo superadministrator ima pristup
+          description: Nedostaje odgovarajuća dozvola
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /admin/users/{userId}/access:
+    put:
+      tags: [admin]
+      operationId: updateAdminAccess
+      summary: Promeni ulogu, dozvole i suspenziju drugog naloga
+      description: |
+        Samo superadministrator. Izmena opoziva postojeće sesije. Privilegije zahtevaju potvrđen
+        email. Superadministrator ima sve dozvole implicitno, lista ostaje prazna. sessions.revoke
+        zahteva users.read. expected sadrži prethodno stanje da se izbegne prepisivanje tuđih izmena.
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/PublicId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AdminAccessUpdate'}
+      responses:
+        '200':
+          description: Nalog nakon promene
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AdminUser'}
+        '403':
+          description: Nemaš pravo da menjaš pristup ovom nalogu
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        '409':
+          description: Pristup je u međuvremenu promenjen (access-conflict)
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default:
+          $ref: '#/components/responses/Problem'
+
+  /admin/users/{userId}/sessions:
+    delete:
+      tags: [admin]
+      operationId: revokeAdminUserSessions
+      summary: Odjavi sve uređaje drugog naloga
+      description: Potrebna je dozvola sessions.revoke. Samo superadministrator može da odjavi privilegovane naloge.
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/PublicId'}
+      responses:
+        '204':
+          description: Sve sesije su opozvane
+        '403':
+          description: Nemaš pravo da odjaviš ovaj nalog
           content:
             application/problem+json:
               schema: {$ref: '#/components/schemas/Problem'}
@@ -720,6 +786,7 @@ paths:
 
   /admin/subscriptions:
     get:
+      description: Potrebna je dozvola subscriptions.read.
       tags: [admin]
       operationId: listAdminSubscriptions
       summary: Pretplate po imenu ili emailu vlasnika
@@ -750,7 +817,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
-          description: Samo superadministrator ima pristup
+          description: Nedostaje odgovarajuća dozvola
           content:
             application/problem+json:
               schema: {$ref: '#/components/schemas/Problem'}
@@ -759,6 +826,7 @@ paths:
 
   /admin/subscriptions/{subscriptionId}:
     get:
+      description: Potrebna je dozvola subscriptions.read.
       tags: [admin]
       operationId: getAdminSubscription
       summary: Detalji pretplate
@@ -776,7 +844,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
-          description: Samo superadministrator ima pristup
+          description: Nedostaje odgovarajuća dozvola
           content:
             application/problem+json:
               schema: {$ref: '#/components/schemas/Problem'}
@@ -785,6 +853,7 @@ paths:
 
   /admin/audit-log:
     get:
+      description: Potrebna je dozvola audit.read.
       tags: [admin]
       operationId: listAdminAuditEntries
       summary: Dnevnik pristupa po imenu ili emailu administratora
@@ -806,7 +875,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '403':
-          description: Samo superadministrator ima pristup
+          description: Nedostaje odgovarajuća dozvola
           content:
             application/problem+json:
               schema: {$ref: '#/components/schemas/Problem'}
@@ -1379,6 +1448,8 @@ components:
                   email: petar@example.com
                   email_verified: false
                   role: user
+                  permissions: []
+                  suspended: false
                   created_at: '2026-12-12T09:30:00Z'
                 session:
                   id: 0193b3a0-7c60-7b21-8e3f-1a2b3c4d5e6f
@@ -1396,6 +1467,8 @@ components:
                   email: petar@example.com
                   email_verified: true
                   role: user
+                  permissions: []
+                  suspended: false
                   created_at: '2026-12-12T09:30:00Z'
                 session:
                   id: 0193b3a0-7c60-7b21-8e3f-1a2b3c4d5e6f
@@ -1724,6 +1797,8 @@ components:
         actor: {oneOf: [{$ref: '#/components/schemas/User'}, {type: 'null'}]}
         action: {type: string}
         target_id: {type: [string, 'null'], format: uuid}
+        before: {oneOf: [{$ref: '#/components/schemas/AdminAccess'}, {type: 'null'}]}
+        after: {oneOf: [{$ref: '#/components/schemas/AdminAccess'}, {type: 'null'}]}
         created_at: {type: string, format: date-time}
 
     AdminUserPage:
@@ -1747,10 +1822,38 @@ components:
         data: {type: array, items: {$ref: '#/components/schemas/AdminAuditEntry'}}
         meta: {$ref: '#/components/schemas/PageMeta'}
 
+    AdminPermission:
+      type: string
+      enum: [overview.read, users.read, subscriptions.read, audit.read, sessions.revoke]
+
+    AdminPermissions:
+      type: array
+      items: {$ref: '#/components/schemas/AdminPermission'}
+      uniqueItems: true
+      maxItems: 5
+
+    AdminAccess:
+      type: object
+      required: [role, permissions, suspended]
+      properties:
+        role: {type: string, enum: [user, superadmin]}
+        permissions: {$ref: '#/components/schemas/AdminPermissions'}
+        suspended: {type: boolean}
+
+    AdminAccessUpdate:
+      allOf:
+        - $ref: '#/components/schemas/AdminAccess'
+        - type: object
+          required: [expected]
+          properties:
+            expected: {$ref: '#/components/schemas/AdminAccess'}
+
     User:
       type: object
-      required: [id, name, email, email_verified, created_at, role]
+      required: [id, name, email, email_verified, created_at, role, permissions, suspended]
       properties:
+        permissions: {$ref: '#/components/schemas/AdminPermissions'}
+        suspended: {type: boolean}
         role:
           type: string
           enum: [user, superadmin]

@@ -24,6 +24,7 @@ import (
 	"app/handlers/refresh"
 	"app/handlers/registration"
 	"app/handlers/sessions"
+	"app/models"
 )
 
 // API su rute iz contracts/openapi.yaml, pod /v1 (APIPrefix).
@@ -42,13 +43,25 @@ func API(route *routing.Router, cfg *config.Config) {
 	route.Middleware(authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/auth/logout", logout.Store)
 		route.Get("/me", me.Show)
-		route.Middleware(admin.RequireSuperadmin{}).Group(func(route *routing.Router) {
+		route.Middleware(admin.Require(models.ReadOverview)).Group(func(route *routing.Router) {
 			route.Get("/admin/overview", admin.Overview)
+		})
+		route.Middleware(admin.Require(models.ReadUsers)).Group(func(route *routing.Router) {
 			route.Get("/admin/users", admin.Users)
 			route.Get("/admin/users/{userId}", admin.User)
+		})
+		route.Middleware(admin.Require(models.ReadSubscriptions)).Group(func(route *routing.Router) {
 			route.Get("/admin/subscriptions", admin.Subscriptions)
 			route.Get("/admin/subscriptions/{subscriptionId}", admin.Subscription)
+		})
+		route.Middleware(admin.Require(models.ReadAudit)).Group(func(route *routing.Router) {
 			route.Get("/admin/audit-log", admin.AuditLog)
+		})
+		route.Middleware(admin.Require(models.RevokeSessions)).Group(func(route *routing.Router) {
+			route.Delete("/admin/users/{userId}/sessions", admin.Revoke)
+		})
+		route.Middleware(admin.Require("")).Group(func(route *routing.Router) {
+			route.Put("/admin/users/{userId}/access", admin.Update)
 		})
 		route.Patch("/me", me.Update)
 		route.Delete("/me", me.Destroy)
