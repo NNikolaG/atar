@@ -324,6 +324,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova */
+        get: operations["getAdminOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nalozi po imenu ili emailu */
+        get: operations["listAdminUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nalog i važeći paket */
+        get: operations["getAdminUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pretplate po imenu ili emailu vlasnika */
+        get: operations["listAdminSubscriptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/subscriptions/{subscriptionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalji pretplate */
+        get: operations["getAdminSubscription"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dnevnik pristupa po imenu ili emailu administratora */
+        get: operations["listAdminAuditEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/plan": {
         parameters: {
             query?: never;
@@ -692,7 +794,61 @@ export interface components {
              */
             renews: boolean;
         };
+        AdminUser: {
+            user: components["schemas"]["User"];
+            plan: components["schemas"]["PlanStatus"];
+        };
+        AdminSubscription: {
+            id: components["schemas"]["PublicId"];
+            user: components["schemas"]["User"];
+            plan_code: string;
+            plan_name: string;
+            /** @enum {string} */
+            source: "manual" | "trial" | "paddle" | "app_store" | "google_play";
+            /** @enum {string} */
+            status: "active" | "grace_period" | "canceled" | "expired" | "refunded";
+            renews: boolean;
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string | null;
+            /** @description Identifikator kod izvora. Za Google Play se token ne izlaže. */
+            external_id: string | null;
+            /** Format: date-time */
+            source_event_at: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdminOverview: {
+            users: number;
+            active_subscriptions: number;
+            renewals_30d: number;
+            upcoming: components["schemas"]["AdminSubscription"][];
+        };
+        AdminAuditEntry: {
+            id: components["schemas"]["PublicId"];
+            actor: components["schemas"]["User"] | null;
+            action: string;
+            /** Format: uuid */
+            target_id: string | null;
+            /** Format: date-time */
+            created_at: string;
+        };
+        AdminUserPage: {
+            data: components["schemas"]["AdminUser"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        AdminSubscriptionPage: {
+            data: components["schemas"]["AdminSubscription"][];
+            meta: components["schemas"]["PageMeta"];
+        };
+        AdminAuditEntryPage: {
+            data: components["schemas"]["AdminAuditEntry"][];
+            meta: components["schemas"]["PageMeta"];
+        };
         User: {
+            /** @enum {string} */
+            role: "user" | "superadmin";
             id: components["schemas"]["PublicId"];
             name: string;
             /** Format: email */
@@ -1601,6 +1757,218 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["CsrfHeaderMissing"];
             404: components["responses"]["NotFound"];
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAdminOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Broj naloga, važećih pretplata i obnova za 30 dana uz deset najbližih obnova */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminOverview"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            /** @description Samo superadministrator ima pristup */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAdminUsers: {
+        parameters: {
+            query?: {
+                /** @description Neprozirni kursor iz `next_cursor` prethodne stranice */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                q?: string;
+                sort?: "newest" | "oldest";
+                role?: "user" | "superadmin";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Nalozi po imenu ili emailu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserPage"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            /** @description Samo superadministrator ima pristup */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAdminUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: components["schemas"]["PublicId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Nalog i važeći paket */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUser"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            /** @description Samo superadministrator ima pristup */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAdminSubscriptions: {
+        parameters: {
+            query?: {
+                /** @description Neprozirni kursor iz `next_cursor` prethodne stranice */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                q?: string;
+                sort?: "newest" | "oldest" | "ends_at";
+                user_id?: components["schemas"]["PublicId"];
+                status?: "active" | "grace_period" | "canceled" | "expired" | "refunded";
+                source?: "manual" | "trial" | "paddle" | "app_store" | "google_play";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pretplate po imenu ili emailu vlasnika */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionPage"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            /** @description Samo superadministrator ima pristup */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    getAdminSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: components["schemas"]["PublicId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Detalji pretplate */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscription"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            /** @description Samo superadministrator ima pristup */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            default: components["responses"]["Problem"];
+        };
+    };
+    listAdminAuditEntries: {
+        parameters: {
+            query?: {
+                /** @description Neprozirni kursor iz `next_cursor` prethodne stranice */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+                q?: string;
+                sort?: "newest" | "oldest";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Dnevnik pristupa po imenu ili emailu administratora */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuditEntryPage"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            /** @description Samo superadministrator ima pristup */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
             default: components["responses"]["Problem"];
         };
     };

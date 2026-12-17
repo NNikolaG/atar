@@ -25,6 +25,12 @@
         <div role="separator" class="noro-menu-separator"></div>
         <div role="group" [attr.aria-label]="user.email">
           <div class="noro-menu-label account" aria-hidden="true">{{ user.email }}</div>
+          @if (user.role === 'superadmin') {
+            <div ngMenuItem class="noro-menu-item" value="/admin" searchTerm="Administracija">
+              <noro-icon name="catalog" />
+              Administracija
+            </div>
+          }
           <div ngMenuItem class="noro-menu-item" value="/account" searchTerm="Podešavanja">
             <noro-icon name="account" />
             Podešavanja

@@ -1,0 +1,19 @@
+<a routerLink="/admin/subscriptions">Sve pretplate</a>
+<noro-load-status [state]="subscription" />
+@if (subscription.hasValue()) {
+  @let item = subscription.value();
+  <h1>Pretplata · {{ item.plan_name }}</h1>
+  <p><a [routerLink]="['/admin/users', item.user.id]">{{ item.user.name }} · {{ item.user.email }}</a></p>
+  <dl class="details">
+    <div><dt>Stanje</dt><dd>{{ statuses[item.status] ?? item.status }}</dd></div>
+    <div><dt>Izvor</dt><dd>{{ sources[item.source] ?? item.source }}</dd></div>
+    <div><dt>Početak</dt><dd>{{ date(item.starts_at) }}</dd></div>
+    <div><dt>{{ item.renews ? 'Sledeća obnova' : 'Kraj perioda' }}</dt><dd>{{ item.ends_at ? date(item.ends_at) : 'Bez roka' }}</dd></div>
+    <div><dt>Automatska obnova</dt><dd>{{ item.renews ? 'Da' : 'Ne' }}</dd></div>
+    <div><dt>Poslednji događaj kod izvora</dt><dd>{{ date(item.source_event_at) }}</dd></div>
+    <div><dt>Šifra paketa</dt><dd>{{ item.plan_code }}</dd></div>
+    <div><dt>Upis u sistem</dt><dd>{{ date(item.created_at) }}</dd></div>
+    <div><dt>ID pretplate</dt><dd>{{ item.id }}</dd></div>
+    <div><dt>ID kod izvora</dt><dd>{{ item.external_id ?? '—' }}</dd></div>
+  </dl>
+}

@@ -1,0 +1,12 @@
+<h1>Pregled pretplata</h1>
+<noro-load-status [state]="overview" />
+@if (overview.hasValue()) {
+  @let summary = overview.value();
+  <dl class="summary">
+    <div><dt><a routerLink="/admin/users">Korisnici</a></dt><dd>{{ summary.users }}</dd></div>
+    <div><dt><a routerLink="/admin/subscriptions">Važeće pretplate</a></dt><dd>{{ summary.active_subscriptions }}</dd></div>
+    <div><dt>Obnove u narednih 30 dana</dt><dd>{{ summary.renewals_30d }}</dd></div>
+  </dl>
+  <div class="heading"><h2>Naredne obnove</h2><a routerLink="/admin/subscriptions">Sve pretplate</a></div>
+  <noro-subscription-list [rows]="summary.upcoming" empty="Nema najavljenih obnova." />
+}

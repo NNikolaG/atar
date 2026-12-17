@@ -1,0 +1,17 @@
+@if (rows().length) {
+  <div class="rows">
+    @for (item of rows(); track item.id) {
+      <a class="row" [class.with-owner]="showOwner()" [routerLink]="['/admin/subscriptions', item.id]">
+        @if (showOwner()) {
+          <span>{{ item.user.name }}<small>{{ item.user.email }}</small></span>
+        }
+        <span>{{ item.plan_name }}<small>{{ sources[item.source] ?? item.source }}</small></span>
+        <span class="state" [class.active]="item.status === 'active'">{{ statuses[item.status] ?? item.status }}</span>
+        <span>
+          <small>{{ item.renews ? 'Obnova' : 'Kraj perioda' }}</small>
+          {{ item.ends_at ? date(item.ends_at) : 'Bez roka' }}
+        </span>
+      </a>
+    }
+  </div>
+} @else { <p role="status">{{ empty() }}</p> }

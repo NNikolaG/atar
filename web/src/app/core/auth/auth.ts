@@ -12,6 +12,7 @@ export type RefreshResult = 'refreshed' | 'ended';
 export const homeUrl = '/parcels';
 
 function isWorkspaceUrl(url: string): boolean {
+  if (/^\/admin(?:\/(?:audit-log|(?:users|subscriptions)(?:\/[\da-fA-F-]+)?))?(?:[?#]|$)/.test(url)) return true;
   return /^\/(?:parcels(?:\/import)?|alerts|account(?:\/(?:appearance|plan))?)(?:[?#]|$)/.test(url);
 }
 

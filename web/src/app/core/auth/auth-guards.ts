@@ -18,3 +18,12 @@ export const signedOut: CanActivateFn = async route => {
   const router = inject(Router);
   return (await auth.current()) ? router.parseUrl(safeNext(route.queryParamMap.get('next'))) : true;
 };
+
+/** API proverava ovlašćenje pri svakom zahtevu. Ovde usmeravamo korisnika pre otvaranja panela. */
+export const superadmin: CanActivateFn = async (_route, state) => {
+  const auth = inject(Auth);
+  const router = inject(Router);
+  const user = await auth.current();
+  if (!user) return router.createUrlTree(['/login'], { queryParams: { next: state.url } });
+  return user.role === 'superadmin' || router.parseUrl('/parcels');
+};

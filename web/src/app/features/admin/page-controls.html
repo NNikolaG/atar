@@ -1,0 +1,7 @@
+@if (page().number() > 1 || page().hasNext()) {
+  <nav class="noro-inline" aria-label="Stranice rezultata">
+    <button class="noro-button" [disabled]="page().number() === 1" (click)="page().previous()">Prethodna</button>
+    <span role="status">Stranica {{ page().number() }}</span>
+    <button class="noro-button" [disabled]="!page().hasNext()" (click)="page().next()">Sledeća</button>
+  </nav>
+}

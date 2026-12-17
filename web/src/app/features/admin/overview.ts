@@ -1,0 +1,15 @@
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { adminData, type Schema } from './admin-data';
+import { LoadStatus } from './load-status';
+import { SubscriptionList } from './subscription-list';
+
+@Component({
+  selector: 'noro-overview',
+  imports: [RouterLink, LoadStatus, SubscriptionList],
+  templateUrl: './overview.html',
+  styleUrl: './content.scss',
+})
+export class Overview {
+  protected readonly overview = adminData<Schema['AdminOverview']>(() => 'overview');
+}

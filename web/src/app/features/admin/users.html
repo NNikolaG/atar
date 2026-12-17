@@ -1,0 +1,16 @@
+<h1>Korisnici</h1>
+<noro-list-filters section="users" (apply)="filters.set($event)" />
+<noro-load-status [state]="page.result" />
+@if (page.result.hasValue()) {
+  <div class="rows">
+    @for (row of page.result.value().data; track row.user.id) {
+      <a class="row with-owner" [routerLink]="['/admin/users', row.user.id]">
+        <span>{{ row.user.name }}<small>{{ row.user.email }}</small></span>
+        <span>{{ roles[row.user.role] }}<small>{{ row.user.email_verified ? 'Email potvrđen' : 'Email nije potvrđen' }}</small></span>
+        <span>{{ row.plan.plan.name }}<small>Praćene parcele · {{ row.plan.usage.parcels }}</small></span>
+        <span><small>Registracija</small>{{ date(row.user.created_at) }}</span>
+      </a>
+    } @empty { <p role="status">Nema korisnika za izabrane uslove.</p> }
+  </div>
+}
+<noro-page-controls [page]="page" />

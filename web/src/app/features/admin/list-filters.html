@@ -1,0 +1,16 @@
+<form class="filters" role="search" (submit)="$event.preventDefault(); search()">
+  <label class="noro-field">
+    {{ section() === 'audit-log' ? 'Administrator' : 'Korisnik' }}
+    <input type="search" class="noro-input" placeholder="Ime ili email" [formField]="fields.q" />
+    @if (fields.q().invalid()) { <span role="alert">Najviše 120 znakova.</span> }
+  </label>
+  @if (section() === 'users') {
+    <noro-select label="Uloga" [options]="roles" [formField]="fields.role" />
+  } @else if (section() === 'subscriptions') {
+    <noro-select label="Izvor" [options]="sources" [formField]="fields.source" />
+    <noro-select label="Stanje" [options]="statuses" [formField]="fields.status" />
+  }
+  <noro-select label="Redosled" [options]="section() === 'subscriptions' ? periods : order" [formField]="fields.sort" />
+  <button type="submit" class="noro-button" data-variant="primary">Prikaži</button>
+  <button type="button" class="noro-button" data-variant="ghost" (click)="clear()">Poništi</button>
+</form>

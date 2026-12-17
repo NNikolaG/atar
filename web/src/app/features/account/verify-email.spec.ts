@@ -12,7 +12,7 @@ import { VerifyEmail } from './verify-email';
 @Component({ template: '' })
 class Stub {}
 
-const old: User = { id: '1', name: 'Petar', email: 'petar@example.com', email_verified: true, created_at: '2026-12-12T09:30:00Z' };
+const old: User = { id: '1', name: 'Petar', email: 'petar@example.com', role: 'user', email_verified: true, created_at: '2026-12-12T09:30:00Z' };
 
 function setup(verifyEmail: AuthApi['verifyEmail'], me: () => ReturnType<AuthApi['me']>) {
   TestBed.configureTestingModule({

@@ -10,7 +10,7 @@ import { ApiError } from './problem';
 import { problemInterceptor } from './problem-interceptor';
 
 const user = {
-  id: 'u', name: 'Petar', email: 'petar@example.com', email_verified: true, created_at: '2026-12-12T09:30:00Z',
+  id: 'u', name: 'Petar', email: 'petar@example.com', role: 'user', email_verified: true, created_at: '2026-12-12T09:30:00Z',
 };
 const session = { user, session: {} };
 const unauthenticated = { type: '/problems/unauthenticated', title: 'Nisi prijavljen', status: 401 };

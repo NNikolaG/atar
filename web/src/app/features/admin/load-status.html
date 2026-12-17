@@ -1,0 +1,14 @@
+@if (state().error(); as error) {
+  <p role="alert">
+    @switch (status(error)) {
+      @case (403) { Nemaš dozvolu za pristup ovim podacima. }
+      @case (404) { Traženi zapis nije pronađen. }
+      @default {
+        Podaci nisu učitani.
+        <button class="noro-button" (click)="state().reload()">Pokušaj ponovo</button>
+      }
+    }
+  </p>
+} @else if (state().isLoading()) {
+  <p class="noro-caption" role="status">Učitavanje…</p>
+}

@@ -1,0 +1,19 @@
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { adminData, routeId, type Schema } from './admin-data';
+import { date, sources, statuses } from './labels';
+import { LoadStatus } from './load-status';
+
+@Component({
+  selector: 'noro-subscription-details',
+  imports: [RouterLink, LoadStatus],
+  templateUrl: './subscription-details.html',
+  styleUrl: './content.scss',
+})
+export class SubscriptionDetails {
+  private readonly id = routeId();
+  protected readonly subscription = adminData<Schema['AdminSubscription']>(() => 'subscriptions/' + encodeURIComponent(this.id()));
+  protected readonly date = date;
+  protected readonly sources = sources;
+  protected readonly statuses = statuses;
+}

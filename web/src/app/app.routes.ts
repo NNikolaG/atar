@@ -1,11 +1,16 @@
 import { Routes } from '@angular/router';
-import { signedIn, signedOut } from './core/auth/auth-guards';
+import { signedIn, signedOut, superadmin } from './core/auth/auth-guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'parcels' },
   // Sačuvani linkovi i ranije poslata upozorenja.
   { path: 'app', pathMatch: 'full', redirectTo: 'parcels' },
   { path: 'app', redirectTo: '' },
+  {
+    path: 'admin',
+    canActivate: [superadmin],
+    loadChildren: () => import('./features/admin/admin.routes').then(m => m.adminRoutes),
+  },
   {
     path: 'design',
     loadComponent: () => import('./gallery/gallery').then(m => m.Gallery),

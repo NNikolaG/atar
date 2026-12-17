@@ -1,0 +1,18 @@
+@if (auth.user()?.role === 'superadmin') {
+  <header>
+    <div>
+      <a routerLink="/admin" class="brand"><i class="noro-mark" aria-hidden="true"></i>Noro</a>
+      <span>Administracija</span>
+      <a class="noro-button" data-variant="ghost" routerLink="/parcels">Nazad na parcele</a>
+    </div>
+    <nav aria-label="Administracija">
+      @for (section of sections; track section.path) {
+        <a [routerLink]="section.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: section.path === '/admin' }">{{ section.label }}</a>
+      }
+    </nav>
+  </header>
+  <main><router-outlet /></main>
+} @else {
+  <a class="noro-button" routerLink="/parcels">Nazad na parcele</a>
+}
